@@ -31,3 +31,5 @@ WebKit：[WKWebView正式后端与验收边界](webkit-backend.md)。
 Gecko：[macOS Firefox实机接入验证](gecko-validation.md)。
 
 Gecko桌面宿主：[Thunderbird安装与实机验证](thunderbird-validation.md)。
+
+Windows：[按引擎对照验证与必要适配](windows-validation.md)。

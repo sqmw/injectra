@@ -7,7 +7,7 @@ import { resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { binary, cache, root, requireTool } from "./test-env.mjs";
 
-if (process.platform !== "darwin") throw Error("This smoke test certifies macOS only");
+if (!["darwin", "win32"].includes(process.platform)) throw Error("This smoke certifies macOS and Windows only");
 await mkdir(resolve(cache, "runs"), { recursive: true });
 const run = await mkdtemp(resolve(cache, "runs", "electron-"));
 const reservation = createServer();
@@ -95,14 +95,18 @@ try {
   assert.equal(await evaluate('document.querySelectorAll("[data-injectra]").length'), 0);
   assert.equal(await evaluate('document.body.hasAttribute("data-test")'), false);
 
-  const appPath = resolve(electron, "../../..");
-  const plan = cli(["launch-plan", "--app", appPath, "--port", String(port)]);
-  assert.equal(plan.executable, electron);
-  assert.deepEqual(Object.keys(plan).sort(), ["arguments", "executable", "note"]);
-  assert.deepEqual(plan.arguments, [`--remote-debugging-port=${port}`, "--remote-debugging-address=127.0.0.1"]);
+  const platformChecks = [];
+  if (process.platform === "darwin") {
+    const appPath = resolve(electron, "../../..");
+    const plan = cli(["launch-plan", "--app", appPath, "--port", String(port)]);
+    assert.equal(plan.executable, electron);
+    assert.deepEqual(Object.keys(plan).sort(), ["arguments", "executable", "note"]);
+    assert.deepEqual(plan.arguments, [`--remote-debugging-port=${port}`, "--remote-debugging-address=127.0.0.1"]);
+    platformChecks.push("macOS launch plan");
+  }
   const version = await fetch(`http://127.0.0.1:${port}/json/version`).then(r => r.json());
   const evidence = { passed: true, platform: process.platform, arch: process.arch, electron: requireTool("electron/package.json").version,
-    browser: version.Browser, checks: ["discovery", "CSS computed style", "HTML mount", "JS interaction", "replace without duplicates", "cleanup", "absent removal", "missing target rejection", "script failure cleanup", "macOS launch plan"] };
+    browser: version.Browser, checks: ["discovery", "CSS computed style", "HTML mount", "JS interaction", "replace without duplicates", "cleanup", "absent removal", "missing target rejection", "script failure cleanup", ...platformChecks] };
   await writeFile(resolve(run, "result.json"), JSON.stringify(evidence, null, 2));
   console.log(JSON.stringify({ ...evidence, evidenceDirectory: run }, null, 2));
 } finally {
