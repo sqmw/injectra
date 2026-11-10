@@ -6,11 +6,24 @@
 
 - 当前macOS硬件范围仅Apple Silicon；2026-11-11用户明确排除Intel Mac，不再把Intel硬件列作后续验证缺口，见[D-011](../DECISIONS.md#d-011)。历史记录不改写。
 - 每行是“应用＋平台＋应用版本＋运行时/内核＋接入路线”的独立组合，同软件不同版本或路线分别列出。优先展示豆包和抖音等后续成果，历史失败不覆盖新成功。
-- 现有本机记录均为macOS，主机为arm64；未逐应用推断目标进程架构。Windows、Linux及其他平台没有实测，本表不编造其版本、内核或支持状态；取得证据后按同列新增行，不套用macOS结果。
+- 历史记录为macOS arm64；Windows11 x64的T-033实测单列如下，不能套用Mac结论。Linux及其他平台没有本轮实测。
 - “通过”只覆盖该行版本/页面/受控载荷；“部分通过”不等于完整基线；“仅入口”不等于执行通过；“未验证/未取得页面”不等于不支持。
 - Chromium内核列沿用协议报告或明确运行时读回；未连接的应用只列已识别引擎族，不从宿主版本推算内核版本。
 - 本工作树的T-017已将Electron Gadget与WKWebView接入正式CLI；旧探针/参考实现证据仍单独保留，新增产品证据见下表。本地main已通过T-018接收本次成果，尚未推送。
 
+
+## T-033 Windows引擎对照（工作分支阶段性证据，2026-11-11）
+
+| 引擎/宿主 | 平台/版本 | 路线 | 当前结果 |
+|---|---|---|---|
+| Gecko / Firefox | Windows11 x64 / 160.0 | 测试用BiDi | 13项页面/runtime通过；本地CLI未构建，CDP负例及完整套件受阻；firefox-bidi-6DBB1D |
+| Gecko / Thunderbird | Windows11 x64 / 159.0 | 测试用Marionette/宿主actor | HTML V2 37项通过；原始HTML仍partial，非正式后端；thunderbird-gecko-VteFJj |
+| WebKit官方测试移植版 | Windows11 x64 / 27.2 / Playwright1.65.0 rev2388 | 测试用Playwright | SAC拒绝DLL加载，0项页面检查，未验收；windows-webkit-BIqdnT |
+| Chromium / CDP族（浏览器、Electron、CEF、NW.js、WebView2） | Windows11 x64 | 计划使用正式CLI/CDP | 原生CLI构建受SAC限制，尚未进行本轮引擎验收 |
+| Electron Gadget与Win32 Hook | Windows11 x64 | 待实现/验证Windows适配 | 尚未实现/验收，不继承Mac成功 |
+
+详细[Windows证据及阻塞](../windows-validation.md)。WKWebView/AppKit/Objective-C专有API不适用于Windows；Windows WebKit移植版不代表WKWebView，WebView2属于Chromium。
+两款Gecko测试宿主的主进程退出及同一可执行路径残留检查均通过。原生CLI和WebKit受同一SAC强制策略限制，当前任务挂起等待环境决定。
 
 ## T-017新增宿主证据（已合入本地main，2026-11-10）
 

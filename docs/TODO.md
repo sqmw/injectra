@@ -1,32 +1,34 @@
 # 任务入口
 
-T-032当前权威记录在本窗口工作分支，T-031及以前为8c041ce的只读历史快照；任务入口按ID定向读取。
+T-033当前权威记录在本窗口工作分支，T-031及以前为8c041ce的只读历史快照。main在78f4c55登记的T-032是独立Mac应用任务；本窗口旧T-032别名映射为T-033，见[D-012](DECISIONS.md#d-012)。未改写旧提交或运行目录。
 
 当前权威来源为本地main。T-021/T-022原交付记录保留当时口径，后续接收状态以T-023为准；更早任务亦保留原验收事实。保留完整定义与证据，默认从[任务索引](tasks.md)按Task ID定向读取。
 
-## 当前执行任务
+## 挂起任务
 
-<a id="t-032"></a>
-### T-032 · Windows 多引擎对照验证与必要适配
+<a id="t-033"></a>
+### T-033 · Windows 多引擎对照验证与必要适配
 
 ```tracking-task
 {
-  "id": "T-032",
+  "id": "T-033",
   "name": "Windows 多引擎对照验证与必要适配",
   "version": "v1",
   "mode": "staged",
-  "status": "in_progress",
+  "status": "blocked",
   "goal": "将Mac已验证的引擎与接入能力在Windows逐项实测，并交付必要Windows适配及清晰的支持矩阵。",
   "scope": "以Mac8c041ce为基线，在CHINAMI Windows11 x64验证Chromium/CDP、Electron/CDP与Gadget、CEF/NW.js、WebView2、Windows WebKit、Firefox/Thunderbird及等价原生/宿主Hook；补必要Windows正式路线适配，保留现有crate/core/Web契约。MSVC/SDK与专用工具环境已获用户选择；Mac源为唯一编辑入口，Windows使用固定提交构建快照。无手机/Linux/Windows ARM64/Intel Mac/Qt专项，不改系统保护，不操作Mac保留预览，不自动推送。",
   "acceptance": "基线和两端源码可追溯；计划内每条路线有独立实机结果、支持层级和清理证据；正式CDP/Gadget路线通过实际CLI而非替身；平台不适用、受限和失败不伪报成功；共享改动完成Mac回归；文档、自审和可恢复提交完整。",
-  "execution_ref": "STEPS.md#t-032",
-  "acceptance_evidence": [],
+  "execution_ref": "STEPS.md#t-033",
+  "acceptance_evidence": [
+    "部分结果：Windows Thunderbird V2 37项通过；Firefox13项页面检查通过但CLI负例受阻；WebKit官方移植版因SAC拒绝DLL加载未进入页面。尚不满足整体验收。"
+  ],
   "priority": "P1",
   "unplanned_reason": "用户要求先核对Mac再按引擎在Windows复验，并已选择对齐Mac交付层级、WebKit加WebView2、等价Hook和原生MSVC；明确Implement the plan。"
 }
 ```
 
-[恢复上下文](agent-context/tasks/T-032.md) · [验证与交付](windows-validation.md) · [步骤](STEPS.md#t-032)
+[恢复上下文](agent-context/tasks/T-033.md) · [验证与交付](windows-validation.md) · [步骤](STEPS.md#t-033)
 
 ## 最近完成的验证
 
