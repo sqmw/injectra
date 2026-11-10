@@ -47,3 +47,5 @@ Objective-C分派Hook专项：[受控启动测试](../../scripts/objc-hook-smoke
 真实宿主Hook：[受控入口](../../scripts/host-hook-smoke.py)、[宿主事件agent](../../tests/frida/host-dispatch-hook.js)、[判定测试](../../tests/frida/test_host_hook.py)；与自有对象实验共享[启动/身份/释放夹具](../../tests/frida/gadget_probe.py)，[抖音实测](../compatibility/douyin-host-hook.md)，仅测试、不注册产品后端。
 
 Windows实施入口：[PowerShell命令](../../scripts/windows.ps1)、[专用工具环境](../../scripts/windows-env.ps1)、[交互桌面调度](../../scripts/windows-desktop.ps1)、[单次测试worker](../../scripts/windows-worker.mjs)；当前状态见[Windows验证](../windows-validation.md)。
+
+Windows Gecko验证复用：[宿主平台边界](../../scripts/gecko-host-env.mjs)、[官方包校验/解包](../../scripts/setup-gecko-windows.ps1)、[桌面套件](../../scripts/windows-gecko.mjs)、[只读进程身份核验](../../tests/windows/process-identity.py)；Windows版本固定在tests/gecko的-win32.json，验证层级见[Windows记录](../windows-validation.md)。

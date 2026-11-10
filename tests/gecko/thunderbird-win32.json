@@ -1,0 +1,10 @@
+{
+  "version": "159.0",
+  "platform": "win32-x64",
+  "language": "en-US",
+  "url": "https://download-installer.cdn.mozilla.net/pub/thunderbird/releases/159.0/win64/en-US/Thunderbird%20Setup%20159.0.exe",
+  "checksums_url": "https://archive.mozilla.org/pub/thunderbird/releases/159.0/SHA512SUMS",
+  "sha512": "8fcafe78dd2409de2aae3b9ce7f3eac3eac6ba3652dd3a6cf8b5c28734959be0628e5eb0f0e49a3b8212df993a27fdf52dda8e8103c6a1ac2ca3283c180b8a25",
+  "archive_name": "Thunderbird-159.0-win64.exe",
+  "license_url": "https://www.mozilla.org/MPL/2.0/"
+}

@@ -33,7 +33,8 @@
     "MSVC BuildTools17.14.45/SDK10.0.26100安装完整且无需重启；专用Rust1.93.0、Node24.6.0、uv0.10.0、Python3.13.12已核验。",
     "Mac基础回归与Windows PowerShell语法检查通过；当前建立固定提交快照，Windows构建/交互桌面验收待执行。",
     "固定提交13f73f0的Windows快照与SHA256已核验；锁定Node/Electron/Frida依赖已安装。Windows16项Web/HTML/WK宿主单测、文档/架构/Rust格式检查通过。",
-    "Cargo本地构建被Smart App Control阻止，OS4551、CodeIntegrity3077/3033与proc-macro2 build脚本对应；不改系统保护，已请求用户决定。桌面探针尚未启动worker，调度诊断补强中。"
+    "Cargo本地构建被Smart App Control阻止，OS4551、CodeIntegrity3077/3033与proc-macro2 build脚本对应；不改系统保护，已请求用户决定。桌面探针尚未启动worker，调度诊断补强中。",
+    "直接Node worker完整回执通过：Session1、命令exit0；单次任务已清理。原PowerShell启动失败历史独立保留。"
   ]
 }
 ```
@@ -75,8 +76,10 @@
   "task_id": "T-032",
   "task_version": "v1",
   "number": 4,
-  "status": "未开始",
-  "evidence": []
+  "status": "进行中",
+  "evidence": [
+    "Firefox160.0与Thunderbird159.0 Windows官方包SHA512/签名通过，解包到仓库外；开始复用Mac测试合同适配Windows宿主与进程归属。"
+  ]
 }
 ```
 

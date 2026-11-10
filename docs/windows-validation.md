@@ -24,3 +24,13 @@ CodeIntegrity 3077/3033与实际文件对应；CiTool识别策略0283ac0f-fff1-4
 
 首次桌面探针未写入worker回执，Task LastTaskResult=4294967295；无测试应用启动，单次任务已注销。该故障尚不能归因于SAC。
 补充task.xml/启动日志后的两次PowerShell探针均未进入脚本，事件确认进程启动后返回4294967295；直接启动官方签名Node的独立单次任务成功（返回0、写入回执），故调度器改为直接Node worker。worker使用系统tasklist核验自身PID及桌面Session，不依赖PowerShell子进程。失败工件保留，调度事件临时采集后恢复原日志开关。
+
+## Gecko 平台适配
+Windows宿主准备入口为scripts/setup-gecko-windows.ps1（HostName=all/firefox/thunderbird）。
+Firefox160.0与Thunderbird159.0使用Mozilla官方Win64包及SHA512、Authenticode核验，Windows自带tar解包；不运行安装器，不注册服务、快捷方式或默认应用。
+scripts/gecko-host-env.mjs集中处理平台路径、空用户目录与进程身份；Mac继续codesign核验。Windows保留Mozilla launcher，使用-wait-for-browser，并核验协议PID为自有启动进程或其后代、实际可执行路径和交互Session。
+两个平台共用既有BiDi/Marionette/HTML断言及唯一Web runtime。Windows使用自有启动进程树清理，不按程序名终止进程。
+
+scripts/windows.ps1 -Action verify -Suite gecko执行Firefox及Thunderbird V2两项并保留各自结果。Firefox的正式CDP负例依赖真实Injectra CLI；本地CLI构建受阻时该项不能跳过或被伪报通过。当前处于跨平台回归/实机验收阶段。
+
+平台装配改动的Mac回归：Firefox15项通过（firefox-bidi-vGmxU8）；Thunderbird V2 37项通过（thunderbird-gecko-lhqdBI）。Thunderbird继续使用既有verified.json记录的安装.app路径。Windows实机结果随后单列。

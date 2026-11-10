@@ -1,29 +1,26 @@
 // Optional Thunderbird validation on an owned empty profile, separate from product backends.
 import assert from "node:assert/strict";
-import { spawn, execFileSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { once } from "node:events";
 import { appendFileSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { root, cache } from "./test-env.mjs";
+import { geckoHost, geckoEnvironment, verifyGeckoProcess, stopGeckoProcess } from "./gecko-host-env.mjs";
 import { BidiClient } from "../tests/gecko/bidi-client.mjs";
 import { MarionetteClient } from "../tests/gecko/marionette-client.mjs";
 import { verifyRuntime } from "../tests/gecko/runtime-checks.mjs";
 import { ThunderbirdContentHost } from "../tests/gecko/thunderbird-host.mjs";
 
-assert.equal(process.platform, "darwin");
 const inspectOnly = process.argv.includes("--inspect");
 const parsedHtml = process.argv.includes("--parsed-html");
 assert(!(inspectOnly && parsedHtml), "Use --inspect or --parsed-html, not both");
-const pinned = JSON.parse(await readFile(join(root, "tests/gecko/thunderbird.json"), "utf8"));
-const receipt = JSON.parse(await readFile(join(cache, "gecko-tests/thunderbird", pinned.version, "verified.json"), "utf8"));
-assert.equal(receipt.sha512, pinned.sha512);
-execFileSync("/usr/bin/codesign", ["--verify", "--deep", "--strict", receipt.app]);
+const { pinned, executable, app } = await geckoHost("thunderbird");
 await mkdir(join(cache, "runs"), { recursive: true });
 const run = await mkdtemp(join(cache, "runs/thunderbird-gecko-"));
 const home = join(run, "home"), profile = join(run, "profile");
-await mkdir(join(home, "Library/Application Support"), { recursive: true });
+const hostEnvironment = await geckoEnvironment(home);
 await mkdir(profile);
 const prefs = {
   "marionette.port": 0,
@@ -46,26 +43,26 @@ const server = createServer((request, response) => {
 });
 server.listen(0, "127.0.0.1"); await once(server, "listening");
 const origin = "http://127.0.0.1:" + server.address().port;
-const env = { ...process.env, HOME: home, CFFIXED_USER_HOME: home, MOZ_NO_REMOTE: "1",
+const env = { ...hostEnvironment, MOZ_NO_REMOTE: "1",
   MOZ_CRASHREPORTER_DISABLE: "1", MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: "1" };
 delete env.MOZ_HEADLESS;
 const transcript = [];
 const result = { passed: false, mode: inspectOnly ? "inspection" : parsedHtml ? "parsed-html-contract-v2" : "contract",
   htmlRoute: parsedHtml ? "test-only DOMParser + importNode preparation" : "shared runtime innerHTML",
-  host: "Thunderbird", version: pinned.version, run, checks: [], productBackend: false };
+  host: "Thunderbird", version: pinned.version, platform: process.platform, arch: process.arch, run, checks: [], productBackend: false };
 let child, exited = false, spawnError, marionette, bidi;
 const check = async (name, action) => {
   await action(); result.checks.push(name); console.log("PASS " + name);
 };
 try {
-  child = spawn(join(receipt.app, "Contents/MacOS/thunderbird"),
-    ["--foreground", "--new-instance", "--profile", profile, "--marionette", "--remote-debugging-port", "0"],
+  child = spawn(executable,
+    [...(process.platform === "win32" ? ["-wait-for-browser"] : ["--foreground"]), "--new-instance", "--profile", profile, "--marionette", "--remote-debugging-port", "0"],
     { env, stdio: ["ignore", "pipe", "pipe"] });
   child.on("error", error => { spawnError = error; });
   child.on("exit", (code, signal) => { exited = true; result.exit = { code, signal }; });
   for (const stream of [child.stdout, child.stderr]) stream.on("data", data => appendFileSync(join(run, "host.log"), data));
   result.pid = child.pid;
-  await writeFile(join(run, "owner.json"), JSON.stringify({ pid: child.pid, app: receipt.app, profile }, null, 2));
+  await writeFile(join(run, "owner.json"), JSON.stringify({ pid: child.pid, app, executable, profile }, null, 2));
   let port;
   const started = Date.now();
   while (!port) {
@@ -85,7 +82,7 @@ try {
   result.suites = {};
   result.session = session;
   assert.equal(session.capabilities.browserVersion, pinned.version);
-  assert.equal(session.capabilities["moz:processID"], child.pid);
+  result.processIdentity = verifyGeckoProcess(child, session.capabilities["moz:processID"], executable);
   assert.equal(session.capabilities["moz:profile"], profile);
   assert.equal(session.capabilities["moz:headless"], false);
   result.windows = await marionette.command("WebDriver:GetWindowHandles");
@@ -224,7 +221,7 @@ if (!inspectOnly) {
 } finally {
   bidi?.close(); marionette?.close();
   if (child?.pid && !exited) {
-    child.kill("SIGTERM");
+    try { stopGeckoProcess(child); } catch (error) { result.stopError = String(error); }
     await Promise.race([once(child, "exit").catch(() => {}), new Promise(resolve => setTimeout(resolve, 5000))]);
     if (!exited) {
       child.kill("SIGKILL");
