@@ -13,3 +13,14 @@
 PowerShell入口为scripts/windows.ps1，Action取setup/check/build/verify，Suite取all/chromium/webkit/gecko/hooks。setup准备项目锁定依赖，系统级MSVC/SDK安装属于用户已单独确认的环境准备；check不启动应用，verify在同用户交互桌面执行。当前各套件按步骤逐项实现，缺失套件明确失败，不报告空成功。
 
 已准备官方Node24.6.0便携目录和uv0.10.0；MSVC Build Tools17.14.45、Windows SDK10.0.26100已安装完成且无需重启。Rust1.93.0安装至专用CARGO_HOME/RUSTUP_HOME，不改全局PATH。首次一体化下载/执行命令被自动审核拦截；分离官方下载与有效Microsoft签名核验后，已授权的安装命令正常执行，未绕过主机保护。
+
+## 2026-11-11 环境阻塞与已验范围
+固定提交13f73f0已传输并核对SHA256，Windows锁定Node/Electron/Frida依赖准备完成。
+Windows共享Web、Gecko HTML、WK宿主契约16项单测、文档/架构检查和Rust格式检查通过；这些不构成真实引擎证据。
+
+首次原生Cargo build在proc-macro2的build-script-build.exe执行处失败，OS错误4551。
+CodeIntegrity 3077/3033与实际文件对应；CiTool识别策略0283ac0f-fff1-49ae-ada1-8a933130cad6为已强制执行的VerifiedAndReputableDesktop，Get-MpComputerStatus显示SmartAppControlState=On。
+未关闭或绕过系统保护。完整原生构建/CLI/Hook验收等待用户对该环境限制的决定。
+
+首次桌面探针未写入worker回执，Task LastTaskResult=4294967295；无测试应用启动，单次任务已注销。该故障尚不能归因于SAC。
+调度器现在记录完整task.xml、bootstrap.log及scheduler-result.json，并使用系统PowerShell绝对路径，以区分调度失败、解释器启动和worker失败；已有失败目录保留。

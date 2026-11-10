@@ -31,7 +31,9 @@
   "status": "进行中",
   "evidence": [
     "MSVC BuildTools17.14.45/SDK10.0.26100安装完整且无需重启；专用Rust1.93.0、Node24.6.0、uv0.10.0、Python3.13.12已核验。",
-    "Mac基础回归与Windows PowerShell语法检查通过；当前建立固定提交快照，Windows构建/交互桌面验收待执行。"
+    "Mac基础回归与Windows PowerShell语法检查通过；当前建立固定提交快照，Windows构建/交互桌面验收待执行。",
+    "固定提交13f73f0的Windows快照与SHA256已核验；锁定Node/Electron/Frida依赖已安装。Windows16项Web/HTML/WK宿主单测、文档/架构/Rust格式检查通过。",
+    "Cargo本地构建被Smart App Control阻止，OS4551、CodeIntegrity3077/3033与proc-macro2 build脚本对应；不改系统保护，已请求用户决定。桌面探针尚未启动worker，调度诊断补强中。"
   ]
 }
 ```
@@ -111,7 +113,8 @@
   "evidence": [
     "Mac main/本工作树基线8c041ce，初始干净；规划阶段make check/test-frida通过；Firefox15项、Thunderbird装配V2 37项及Hook原始结果存在。",
     "Windows CHINAMI-5HKG9HU、Windows11 28120、i9-13900HX/x64；Chrome/Edge/WebView2存在；MSVC/SDK/Rust未发现。控制进程Session0、用户桌面Session1；C/D空闲约100/194GiB。",
-    "Windows工具环境已按授权准备；第一次下载执行合并命令被自动审核拒绝，分离官方签名核验后安装正常执行。新增入口与测试平台路径通过Mac回归/Windows解析，正式Windows验证尚在推进。"
+    "Windows工具环境已按授权准备；第一次下载执行合并命令被自动审核拒绝，分离官方签名核验后安装正常执行。新增入口与测试平台路径通过Mac回归/Windows解析，正式Windows验证尚在推进。",
+    "13f73f0构建快照已落地；原生构建受SAC强制策略阻止。Windows16项非原生单测/文档/架构/格式通过；桌面探针失败保留，无引擎实测通过。"
   ],
   "stop_reason": ""
 }

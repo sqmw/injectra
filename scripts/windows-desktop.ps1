@@ -17,13 +17,19 @@ function Invoke-InjectraDesktopTest {
     $quotedNode = "'" + $Paths.Node.Replace("'","''") + "'"
     $quotedWorker = "'" + $worker.Replace("'","''") + "'"
     $quotedRequest = "'" + $requestPath.Replace("'","''") + "'"
-    $command = '& ' + $quotedNode + ' ' + $quotedWorker + ' ' + $quotedRequest
+    $quotedBootstrap = "'" + (Join-Path $run 'bootstrap.log').Replace("'","''") + "'"
+    $command = '$ErrorActionPreference="Stop"; try { [IO.File]::WriteAllText(' + $quotedBootstrap +
+        ', "PowerShell bootstrap started" + [Environment]::NewLine); & ' + $quotedNode + ' ' +
+        $quotedWorker + ' ' + $quotedRequest + ' *>> ' + $quotedBootstrap +
+        '; exit $LASTEXITCODE } catch { $_ | Out-String | Add-Content -LiteralPath ' + $quotedBootstrap + '; exit 1 }'
     $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($command))
-    $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument ('-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand ' + $encoded) -WorkingDirectory $Paths.Root
+    $powershell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+    $action = New-ScheduledTaskAction -Execute $powershell -Argument ('-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand ' + $encoded) -WorkingDirectory $Paths.Root
     $principal = New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Limited
     $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew
     Register-ScheduledTask -TaskName $taskName -Action $action -Principal $principal -Settings $settings | Out-Null
     [IO.File]::WriteAllText((Join-Path $run 'task.json'), (@{task=$taskName;nonce=$nonce;run=$run} | ConvertTo-Json), (New-Object Text.UTF8Encoding($false)))
+    Export-ScheduledTask -TaskName $taskName | Set-Content -LiteralPath (Join-Path $run 'task.xml') -Encoding UTF8
     $completed = $false
     try {
         Start-ScheduledTask -TaskName $taskName
@@ -50,6 +56,8 @@ function Invoke-InjectraDesktopTest {
                 $task = Get-ScheduledTask -TaskName $taskName
                 $info = Get-ScheduledTaskInfo -TaskName $taskName
                 if ($task.State -ne 'Running' -and $info.LastRunTime -ge $started.AddSeconds(-5)) {
+                    $info | Select-Object LastRunTime, LastTaskResult, NextRunTime, NumberOfMissedRuns |
+                        ConvertTo-Json | Set-Content -LiteralPath (Join-Path $run 'scheduler-result.json') -Encoding UTF8
                     if (-not (Test-Path -LiteralPath $resultPath)) {
                         $completed = $true
                         throw "Desktop worker failed before its receipt; Task result $($info.LastTaskResult), evidence $run"
