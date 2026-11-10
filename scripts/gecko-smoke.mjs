@@ -6,7 +6,7 @@ import { once } from "node:events";
 import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { root, cache, binary } from "./test-env.mjs";
-import { geckoHost, geckoEnvironment, verifyGeckoProcess, stopGeckoProcess } from "./gecko-host-env.mjs";
+import { geckoHost, geckoEnvironment, verifyGeckoProcess, stopGeckoProcess, remainingGeckoProcesses } from "./gecko-host-env.mjs";
 import { BidiClient } from "../tests/gecko/bidi-client.mjs";
 
 const { pinned, executable } = await geckoHost("firefox");
@@ -216,6 +216,16 @@ try {
     }
   }
   result.ownedProcessExited = childExited;
+  if (process.platform === "win32") {
+    try {
+      result.remainingTestDistributionProcesses = remainingGeckoProcesses(executable);
+      if (result.remainingTestDistributionProcesses.length) {
+        result.passed = false; result.cleanupFailure = "Test distribution still has running processes";
+      }
+    } catch (error) {
+      result.passed = false; result.cleanupFailure = "Remaining process check failed: " + error.message;
+    }
+  }
   if (child?.pid && !childExited) {
     result.passed = false;
     result.cleanupFailure = "Owned Firefox exit not confirmed";

@@ -26,15 +26,45 @@ snapshot = k.CreateToolhelp32Snapshot(2, 0)
 if snapshot == ctypes.c_void_p(-1).value:
     raise ctypes.WinError(ctypes.get_last_error())
 parents = {}
+names = {}
 try:
     row = Entry()
     row.size = ctypes.sizeof(Entry)
     found = k.Process32FirstW(snapshot, ctypes.byref(row))
     while found:
         parents[row.pid] = row.parent
+        names[row.pid] = row.exe
         found = k.Process32NextW(snapshot, ctypes.byref(row))
 finally:
     k.CloseHandle(snapshot)
+def executable_path(pid):
+    handle = k.OpenProcess(0x1000, False, pid)
+    if not handle:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        path, size = ctypes.create_unicode_buffer(32768), w.DWORD(32768)
+        if not k.QueryFullProcessImageNameW(handle, 0, path, ctypes.byref(size)):
+            raise ctypes.WinError(ctypes.get_last_error())
+    finally:
+        k.CloseHandle(handle)
+    return path.value
+
+if sys.argv[1] == "--remaining":
+    expected = os.path.normcase(os.path.realpath(sys.argv[2]))
+    matches = []
+    for pid, name in names.items():
+        if name.lower() != os.path.basename(expected).lower():
+            continue
+        try:
+            actual = os.path.normcase(os.path.realpath(executable_path(pid)))
+        except OSError as error:
+            if error.winerror in (87, 1168):  # Process already exited.
+                continue
+            raise
+        if actual == expected:
+            matches.append({"pid": pid, "parentPid": parents[pid], "executable": actual})
+    print(json.dumps(matches))
+    raise SystemExit(0)
 root, target = map(int, sys.argv[1:3])
 chain, current = [], target
 while current in parents and current not in chain and len(chain) < 64:
@@ -44,19 +74,11 @@ while current in parents and current not in chain and len(chain) < 64:
     current = parents[current]
 if root not in chain:
     raise RuntimeError("Target is not the owned launcher's descendant")
-handle = k.OpenProcess(0x1000, False, target)
-if not handle:
-    raise ctypes.WinError(ctypes.get_last_error())
-try:
-    path, size = ctypes.create_unicode_buffer(32768), w.DWORD(32768)
-    if not k.QueryFullProcessImageNameW(handle, 0, path, ctypes.byref(size)):
-        raise ctypes.WinError(ctypes.get_last_error())
-finally:
-    k.CloseHandle(handle)
-if os.path.normcase(os.path.realpath(path.value)) != os.path.normcase(os.path.realpath(sys.argv[3])):
+actual_path = executable_path(target)
+if os.path.normcase(os.path.realpath(actual_path)) != os.path.normcase(os.path.realpath(sys.argv[3])):
     raise RuntimeError("Browser executable identity mismatch")
 session = w.DWORD()
 if not k.ProcessIdToSessionId(target, ctypes.byref(session)) or session.value == 0:
     raise RuntimeError("Browser did not run on an interactive desktop")
 print(json.dumps({"rootPid": root, "pid": target, "chain": chain,
-                  "executable": path.value, "sessionId": session.value}))
+                  "executable": actual_path, "sessionId": session.value}))

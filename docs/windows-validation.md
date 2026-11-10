@@ -34,3 +34,9 @@ scripts/gecko-host-env.mjs集中处理平台路径、空用户目录与进程身
 scripts/windows.ps1 -Action verify -Suite gecko执行Firefox及Thunderbird V2两项并保留各自结果。Firefox的正式CDP负例依赖真实Injectra CLI；本地CLI构建受阻时该项不能跳过或被伪报通过。当前处于跨平台回归/实机验收阶段。
 
 平台装配改动的Mac回归：Firefox15项通过（firefox-bidi-vGmxU8）；Thunderbird V2 37项通过（thunderbird-gecko-lhqdBI）。Thunderbird继续使用既有verified.json记录的安装.app路径。Windows实机结果随后单列。
+
+### Windows Gecko 首轮实测（f278b75）
+Thunderbird159.0 V2通过37项，原始HTML合同仍partial，DOM装配与内容页通过；空账号、Session1及主进程退出已验证，截图可见测试控件。run=thunderbird-gecko-4GHgEC。
+Firefox160.0完成13项页面/共享runtime断言，正式CDP负例因本地injectra.exe尚未构建而ENOENT，完整套件未通过；run=firefox-bidi-MyDCu4。
+聚合run=windows-gecko-suite-YerYYC，明确passed=false；额外只读进程扫描确认两款测试分发均无残留，证据cleanup-process-check.json。
+taskkill出现子进程竞态报错，因此自动验收补充按实际可执行路径的残留进程扫描；主进程退出不能单独作为清理成功。

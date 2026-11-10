@@ -59,3 +59,10 @@ export function stopGeckoProcess(child) {
       ["/PID", String(child.pid), "/T", "/F"], { windowsHide: true, stdio: "pipe" });
   } else child.kill("SIGTERM");
 }
+
+export function remainingGeckoProcesses(executable) {
+  if (process.platform !== "win32") return [];
+  return JSON.parse(execFileSync(process.env.INJECTRA_FRIDA_PYTHON,
+    ["-B", join(root, "tests/windows/process-identity.py"), "--remaining", executable],
+    { encoding: "utf8", windowsHide: true }));
+}

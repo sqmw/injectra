@@ -7,7 +7,7 @@ import { appendFileSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { root, cache } from "./test-env.mjs";
-import { geckoHost, geckoEnvironment, verifyGeckoProcess, stopGeckoProcess } from "./gecko-host-env.mjs";
+import { geckoHost, geckoEnvironment, verifyGeckoProcess, stopGeckoProcess, remainingGeckoProcesses } from "./gecko-host-env.mjs";
 import { BidiClient } from "../tests/gecko/bidi-client.mjs";
 import { MarionetteClient } from "../tests/gecko/marionette-client.mjs";
 import { verifyRuntime } from "../tests/gecko/runtime-checks.mjs";
@@ -229,6 +229,16 @@ if (!inspectOnly) {
     }
   }
   result.ownedProcessExited = exited;
+  if (process.platform === "win32") {
+    try {
+      result.remainingTestDistributionProcesses = remainingGeckoProcesses(executable);
+      if (result.remainingTestDistributionProcesses.length) {
+        result.passed = false; result.cleanupFailure = "Test distribution still has running processes";
+      }
+    } catch (error) {
+      result.passed = false; result.cleanupFailure = "Remaining process check failed: " + error.message;
+    }
+  }
   if (child?.pid && !exited) { result.passed = false; result.cleanupFailure = "Owned process exit unconfirmed"; }
   await new Promise(resolve => server.close(resolve));
   await writeFile(join(run, "protocol.jsonl"), transcript.map(entry => JSON.stringify(entry)).join("\n") + "\n");
