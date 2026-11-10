@@ -14,17 +14,9 @@ function Invoke-InjectraDesktopTest {
     $requestPath = Join-Path $run 'request.json'
     [IO.File]::WriteAllText($requestPath, ($request | ConvertTo-Json -Depth 6), (New-Object Text.UTF8Encoding($false)))
     $worker = Join-Path $Paths.Root 'scripts\windows-worker.mjs'
-    $quotedNode = "'" + $Paths.Node.Replace("'","''") + "'"
-    $quotedWorker = "'" + $worker.Replace("'","''") + "'"
-    $quotedRequest = "'" + $requestPath.Replace("'","''") + "'"
-    $quotedBootstrap = "'" + (Join-Path $run 'bootstrap.log').Replace("'","''") + "'"
-    $command = '$ErrorActionPreference="Stop"; try { [IO.File]::WriteAllText(' + $quotedBootstrap +
-        ', "PowerShell bootstrap started" + [Environment]::NewLine); & ' + $quotedNode + ' ' +
-        $quotedWorker + ' ' + $quotedRequest + ' *>> ' + $quotedBootstrap +
-        '; exit $LASTEXITCODE } catch { $_ | Out-String | Add-Content -LiteralPath ' + $quotedBootstrap + '; exit 1 }'
-    $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($command))
-    $powershell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-    $action = New-ScheduledTaskAction -Execute $powershell -Argument ('-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand ' + $encoded) -WorkingDirectory $Paths.Root
+    # Scheduler passes these arguments directly to Node; there is no shell expansion.
+    $workerArguments = '"' + $worker + '" "' + $requestPath + '"'
+    $action = New-ScheduledTaskAction -Execute $Paths.Node -Argument $workerArguments -WorkingDirectory $Paths.Root
     $principal = New-ScheduledTaskPrincipal -UserId ([Security.Principal.WindowsIdentity]::GetCurrent().Name) -LogonType Interactive -RunLevel Limited
     $settings = New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew
     Register-ScheduledTask -TaskName $taskName -Action $action -Principal $principal -Settings $settings | Out-Null

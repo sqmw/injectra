@@ -8,8 +8,14 @@ const request = JSON.parse(await readFile(process.argv[2], "utf8"));
 assert.equal(process.platform, "win32");
 assert.equal(request.schema, 1);
 assert(Array.isArray(request.arguments));
-const sessionId = Number(execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command",
-  "(Get-Process -Id " + process.pid + ").SessionId"], { encoding: "utf8", windowsHide: true }).trim());
+// Query the native process table without requiring a second script interpreter.
+const tasklist = join(process.env.SystemRoot, "System32", "tasklist.exe");
+const processRow = execFileSync(tasklist, ["/FI", "PID eq " + process.pid, "/FO", "CSV", "/NH"],
+  { encoding: "utf8", windowsHide: true }).trim();
+const columns = [...processRow.matchAll(/"((?:[^"]|"")*)"/g)].map(match => match[1].replaceAll('""', '"'));
+assert.equal(columns[1], String(process.pid), "Worker process identity missing from tasklist");
+const sessionId = Number(columns[3]);
+assert(Number.isInteger(sessionId), "Worker desktop session missing from tasklist");
 if (!sessionId) throw new Error("Interactive desktop test must not run in Session 0");
 const report = { schema: 1, nonce: request.nonce, state: "running", workerPid: process.pid,
   sessionId, source: request.source, started: new Date().toISOString() };

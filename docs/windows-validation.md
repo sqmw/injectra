@@ -23,4 +23,4 @@ CodeIntegrity 3077/3033与实际文件对应；CiTool识别策略0283ac0f-fff1-4
 未关闭或绕过系统保护。完整原生构建/CLI/Hook验收等待用户对该环境限制的决定。
 
 首次桌面探针未写入worker回执，Task LastTaskResult=4294967295；无测试应用启动，单次任务已注销。该故障尚不能归因于SAC。
-调度器现在记录完整task.xml、bootstrap.log及scheduler-result.json，并使用系统PowerShell绝对路径，以区分调度失败、解释器启动和worker失败；已有失败目录保留。
+补充task.xml/启动日志后的两次PowerShell探针均未进入脚本，事件确认进程启动后返回4294967295；直接启动官方签名Node的独立单次任务成功（返回0、写入回执），故调度器改为直接Node worker。worker使用系统tasklist核验自身PID及桌面Session，不依赖PowerShell子进程。失败工件保留，调度事件临时采集后恢复原日志开关。
