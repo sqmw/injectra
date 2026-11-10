@@ -1,0 +1,8 @@
+{
+  "name": "injectra-webkit-port-tests",
+  "private": true,
+  "version": "0.0.0",
+  "dependencies": {
+    "playwright": "1.65.0"
+  }
+}

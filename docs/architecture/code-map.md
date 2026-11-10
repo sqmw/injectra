@@ -49,3 +49,5 @@ Objective-C分派Hook专项：[受控启动测试](../../scripts/objc-hook-smoke
 Windows实施入口：[PowerShell命令](../../scripts/windows.ps1)、[专用工具环境](../../scripts/windows-env.ps1)、[交互桌面调度](../../scripts/windows-desktop.ps1)、[单次测试worker](../../scripts/windows-worker.mjs)；当前状态见[Windows验证](../windows-validation.md)。
 
 Windows Gecko验证复用：[宿主平台边界](../../scripts/gecko-host-env.mjs)、[官方包校验/解包](../../scripts/setup-gecko-windows.ps1)、[桌面套件](../../scripts/windows-gecko.mjs)、[只读进程身份核验](../../tests/windows/process-identity.py)；Windows版本固定在tests/gecko的-win32.json，验证层级见[Windows记录](../windows-validation.md)。
+
+Windows WebKit移植版：[工具准备](../../scripts/setup-webkit-port.mjs)、[引擎验收](../../scripts/windows-webkit.mjs)、[依赖锁](../../tests/webkit-port/package-lock.json)；共用既有runtime测试合同，保持正式WKWebView后端的macOS范围。

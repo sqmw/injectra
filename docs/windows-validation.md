@@ -40,3 +40,10 @@ Thunderbird159.0 V2通过37项，原始HTML合同仍partial，DOM装配与内容
 Firefox160.0完成13项页面/共享runtime断言，正式CDP负例因本地injectra.exe尚未构建而ENOENT，完整套件未通过；run=firefox-bidi-MyDCu4。
 聚合run=windows-gecko-suite-YerYYC，明确passed=false；额外只读进程扫描确认两款测试分发均无残留，证据cleanup-process-check.json。
 taskkill出现子进程竞态报错，因此自动验收补充按实际可执行路径的残留进程扫描；主进程退出不能单独作为清理成功。
+
+## Windows WebKit 独立引擎测试
+scripts/setup-webkit-port.mjs安装tests/webkit-port锁定的Playwright1.65.0及官方WebKit测试引擎到仓库外；只下载WebKit，不安装系统依赖。
+scripts/windows.ps1 -Action verify -Suite webkit使用可见窗口、两个独立页面和唯一Web runtime，复用现有共享runtime断言，并检查导航失效、关闭页面及自有进程退出。
+这是Windows WebKit移植版的引擎验收，不是Safari、Windows WKWebView、WebView2或正式webkit后端支持；不更改正式后端的平台限制。
+
+Gecko残留检查复验：2b52a2b下Thunderbird仍37项通过；Firefox仍13项后受CLI缺失限制；两者remainingTestDistributionProcesses为空，聚合windows-gecko-suite-Vl74eE仍为失败。历史首轮保留。
