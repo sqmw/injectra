@@ -207,8 +207,7 @@ async fn websocket_authentication_is_first_frame_and_origin_bound() {
         serde_json::from_str::<Value>(&state).unwrap()["type"],
         "state"
     );
-    ws.close(None).await.unwrap();
-    drop(ws);
+    let mut authenticated = ws;
     let (mut ws, _) = connect_async(req).await.unwrap();
     let closed = tokio::time::timeout(Duration::from_secs(7), ws.next())
         .await
@@ -216,6 +215,11 @@ async fn websocket_authentication_is_first_frame_and_origin_bound() {
     assert!(matches!(closed, Some(Ok(Message::Close(_)))));
     drop(ws);
     stop.send(()).unwrap();
+    let closed = tokio::time::timeout(Duration::from_secs(2), authenticated.next())
+        .await
+        .unwrap();
+    assert!(matches!(closed, Some(Ok(Message::Close(_)))));
+    drop(authenticated);
     tokio::time::timeout(Duration::from_secs(2), server)
         .await
         .unwrap()

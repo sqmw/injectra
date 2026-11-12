@@ -7,7 +7,7 @@ use injectra_core::{Certainty, Error, ErrorKind};
 use serde::{Deserialize, Serialize};
 
 pub type Result<T> = std::result::Result<T, ApiError>;
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ApiError {
     pub kind: String,
     pub message: String,

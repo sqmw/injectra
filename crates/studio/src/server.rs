@@ -76,8 +76,18 @@ impl Studio {
                 }
             }
         });
+        let shutdown_state = self.state.clone();
         let result = axum::serve(listener, self.router)
-            .with_graceful_shutdown(shutdown)
+            .with_graceful_shutdown(async move {
+                shutdown.await;
+                if let Err(error) = shutdown_state.shutdown() {
+                    shutdown_state.log(
+                        "error",
+                        &format!("Shutdown history persistence failed: {error}"),
+                        "injectra",
+                    );
+                }
+            })
             .await;
         watcher.abort();
         result.map_err(ApiError::from)

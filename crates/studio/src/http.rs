@@ -242,6 +242,7 @@ async fn export(
         .ok_or_else(|| ApiError::unsupported("Export is unavailable"))?;
     blocking(move || {
         let snapshot = state.snapshot()?;
+        let body = state.resolve_export(body)?;
         port.export(body, &snapshot)
     })
     .await
@@ -307,6 +308,7 @@ async fn event_socket(mut socket: WebSocket, state: Arc<StudioState>) {
          incoming=socket.recv()=>match incoming{Some(Ok(Message::Ping(bytes)))=>{if socket.send(Message::Pong(bytes)).await.is_err(){return;}},Some(Ok(Message::Pong(_)))=>{},_=>return},
          event=events.recv()=>{
           let value=match event {Ok(v)=>v,Err(tokio::sync::broadcast::error::RecvError::Lagged(_))=>match state.state(){Ok(v)=>json!({"type":"state","state":v}),Err(_)=>return},Err(_)=>return};
+          if value.get("type").and_then(Value::as_str)==Some("closing"){let _=socket.send(Message::Close(None)).await;return;}
           if socket.send(Message::Text(value.to_string().into())).await.is_err(){return;}
          }
         }

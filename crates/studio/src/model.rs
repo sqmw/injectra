@@ -38,7 +38,13 @@ impl Run {
             created_at: now(),
         }
     }
-    pub fn update(&mut self, record: &ExecutionRecord) {
+    pub fn update(&mut self, record: &ExecutionRecord) -> bool {
+        let before = (
+            self.status.clone(),
+            self.certainty.clone(),
+            self.result.clone(),
+            self.error.clone(),
+        );
         self.status = match record.status {
             ExecutionStatus::Running if self.status == "queued" => "queued",
             ExecutionStatus::Running => "running",
@@ -60,6 +66,13 @@ impl Run {
                 .as_ref()
                 .map(|s| ApiError::new(502, "execution", s.clone(), &self.certainty));
         }
+        before
+            != (
+                self.status.clone(),
+                self.certainty.clone(),
+                self.result.clone(),
+                self.error.clone(),
+            )
     }
     pub fn identity(&self) -> ExecutionTarget {
         ExecutionTarget {
@@ -95,10 +108,16 @@ pub struct Startup {
 pub fn attribution(message: &str, mappings: &[SourceMapping]) -> Option<Value> {
     for mapping in mappings {
         let prefix = format!("{}:", mapping.source_url);
-        for (_, rest) in message
-            .match_indices(&prefix)
-            .map(|(i, _)| (i, &message[i + prefix.len()..]))
-        {
+        for (offset, _) in message.match_indices(&prefix) {
+            if offset > 0
+                && !message[..offset]
+                    .chars()
+                    .next_back()
+                    .is_some_and(|c| c.is_whitespace() || "(@[\"'".contains(c))
+            {
+                continue;
+            }
+            let rest = &message[offset + prefix.len()..];
             let digits: String = rest.chars().take_while(char::is_ascii_digit).collect();
             let Ok(line) = digits.parse::<usize>() else {
                 continue;
@@ -111,4 +130,31 @@ pub fn attribution(message: &str, mappings: &[SourceMapping]) -> Option<Value> {
         }
     }
     None
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use injectra_workspace::SourceOrigin;
+    #[test]
+    fn attribution_requires_exact_source_and_bounded_lines() {
+        let mapping = SourceMapping {
+            origin: SourceOrigin::User,
+            path: "page.js".into(),
+            revision: "revision".into(),
+            source_url: "injectra://workspace/revision/generated/page-program.js".into(),
+            generated_start_line: 20,
+            generated_end_line: 23,
+            source_start_line: 1,
+        };
+        let mappings = vec![mapping];
+        let source = &mappings[0].source_url;
+        assert_eq!(
+            attribution(&format!("at fixture ({source}:21:4)"), &mappings).unwrap()["line"],
+            2
+        );
+        assert!(attribution(&format!("{source}:24:1"), &mappings).is_none());
+        assert!(attribution(&format!("other-{source}:21:1"), &mappings).is_none());
+        assert!(attribution("file:///page.js:21:1", &mappings).is_none());
+    }
 }
