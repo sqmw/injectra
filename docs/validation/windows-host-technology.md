@@ -27,3 +27,21 @@ Electron组优先统一实际资源根、主模块加载方式、缓存/完整�
 ## 证据
 
 仓库外windows-validation-20261112/nine-host-technology-20261113.json记录组件路径/版本；nine-host-package-fuse-20261113.json记录包name/main和fuse标识。扫描未运行应用源码、解码不透明入口或读取用户文档/聊天数据。源代码及已安装资源均未修改。
+
+## v2 复验工具边界
+
+E-002按Windows实际入口复验。实验副本复制器新增[包内链接复制](../../tests/windows/copy-tree.mjs)：先验证链接最终目标位于源包内且属于复制范围，再重建指向派生副本的链接；外部目标、循环与既有目的目录明确拒绝。不得保留回指原安装的Junction。`make test-windows-format`覆盖链接隔离、外部拒绝、PE摘要和ASAR保留；格式测试不代表Cocos等实机通过。
+
+CEF启动实验：[启动器](../../tests/windows/cef-spawn.py)、[初始化探针](../../tests/windows/cef-init.js)。仅在明确的CEF 86/91/107版本、目标架构及完整settings尺寸同时匹配时，替换本次cef_initialize参数为临时副本并设置调试端口，不修改原settings、安装文件或沙箱选项；未知版本/尺寸拒绝。布局依据CEF官方分支[4240](https://github.com/chromiumembedded/cef/blob/4240/include/internal/cef_types.h)、[4472](https://github.com/chromiumembedded/cef/blob/4472/include/internal/cef_types.h)、[5304](https://github.com/chromiumembedded/cef/blob/5304/include/internal/cef_types.h)。这是实机入口探索工具，不是正式后端或页面成功证明。
+
+包内Junction先读取显式目标再规范化，规避Windows libuv对尾部分隔符Junction的UNKNOWN；目标仍须canonical化且限制在源包。实验prepare-copy的`--exclude <相对路径>`仅配置明确的运行数据/锁目录，并写入proof清单，不能排除应用package；不因EBUSY静默跳过未知文件。
+
+Windows x64 V8 ABI实验：[agent](../../tests/windows/v8-windows.js)、[自有Node隔离验证](../../tests/windows/v8-fixture.py)。只选择明确引擎模块和完整MSVC导出符号，在目标I/O线程尝试受控执行；必须先通过自有进程验证，不能将Mac ABI或符号存在当作执行证明。32位目标不进入此实验，尚不是正式WebBackend。
+
+受控Node Windows x64 V8验证已取得目标进程内marker（42、实际PID、win32），随后显式目标[附加器](../../tests/windows/v8-attach.py)核对exe/PID世代，调用同一agent。只派发引导加载，不终止现有App；派发成功仍不等于页面成功，后者独立用Bootstrap共享Web合同验收。
+
+Windows V8实验按MSVC ABI区分x64与ia32，32位先使用独立下载并核对官方SHA256的Node x86夹具验证，不对应用直接试错。真实Bootstrap验收增加目标世代连续稳定3秒的门槛，并记录选定目标的去查询参数URL；启动页重建拒绝仍保留旧run，后续显式连接属于新run，不重放Unknown。
+
+V8实验同时观察Windows I/O完成与消息泵入口，不假定所有Electron版本使用同一种泵。卸载回执记录命中、实际尝试和取消的排队数；只有卸载明确确认零尝试，才把尚未派发的请求判为NotExecuted，其他不确定结果继续Unknown且不自动重放。
+
+交互启动器在关闭前记录自有根进程是否已退出、退出码与时间，区分“没有调试页面”和“应用已结束”；根进程结束后仍保留其子页面发现机会。窗口类别/错误框只能在交互桌面任务中核查，SSH Session 0直接枚举不到窗口不能视为应用无UI。
