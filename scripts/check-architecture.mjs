@@ -10,7 +10,7 @@ const packages = new Map(JSON.parse(command.stdout).packages.map(p => [p.name, p
 const allowed = {
   "injectra-core": [],
   "injectra-web": ["injectra-core"],
-  "injectra-workspace": ["injectra-core", "injectra-web"],
+  "injectra-bootstrap": ["injectra-core", "injectra-web"],
   "injectra-native": ["injectra-core"],
   "injectra-application": ["injectra-core", "injectra-web"],
   "injectra-cdp": ["injectra-core", "injectra-web"],
@@ -19,10 +19,10 @@ const allowed = {
   "injectra-frida": ["injectra-core"],
   "injectra-electron-gadget": ["injectra-core", "injectra-web", "injectra-frida"],
   "injectra-webkit": ["injectra-core", "injectra-web", "injectra-frida"],
-  "injectra-bootstrap": ["injectra-core", "injectra-web"],
-  "injectra-studio": ["injectra-core", "injectra-web", "injectra-application", "injectra-workspace", "injectra-bootstrap", "injectra-cdp", "injectra-electron-gadget", "injectra-webkit"],
-  "injectra-cli": ["injectra-studio", "injectra-workspace", "injectra-bootstrap", "injectra-webkit", "injectra-electron-gadget", "injectra-core", "injectra-web", "injectra-application", "injectra-cdp", "injectra-hosts"],
+  "injectra-preparation": ["injectra-core", "injectra-bootstrap"],
+  "injectra-cli": ["injectra-preparation", "injectra-bootstrap", "injectra-webkit", "injectra-electron-gadget", "injectra-core", "injectra-web", "injectra-application", "injectra-cdp", "injectra-hosts"],
 };
+for (const name of packages.keys()) assert.ok(Object.hasOwn(allowed, name), `unregistered architectural role: ${name}`);
 for (const [name, dependencies] of Object.entries(allowed)) {
   const pkg = packages.get(name);
   assert.ok(pkg, `missing architectural role: ${name}`);

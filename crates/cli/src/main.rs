@@ -1,6 +1,6 @@
 mod args;
 mod backend;
-mod studio;
+mod dev;
 use args::{Args, Command};
 use clap::Parser;
 use injectra_core::{Result, TargetRef};
@@ -8,44 +8,36 @@ use serde_json::{Value, json};
 
 fn run(args: Args) -> Result<Value> {
     match args.command {
-        Command::Create { workspace, id } => {
-            let w = injectra_workspace::Workspace::create(&workspace, &id)?;
-            Ok(json!({"id":w.id(),"root":w.root()}))
-        }
-        Command::Import {
-            workspace,
-            manifest,
-        } => {
-            let w = injectra_workspace::Workspace::import_manifest(&workspace, &manifest)?;
-            Ok(json!({"id":w.id(),"root":w.root()}))
-        }
         Command::Prepare {
-            workspace,
             app,
+            output,
             data_mode,
-            cache,
-        } => studio::request(
-            &workspace,
-            cache,
-            "prepare",
-            json!({"app":app,"data_mode":data_mode}),
-        ),
-        Command::Dev { workspace, cache } => studio::request(&workspace, cache, "dev", json!({})),
-        Command::Export {
-            workspace,
-            destination,
+        } => {
+            let data_mode = if data_mode == "shared" {
+                injectra_preparation::DataMode::Shared
+            } else {
+                injectra_preparation::DataMode::Isolated
+            };
+            Ok(serde_json::to_value(injectra_preparation::prepare(
+                &injectra_preparation::PrepareRequest {
+                    source_app: app,
+                    output_root: output,
+                    data_mode,
+                },
+            )?)
+            .expect("artifact serializes"))
+        }
+        Command::Dev {
+            artifact,
+            bundle,
             target,
-            generation,
-            path_suffix,
-            origin,
-            cache,
-        } => studio::request(
-            &workspace,
-            cache,
-            "export",
-            json!({"destination":destination,"target":target,"generation":generation,"path_suffix":path_suffix,"origin":origin}),
+            acknowledge_unknown,
+        } => dev::run(
+            &artifact,
+            &bundle,
+            target.as_deref(),
+            acknowledge_unknown.as_deref(),
         ),
-        Command::Studio { .. } => Err("Studio must run through the service entry".into()),
         Command::Targets { endpoint } => {
             let backend = backend::create(endpoint)?;
             let targets = injectra_application::targets(backend.as_ref())?;
@@ -88,16 +80,7 @@ fn run(args: Args) -> Result<Value> {
     }
 }
 fn main() -> std::process::ExitCode {
-    let args = Args::parse();
-    let command = match args.command {
-        Command::Studio {
-            workspace,
-            cache,
-            assets,
-        } => return studio::serve(workspace, cache, assets),
-        command => command,
-    };
-    match run(Args { command }) {
+    match run(Args::parse()) {
         Ok(value) => {
             println!(
                 "{}",

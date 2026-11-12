@@ -1,6 +1,6 @@
 # Studio local service contract
 
-> 状态校准（2026-11-12）：此页记录T-040@v1的Studio服务与工作流，不是当前交付要求。用户已将目标收敛到[通用注入核心与dev模式](../architecture/dev-mode.md)。 工作台与完整工作区不再推进；现有实现保留，尚未完成v1整体验收。 本页技术事实保留，不据此继续旧范围开发。
+> 状态校准（2026-11-12）：此页记录T-040@v1的Studio服务与工作流，不是当前交付要求。用户已将目标收敛到[通用注入核心与dev模式](../architecture/dev-mode.md)。 工作台与完整工作区不再推进；v1整体验收未完成；用户后续批准删减，平台模块已从当前产品删除，历史源码由Git/恢复快照保留。 本页技术事实保留，不据此继续旧范围开发。
 
 
 Part of [T-040](platform-v1.md); Parent owns overall delivery and task status.
@@ -11,7 +11,7 @@ Browser API authorization uses a private persisted random credential delivered o
 
 The first service address is allocated on loopback and persisted under the cache's studio directory keyed by canonical workspace root. Restart reuses the address; an occupied address or existing service lock is an explicit conflict. Credential metadata is private and symlinks are rejected. Source workspace files never contain controller credentials.
 
-[Backend actor](../../crates/studio/src/actor.rs), [browser authentication](../../crates/studio/src/security.rs), [private endpoint metadata](../../crates/studio/src/endpoint.rs), [API errors](../../crates/studio/src/error.rs). Tests cover a non-Send backend's thread affinity, stale document refusal, Unknown propagation, bearer/origin separation, persisted address conflicts and metadata symlinks. Protocol tests and fixtures do not certify arbitrary real apps.
+Backend actor（历史源码：`../../crates/studio/src/actor.rs`，main提交`07d55a3`；已从当前产品删除）, browser authentication（历史源码：`../../crates/studio/src/security.rs`，main提交`07d55a3`；已从当前产品删除）, private endpoint metadata（历史源码：`../../crates/studio/src/endpoint.rs`，main提交`07d55a3`；已从当前产品删除）, API errors（历史源码：`../../crates/studio/src/error.rs`，main提交`07d55a3`；已从当前产品删除）. Tests cover a non-Send backend's thread affinity, stale document refusal, Unknown propagation, bearer/origin separation, persisted address conflicts and metadata symlinks. Protocol tests and fixtures do not certify arbitrary real apps.
 
 ## Commands and browser API
 
@@ -37,8 +37,4 @@ Source paths use explicit `user:`, `application:`, or `injectra:` namespaces. Ap
 
 Run records and source mappings persist as private per-request JSON files under the workspace's Studio cache. Startup converts unfinished records to `Unknown`, invalidates runtime targets and never replays them. Current target execution is additionally gated after Unknown until an explicit matching request acknowledgement. A session admits at most 10,000 recorded requests, reports capacity exhaustion explicitly, and never removes historical evidence automatically. UI state shows the newest 200; complete records remain in the cache. Saved revision and per-target applied revision remain separate.
 
-[HTTP routes](../../crates/studio/src/http.rs), [service state](../../crates/studio/src/state.rs), [run persistence](../../crates/studio/src/history.rs), [CLI wiring](../../crates/cli/src/studio.rs), [service tests](../../crates/studio/tests/service.rs). Tests exercise HTTP 401/403, external-edit conflict, create-only startup sources, readonly namespaces, unavailable capabilities, WS first-frame authentication/deadline, and recovery to Unknown. Real CDP application behavior requires the separate fixture acceptance run.
-
-Execution dispatch persists its request identity before handing code to the backend. Normal service shutdown invalidates in-flight target generations and closes event streams; it does not undo page effects or terminate prepared applications. [Execution state](../../crates/studio/src/state/execution.rs), [source access](../../crates/studio/src/state/source.rs), and [export selectors](../../crates/studio/src/state/export.rs) separate these responsibilities from connection discovery. History synchronization writes changed receipts only.
-
-Export requests select an exact current target/generation or supply an explicit page selector. Derived `file:` selectors remove the current prepared `.app` prefix and retain the application-internal pathname, so moving the exported artifact does not break selection. File targets outside that artifact require an explicit selector. Custom origins such as `app://.` retain scheme and host; they are never flattened to `null`. Error source attribution requires a matching generated source URL and a bounded mapped line range; unrelated/native stack frames remain unknown.
+HTTP routes（历史源码：`../../crates/studio/src/http.rs`，main提交`07d55a3`；已从当前产品删除）, service state（历史源码：`../../crates/studio/src/state.rs`，main提交`07d55a3`；已从当前产品删除）, run persistence（历史源码：`../../crates/studio/src/history.rs`，main提交`07d55a3`；已从当前产品删除）, 历史CLI wiring（`crates/cli/src/studio.rs`，提交`07d55a3`）, service tests（历史源码：`../../crates/studio/tests/service.rs`，main提交`07d55a3`；已从当前产品删除）. Tests exercise HTTP 401/403, external-edit conflict, create-only startup sources, readonly namespaces, unavailable capabilities, WS first-frame authentication/deadline, and recovery to Unknown. Real CDP application behavior requires the separate fixture acceptance run.

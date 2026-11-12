@@ -1,6 +1,6 @@
 # External increment workspace contract
 
-> 状态校准（2026-11-12）：此页记录T-040@v1的完整工作区/快照模型，不是当前交付要求。用户已将目标收敛到[通用注入核心与dev模式](../architecture/dev-mode.md)。 工作台与完整工作区不再推进；现有实现保留，尚未完成v1整体验收。 本页技术事实保留，不据此继续旧范围开发。
+> 状态校准（2026-11-12）：此页记录T-040@v1的完整工作区/快照模型，不是当前交付要求。用户已将目标收敛到[通用注入核心与dev模式](../architecture/dev-mode.md)。 工作台与完整工作区不再推进；v1整体验收未完成；用户后续批准删减，平台模块已从当前产品删除，历史源码由Git/恢复快照保留。 本页技术事实保留，不据此继续旧范围开发。
 
 
 Part of [T-040](../TODO.md#t-040); Parent owns Task/Execution status. This library supplies source/snapshot and execution-state contracts, not target preparation or a live backend.
@@ -36,6 +36,6 @@ Read-only flags are accidental-write protection, not protection from the OS acco
 
 ## Tests and code map
 
-[Filesystem](../../crates/workspace/src/filesystem.rs), [workspace/import](../../crates/workspace/src/workspace.rs), [snapshots/mapping](../../crates/workspace/src/snapshot.rs), [source types](../../crates/workspace/src/model.rs), [execution ledger](../../crates/workspace/src/execution.rs), [contract tests](../../crates/workspace/tests/contracts.rs).
+Filesystem（历史源码：`../../crates/workspace/src/filesystem.rs`，main提交`07d55a3`；已从当前产品删除）, workspace/import（历史源码：`../../crates/workspace/src/workspace.rs`，main提交`07d55a3`；已从当前产品删除）, snapshots/mapping（历史源码：`../../crates/workspace/src/snapshot.rs`，main提交`07d55a3`；已从当前产品删除）, source types（历史源码：`../../crates/workspace/src/model.rs`，main提交`07d55a3`；已从当前产品删除）, execution ledger（历史源码：`../../crates/workspace/src/execution.rs`，main提交`07d55a3`；已从当前产品删除）, contract tests（历史源码：`../../crates/workspace/tests/contracts.rs`，main提交`07d55a3`；已从当前产品删除）.
 
 `cargo test -p injectra-workspace` covers source preservation, content revisions, startup dependencies, conflicts, traversal/size/symlink rejection, hardlink replacement, snapshot tampering and per-target/Unknown behavior. Twelve focused contract tests and clippy with warnings denied pass. These are library guarantees, not real application compatibility evidence. Full doc-check in the isolated worktree is blocked by an existing cross-repository plugin link whose relative checkout layout is absent here; Parent runs it from the main checkout.
