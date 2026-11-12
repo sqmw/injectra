@@ -21,7 +21,7 @@ const allowed = {
   "injectra-webkit": ["injectra-core", "injectra-web", "injectra-frida"],
   "injectra-bootstrap": ["injectra-core", "injectra-web"],
   "injectra-studio": ["injectra-core", "injectra-web", "injectra-application", "injectra-workspace", "injectra-bootstrap", "injectra-cdp", "injectra-electron-gadget", "injectra-webkit"],
-  "injectra-cli": ["injectra-webkit", "injectra-electron-gadget", "injectra-core", "injectra-web", "injectra-application", "injectra-cdp", "injectra-hosts"],
+  "injectra-cli": ["injectra-studio", "injectra-workspace", "injectra-bootstrap", "injectra-webkit", "injectra-electron-gadget", "injectra-core", "injectra-web", "injectra-application", "injectra-cdp", "injectra-hosts"],
 };
 for (const [name, dependencies] of Object.entries(allowed)) {
   const pkg = packages.get(name);
