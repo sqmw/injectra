@@ -156,6 +156,31 @@
 
 ## 最近完成的验证
 
+<a id="t-046"></a>
+### T-046 · 通用 CLI 与 Windows 验证里程碑发布
+
+```tracking-task
+{
+  "id": "T-046",
+  "name": "通用 CLI 与 Windows 验证里程碑发布",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "done",
+  "goal": "为当前通用CLI与Windows验证进展创建可追溯注解式里程碑tag，并推送和核对远端。",
+  "scope": "新增milestone/generic-cli-windows-validation，发布覆盖CLI prepare/dev、Windows35/38及剩余3项边界；仅推送新tag，不移动旧tag、不改CLI版本、不创建安装包或GitHub Release。",
+  "acceptance": "注解tag指向含交付映射的本轮里程碑提交；远端tag对象与解引用SHA均与本地一致，已有tag保持不变。",
+  "execution_ref": "archive/T-046.md#t-046",
+  "acceptance_evidence": [
+    "注解tag milestone/generic-cli-windows-validation，对象b4e82e3955c1d947cf583f903fc1881221c8033e，精确指向aaa254a3ddc0d48ff61bc3109cd2b736b45eb36e；含当前CLI/Windows35/38边界与发布映射。",
+    "显式推送此tag成功；ls-remote回读注解对象和解引用SHA均与本地相同，原两个tag对象未改变。",
+    "Parent核对本地工作区干净、能力/证据基线134cf12、CLI/Windows正式与实验范围及剩余3项；本轮仅元数据变更，doc-check/tracking-check/diff-check通过。"
+  ],
+  "unplanned_reason": "2026-11-13用户明确要求给当前通用CLI和Windows验证进展打里程碑tag并推远端。"
+}
+```
+
+[执行与远端核对](archive/T-046.md#t-046)。
+
 <a id="t-045"></a>
 ### T-045 · Windows 豆包双插件应用
 
