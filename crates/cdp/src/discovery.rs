@@ -3,22 +3,28 @@ use injectra_web::{PageContext, WebTarget};
 use serde::Deserialize;
 use std::time::Duration;
 
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct Page {
     pub id: String,
     pub title: String,
     pub url: String,
     #[serde(rename = "type")]
-    kind: String,
+    pub kind: String,
+    #[serde(default)]
+    pub parent_id: Option<String>,
     pub web_socket_debugger_url: Option<String>,
 }
 
 impl Page {
     pub fn target(&self, backend: &BackendId) -> WebTarget {
+        self.target_with_context(backend, PageContext::MainFrame)
+    }
+
+    pub fn target_with_context(&self, backend: &BackendId, context: PageContext) -> WebTarget {
         WebTarget {
             reference: TargetRef::new(backend, self.id.clone()),
-            context: PageContext::MainFrame,
+            context,
             title: self.title.clone(),
             url: self.url.clone(),
         }
@@ -26,6 +32,13 @@ impl Page {
 }
 
 pub(crate) fn discover(port: u16) -> Result<Vec<Page>> {
+    Ok(discover_attachable(port)?
+        .into_iter()
+        .filter(|page| page.kind == "page")
+        .collect())
+}
+
+pub(crate) fn discover_attachable(port: u16) -> Result<Vec<Page>> {
     let config = ureq::Agent::config_builder()
         .proxy(None)
         .max_redirects(0)
@@ -54,7 +67,10 @@ pub(crate) fn discover(port: u16) -> Result<Vec<Page>> {
         serde_json::from_str(&body).map_err(|e| failure(ErrorKind::Protocol, e))?;
     Ok(pages
         .into_iter()
-        .filter(|page| page.kind == "page" && page.web_socket_debugger_url.is_some())
+        .filter(|page| {
+            matches!(page.kind.as_str(), "page" | "iframe" | "webview")
+                && page.web_socket_debugger_url.is_some()
+        })
         .collect())
 }
 

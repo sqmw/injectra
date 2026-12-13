@@ -334,6 +334,12 @@ impl Broker {
                     generation: p.generation.clone(),
                     title: p.title.clone(),
                     url: p.url.clone(),
+                    context_kind: p.context_kind.clone(),
+                    parent_page: p.parent_page.clone(),
+                    frame_id: p.frame_id.clone(),
+                    depth: p.depth,
+                    name: p.name.clone(),
+                    guest_type: p.guest_type.clone(),
                     applied_revision: c.applied.get(&p.id).cloned(),
                     capabilities: vec![
                         "web.page.evaluate".into(),

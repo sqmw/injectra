@@ -65,26 +65,68 @@ impl BootstrapBackend {
         self.broker.reload(target.key(), self.timeout)
     }
 }
+impl BootstrapBackend {
+    fn map_target(&self, t: &TargetStatus, all: &[TargetStatus]) -> WebTarget {
+        let context = match t.context_kind.as_deref() {
+            Some("sub-frame") => {
+                let raw_parent = t.parent_page.as_deref().unwrap_or("");
+                let resolved_parent = all
+                    .iter()
+                    .find(|p| p.pid == t.pid && p.instance == t.instance && p.page == raw_parent)
+                    .map(|p| p.id.clone())
+                    .unwrap_or_else(|| raw_parent.to_owned());
+                PageContext::SubFrame {
+                    parent_id: resolved_parent,
+                    frame_id: t.frame_id.clone().unwrap_or_else(|| t.page.clone()),
+                    depth: t.depth.unwrap_or(1),
+                    name: t.name.clone(),
+                }
+            }
+            Some("guest-view") => {
+                let resolved_parent = t.parent_page.as_deref().map(|raw| {
+                    all.iter()
+                        .find(|p| p.pid == t.pid && p.instance == t.instance && p.page == raw)
+                        .map(|p| p.id.clone())
+                        .unwrap_or_else(|| raw.to_owned())
+                });
+                PageContext::GuestView {
+                    parent_id: resolved_parent,
+                    guest_type: t.guest_type.clone().unwrap_or_else(|| "webview".to_owned()),
+                }
+            }
+            _ => PageContext::MainFrame,
+        };
+        WebTarget {
+            reference: TargetRef::new(&self.id, t.id.clone()),
+            title: t.title.clone(),
+            url: t.url.clone(),
+            context,
+        }
+    }
+}
 impl WebBackend for BootstrapBackend {
     fn id(&self) -> &BackendId {
         &self.id
     }
     fn targets(&self) -> Result<Vec<WebTarget>> {
-        Ok(self
-            .broker
-            .targets()
-            .into_iter()
-            .map(|t| WebTarget {
-                reference: TargetRef::new(&self.id, t.id),
-                title: t.title,
-                url: t.url,
-                context: PageContext::MainFrame,
-            })
+        let all = self.broker.targets();
+        Ok(all
+            .iter()
+            .filter(|t| t.context_kind.as_deref() != Some("sub-frame"))
+            .map(|t| self.map_target(t, &all))
             .collect())
+    }
+    fn targets_with_frames(&self) -> Result<Vec<WebTarget>> {
+        let all = self.broker.targets();
+        Ok(all.iter().map(|t| self.map_target(t, &all)).collect())
     }
     fn connect(&self, target: &TargetRef) -> Result<Box<dyn WebSession>> {
         target.ensure_backend(&self.id)?;
-        if !self.broker.targets().iter().any(|t| t.id == target.key()) {
+        if !self
+            .targets_with_frames()?
+            .iter()
+            .any(|t| &t.reference == target)
+        {
             return Err(Error::prepare(
                 ErrorKind::TargetNotFound,
                 "Bootstrap target is stale or disconnected",

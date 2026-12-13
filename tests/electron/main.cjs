@@ -1,11 +1,20 @@
 const { app, BrowserWindow } = require("electron");
+const http = require("node:http");
 const path = require("node:path");
 
 // This fixture owns its process and profile. It never attaches to a user's application.
 app.setPath("userData", process.env.INJECTRA_FIXTURE_PROFILE);
 if (process.env.INJECTRA_FIXTURE_PORT) app.commandLine.appendSwitch("remote-debugging-port", process.env.INJECTRA_FIXTURE_PORT);
 app.commandLine.appendSwitch("remote-debugging-address", "127.0.0.1");
+let crossOriginServer = null;
 app.whenReady().then(async () => {
+  crossOriginServer = http.createServer((_req, res) => {
+    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+    res.end('<!doctype html><meta charset=utf-8><title>Injectra · Cross-origin OOPIF</title><p id="oopif-marker">oopif-ready</p>');
+  });
+  await new Promise(resolve => crossOriginServer.listen(0, "127.0.0.1", resolve));
+  const oopifUrl = `http://127.0.0.1:${crossOriginServer.address().port}/oopif`;
+
   const window = new BrowserWindow({
     show: false,
     width: 800,
@@ -20,5 +29,15 @@ app.whenReady().then(async () => {
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   await trustedTypesWindow.loadFile(path.join(__dirname, "trusted-types.html"));
+  const framesWindow = new BrowserWindow({
+    show: false,
+    width: 600,
+    height: 400,
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
+  });
+  await framesWindow.loadFile(path.join(__dirname, "frames.html"), { search: `oopif=${encodeURIComponent(oopifUrl)}` });
 });
-process.on("SIGTERM", () => app.quit());
+process.on("SIGTERM", () => {
+  try { crossOriginServer?.close(); } catch {}
+  app.quit();
+});

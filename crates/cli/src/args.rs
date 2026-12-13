@@ -145,10 +145,12 @@ pub enum Command {
         #[arg(long)]
         acknowledge_unknown: Option<String>,
     },
-    /// Discover main pages using the explicitly selected backend.
+    /// Discover main pages (or nested iframes/webviews with --include-frames) using the explicitly selected backend.
     Targets {
         #[command(flatten)]
         endpoint: Endpoint,
+        #[arg(long)]
+        include_frames: bool,
     },
     /// Apply a trusted local bundle to exactly one page (no automatic reinjection).
     Apply {
@@ -216,6 +218,10 @@ mod tests {
     #[test]
     fn backend_arguments_are_explicit_and_legacy_port_still_works() {
         assert!(Args::try_parse_from(["injectra", "targets", "--port", "9222"]).is_ok());
+        assert!(
+            Args::try_parse_from(["injectra", "targets", "--port", "9222", "--include-frames"])
+                .is_ok()
+        );
         assert!(Args::try_parse_from(["injectra", "targets"]).is_err());
         assert!(
             Args::try_parse_from([

@@ -131,16 +131,36 @@ fn run(args: Args) -> Result<Value> {
             target.as_deref(),
             acknowledge_unknown.as_deref(),
         ),
-        Command::Targets { endpoint } => {
+        Command::Targets {
+            endpoint,
+            include_frames,
+        } => {
             let backend = backend::create(endpoint)?;
-            let targets = injectra_application::targets(backend.as_ref())?;
-            // Preserve the v0.1 CLI wire format, without serializing internal identity.
-            Ok(Value::Array(
-                targets
-                    .into_iter()
-                    .map(|t| json!({"id":t.reference.key(),"title":t.title,"url":t.url}))
-                    .collect(),
-            ))
+            if include_frames {
+                let targets = injectra_application::targets_with_frames(backend.as_ref())?;
+                Ok(Value::Array(
+                    targets
+                        .into_iter()
+                        .map(|t| {
+                            json!({
+                                "id": t.reference.key(),
+                                "title": t.title,
+                                "url": t.url,
+                                "context": t.context,
+                            })
+                        })
+                        .collect(),
+                ))
+            } else {
+                let targets = injectra_application::targets(backend.as_ref())?;
+                // Preserve the v0.1 CLI wire format, without serializing internal identity.
+                Ok(Value::Array(
+                    targets
+                        .into_iter()
+                        .map(|t| json!({"id":t.reference.key(),"title":t.title,"url":t.url}))
+                        .collect(),
+                ))
+            }
         }
         Command::Apply {
             endpoint,

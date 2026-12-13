@@ -127,33 +127,21 @@
   "name": "嵌套帧树（iframe / OOPIF / webview）寻址与隔离执行",
   "version": "v1",
   "mode": "lightweight",
-  "status": "in_progress",
+  "status": "done",
   "priority": "P0",
   "milestone": "M-004",
   "goal": "使 Injectra 在不破坏现有单主帧 CLI 输出与 dev 自动选择的前提下，原生发现并隔离执行同进程 iframe、跨源 OOPIF 与 Electron webview 子帧。",
   "scope": "扩展 crates/web PageContext（MainFrame / SubFrame / GuestView）与 WebBackend::targets_with_frames 默认方法，保持唯一 web/runtime.js 不变；扩展 crates/cdp（/json/list iframe/webview + Page.getFrameTree + Runtime.executionContextCreated main-world contextId）、crates/bootstrap（${wcId}_frame_${proc}_${rout} 独立世代追踪与 pagehide 失效）及 crates/electron-gadget；在 CLI targets 新增 --include-frames，并通过真实 Electron 45.2.1 同源/跨源嵌套帧端到端验收。",
-  "execution_ref": "TODO.md#t-095",
+  "execution_ref": "archive/T-095.md#t-095",
   "acceptance": "默认 targets 输出保持 id/title/url 字段且单窗 dev 自动选择保持兼容；targets --include-frames 准确发现 SubFrame/GuestView；同源 iframe 与跨源 OOPIF 在真实 Electron 45.2.1 完成隔离 apply/list/eval/remove 与独立世代失效验证，Bootstrap 单测/烟测与双端 make check 通过。",
-  "acceptance_evidence": []
+  "acceptance_evidence": [
+    "crates/web、crates/application、crates/cdp、crates/bootstrap、crates/electron-gadget 与 crates/cli 完成 PageContext 多帧模型、targets --include-frames 与各后端子帧主世界/独立世代执行，保持单一 web/runtime.js 与默认 targets/dev 完全兼容。",
+    "macOS workspace 测试（含 CDP/Bootstrap 子帧合同测试）、make test-web（7/7）、make test-frida（39/39）、Electron 45.2.1 同源/跨源 OOPIF 实机烟测（run electron-BmaqPv）及五布局 preparation-smoke（run preparation-fixtures-EMwrDn）全部通过。"
+  ]
 }
 ```
 
-```tracking-execution
-{
-  "id": "T-095/E-001",
-  "name": "实施并验证嵌套帧树（iframe / OOPIF / webview）寻址与隔离执行",
-  "task_id": "T-095",
-  "task_version": "v1",
-  "status": "running",
-  "authorization": "2026-11-27 M-004 规划（D-017）批准按三阶段推进，阶段 2 扩展嵌套帧树能力并保持默认单主帧向后兼容。",
-  "scope": "扩展 crates/web、crates/application、crates/cdp、crates/bootstrap、crates/electron-gadget 与 crates/cli；保持单一 web/runtime.js 与既有单窗默认行为不变。",
-  "steps": [],
-  "evidence": [
-    "启动 T-095：准备扩展 PageContext 与多后端嵌套帧树发现执行链路。"
-  ],
-  "stop_reason": ""
-}
-```
+[执行归档](archive/T-095.md#t-095)
 
 <a id="t-096"></a>
 ### T-096 · 通用宿主二进制覆盖扩展与正式 gecko-bidi 后端
@@ -164,13 +152,31 @@
   "name": "通用宿主二进制覆盖扩展与正式 gecko-bidi 后端",
   "version": "v1",
   "mode": "lightweight",
-  "status": "pending",
+  "status": "in_progress",
   "priority": "P1",
   "milestone": "M-004",
   "goal": "摆脱对固定目录命名的依赖，基于通用二进制特征覆盖自定义 Chromium 与 Gecko 宿主，为静态受限路线提供结构化时机切层引导，并将 gecko-bidi 正式纳入产品 CLI 与 crate 架构。",
   "scope": "在 crates/hosts 新增基于 BMH 二进制特征标记（remote-debugging-port + DevToolsActivePort）的 HostFamily::CustomChromium 与 HostFamily::Gecko 识别，并在 RouteAssessment 输出结构化 reason_codes 与 suggested_routes；新建 crates/gecko-bidi（WebBackend/WebSession、SubFrame 递归树、drop 时强制 session.end 释放）；注册 15 crate 架构白名单与 D-010 9/32 策略计数，在真实 Firefox 160.0、Quark.app 及双端全量回归验证后收口 M-004。",
+  "execution_ref": "TODO.md#t-096",
   "acceptance": "macOS Quark.app 与 Firefox.app 的只读 inspect-app 与 launch-plan 按通用二进制特征准确识别，静态受限路径返回结构化 reason_codes 与 suggested_routes；crates/gecko-bidi 通过合约单测与真实 Firefox 160.0 正式 CLI（含子帧、html_mode=\"dom\" 与连续无状态命令 session.end 释放）验证；15 crate 架构与双端全量回归通过，M-004 验收关闭。",
   "acceptance_evidence": []
+}
+```
+
+```tracking-execution
+{
+  "id": "T-096/E-001",
+  "name": "实施 CustomChromium/Gecko 识别、切层引导、正式 gecko-bidi 后端及 M-004 双端验收收口",
+  "task_id": "T-096",
+  "task_version": "v1",
+  "status": "running",
+  "authorization": "2026-11-27 M-004 规划（D-017）批准按三阶段推进，阶段 3 完成通用宿主识别扩展、crates/gecko-bidi 与 M-004 双端验收收口。",
+  "scope": "扩展 crates/hosts 与 crates/preparation 诊断/切层提示，新建 crates/gecko-bidi 并注册 15 crate 架构与 CLI --backend gecko-bidi，完成 Firefox 160.0、Quark.app 与 Lenovo Windows 全量回归后收口文档与状态。",
+  "steps": [],
+  "evidence": [
+    "启动 T-096：准备落地 HostFamily::CustomChromium / Gecko 与 formal crates/gecko-bidi。"
+  ],
+  "stop_reason": ""
 }
 ```
 

@@ -27,24 +27,18 @@ impl WebBackend for ElectronGadgetBackend {
         &self.id
     }
     fn targets(&self) -> Result<Vec<WebTarget>> {
-        let value = self.bridge.request("targets", json!({}))?;
-        value
-            .as_array()
-            .ok_or("Invalid page list")?
-            .iter()
-            .map(|v| {
-                Ok(WebTarget {
-                    reference: TargetRef::new(&self.id, v["id"].as_str().ok_or("Missing page id")?),
-                    title: v["title"].as_str().ok_or("Missing page title")?.into(),
-                    url: v["url"].as_str().ok_or("Missing page URL")?.into(),
-                    context: PageContext::MainFrame,
-                })
-            })
-            .collect()
+        self.fetch_targets(false)
+    }
+    fn targets_with_frames(&self) -> Result<Vec<WebTarget>> {
+        self.fetch_targets(true)
     }
     fn connect(&self, target: &TargetRef) -> Result<Box<dyn WebSession>> {
         target.ensure_backend(&self.id)?;
-        if !self.targets()?.iter().any(|page| &page.reference == target) {
+        if !self
+            .targets_with_frames()?
+            .iter()
+            .any(|page| &page.reference == target)
+        {
             return Err(Error::prepare(
                 ErrorKind::TargetNotFound,
                 "target must match exactly one current Gadget page; run targets again",
@@ -54,6 +48,30 @@ impl WebBackend for ElectronGadgetBackend {
             target: target.clone(),
             bridge: self.bridge.clone(),
         }))
+    }
+}
+impl ElectronGadgetBackend {
+    fn fetch_targets(&self, include_frames: bool) -> Result<Vec<WebTarget>> {
+        let value = self
+            .bridge
+            .request("targets", json!({ "include_frames": include_frames }))?;
+        value
+            .as_array()
+            .ok_or("Invalid page list")?
+            .iter()
+            .map(|v| {
+                let context = v
+                    .get("context")
+                    .and_then(|c| serde_json::from_value::<PageContext>(c.clone()).ok())
+                    .unwrap_or(PageContext::MainFrame);
+                Ok(WebTarget {
+                    reference: TargetRef::new(&self.id, v["id"].as_str().ok_or("Missing page id")?),
+                    title: v["title"].as_str().ok_or("Missing page title")?.into(),
+                    url: v["url"].as_str().ok_or("Missing page URL")?.into(),
+                    context,
+                })
+            })
+            .collect()
     }
 }
 struct PageSession {

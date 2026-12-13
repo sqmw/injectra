@@ -2,7 +2,98 @@
 mod discovery;
 mod session;
 use injectra_core::{BackendId, Error, ErrorKind, Result, TargetRef};
-use injectra_web::{WebBackend, WebSession, WebTarget};
+use injectra_web::{PageContext, WebBackend, WebSession, WebTarget};
+use serde_json::Value;
+use std::collections::{HashMap, HashSet};
+
+struct FrameCollector<'a> {
+    backend: &'a CdpBackend,
+    attachable: &'a HashMap<String, discovery::Page>,
+    visited_attachable: HashSet<String>,
+    out: Vec<WebTarget>,
+}
+
+impl FrameCollector<'_> {
+    fn collect_children(
+        &mut self,
+        owner: &discovery::Page,
+        parent_target_key: &str,
+        node: &Value,
+        depth: u32,
+    ) {
+        let Some(children) = node.get("childFrames").and_then(Value::as_array) else {
+            return;
+        };
+        for child in children {
+            let Some(frame) = child.get("frame") else {
+                continue;
+            };
+            let Some(frame_id) = frame.get("id").and_then(Value::as_str) else {
+                continue;
+            };
+            let name = frame
+                .get("name")
+                .and_then(Value::as_str)
+                .filter(|s| !s.is_empty())
+                .map(str::to_owned);
+            let url = frame
+                .get("url")
+                .and_then(Value::as_str)
+                .unwrap_or_default()
+                .to_owned();
+
+            if let Some(oopif) = self.attachable.get(frame_id).cloned() {
+                self.visited_attachable.insert(oopif.id.clone());
+                let title = if oopif.title.is_empty() {
+                    name.clone().unwrap_or_else(|| oopif.url.clone())
+                } else {
+                    oopif.title.clone()
+                };
+                self.out.push(WebTarget {
+                    reference: TargetRef::new(&self.backend.id, oopif.id.clone()),
+                    title,
+                    url: if oopif.url.is_empty() {
+                        url
+                    } else {
+                        oopif.url.clone()
+                    },
+                    context: PageContext::SubFrame {
+                        parent_id: parent_target_key.to_owned(),
+                        frame_id: frame_id.to_owned(),
+                        depth,
+                        name,
+                    },
+                });
+                if let Some(socket) = oopif.web_socket_debugger_url.as_deref()
+                    && let Ok(mut sub_sess) = session::CdpSession::connect(
+                        socket,
+                        self.backend.port,
+                        TargetRef::new(&self.backend.id, oopif.id.clone()),
+                    )
+                    && let Ok(sub_tree) = sub_sess.frame_tree()
+                    && let Some(sub_root) = sub_tree.get("frameTree")
+                {
+                    self.collect_children(&oopif, &oopif.id, sub_root, depth + 1);
+                }
+            } else {
+                let target_key = format!("{}#frame:{frame_id}", owner.id);
+                let title = name.clone().unwrap_or_else(|| url.clone());
+                self.out.push(WebTarget {
+                    reference: TargetRef::new(&self.backend.id, target_key.clone()),
+                    title,
+                    url,
+                    context: PageContext::SubFrame {
+                        parent_id: parent_target_key.to_owned(),
+                        frame_id: frame_id.to_owned(),
+                        depth,
+                        name,
+                    },
+                });
+                self.collect_children(owner, &target_key, child, depth + 1);
+            }
+        }
+    }
+}
 
 pub struct CdpBackend {
     port: u16,
@@ -29,10 +120,70 @@ impl WebBackend for CdpBackend {
             .map(|p| p.target(&self.id))
             .collect())
     }
+    fn targets_with_frames(&self) -> Result<Vec<WebTarget>> {
+        let pages = discovery::discover_attachable(self.port)?;
+        let attachable_map: HashMap<String, discovery::Page> =
+            pages.iter().map(|p| (p.id.clone(), p.clone())).collect();
+        let mut ordered = Vec::new();
+        for kind in ["page", "webview", "iframe"] {
+            ordered.extend(pages.iter().filter(|p| p.kind == kind).cloned());
+        }
+        let mut collector = FrameCollector {
+            backend: self,
+            attachable: &attachable_map,
+            visited_attachable: HashSet::new(),
+            out: Vec::new(),
+        };
+        for page in ordered {
+            if !collector.visited_attachable.insert(page.id.clone()) {
+                continue;
+            }
+            let context = match page.kind.as_str() {
+                "webview" => PageContext::GuestView {
+                    parent_id: page.parent_id.clone(),
+                    guest_type: "webview".into(),
+                },
+                "iframe" => PageContext::SubFrame {
+                    parent_id: page.parent_id.clone().unwrap_or_default(),
+                    frame_id: page.id.clone(),
+                    depth: 1,
+                    name: None,
+                },
+                _ => PageContext::MainFrame,
+            };
+            collector
+                .out
+                .push(page.target_with_context(&self.id, context));
+            if let Some(socket) = page.web_socket_debugger_url.as_deref()
+                && let Ok(mut sess) = session::CdpSession::connect(
+                    socket,
+                    self.port,
+                    TargetRef::new(&self.id, page.id.clone()),
+                )
+                && let Ok(tree) = sess.frame_tree()
+                && let Some(root) = tree.get("frameTree")
+            {
+                collector.collect_children(&page, &page.id, root, 1);
+            }
+        }
+        Ok(collector.out)
+    }
     fn connect(&self, target: &TargetRef) -> Result<Box<dyn WebSession>> {
         target.ensure_backend(&self.id)?;
-        let pages = discovery::discover(self.port)?;
-        let matches: Vec<_> = pages.iter().filter(|p| p.id == target.key()).collect();
+        let (owner_id, frame_id) = match target.key().split_once("#frame:") {
+            Some((owner, frame)) => {
+                if owner.is_empty() || frame.is_empty() {
+                    return Err(Error::prepare(
+                        ErrorKind::InvalidInput,
+                        "malformed subframe target identifier",
+                    ));
+                }
+                (owner, Some(frame.to_owned()))
+            }
+            None => (target.key(), None),
+        };
+        let pages = discovery::discover_attachable(self.port)?;
+        let matches: Vec<_> = pages.iter().filter(|p| p.id == owner_id).collect();
         if matches.len() != 1 {
             return Err(Error::prepare(
                 ErrorKind::TargetNotFound,
@@ -43,10 +194,15 @@ impl WebBackend for CdpBackend {
             .web_socket_debugger_url
             .as_deref()
             .ok_or("target has no debugger endpoint")?;
-        Ok(Box::new(session::CdpSession::connect(
+        let mut sess = session::CdpSession::connect_with_frame(
             socket,
             self.port,
             target.clone(),
-        )?))
+            frame_id.clone(),
+        )?;
+        if let Some(ref fid) = frame_id {
+            sess.validate_frame_present(fid)?;
+        }
+        Ok(Box::new(sess))
     }
 }

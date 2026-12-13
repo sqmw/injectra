@@ -69,6 +69,137 @@ fn discovery_cannot_redirect_execution_off_endpoint() {
         assert!(validate_socket(value, 9222).is_err(), "{value}");
     }
     assert!(validate_socket("ws://127.0.0.1:9222/devtools/page/abc", 9222).is_ok());
+    assert!(validate_socket("ws://127.0.0.1:9222/devtools/iframe/def", 9222).is_ok());
+}
+
+#[test]
+fn subframe_session_resolves_default_main_world_context_and_rejects_missing_frame() {
+    let listener = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let server = std::thread::spawn(move || {
+        let (stream, _) = listener.accept().unwrap();
+        stream.set_read_timeout(Some(TIMEOUT)).unwrap();
+        let mut socket = tungstenite::accept(stream).unwrap();
+        loop {
+            let Ok(msg) = socket.read() else { break };
+            if msg.is_close() {
+                break;
+            }
+            let Ok(text) = msg.to_text() else { continue };
+            let cmd: Value = serde_json::from_str(text).unwrap();
+            let id = cmd["id"].clone();
+            match cmd["method"].as_str().unwrap_or("") {
+                "Page.getFrameTree" => {
+                    socket
+                        .send(Message::Text(
+                            json!({
+                                "id": id,
+                                "result": {
+                                    "frameTree": {
+                                        "frame": { "id": "MAIN", "url": "https://main.test" },
+                                        "childFrames": [
+                                            { "frame": { "id": "SUB1", "url": "https://main.test/sub", "name": "inner" } }
+                                        ]
+                                    }
+                                }
+                            })
+                            .to_string()
+                            .into(),
+                        ))
+                        .unwrap();
+                }
+                "DOM.getDocument" => {
+                    socket
+                        .send(Message::Text(
+                            json!({ "id": id, "result": {} }).to_string().into(),
+                        ))
+                        .unwrap();
+                }
+                "Runtime.enable" => {
+                    socket
+                        .send(Message::Text(
+                            json!({
+                                "method": "Runtime.executionContextCreated",
+                                "params": {
+                                    "context": {
+                                        "id": 11,
+                                        "auxData": { "frameId": "MAIN", "isDefault": true }
+                                    }
+                                }
+                            })
+                            .to_string()
+                            .into(),
+                        ))
+                        .unwrap();
+                    socket
+                        .send(Message::Text(
+                            json!({
+                                "method": "Runtime.executionContextCreated",
+                                "params": {
+                                    "context": {
+                                        "id": 22,
+                                        "auxData": { "frameId": "SUB1", "isDefault": false }
+                                    }
+                                }
+                            })
+                            .to_string()
+                            .into(),
+                        ))
+                        .unwrap();
+                    socket
+                        .send(Message::Text(
+                            json!({
+                                "method": "Runtime.executionContextCreated",
+                                "params": {
+                                    "context": {
+                                        "id": 33,
+                                        "auxData": { "frameId": "SUB1", "isDefault": true }
+                                    }
+                                }
+                            })
+                            .to_string()
+                            .into(),
+                        ))
+                        .unwrap();
+                    socket
+                        .send(Message::Text(
+                            json!({ "id": id, "result": {} }).to_string().into(),
+                        ))
+                        .unwrap();
+                }
+                "Runtime.evaluate" => {
+                    assert_eq!(cmd["params"]["contextId"], json!(33));
+                    socket
+                        .send(Message::Text(
+                            json!({ "id": id, "result": { "result": { "value": "subframe-ok" } } })
+                                .to_string()
+                                .into(),
+                        ))
+                        .unwrap();
+                }
+                _ => {}
+            }
+        }
+    });
+
+    let ws_url = format!("ws://127.0.0.1:{port}/devtools/page/MAIN");
+    let mut sess = CdpSession::connect_with_frame(
+        &ws_url,
+        port,
+        TargetRef::new(&injectra_core::BackendId::fresh(), "MAIN#frame:SUB1"),
+        Some("SUB1".into()),
+    )
+    .unwrap();
+    assert_eq!(sess.evaluate_page("'probe'").unwrap(), json!("subframe-ok"));
+
+    sess.frame_id = Some("GONE".into());
+    let err = sess.evaluate_page("'probe'").unwrap_err();
+    assert_eq!(
+        (err.kind, err.certainty),
+        (ErrorKind::TargetNotFound, Certainty::NotExecuted)
+    );
+    drop(sess);
+    server.join().unwrap();
 }
 
 mod failure_contract {

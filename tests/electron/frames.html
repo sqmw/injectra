@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>Injectra · Nested frames fixture</title>
+<main><h1 id="frame-parent">Nested frame host</h1></main>
+<iframe id="same-origin-frame" name="same-origin-frame" src="subframe.html"></iframe>
+<script>
+  const params = new URLSearchParams(location.search);
+  const oopif = params.get("oopif");
+  if (oopif) {
+    const f = document.createElement("iframe");
+    f.id = "cross-origin-frame";
+    f.name = "cross-origin-frame";
+    f.src = oopif;
+    document.body.appendChild(f);
+  }
+</script>
+</html>

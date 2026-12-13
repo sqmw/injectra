@@ -45,6 +45,7 @@ fn connected() -> (Arc<Broker>, String, Page) {
         generation: "document1".into(),
         title: "fixture".into(),
         url: "file:///fixture.html".into(),
+        ..Page::default()
     };
     b.report(
         &r.session,
@@ -408,4 +409,102 @@ fn late_logs_keep_the_original_document_and_cannot_claim_the_new_one() {
         .collect::<Vec<_>>();
     assert_eq!(logs.len(), 1);
     assert_eq!(logs[0].generation.as_deref(), Some("document1"));
+}
+
+#[test]
+fn subframes_are_excluded_from_default_targets_and_isolated_on_reload() {
+    use injectra_web::{PageContext, WebBackend};
+    let (b, s, p) = connected();
+    let sub = Page {
+        id: "1_frame_2_3".into(),
+        generation: "subgen1".into(),
+        title: "inner-frame".into(),
+        url: "file:///subframe.html".into(),
+        context_kind: Some("sub-frame".into()),
+        parent_page: Some("1".into()),
+        frame_id: Some("2_3".into()),
+        depth: Some(1),
+        name: Some("inner-frame".into()),
+        guest_type: None,
+    };
+    b.report(
+        &s,
+        Report {
+            pages: vec![p.clone(), sub.clone()],
+            receipts: vec![],
+            logs: vec![],
+        },
+    )
+    .unwrap();
+
+    let backend = BootstrapBackend::new(b.clone());
+    assert_eq!(backend.targets().unwrap().len(), 1);
+    let all = backend.targets_with_frames().unwrap();
+    assert_eq!(all.len(), 2);
+    let main_target = all
+        .iter()
+        .find(|t| t.context == PageContext::MainFrame)
+        .unwrap();
+    let sub_target = all
+        .iter()
+        .find(|t| matches!(t.context, PageContext::SubFrame { .. }))
+        .unwrap();
+    assert_eq!(
+        sub_target.context,
+        PageContext::SubFrame {
+            parent_id: main_target.reference.key().to_owned(),
+            frame_id: "2_3".into(),
+            depth: 1,
+            name: Some("inner-frame".into()),
+        }
+    );
+
+    let sub_ref = sub_target.reference.clone();
+    let mut sess = backend.connect(&sub_ref).unwrap();
+    let responder = {
+        let b = b.clone();
+        let s = s.clone();
+        let p = p.clone();
+        let sub = sub.clone();
+        thread::spawn(move || {
+            let cmd = receive(&b, &s);
+            assert_eq!(cmd.page, "1_frame_2_3");
+            b.report(
+                &s,
+                Report {
+                    pages: vec![p, sub],
+                    receipts: vec![ack(&cmd)],
+                    logs: vec![],
+                },
+            )
+            .unwrap();
+        })
+    };
+    assert_eq!(sess.evaluate_page("1+1").unwrap(), 7);
+    responder.join().unwrap();
+
+    // Reloading only the subframe invalidates sub_ref while keeping main frame generation alive.
+    let sub_reloaded = Page {
+        id: "1_frame_2_3".into(),
+        generation: "subgen2".into(),
+        title: "inner-frame".into(),
+        url: "file:///subframe.html?v=2".into(),
+        context_kind: Some("sub-frame".into()),
+        parent_page: Some("1".into()),
+        frame_id: Some("2_3".into()),
+        depth: Some(1),
+        name: Some("inner-frame".into()),
+        guest_type: None,
+    };
+    b.report(
+        &s,
+        Report {
+            pages: vec![p, sub_reloaded],
+            receipts: vec![],
+            logs: vec![],
+        },
+    )
+    .unwrap();
+    assert!(backend.connect(&main_target.reference).is_ok());
+    assert!(backend.connect(&sub_ref).is_err());
 }

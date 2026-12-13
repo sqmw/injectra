@@ -107,7 +107,8 @@ fn watch(
         thread::sleep(Duration::from_millis(150));
     };
     let target = if let Some(id) = selected {
-        targets
+        backend
+            .targets_with_frames()?
             .into_iter()
             .find(|t| {
                 t.reference.key() == id
@@ -169,7 +170,7 @@ fn watch(
             return Ok(json!({"event":"dev-stopped"}));
         }
         if !backend
-            .targets()?
+            .targets_with_frames()?
             .iter()
             .any(|t| t.reference == target.reference)
         {

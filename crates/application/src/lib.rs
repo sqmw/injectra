@@ -7,6 +7,9 @@ use std::path::Path;
 pub fn targets(backend: &dyn WebBackend) -> Result<Vec<WebTarget>> {
     backend.targets()
 }
+pub fn targets_with_frames(backend: &dyn WebBackend) -> Result<Vec<WebTarget>> {
+    backend.targets_with_frames()
+}
 
 pub fn apply(backend: &dyn WebBackend, target: &TargetRef, manifest: &Path) -> Result<Value> {
     execute(

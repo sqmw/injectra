@@ -52,24 +52,133 @@ function request(route, data, bearer = session) {
 }
 function frame(wc) { try { return { routing: wc.mainFrame.routingId, process: wc.mainFrame.processId }; } catch { return null; } }
 function sameFrame(page) { const f = frame(page.wc); return f && page.routing === f.routing && page.process === f.process; }
-function invalidate(page) { page.generation = nonce(); page.ready = false; page.routing = null; page.process = null; }
+function sameSubframe(sub) {
+  try {
+    return sub && sub.frame && !sub.frame.isDestroyed?.() && sub.frame.processId === sub.process && sub.frame.routingId === sub.routing;
+  } catch { return false; }
+}
+function walkSubframes(rootFrame, rootId) {
+  const out = [];
+  function visit(parentFrame, parentId, depth) {
+    let children = [];
+    try { children = Array.isArray(parentFrame?.frames) ? parentFrame.frames : []; } catch { children = []; }
+    for (const child of children) {
+      try {
+        const proc = child.processId, rout = child.routingId;
+        if (proc === undefined || rout === undefined) continue;
+        const key = proc + '_' + rout;
+        const pageId = rootId + '_frame_' + key;
+        const url = String(child.url || '');
+        const name = child.name ? String(child.name) : '';
+        out.push({ key, pageId, frame: child, process: proc, routing: rout, depth, parentId, url, name });
+        visit(child, pageId, depth + 1);
+      } catch {}
+    }
+  }
+  if (rootFrame) visit(rootFrame, String(rootId), 1);
+  return out;
+}
+function invalidate(page) {
+  page.generation = nonce();
+  page.ready = false;
+  page.routing = null;
+  page.process = null;
+  if (page.subframes) page.subframes.clear();
+}
+async function syncSubframes(page) {
+  if (page.wc.isDestroyed() || !page.ready || !sameFrame(page)) return;
+  const discovered = walkSubframes(page.wc.mainFrame, page.wc.id);
+  const activeKeys = new Set();
+  for (const item of discovered) {
+    if (!item.url || item.url === 'about:blank') continue;
+    activeKeys.add(item.key);
+    let sub = page.subframes.get(item.key);
+    if (!sub || sub.url !== item.url || !sameSubframe(sub)) {
+      sub = {
+        id: item.pageId,
+        key: item.key,
+        frame: item.frame,
+        process: item.process,
+        routing: item.routing,
+        depth: item.depth,
+        parentPage: item.parentId,
+        name: item.name,
+        url: item.url,
+        generation: nonce(),
+        ready: false,
+        initializing: false,
+      };
+      page.subframes.set(item.key, sub);
+    }
+    if (!sub.ready && !sub.initializing) {
+      sub.initializing = true;
+      const gen = sub.generation;
+      try {
+        await item.frame.executeJavaScript(installDocumentNonce(documentKey, gen));
+        if (!page.wc.isDestroyed() && page.subframes.get(item.key) === sub && sub.generation === gen && sameSubframe(sub)) {
+          sub.ready = true;
+        }
+      } catch {}
+      finally { sub.initializing = false; }
+    }
+  }
+  for (const key of [...page.subframes.keys()]) {
+    if (!activeKeys.has(key)) page.subframes.delete(key);
+  }
+}
 function visiblePages() {
-  return [...pages.values()].filter(p => !p.wc.isDestroyed() && p.ready && sameFrame(p)).map(p => ({
-    id: String(p.wc.id), generation: p.generation, title: p.wc.getTitle().slice(0,4096), url: p.wc.getURL().slice(0,16384),
-  }));
+  const out = [];
+  for (const p of pages.values()) {
+    if (p.wc.isDestroyed() || !p.ready || !sameFrame(p)) continue;
+    const isGuest = p.wc.getType() === 'webview';
+    let hostParent = undefined;
+    if (isGuest) {
+      try { if (p.wc.hostWebContents && !p.wc.hostWebContents.isDestroyed()) hostParent = String(p.wc.hostWebContents.id); } catch {}
+    }
+    out.push({
+      id: String(p.wc.id),
+      generation: p.generation,
+      title: p.wc.getTitle().slice(0, 4096),
+      url: p.wc.getURL().slice(0, 16384),
+      context_kind: isGuest ? 'guest-view' : 'main-frame',
+      ...(hostParent ? { parent_page: hostParent } : {}),
+      ...(isGuest ? { guest_type: 'webview' } : {}),
+    });
+    if (p.subframes) {
+      for (const sub of p.subframes.values()) {
+        if (!sub.ready || !sameSubframe(sub)) continue;
+        const subUrl = String(sub.frame.url || sub.url || '');
+        if (!subUrl || subUrl === 'about:blank') continue;
+        out.push({
+          id: sub.id,
+          generation: sub.generation,
+          title: (sub.name || subUrl).slice(0, 4096),
+          url: subUrl.slice(0, 16384),
+          context_kind: 'sub-frame',
+          parent_page: sub.parentPage,
+          frame_id: sub.key,
+          depth: sub.depth,
+          ...(sub.name ? { name: sub.name.slice(0, 1024) } : {}),
+        });
+      }
+    }
+  }
+  return out;
 }
 function track(wc) {
   if (pages.has(wc.id) || !['window','browserView','webview','offscreen'].includes(wc.getType())) return;
-  const p = { wc, generation: nonce(), ready: false }; pages.set(wc.id, p);
+  const p = { wc, generation: nonce(), ready: false, subframes: new Map() }; pages.set(wc.id, p);
   async function ready() {
     if (wc.isDestroyed()) return;
     const f = frame(wc); if (!f || !wc.getURL() || wc.getURL() === 'about:blank') return;
     p.generation = nonce(); p.ready = false; p.routing = f.routing; p.process = f.process;
+    if (p.subframes) p.subframes.clear();
     const generation = p.generation;
     try { await wc.executeJavaScript(installDocumentNonce(documentKey,generation)); }
     catch { return; }
     if (wc.isDestroyed() || p.generation !== generation || !sameFrame(p)) return;
     p.ready = true;
+    await syncSubframes(p);
     flush().catch(() => {});
   }
   wc.on('did-start-navigation', (_event, url, inPlace, mainFrame) => {
@@ -77,19 +186,28 @@ function track(wc) {
     if (typeof url === 'object') { if (url.isMainFrame !== false && !url.isSameDocument) invalidate(p); }
     else if (mainFrame !== false && !inPlace) invalidate(p);
   });
+  wc.on('did-frame-navigate', (_event, _url, _code, _status, isMainFrame, frameProcessId, frameRoutingId) => {
+    if (!isMainFrame && p.subframes && frameProcessId !== undefined && frameRoutingId !== undefined) {
+      p.subframes.delete(frameProcessId + '_' + frameRoutingId);
+    }
+  });
+  wc.on('did-frame-finish-load', (_event, isMainFrame) => {
+    if (!isMainFrame) syncSubframes(p).then(() => flush().catch(() => {})).catch(() => {});
+  });
   wc.on('render-process-gone', () => invalidate(p));
   wc.on('dom-ready', ready);
   wc.once('destroyed', () => { pages.delete(wc.id); flush().catch(() => {}); });
   wc.on('console-message', (_event, level, message, line, source) => {
     if (level && typeof level === 'object') { const d = level; level = d.level; message = d.message; line = d.lineNumber; source = d.sourceId; }
     const context = executionSources.get(source);
-    if (!context || context.page !== String(wc.id)) return;
+    if (!context || (context.page !== String(wc.id) && !context.page.startsWith(String(wc.id) + '_frame_'))) return;
     if (logs.length < 100) logs.push({...context,level:String(level),message:String(message).slice(0,8192),source,line:Number(line)||0});
   });
   if (app.isReady() && !wc.isLoadingMainFrame()) ready();
 }
 async function flush() {
   if (!session || reporting || closing) return;
+  for (const p of pages.values()) { await syncSubframes(p).catch(() => {}); }
   reporting = true; const current = session;
   const sentReceipts = receipts.splice(0,64), sentLogs = logs.splice(0,100);
   try { await request('/bridge/report', { pages: visiblePages(), receipts: sentReceipts, logs: sentLogs }, current); }
@@ -100,8 +218,38 @@ async function flush() {
   } finally { reporting = false; }
 }
 async function execute(command) {
-  const current = session, p = pages.get(Number(command.page));
+  const current = session;
+  const subMatch = /^(\d+)_frame_(-?\d+)_(-?\d+)$/.exec(command.page);
   let receipt = { request_id:command.request_id, page:command.page, generation:command.generation, revision:command.revision, ok:false, value:null, certainty:'NotExecuted' };
+  if (subMatch) {
+    const p = pages.get(Number(subMatch[1]));
+    const subKey = subMatch[2] + '_' + subMatch[3];
+    const sub = p && p.subframes ? p.subframes.get(subKey) : null;
+    if (!p || p.wc.isDestroyed() || !p.ready || !sub || !sub.ready || sub.generation !== command.generation || !sameSubframe(sub)) {
+      receipt.error = 'Subframe generation changed before execution';
+    } else if (command.operation === 'reload') {
+      try {
+        if (typeof sub.frame.reload === 'function') sub.frame.reload();
+        else await sub.frame.executeJavaScript('location.reload()');
+        receipt = {...receipt,ok:true,value:{reload_requested:true},certainty:'Executed'};
+      } catch(e) { receipt.error=String(e); receipt.certainty='Unknown'; }
+    } else if (command.operation === 'evaluate') {
+      try {
+        const evaluation = guardedSource(command, documentKey);
+        executionSources.set(evaluation.url,evaluation.context);
+        while(executionSources.size>256)executionSources.delete(executionSources.keys().next().value);
+        const result = await sub.frame.executeJavaScript(evaluation.source);
+        receipt.certainty = result.certainty;
+        if(result.ok){
+          if(typeof result.encoded!=='string'||Buffer.byteLength(result.encoded)>512*1024)throw Error('Result encoding exceeds bridge limits');
+          receipt.value=JSON.parse(result.encoded);receipt.ok=true;
+        }else receipt.error=result.error+(result.stack?'\n'+result.stack:'');
+      } catch(e) { receipt.certainty = (!p.wc.isDestroyed() && sub.generation === command.generation && sameSubframe(sub)) ? 'Executed' : 'Unknown'; receipt.error = String(e); }
+    } else receipt.error = 'Unsupported operation';
+    if (session === current) { receipts.push(receipt); await flush(); }
+    return;
+  }
+  const p = pages.get(Number(command.page));
   if (!p || p.wc.isDestroyed() || !p.ready || p.generation !== command.generation || !sameFrame(p)) {
     receipt.error = 'Page generation changed before execution';
   } else if (command.operation === 'reload') {

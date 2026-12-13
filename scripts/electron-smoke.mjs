@@ -63,6 +63,7 @@ async function evaluate(expression) {
 try {
   let page;
   let ttPage;
+  let framesPage;
   for (let attempt = 0; attempt < 100; attempt++) {
     if (child.exitCode !== null) throw Error(`Electron exited: ${log}`);
     try {
@@ -70,11 +71,12 @@ try {
       const list = await response.json();
       page = list.find(p => p.type === "page" && p.title === "Injectra · Electron fixture");
       ttPage = list.find(p => p.type === "page" && p.title === "Injectra · Trusted Types fixture");
-      if (page && ttPage) break;
+      framesPage = list.find(p => p.type === "page" && p.title === "Injectra · Nested frames fixture");
+      if (page && ttPage && framesPage) break;
     } catch {}
     await delay(100);
   }
-  assert.ok(page && ttPage, `fixtures not ready: ${log}`);
+  assert.ok(page && ttPage && framesPage, `fixtures not ready: ${log}`);
   const discovered = cli(["targets", "--port", String(port)]);
   assert.ok(discovered.some(target => target.id === page.id));
   for (const target of discovered) assert.deepEqual(Object.keys(target).sort(), ["id", "title", "url"]);
@@ -179,6 +181,41 @@ try {
   assert.deepEqual(cli(["list", ...ttFlags]), { bundles: [] });
   assert.equal(cli(["eval", ...ttFlags, "--expression", 'document.querySelectorAll("[data-injectra]").length']), 0);
 
+  // Nested frame tree verification (same-origin iframe + cross-origin OOPIF):
+  let withFrames = [];
+  for (let attempt = 0; attempt < 40; attempt++) {
+    withFrames = cli(["targets", "--port", String(port), "--include-frames"]);
+    const hasSameOrigin = withFrames.some(t => t.context?.kind === "sub-frame" && t.url.includes("subframe.html"));
+    const hasCrossOrigin = withFrames.some(t => t.context?.kind === "sub-frame" && t.url.includes("/oopif"));
+    if (hasSameOrigin && hasCrossOrigin) break;
+    await delay(100);
+  }
+  const sameOriginSub = withFrames.find(t => t.context?.kind === "sub-frame" && t.url.includes("subframe.html"));
+  const crossOriginSub = withFrames.find(t => t.context?.kind === "sub-frame" && t.url.includes("/oopif"));
+  assert.ok(sameOriginSub && crossOriginSub, `expected same-origin & cross-origin subframes: ${JSON.stringify(withFrames)}`);
+  assert.equal(sameOriginSub.context.depth, 1);
+  assert.equal(sameOriginSub.context.parent_id, framesPage.id);
+  assert.equal(crossOriginSub.context.depth, 1);
+  assert.equal(crossOriginSub.context.parent_id, framesPage.id);
+
+  for (const [label, subTarget, markerExpr] of [
+    ["same-origin", sameOriginSub, 'document.querySelector("#sub-heading")?.textContent'],
+    ["cross-origin-oopif", crossOriginSub, 'document.querySelector("#oopif-marker")?.textContent'],
+  ]) {
+    const subFlags = ["--port", String(port), "--target", subTarget.id];
+    assert.equal(cli(["apply", ...subFlags, "--bundle", manifest]).status, "applied", label);
+    assert.deepEqual(cli(["list", ...subFlags]), {
+      bundles: [{ id: "injectra.test.fixture", nodes: 2, cleanups: 1 }],
+    }, label);
+    assert.equal(cli(["eval", ...subFlags, "--expression", markerExpr]), label === "same-origin" ? "Same-origin subframe" : "oopif-ready");
+    assert.equal(cli(["eval", "--port", String(port), "--target", framesPage.id, "--expression", 'document.querySelectorAll("[data-injectra]").length']), 0, "main frame must stay clean");
+    assert.equal(cli(["remove", ...subFlags, "--id", "injectra.test.fixture"]).status, "removed", label);
+    assert.deepEqual(cli(["list", ...subFlags]), { bundles: [] }, label);
+  }
+  const missingSub = cliMachine(["apply", "--port", String(port), "--target", `${framesPage.id}#frame:NO_SUCH_FRAME`, "--bundle", manifest], 3);
+  assert.equal(missingSub.error.kind, "TargetNotFound");
+  assert.equal(missingSub.error.certainty, "NotExecuted");
+
   const appPath = resolve(electron, "../../..");
   const plan = cli(["launch-plan", "--app", appPath, "--port", String(port)]);
   assert.equal(plan.executable, electron);
@@ -206,7 +243,7 @@ try {
 
   const version = await fetch(`http://127.0.0.1:${port}/json/version`).then(r => r.json());
   const evidence = { passed: true, platform: process.platform, arch: process.arch, electron: requireTool("electron/package.json").version,
-    browser: version.Browser, checks: ["discovery", "CSS computed style", "HTML mount", "JS interaction", "replace without duplicates", "cleanup", "absent removal", "missing target rejection", "script failure cleanup", "macOS launch plan", "bundle list", "page eval", "machine contract", "inspect-app", "Trusted Types PolicyBlocked separation", "Trusted Types declarative DOM mount"] };
+    browser: version.Browser, checks: ["discovery", "CSS computed style", "HTML mount", "JS interaction", "replace without duplicates", "cleanup", "absent removal", "missing target rejection", "script failure cleanup", "macOS launch plan", "bundle list", "page eval", "machine contract", "inspect-app", "Trusted Types PolicyBlocked separation", "Trusted Types declarative DOM mount", "nested same-origin iframe", "nested cross-origin OOPIF"] };
   await writeFile(resolve(run, "result.json"), JSON.stringify(evidence, null, 2));
   console.log(JSON.stringify({ ...evidence, evidenceDirectory: run }, null, 2));
 } finally {
