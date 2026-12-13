@@ -14,6 +14,8 @@
 
 2026-11-27用户确认[第三个里程碑 M-003](TODO.md#m-003)（见[D-016](DECISIONS.md#d-016)与[规划](plans/milestone-3-empirical-closure.md)）：承接已收口的 M-002 底座，按三阶段推进代表性商业宿主正式 CLI 真机回测（含 `html_mode="dom"` 与 Windows 正式 `prepare`/`dev`/`attach-v8`）、[兼容性总表](compatibility/current-matrix.md)口径刷新与准备器纯 Rust ASAR 切换收口；显式子帧列为有真实目标触发时再立项的后续演进，上层生态仓库隔离边界不变。
 
+随后在 [第四个里程碑 M-004](TODO.md#m-004)（见[D-017](DECISIONS.md#d-017)与[规划](plans/milestone-4-general-agent-engine.md)）中，按一般性、通用型（O(1) 机制复用）与 Agent 零胶水调用方向扩展运行态进程/导出表自动发现、嵌套帧树（`iframe`/OOPIF/`webview`）隔离执行、通用二进制宿主识别及 `gecko-bidi` 正式后端，静态受限目标通过结构化建议引导切换至运行期通道，不纳入单应用私有脱壳与系统安全旁路。
+
 面向以JS、HTML、CSS渲染界面的桌面应用，提供代码注入能力：运行期直接连接执行；pre-runtime可在派生副本中准备引导入口，用户增量保持外置，长期覆盖Electron之外的Web宿主。Web界面是目标类别，不意味着任何应用都已可接入或已验证兼容。
 
 | 方向 | 当前边界 |

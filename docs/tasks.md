@@ -4,11 +4,19 @@
 
 ## 里程碑
 
+[M-004 · 面向 Agent 的通用发现、嵌套帧树与多引擎覆盖扩展](TODO.md#m-004)（**进行中**）：承接 M-003，按三阶段推进零胶水进程/引擎自动发现（`T-094`）、嵌套帧树隔离执行（`T-095`）与通用二进制识别/切层引导/`gecko-bidi` 正式后端（`T-096`），见[M-004 规划](plans/milestone-4-general-agent-engine.md)与[D-017](DECISIONS.md#d-017)。
+
 [M-003 · 商业宿主正式 CLI 实证闭环与准备器减重收口](TODO.md#m-003)（**已完成**）：三个阶段（`T-088`..`T-090`）均已验收关闭，见[M-003 规划](plans/milestone-3-empirical-closure.md)与[D-016](DECISIONS.md#d-016)。
 
 [M-002 · 通用底层注入引擎与 CLI 底座夯实](TODO.md#m-002)（**已完成**）：四个阶段（`T-083`..`T-086`）均已验收关闭，见[M-002 规划](plans/milestone-2-core-engine.md)与[D-015](DECISIONS.md#d-015)。
 
 ## 当前任务
+
+[T-094 · Agent 原生进程与引擎自动发现及零胶水会话附加 @v1](TODO.md#t-094)：待启动（M-004 阶段 1）。
+
+[T-095 · 嵌套帧树（iframe / OOPIF / webview）寻址与隔离执行 @v1](TODO.md#t-095)：待启动（M-004 阶段 2）。
+
+[T-096 · 通用宿主二进制覆盖扩展与正式 gecko-bidi 后端 @v1](TODO.md#t-096)：待启动（M-004 阶段 3）。
 
 [T-072 · README 中英文状态段落全历史清理 @v2](TODO.md#t-072)：受控历史已清理并推送；GitHub旧SHA保留对象仍可读，见执行证据。
 
@@ -26,6 +34,7 @@
 
 | 任务 | 标准名称 | 定义版本 |
 | --- | --- | --- |
+| <a id="t-093"></a>[T-093](TODO.md#t-093) | 建立第四个里程碑与面向 Agent 通用化规划文档 | v1 |
 | <a id="t-092"></a>[T-092](TODO.md#t-092) | 切换 GitHub Actions 检查为仅手动触发 | v1 |
 | <a id="t-091"></a>[T-091](TODO.md#t-091) | M-003 里程碑发布映射与远端推送 | v1 |
 | <a id="t-090"></a>[T-090](TODO.md#t-090) | 准备器纯 Rust ASAR 统一切换与 npm 依赖收口 | v1 |

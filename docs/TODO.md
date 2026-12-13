@@ -4,6 +4,23 @@
 
 ## 里程碑
 
+<a id="m-004"></a>
+### M-004 · 面向 Agent 的通用发现、嵌套帧树与多引擎覆盖扩展
+
+```tracking-milestone
+{
+  "id": "M-004",
+  "name": "面向 Agent 的通用发现、嵌套帧树与多引擎覆盖扩展",
+  "status": "in_progress",
+  "goal": "围绕一般性、通用型注入与 LLM/Agent 零胶水调用定位，补齐运行态进程/PE导出表自动发现与一步附加/启动、嵌套帧树（iframe/OOPIF/webview）隔离执行，以及自定义 Chromium/Gecko 通用覆盖与正式 gecko-bidi 后端。",
+  "scope": "按 D-017 三阶段渐进推进：Agent 原生进程/引擎自动发现与零胶水会话附加/启动（T-094）、嵌套帧树寻址与隔离执行（T-095）、通用宿主二进制特征识别、静态受限切层引导与正式 crates/gecko-bidi 后端（T-096）。保持 core/platform-windows 零 unsafe、零应用品牌硬编码与不强杀既有用户实例边界，不把 O(N) 单应用私有加壳脱壳逻辑并入静态核心。",
+  "acceptance": "所有成员任务（T-094..T-096）均完成或获准收口：Agent 仅传 --app 或 --pid 即可完成发现与单主实例一步 attach-v8 / session launch；targets --include-frames 支持同进程 iframe、跨源 OOPIF 与 Electron webview 隔离注入和清理且 100% 兼容旧默认 targets 与单窗 dev；inspect-app 可基于通用二进制特征识别自定义 Chromium 与 Gecko 并为 .jsc/系统 WebView 返回 suggested_routes；gecko-bidi 正式接入并在双端全量回归通过。",
+  "acceptance_evidence": []
+}
+```
+
+[规划与架构边界](plans/milestone-4-general-agent-engine.md) · [D-017](DECISIONS.md#d-017)。
+
 <a id="m-003"></a>
 ### M-003 · 商业宿主正式 CLI 实证闭环与准备器减重收口
 
@@ -50,6 +67,87 @@
 [规划与架构边界](plans/milestone-2-core-engine.md) · [D-015](DECISIONS.md#d-015) · [里程碑收口](archive/T-086.md#m-002)。
 
 ## 当前执行
+
+<a id="t-093"></a>
+### T-093 · 建立第四个里程碑与面向 Agent 通用化规划文档
+
+```tracking-task
+{
+  "id": "T-093",
+  "name": "建立第四个里程碑与面向 Agent 通用化规划文档",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "done",
+  "goal": "将用户校准后的通用型演进方向（Agent 零胶水进程/引擎发现、嵌套帧树支持、自定义 Chromium/Gecko 覆盖与时机切层引导）登记为第四个里程碑（M-004），同步概念台账、决策、任务与导航文档。",
+  "scope": "更新概念台账并通过校验；新建 M-004 规划与 T-093 归档，登记 D-017、M-004 与 T-094..T-096 成员任务并同步 tasks/README/requirements 导航；不改动产品源码。",
+  "acceptance": "~/.codex ledger 与 doc-check 通过；M-004 规划、D-017 决策、TODO 里程碑与 T-093..T-096 任务结构完整且 make doc-check / tracking_check.py 全绿。",
+  "execution_ref": "archive/T-093.md#t-093",
+  "acceptance_evidence": [
+    "概念台账新增面向 Agent 自动发现与 O(1) 通用底层插桩切层两条判据，ledger-refresh 与 doc-check 通过。",
+    "新增 docs/plans/milestone-4-general-agent-engine.md 与 docs/archive/T-093.md，登记 D-017、M-004 及 T-093..T-096，同步 tasks.md、README.md 与 requirements.md。"
+  ],
+  "unplanned_reason": "用户结合 M-003 评审与通用注入/逆向讨论提出三方面架构缺口校准并要求立即推进落地。"
+}
+```
+
+[执行归档](archive/T-093.md#t-093)
+
+<a id="t-094"></a>
+### T-094 · Agent 原生进程与引擎自动发现及零胶水会话附加
+
+```tracking-task
+{
+  "id": "T-094",
+  "name": "Agent 原生进程与引擎自动发现及零胶水会话附加",
+  "version": "v1",
+  "mode": "staged",
+  "status": "pending",
+  "priority": "P0",
+  "milestone": "M-004",
+  "goal": "消除调用方与 Agent 手写 OS 脚本获取 PID、主可执行文件路径和 V8 引擎 DLL 路径的胶水负担，实现只读运行态发现与一步受控 attach-v8 / launch。",
+  "scope": "在 crates/platform-windows 新增纯 Rust（零 unsafe）PE .edata MSVC V8 导出表解析与 find_v8_modules，并在跨平台 platform crate 补齐只读进程/模块枚举；在 crates/hosts 新增 discover_running（识别 web_ready_cdp/web_engine_loaded/native_pre_webview/not_running、排除 --type=* 辅助进程并扫描活动 CDP 端口）、Windows V8 自动解析器与受控 loopback launch；升级 crates/frida 支持精确路径或唯一短模块名，在 CLI 落地 session discover、升级 session attach-v8 支持 --app/--pid 并在 session launch 支持 --route cdp。",
+  "acceptance": "PE .edata 单测通过；macOS 与 Windows 实机验证 session discover 区分主进程与辅助进程并识别活动端口；仅传 --app 或 --pid 即可完成单主实例一步 attach-v8（多主实例时 NotExecuted 返回候选 PID），session launch --route cdp 通过真实就绪检查且不终止既有用户会话。",
+  "acceptance_evidence": []
+}
+```
+
+<a id="t-095"></a>
+### T-095 · 嵌套帧树（iframe / OOPIF / webview）寻址与隔离执行
+
+```tracking-task
+{
+  "id": "T-095",
+  "name": "嵌套帧树（iframe / OOPIF / webview）寻址与隔离执行",
+  "version": "v1",
+  "mode": "staged",
+  "status": "pending",
+  "priority": "P0",
+  "milestone": "M-004",
+  "goal": "使 Injectra 在不破坏现有单主帧 CLI 输出与 dev 自动选择的前提下，原生发现并隔离执行同进程 iframe、跨源 OOPIF 与 Electron webview 子帧。",
+  "scope": "扩展 crates/web PageContext（MainFrame / SubFrame / GuestView）与 WebBackend::targets_with_frames 默认方法，保持唯一 web/runtime.js 不变；扩展 crates/cdp（/json/list iframe/webview + Page.getFrameTree + Runtime.executionContextCreated main-world contextId）、crates/bootstrap（${wcId}_frame_${proc}_${rout} 独立世代追踪与 pagehide 失效）及 crates/electron-gadget；在 CLI targets 新增 --include-frames，并通过真实 Electron 45.2.1 同源/跨源嵌套帧端到端验收。",
+  "acceptance": "默认 targets 输出保持 id/title/url 字段且单窗 dev 自动选择保持兼容；targets --include-frames 准确发现 SubFrame/GuestView；同源 iframe 与跨源 OOPIF 在真实 Electron 45.2.1 完成隔离 apply/list/eval/remove 与独立世代失效验证，Bootstrap 单测/烟测与双端 make check 通过。",
+  "acceptance_evidence": []
+}
+```
+
+<a id="t-096"></a>
+### T-096 · 通用宿主二进制覆盖扩展与正式 gecko-bidi 后端
+
+```tracking-task
+{
+  "id": "T-096",
+  "name": "通用宿主二进制覆盖扩展与正式 gecko-bidi 后端",
+  "version": "v1",
+  "mode": "staged",
+  "status": "pending",
+  "priority": "P1",
+  "milestone": "M-004",
+  "goal": "摆脱对固定目录命名的依赖，基于通用二进制特征覆盖自定义 Chromium 与 Gecko 宿主，为静态受限路线提供结构化时机切层引导，并将 gecko-bidi 正式纳入产品 CLI 与 crate 架构。",
+  "scope": "在 crates/hosts 新增基于 BMH 二进制特征标记（remote-debugging-port + DevToolsActivePort）的 HostFamily::CustomChromium 与 HostFamily::Gecko 识别，并在 RouteAssessment 输出结构化 reason_codes 与 suggested_routes；新建 crates/gecko-bidi（WebBackend/WebSession、SubFrame 递归树、drop 时强制 session.end 释放）；注册 15 crate 架构白名单与 D-010 9/32 策略计数，在真实 Firefox 160.0、Quark.app 及双端全量回归验证后收口 M-004。",
+  "acceptance": "macOS Quark.app 与 Firefox.app 的只读 inspect-app 与 launch-plan 按通用二进制特征准确识别，静态受限路径返回结构化 reason_codes 与 suggested_routes；crates/gecko-bidi 通过合约单测与真实 Firefox 160.0 正式 CLI（含子帧、html_mode=\"dom\" 与连续无状态命令 session.end 释放）验证；15 crate 架构与双端全量回归通过，M-004 验收关闭。",
+  "acceptance_evidence": []
+}
+```
 
 <a id="t-092"></a>
 ### T-092 · 切换 GitHub Actions 检查为仅手动触发

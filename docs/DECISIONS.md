@@ -439,3 +439,32 @@ D-006参考归档边界补充：接入、桥接与验证工具可以保留，可
 ```
 
 [M-003规划](plans/milestone-3-empirical-closure.md) · [M-003状态簿](TODO.md#m-003)。延续 D-015 核心边界，历史普查与阶段验证证据保持只读不回填。
+
+<a id="d-017"></a>
+## D-017 · 第四个里程碑面向 Agent 零胶水发现、嵌套帧树与通用多引擎扩展路线
+
+```tracking-decision
+{
+  "id": "D-017",
+  "date": "2026-11-27",
+  "status": "accepted",
+  "conclusion": "第四个里程碑（M-004）确立以‘通用性、一般性（O(1) 机制复用）’与‘LLM/Agent 零胶水直接调用’为演进准绳，按三阶段推进：面向 Agent 的运行态进程/PE导出表自动发现与一步 attach/launch（T-094）→嵌套帧树 MainFrame/SubFrame/GuestView 寻址与隔离执行（T-095）→基于二进制特征的自定义 Chromium/Gecko 识别、静态受限路线 reason_codes/suggested_routes 时机切层引导及正式 crates/gecko-bidi 后端（T-096）。不以本地安全假设增加合法调用方摩擦，不把 O(N) 私有加壳脱壳逻辑纳入静态核心，保留对既有运行用户实例的非破坏保护。",
+  "trigger": "用户在 M-003 交付评审中指出三类通用性缺口（Windows attach-v8 仍需调用方外部查找 PID/DLL、缺乏 iframe/webview 嵌套帧支持、非标准宿主覆盖需结合通用逆向原理规划），并明确强调 Injectra 面向通用/一般性软件与 LLM/Agent 调用场景。",
+  "context": "承接 M-003（cfad7a1）与 D-010/D-015/D-016；将 T-084/T-085 已建成的宿主诊断与 Windows V8 能力升级为零胶水发现闭环，落实 D-016 原列为按需触发项的 SubFrame 演进，并将 tests/gecko 验证已证实的 BiDi 协议沉淀为正式 crate。",
+  "affects": [
+    "M-004里程碑范围与三阶段顺序",
+    "Agent 原生进程发现与零参数歧义收敛契约",
+    "Web 域 PageContext 子帧模型与 CDP/Bootstrap/Gadget/BiDi 后端",
+    "通用二进制宿主识别、静态受限切层引导与 D-010 策略计数（8/32→9/32）"
+  ],
+  "alternatives": [
+    "继续要求 LLM/Agent 自写 PowerShell/WMI 脚本提取 PID 与 DLL 路径，或以本地路径限制拒绝短模块名：把 OS 与 PE 细节摩擦转嫁给上层调用方，不符合通用型 CLI 定位",
+    "用“向所有子帧广播同一主帧载荷”替代显式 SubFrame 模型：无法隔离独立 iframe/OOPIF/webview 的 V8 全局对象、CSP 策略与刷新世代，导致重复挂载与清理失联",
+    "为每个冷门商业壳编写专有静态脱壳解密器（O(N)）：违反 D-010 32 方案插件化与通用核心边界，应改为 O(1) 二进制特征识别并在静态受限时返回 suggested_routes 引导切换至运行期通道"
+  ],
+  "commit": "本条所在提交",
+  "supersedes": []
+}
+```
+
+[M-004规划](plans/milestone-4-general-agent-engine.md) · [M-004状态簿](TODO.md#m-004)。延续核心分层与既有交付合同不变。
