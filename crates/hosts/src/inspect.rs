@@ -16,6 +16,8 @@ use std::{
 const ELECTRON_FUSE_V1: &[u8] = b"dL7pKGdnNz796PbbjQWNKmHXBZaB9tsX";
 const ELECTRON_FUSE_V2: &[u8] = b"AGbevlPCksUGKNL8TSn7wGmJEuJsXb2A";
 const HANDLE_SCOPE_SYMBOL: &[u8] = b"_ZN2v811HandleScopeC1EPNS_7IsolateE";
+const CHROMIUM_SWITCH_MARKER: &[u8] = b"remote-debugging-port";
+const CHROMIUM_PORT_FILE_MARKER: &[u8] = b"DevToolsActivePort";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "kebab-case")]
@@ -23,6 +25,8 @@ pub enum HostFamily {
     Electron,
     Nwjs,
     Cef,
+    CustomChromium,
+    Gecko,
     SystemWebview,
 }
 
@@ -32,6 +36,10 @@ pub struct RouteAssessment {
     pub supported: bool,
     pub prerequisites: Vec<String>,
     pub blockers: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub reason_codes: Vec<&'static str>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub suggested_routes: Vec<&'static str>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -58,6 +66,20 @@ pub(crate) fn chromium_cdp_plan(executable: PathBuf, port: u16) -> LaunchPlan {
         ],
         environment: BTreeMap::new(),
         note: "Plan only; does not launch, restart or modify the app. Verify loopback binding and target identity before injection.",
+    }
+}
+
+fn gecko_bidi_plan(executable: PathBuf, port: u16) -> LaunchPlan {
+    LaunchPlan {
+        executable,
+        arguments: vec![
+            "-no-remote".into(),
+            "-new-instance".into(),
+            "--remote-debugging-port".into(),
+            port.to_string(),
+        ],
+        environment: BTreeMap::new(),
+        note: "Plan only; does not launch, restart or modify the app. Pair with an isolated -profile directory and --backend gecko-bidi.",
     }
 }
 
@@ -160,48 +182,77 @@ fn electron_prepare_route(
         );
     }
     let mut blockers = Vec::new();
+    let mut reason_codes = Vec::new();
+    let runtime_suggestions = if macos_bundle {
+        vec!["cdp", "electron-gadget"]
+    } else {
+        vec!["cdp", "windows-v8"]
+    };
     if macos_bundle {
         if !(cfg!(target_os = "macos") && cfg!(target_arch = "aarch64")) {
             blockers.push("macOS .app preparation requires macOS Apple Silicon host".into());
+            reason_codes.push("host_platform_mismatch");
         }
     } else if !(cfg!(target_os = "windows")
         && (cfg!(target_arch = "x86_64") || cfg!(target_arch = "x86")))
     {
         blockers.push("Windows Electron preparation requires a Windows x64/x86 host".into());
+        reason_codes.push("host_platform_mismatch");
     }
     if !matches!(package.layout, "asar" | "directory" | "nested-asar") {
         blockers.push(format!("Unsupported package layout: {}", package.layout));
+        reason_codes.push("unsupported_package_layout");
     }
     if !matches!(package.entry_kind, "commonjs" | "commonjs-delegate" | "esm") {
         blockers.push(format!(
             "Unsupported main entry kind: {}",
             package.entry_kind
         ));
+        reason_codes.push(if package.entry_kind == "bytecode-or-packed" {
+            "v8_bytecode_entry"
+        } else {
+            "unsupported_entry_kind"
+        });
     }
+    let suggested_routes = if blockers.is_empty() {
+        Vec::new()
+    } else {
+        runtime_suggestions
+    };
     RouteAssessment {
         route: "prepare-dev",
         supported: blockers.is_empty(),
         prerequisites,
         blockers,
+        reason_codes,
+        suggested_routes,
     }
 }
 
 fn windows_v8_route(pe_arch: Option<injectra_platform_windows::pe::PeArch>) -> RouteAssessment {
     let mut blockers = Vec::new();
+    let mut reason_codes = Vec::new();
+    let mut suggested_routes = Vec::new();
     if !cfg!(target_os = "windows") {
         blockers.push("Windows V8 attach requires a Windows host".into());
+        reason_codes.push("host_platform_mismatch");
     }
     if let Some(injectra_platform_windows::pe::PeArch::Arm64) = pe_arch {
         blockers.push("Windows V8 MSVC ABI attach currently supports x64 and x86 only".into());
+        reason_codes.push("unsupported_pe_arch");
+        suggested_routes = vec!["cdp", "prepare-dev"];
     }
     RouteAssessment {
         route: "windows-v8",
         supported: blockers.is_empty(),
         prerequisites: vec![
             "Optional Python/Frida environment (INJECTRA_FRIDA_PYTHON)".into(),
-            "Running explicit target PID with matching executable path and exported MSVC V8 symbols (x64/x86)".into(),
+            "Running target discoverable via --app or --pid (exported MSVC V8 symbols, x64/x86)"
+                .into(),
         ],
         blockers,
+        reason_codes,
+        suggested_routes,
     }
 }
 
@@ -210,6 +261,7 @@ pub(crate) fn classify_macos_bundle(
     port: Option<u16>,
     has_handle_scope: Option<bool>,
     has_electron_fuse: Option<bool>,
+    custom_chromium_component: Option<String>,
 ) -> Result<InspectionReport> {
     let mut detected = Vec::new();
     if let Some(fw) = info.framework_details.iter().find(|f| {
@@ -225,14 +277,22 @@ pub(crate) fn classify_macos_bundle(
         }
         let package = probe_electron_package(&info.resources_dir);
         let mut gadget_blockers = Vec::new();
+        let mut gadget_reasons = Vec::new();
         if let Some(blocker) = dyld_gadget_blocker(&info.codesign) {
             gadget_blockers.push(blocker);
+            gadget_reasons.push("hardened_runtime_blocks_dyld");
         }
         if has_handle_scope == Some(false) {
             gadget_blockers.push(
                 "Electron framework lacks V8 HandleScope export (_ZN2v811HandleScopeC1EPNS_7IsolateE)".into(),
             );
+            gadget_reasons.push("missing_v8_handlescope_export");
         }
+        let gadget_suggestions = if gadget_blockers.is_empty() {
+            Vec::new()
+        } else {
+            vec!["cdp", "prepare-dev"]
+        };
         let routes = vec![
             RouteAssessment {
                 route: "cdp",
@@ -241,6 +301,8 @@ pub(crate) fn classify_macos_bundle(
                     "Launch target with --remote-debugging-port=<PORT> --remote-debugging-address=127.0.0.1 and verify an accessible page endpoint".into(),
                 ],
                 blockers: Vec::new(),
+                reason_codes: Vec::new(),
+                suggested_routes: Vec::new(),
             },
             RouteAssessment {
                 route: "electron-gadget",
@@ -250,6 +312,8 @@ pub(crate) fn classify_macos_bundle(
                     "Compatible FridaGadget.dylib (make setup-gadget)".into(),
                 ],
                 blockers: gadget_blockers,
+                reason_codes: gadget_reasons,
+                suggested_routes: gadget_suggestions,
             },
             electron_prepare_route(&package, info.codesign.sandboxed, true),
         ];
@@ -286,6 +350,8 @@ pub(crate) fn classify_macos_bundle(
                     "Launch target with --remote-debugging-port=<PORT> --remote-debugging-address=127.0.0.1".into(),
                 ],
                 blockers: Vec::new(),
+                reason_codes: Vec::new(),
+                suggested_routes: Vec::new(),
             }],
             launch_plan: port.map(|p| chromium_cdp_plan(info.executable.clone(), p)),
         });
@@ -311,6 +377,62 @@ pub(crate) fn classify_macos_bundle(
                     "Launch target with --remote-debugging-port=<PORT> --remote-debugging-address=127.0.0.1; native-only startup views without an initialized CEF page will not appear in targets".into(),
                 ],
                 blockers: Vec::new(),
+                reason_codes: Vec::new(),
+                suggested_routes: Vec::new(),
+            }],
+            launch_plan: port.map(|p| chromium_cdp_plan(info.executable.clone(), p)),
+        });
+    }
+
+    if info.bundle_path.join("Contents/MacOS/XUL").is_file()
+        || info
+            .linked_libraries
+            .iter()
+            .any(|lib| lib.ends_with("/XUL"))
+    {
+        detected.push("XUL".into());
+        return Ok(InspectionReport {
+            target_path: info.bundle_path.clone(),
+            platform_format: "macos-app",
+            executable: info.executable.clone(),
+            host_family: HostFamily::Gecko,
+            engine: "gecko",
+            detected_components: detected,
+            package: None,
+            routes: vec![RouteAssessment {
+                route: "gecko-bidi",
+                supported: true,
+                prerequisites: vec![
+                    "Launch target with -no-remote -new-instance -profile <ISOLATED_DIR> --remote-debugging-port <PORT> and use --backend gecko-bidi --port <PORT>".into(),
+                ],
+                blockers: Vec::new(),
+                reason_codes: Vec::new(),
+                suggested_routes: Vec::new(),
+            }],
+            launch_plan: port.map(|p| gecko_bidi_plan(info.executable.clone(), p)),
+        });
+    }
+
+    if let Some(comp) = custom_chromium_component {
+        detected.push(comp);
+        detected.push("chromium-devtools-markers".into());
+        return Ok(InspectionReport {
+            target_path: info.bundle_path.clone(),
+            platform_format: "macos-app",
+            executable: info.executable.clone(),
+            host_family: HostFamily::CustomChromium,
+            engine: "chromium",
+            detected_components: detected,
+            package: None,
+            routes: vec![RouteAssessment {
+                route: "cdp",
+                supported: true,
+                prerequisites: vec![
+                    "Launch target with --remote-debugging-port=<PORT> --remote-debugging-address=127.0.0.1 and verify an accessible page endpoint".into(),
+                ],
+                blockers: Vec::new(),
+                reason_codes: Vec::new(),
+                suggested_routes: Vec::new(),
             }],
             launch_plan: port.map(|p| chromium_cdp_plan(info.executable.clone(), p)),
         });
@@ -325,6 +447,11 @@ pub(crate) fn classify_macos_bundle(
         let blockers = dyld_gadget_blocker(&info.codesign)
             .into_iter()
             .collect::<Vec<_>>();
+        let reason_codes = if blockers.is_empty() {
+            Vec::new()
+        } else {
+            vec!["hardened_runtime_blocks_dyld"]
+        };
         return Ok(InspectionReport {
             target_path: info.bundle_path.clone(),
             platform_format: "macos-app",
@@ -333,15 +460,29 @@ pub(crate) fn classify_macos_bundle(
             engine: "wkwebview",
             detected_components: detected,
             package: None,
-            routes: vec![RouteAssessment {
-                route: "webkit",
-                supported: blockers.is_empty(),
-                prerequisites: vec![
-                    "Optional Python/Frida environment (make setup-frida)".into(),
-                    "Compatible FridaGadget.dylib (make setup-gadget)".into(),
-                ],
-                blockers,
-            }],
+            routes: vec![
+                RouteAssessment {
+                    route: "webkit",
+                    supported: blockers.is_empty(),
+                    prerequisites: vec![
+                        "Optional Python/Frida environment (make setup-frida)".into(),
+                        "Compatible FridaGadget.dylib (make setup-gadget)".into(),
+                    ],
+                    blockers,
+                    reason_codes,
+                    suggested_routes: Vec::new(),
+                },
+                RouteAssessment {
+                    route: "prepare-dev",
+                    supported: false,
+                    prerequisites: Vec::new(),
+                    blockers: vec![
+                        "System WebView hosts embed compiled frontend assets without an Electron JS bootstrap layer".into(),
+                    ],
+                    reason_codes: vec!["compiled_embedded_assets"],
+                    suggested_routes: vec!["webkit"],
+                },
+            ],
             launch_plan: None,
         });
     }
@@ -366,6 +507,7 @@ fn classify_directory_or_executable(path: &Path, port: Option<u16>) -> Result<In
 
     let mut has_nw = false;
     let mut has_cef = false;
+    let mut has_gecko = false;
     let mut has_webview2 = false;
     let electron_resources = layout.resources_dirs.first().cloned();
 
@@ -381,6 +523,11 @@ fn classify_directory_or_executable(path: &Path, port: Option<u16>) -> Result<In
             }
         } else if name.eq_ignore_ascii_case("libcef.dll") || name == "libcef.so" {
             has_cef = true;
+            if !detected.iter().any(|d| d == name) {
+                detected.push(name.to_owned());
+            }
+        } else if name.eq_ignore_ascii_case("xul.dll") || name == "libxul.so" {
+            has_gecko = true;
             if !detected.iter().any(|d| d == name) {
                 detected.push(name.to_owned());
             }
@@ -432,6 +579,8 @@ fn classify_directory_or_executable(path: &Path, port: Option<u16>) -> Result<In
                     "Launch target with --remote-debugging-port=<PORT> --remote-debugging-address=127.0.0.1".into(),
                 ],
                 blockers: Vec::new(),
+                reason_codes: Vec::new(),
+                suggested_routes: Vec::new(),
             },
             electron_prepare_route(&package, false, false),
             windows_v8_route(layout.pe_arch),
@@ -465,6 +614,8 @@ fn classify_directory_or_executable(path: &Path, port: Option<u16>) -> Result<In
                     "Launch target with --remote-debugging-port=<PORT> --remote-debugging-address=127.0.0.1".into(),
                 ],
                 blockers: Vec::new(),
+                reason_codes: Vec::new(),
+                suggested_routes: Vec::new(),
             }],
             launch_plan: port.map(|p| chromium_cdp_plan(executable, p)),
         });
@@ -486,8 +637,33 @@ fn classify_directory_or_executable(path: &Path, port: Option<u16>) -> Result<In
                     "Launch target with --remote-debugging-port=<PORT> --remote-debugging-address=127.0.0.1; native-only startup windows without initialized CEF pages will not appear in targets".into(),
                 ],
                 blockers: Vec::new(),
+                reason_codes: Vec::new(),
+                suggested_routes: Vec::new(),
             }],
             launch_plan: port.map(|p| chromium_cdp_plan(executable, p)),
+        });
+    }
+
+    if has_gecko {
+        return Ok(InspectionReport {
+            target_path: path.to_path_buf(),
+            platform_format,
+            executable: executable.clone(),
+            host_family: HostFamily::Gecko,
+            engine: "gecko",
+            detected_components: detected,
+            package: None,
+            routes: vec![RouteAssessment {
+                route: "gecko-bidi",
+                supported: true,
+                prerequisites: vec![
+                    "Launch target with -no-remote -new-instance -profile <ISOLATED_DIR> --remote-debugging-port <PORT> and use --backend gecko-bidi --port <PORT>".into(),
+                ],
+                blockers: Vec::new(),
+                reason_codes: Vec::new(),
+                suggested_routes: Vec::new(),
+            }],
+            launch_plan: port.map(|p| gecko_bidi_plan(executable, p)),
         });
     }
 
@@ -500,16 +676,83 @@ fn classify_directory_or_executable(path: &Path, port: Option<u16>) -> Result<In
             engine: "webview2",
             detected_components: detected,
             package: None,
-            routes: vec![RouteAssessment {
+            routes: vec![
+                RouteAssessment {
+                    route: "cdp",
+                    supported: true,
+                    prerequisites: vec![
+                        "Launch target with WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=<PORT> --remote-debugging-address=127.0.0.1".into(),
+                    ],
+                    blockers: Vec::new(),
+                    reason_codes: Vec::new(),
+                    suggested_routes: Vec::new(),
+                },
+                RouteAssessment {
+                    route: "prepare-dev",
+                    supported: false,
+                    prerequisites: Vec::new(),
+                    blockers: vec![
+                        "System WebView2 hosts embed compiled frontend assets without an Electron JS bootstrap layer".into(),
+                    ],
+                    reason_codes: vec!["compiled_embedded_assets"],
+                    suggested_routes: vec!["cdp"],
+                },
+            ],
+            launch_plan: port.map(|p| webview2_cdp_plan(executable, p)),
+        });
+    }
+
+    let mut dlls: Vec<(u64, &PathBuf)> = layout
+        .component_files
+        .iter()
+        .filter(|p| {
+            p.extension()
+                .and_then(|s| s.to_str())
+                .is_some_and(|e| e.eq_ignore_ascii_case("dll"))
+        })
+        .filter_map(|p| {
+            let len = std::fs::metadata(p).ok()?.len();
+            (len >= 64 * 1024).then_some((len, p))
+        })
+        .collect();
+    dlls.sort_by(|a, b| b.0.cmp(&a.0));
+    let mut scan_targets = vec![executable.clone()];
+    scan_targets.extend(dlls.into_iter().take(12).map(|(_, p)| p.clone()));
+    for candidate in scan_targets {
+        let hits = scan_binary_markers(
+            &candidate,
+            &[CHROMIUM_SWITCH_MARKER, CHROMIUM_PORT_FILE_MARKER],
+        );
+        if hits[0] && hits[1] {
+            if let Some(name) = candidate.file_name().and_then(|s| s.to_str()) {
+                detected.push(name.to_owned());
+            }
+            detected.push("chromium-devtools-markers".into());
+            let mut routes = vec![RouteAssessment {
                 route: "cdp",
                 supported: true,
                 prerequisites: vec![
-                    "Launch target with WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=<PORT> --remote-debugging-address=127.0.0.1".into(),
+                    "Launch target with --remote-debugging-port=<PORT> --remote-debugging-address=127.0.0.1".into(),
                 ],
                 blockers: Vec::new(),
-            }],
-            launch_plan: port.map(|p| webview2_cdp_plan(executable, p)),
-        });
+                reason_codes: Vec::new(),
+                suggested_routes: Vec::new(),
+            }];
+            if injectra_platform_windows::find_v8_modules(path).is_ok_and(|mods| !mods.is_empty()) {
+                routes.push(windows_v8_route(layout.pe_arch));
+            }
+            return Ok(InspectionReport {
+                target_path: path.to_path_buf(),
+                platform_format,
+                executable: executable.clone(),
+                host_family: HostFamily::CustomChromium,
+                engine: "chromium",
+                detected_components: detected,
+                package: None,
+                routes,
+                launch_plan: port.map(|p| chromium_cdp_plan(executable, p)),
+            });
+        }
     }
 
     Err(Error::prepare(
@@ -545,7 +788,53 @@ pub fn inspect_app(path: &Path, port: Option<u16>) -> Result<InspectionReport> {
         } else {
             (None, None)
         };
-        return classify_macos_bundle(&info, port, has_handle_scope, has_fuse);
+        let has_known_family = electron_fw_exe.is_some()
+            || info.framework_details.iter().any(|f| {
+                f.bundle_id.as_deref() == Some("io.nwjs.nwjs.framework")
+                    || f.dir_name == "nwjs Framework.framework"
+                    || f.bundle_id.as_deref() == Some("org.cef.framework")
+                    || f.dir_name == "Chromium Embedded Framework.framework"
+            })
+            || info.bundle_path.join("Contents/MacOS/XUL").is_file()
+            || info
+                .linked_libraries
+                .iter()
+                .any(|lib| lib.ends_with("/XUL"));
+        let mut custom_chromium_component = None;
+        if !has_known_family {
+            for fw in &info.framework_details {
+                if let Some(exe) = fw.executable.as_deref() {
+                    let hits = scan_binary_markers(
+                        exe,
+                        &[CHROMIUM_SWITCH_MARKER, CHROMIUM_PORT_FILE_MARKER],
+                    );
+                    if hits[0] && hits[1] {
+                        custom_chromium_component = Some(fw.dir_name.clone());
+                        break;
+                    }
+                }
+            }
+            if custom_chromium_component.is_none() {
+                let hits = scan_binary_markers(
+                    &info.executable,
+                    &[CHROMIUM_SWITCH_MARKER, CHROMIUM_PORT_FILE_MARKER],
+                );
+                if hits[0] && hits[1] {
+                    custom_chromium_component = info
+                        .executable
+                        .file_name()
+                        .and_then(|s| s.to_str())
+                        .map(str::to_owned);
+                }
+            }
+        }
+        return classify_macos_bundle(
+            &info,
+            port,
+            has_handle_scope,
+            has_fuse,
+            custom_chromium_component,
+        );
     }
     classify_directory_or_executable(&canonical, port)
 }
@@ -611,7 +900,7 @@ mod tests {
             CodeSignSummary::default(),
             dir.clone(),
         );
-        let e36 = classify_macos_bundle(&info, Some(9222), Some(true), Some(true)).unwrap();
+        let e36 = classify_macos_bundle(&info, Some(9222), Some(true), Some(true), None).unwrap();
         assert_eq!(e36.host_family, HostFamily::Electron);
         assert!(
             e36.routes
@@ -628,7 +917,7 @@ mod tests {
             ]
         );
 
-        let e45 = classify_macos_bundle(&info, Some(9222), Some(false), Some(true)).unwrap();
+        let e45 = classify_macos_bundle(&info, Some(9222), Some(false), Some(true), None).unwrap();
         let gadget = e45
             .routes
             .iter()
@@ -636,6 +925,12 @@ mod tests {
             .unwrap();
         assert!(!gadget.supported);
         assert!(gadget.blockers.iter().any(|b| b.contains("HandleScope")));
+        assert!(
+            gadget
+                .reason_codes
+                .contains(&"missing_v8_handlescope_export")
+        );
+        assert!(gadget.suggested_routes.contains(&"cdp"));
         let _ = fs::remove_dir_all(&dir);
     }
 
@@ -653,7 +948,7 @@ mod tests {
             CodeSignSummary::default(),
             empty.clone(),
         );
-        let cef_report = classify_macos_bundle(&cef, Some(9222), None, None).unwrap();
+        let cef_report = classify_macos_bundle(&cef, Some(9222), None, None, None).unwrap();
         assert_eq!(cef_report.host_family, HostFamily::Cef);
         assert!(cef_report.launch_plan.is_some());
 
@@ -669,11 +964,36 @@ mod tests {
             empty.clone(),
         );
         assert_eq!(
-            classify_macos_bundle(&nwjs, None, None, None)
+            classify_macos_bundle(&nwjs, None, None, None, None)
                 .unwrap()
                 .host_family,
             HostFamily::Nwjs
         );
+
+        let custom = mac_app(vec![], vec![], CodeSignSummary::default(), empty.clone());
+        let custom_report = classify_macos_bundle(
+            &custom,
+            Some(9222),
+            None,
+            None,
+            Some("Custom Engine.framework".into()),
+        )
+        .unwrap();
+        assert_eq!(custom_report.host_family, HostFamily::CustomChromium);
+        assert_eq!(custom_report.engine, "chromium");
+        assert!(custom_report.launch_plan.is_some());
+
+        let gecko = mac_app(
+            vec![],
+            vec!["/Applications/Firefox.app/Contents/MacOS/XUL"],
+            CodeSignSummary::default(),
+            empty.clone(),
+        );
+        let gecko_report = classify_macos_bundle(&gecko, Some(9222), None, None, None).unwrap();
+        assert_eq!(gecko_report.host_family, HostFamily::Gecko);
+        assert_eq!(gecko_report.engine, "gecko");
+        assert_eq!(gecko_report.routes[0].route, "gecko-bidi");
+        assert!(gecko_report.launch_plan.is_some());
 
         let wk_blocked = mac_app(
             vec![],
@@ -686,11 +1006,17 @@ mod tests {
             },
             empty.clone(),
         );
-        let wk_report = classify_macos_bundle(&wk_blocked, Some(9222), None, None).unwrap();
+        let wk_report = classify_macos_bundle(&wk_blocked, Some(9222), None, None, None).unwrap();
         assert_eq!(wk_report.host_family, HostFamily::SystemWebview);
         assert_eq!(wk_report.engine, "wkwebview");
         assert!(wk_report.launch_plan.is_none());
         assert!(!wk_report.routes[0].supported);
+        assert_eq!(wk_report.routes[1].route, "prepare-dev");
+        assert!(
+            wk_report.routes[1]
+                .reason_codes
+                .contains(&"compiled_embedded_assets")
+        );
 
         let native = mac_app(
             vec![],
@@ -698,19 +1024,25 @@ mod tests {
             CodeSignSummary::default(),
             empty.clone(),
         );
-        let err = classify_macos_bundle(&native, None, None, None).unwrap_err();
+        let err = classify_macos_bundle(&native, None, None, None, None).unwrap_err();
         assert_eq!(err.kind, ErrorKind::Unsupported);
         let _ = fs::remove_dir_all(&empty);
     }
 
     #[test]
-    fn classifies_webview2_directory_and_rejects_unknown_directory() {
+    fn classifies_webview2_directory_gecko_custom_chromium_and_jsc_suggestions() {
         let wv2 = temp_dir("wv2");
         fs::write(wv2.join("Sample.exe"), b"MZ").unwrap();
         fs::write(wv2.join("WebView2Loader.dll"), b"MZ").unwrap();
         let report = inspect_app(&wv2, Some(9333)).unwrap();
         assert_eq!(report.host_family, HostFamily::SystemWebview);
         assert_eq!(report.engine, "webview2");
+        assert_eq!(report.routes[1].route, "prepare-dev");
+        assert!(
+            report.routes[1]
+                .reason_codes
+                .contains(&"compiled_embedded_assets")
+        );
         let plan = report.launch_plan.unwrap();
         assert!(plan.arguments.is_empty());
         assert_eq!(
@@ -720,6 +1052,50 @@ mod tests {
             Some("--remote-debugging-port=9333 --remote-debugging-address=127.0.0.1")
         );
         let _ = fs::remove_dir_all(&wv2);
+
+        let gecko_dir = temp_dir("gecko-dir");
+        fs::write(gecko_dir.join("firefox.exe"), b"MZ").unwrap();
+        fs::write(gecko_dir.join("xul.dll"), b"MZ").unwrap();
+        let g_rep = inspect_app(&gecko_dir, Some(9555)).unwrap();
+        assert_eq!(g_rep.host_family, HostFamily::Gecko);
+        assert_eq!(g_rep.engine, "gecko");
+        assert_eq!(g_rep.routes[0].route, "gecko-bidi");
+        let _ = fs::remove_dir_all(&gecko_dir);
+
+        let custom_dir = temp_dir("custom-chromium-dir");
+        let mut engine_dll = vec![0u8; 70 * 1024];
+        engine_dll[0..2].copy_from_slice(b"MZ");
+        engine_dll[1024..1024 + b"remote-debugging-port".len()]
+            .copy_from_slice(b"remote-debugging-port");
+        engine_dll[2048..2048 + b"DevToolsActivePort".len()].copy_from_slice(b"DevToolsActivePort");
+        fs::write(custom_dir.join("CustomBrowser.exe"), b"MZ").unwrap();
+        fs::write(custom_dir.join("engine_core.dll"), &engine_dll).unwrap();
+        let c_rep = inspect_app(&custom_dir, Some(9666)).unwrap();
+        assert_eq!(c_rep.host_family, HostFamily::CustomChromium);
+        assert_eq!(c_rep.engine, "chromium");
+        assert!(c_rep.launch_plan.is_some());
+        let _ = fs::remove_dir_all(&custom_dir);
+
+        let jsc_dir = temp_dir("jsc-guidance");
+        let app_dir = jsc_dir.join("resources/app");
+        fs::create_dir_all(&app_dir).unwrap();
+        fs::write(jsc_dir.join("Host.exe"), b"MZ").unwrap();
+        fs::write(
+            app_dir.join("package.json"),
+            br#"{"name":"j","main":"main.jsc"}"#,
+        )
+        .unwrap();
+        fs::write(app_dir.join("main.jsc"), [0xde, 0xad, 0xbe, 0xef]).unwrap();
+        let j_rep = inspect_app(&jsc_dir, None).unwrap();
+        let prep = j_rep
+            .routes
+            .iter()
+            .find(|r| r.route == "prepare-dev")
+            .unwrap();
+        assert!(!prep.supported);
+        assert!(prep.reason_codes.contains(&"v8_bytecode_entry"));
+        assert!(prep.suggested_routes.contains(&"windows-v8"));
+        let _ = fs::remove_dir_all(&jsc_dir);
 
         let native = temp_dir("native");
         fs::write(native.join("Plain.exe"), b"MZ").unwrap();

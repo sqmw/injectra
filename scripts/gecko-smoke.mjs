@@ -37,7 +37,13 @@ await writeFile(join(profile, "user.js"), Object.entries(preferences)
   .map(([key, value]) => "user_pref(" + JSON.stringify(key) + "," + JSON.stringify(value) + ");").join("\n"));
 const runtime = await readFile(join(root, "web/runtime.js"), "utf8");
 const server = createServer((request, response) => {
-  const name = new URL(request.url, "http://127.0.0.1").pathname === "/other" ? "other" : "main";
+  const pathname = new URL(request.url, "http://127.0.0.1").pathname;
+  if (pathname === "/frames") {
+    response.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+    response.end('<!doctype html><meta charset=utf-8><title>Injectra Gecko frames</title><h1 id=original>Owned frames fixture</h1><iframe id=child src="' + origin + '/subframe"></iframe>');
+    return;
+  }
+  const name = pathname === "/other" ? "other" : pathname === "/subframe" ? "subframe" : "main";
   response.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
   response.end("<!doctype html><meta charset=utf-8><title>Injectra Gecko " + name +
     "</title><h1 id=original>Owned " + name + " fixture</h1>");
@@ -205,8 +211,56 @@ try {
     }
     await writeFile(join(run, "product-cdp-result.json"), JSON.stringify(output, null, 2));
   });
+  const frameTab = (await client.command("browsingContext.create", { type: "tab" })).context;
+  await client.command("browsingContext.navigate", { context: frameTab, url: origin + "/frames", wait: "complete" });
   await check("BiDi session ends", async () => {
     await client.command("session.end", {});
+  });
+  await check("formal CLI gecko-bidi backend end-to-end with frames and dom html_mode", async () => {
+    const bidiPort = String(new URL(endpoint).port);
+    const cliMachine = (args, expected = 0) => {
+      const out = execFileSync(binary, ["--machine", ...args], {
+        timeout: 20000,
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      const parsed = JSON.parse(out.trim());
+      assert.equal(parsed.ok, expected === 0, JSON.stringify(parsed));
+      return parsed.data;
+    };
+
+    const topTargets = cliMachine(["targets", "--backend", "gecko-bidi", "--port", bidiPort]);
+    const framesTarget = topTargets.find(t => t.url === origin + "/frames");
+    assert.ok(framesTarget, `expected /frames tab in ${JSON.stringify(topTargets)}`);
+    assert(framesTarget.id.startsWith("gecko-tab:"));
+    const frameTargets = cliMachine(["targets", "--backend", "gecko-bidi", "--port", bidiPort, "--include-frames"]);
+    const childSub = frameTargets.find(t => t.context?.kind === "sub-frame" && t.context.parent_id === framesTarget.id && t.url.includes("/subframe"));
+    assert.ok(childSub, `expected Firefox BiDi subframe in ${JSON.stringify(frameTargets)}`);
+
+    const domManifest = join(run, "gecko-dom.json");
+    await writeFile(join(run, "gecko-dom.css"), '[data-injectra="injectra.gecko.cli"] button { color: rgb(21, 42, 63); }');
+    await writeFile(join(run, "gecko-dom.html"), '<button type="button" data-ok="1">BiDi CLI</button>');
+    await writeFile(join(run, "gecko-dom.js"), 'const b=context.root.querySelector("button");b.addEventListener("click",()=>{document.documentElement.dataset.bidiClicked="1";});context.onCleanup(()=>{delete document.documentElement.dataset.bidiClicked;});');
+    await writeFile(domManifest, JSON.stringify({
+      version: 1,
+      id: "injectra.gecko.cli",
+      html_mode: "dom",
+      css: "gecko-dom.css",
+      html: "gecko-dom.html",
+      js: "gecko-dom.js",
+    }));
+
+    const cliFlags = ["--backend", "gecko-bidi", "--port", bidiPort, "--target", childSub.id];
+    assert.equal(cliMachine(["apply", ...cliFlags, "--bundle", domManifest]).status, "applied");
+    assert.deepEqual(cliMachine(["list", ...cliFlags]), {
+      bundles: [{ id: "injectra.gecko.cli", nodes: 2, cleanups: 1 }],
+    });
+    assert.equal(cliMachine(["eval", ...cliFlags, "--expression", '(() => { document.querySelector("[data-injectra] button").click(); return document.documentElement.dataset.bidiClicked; })()']), "1");
+    assert.equal(cliMachine(["eval", "--backend", "gecko-bidi", "--port", bidiPort, "--target", framesTarget.id, "--expression", 'document.querySelectorAll("[data-injectra]").length']), 0);
+    assert.equal(cliMachine(["eval", "--backend", "gecko-bidi", "--port", bidiPort, "--target", framesTarget.id, "--expression", 'document.title']), "Injectra Gecko frames");
+    assert.equal(cliMachine(["remove", ...cliFlags, "--id", "injectra.gecko.cli"]).status, "removed");
+    assert.deepEqual(cliMachine(["list", ...cliFlags]), { bundles: [] });
+    result.productBackend = true;
   });
   result.passed = true;
 } catch (error) {

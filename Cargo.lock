@@ -705,6 +705,7 @@ dependencies = [
  "injectra-core",
  "injectra-electron-gadget",
  "injectra-frida",
+ "injectra-gecko-bidi",
  "injectra-hosts",
  "injectra-preparation",
  "injectra-web",
@@ -737,6 +738,20 @@ version = "0.1.0"
 dependencies = [
  "injectra-core",
  "serde_json",
+]
+
+[[package]]
+name = "injectra-gecko-bidi"
+version = "0.1.0"
+dependencies = [
+ "injectra-application",
+ "injectra-core",
+ "injectra-web",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tungstenite",
+ "url",
 ]
 
 [[package]]

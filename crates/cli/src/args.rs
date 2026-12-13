@@ -15,12 +15,14 @@ pub struct Args {
 #[derive(Clone, Copy, Debug, ValueEnum)]
 pub enum Backend {
     Cdp,
+    GeckoBidi,
     ElectronGadget,
     Webkit,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
 pub enum SessionRouteArg {
     Cdp,
+    GeckoBidi,
     ElectronGadget,
     Webkit,
 }
@@ -109,7 +111,7 @@ pub struct Endpoint {
     pub backend: Option<Backend>,
     #[arg(
         long,
-        required_if_eq("backend", "cdp"),
+        required_if_eq_any([("backend", "cdp"), ("backend", "gecko-bidi")]),
         required_unless_present = "session",
         conflicts_with = "session"
     )]
@@ -266,6 +268,31 @@ mod tests {
                 "9222"
             ])
             .is_err()
+        );
+        assert!(
+            Args::try_parse_from([
+                "injectra",
+                "targets",
+                "--backend",
+                "gecko-bidi",
+                "--port",
+                "9222"
+            ])
+            .is_ok()
+        );
+        assert!(
+            Args::try_parse_from([
+                "injectra",
+                "session",
+                "launch",
+                "--app",
+                "Firefox.app",
+                "--route",
+                "gecko-bidi",
+                "--user-data-dir",
+                "profile"
+            ])
+            .is_ok()
         );
         assert!(Args::try_parse_from(["injectra", "targets", "--session", "s.json"]).is_err());
     }

@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/core", "crates/web", "crates/application", "crates/native", "crates/hosts", "crates/cdp", "crates/platform-macos", "crates/platform-windows", "crates/cli", "crates/frida", "crates/electron-gadget", "crates/webkit", "crates/bootstrap", "crates/preparation"]
+members = ["crates/core", "crates/web", "crates/application", "crates/native", "crates/hosts", "crates/cdp", "crates/gecko-bidi", "crates/platform-macos", "crates/platform-windows", "crates/cli", "crates/frida", "crates/electron-gadget", "crates/webkit", "crates/bootstrap", "crates/preparation"]
 resolver = "3"
 
 [workspace.package]
@@ -15,6 +15,7 @@ injectra-core = { path = "crates/core" }
 injectra-web = { path = "crates/web" }
 injectra-application = { path = "crates/application" }
 injectra-cdp = { path = "crates/cdp" }
+injectra-gecko-bidi = { path = "crates/gecko-bidi" }
 injectra-platform-macos = { path = "crates/platform-macos" }
 injectra-platform-windows = { path = "crates/platform-windows" }
 injectra-native = { path = "crates/native" }

@@ -28,12 +28,12 @@ export function inspectMain(base,layout,pkg,{asar=builtinAsar,acorn}) {
  }
  if(!found)throw Error('Unsupported: main is not readable in its package layout');
  const ext=path.posix.extname(main).toLowerCase();
- if(!['.js','.cjs','.mjs'].includes(ext))throw Error('Unsupported: non-JavaScript or bytecode main ('+ext+')');
+ if(!['.js','.cjs','.mjs'].includes(ext))throw Error('Unsupported: non-JavaScript or bytecode main ('+ext+'); switch to runtime routes (cdp / windows-v8 / electron-gadget)');
  if(found.bytes.length>16*1024*1024)throw Error('Unsupported: entry exceeds parser bound');
  const isEsm=ext==='.mjs'||(pkg.type==='module'&&ext!=='.cjs');
  if(isEsm) {
   if(found.archive)return {main,...found,strategy:'esm-delegate'};
-  let sourceText;try {sourceText=new TextDecoder('utf8',{fatal:true,ignoreBOM:true}).decode(found.bytes);}catch{throw Error('Unsupported: non-UTF8 or bytecode ESM main');}
+  let sourceText;try {sourceText=new TextDecoder('utf8',{fatal:true,ignoreBOM:true}).decode(found.bytes);}catch{throw Error('Unsupported: non-UTF8 or bytecode ESM main; switch to runtime routes (cdp / windows-v8 / electron-gadget)');}
   const bom=sourceText.charCodeAt(0)===0xfeff?1:0,parseText=sourceText.slice(bom);
   try {acorn.parse(parseText,{ecmaVersion:'latest',sourceType:'module',allowHashBang:true});}catch(error){throw Error('Unsupported: main is not parseable ESM: '+error.message);}
   return {main,...found,strategy:'esm-delegate'};

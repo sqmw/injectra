@@ -85,9 +85,9 @@ fn session_route(route: SessionRouteArg) -> Result<SessionRoute> {
     match route {
         SessionRouteArg::ElectronGadget => Ok(SessionRoute::ElectronGadget),
         SessionRouteArg::Webkit => Ok(SessionRoute::Webkit),
-        SessionRouteArg::Cdp => Err(Error::prepare(
+        SessionRouteArg::Cdp | SessionRouteArg::GeckoBidi => Err(Error::prepare(
             ErrorKind::InvalidInput,
-            "CDP route uses session launch directly and has no Frida session descriptor",
+            "CDP and gecko-bidi routes launch directly and have no Frida session descriptor",
         )),
     }
 }
@@ -228,10 +228,14 @@ fn run(args: Args) -> Result<Value> {
                 output,
                 args,
             } => {
-                if route == SessionRouteArg::Cdp {
+                if route == SessionRouteArg::Cdp || route == SessionRouteArg::GeckoBidi {
                     injectra_hosts::launch_loopback_session(
                         &app,
-                        "cdp",
+                        if route == SessionRouteArg::Cdp {
+                            "cdp"
+                        } else {
+                            "gecko-bidi"
+                        },
                         port,
                         user_data_dir.as_deref(),
                         &args,

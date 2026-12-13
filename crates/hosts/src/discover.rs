@@ -281,8 +281,12 @@ fn detect_loaded_engine_state(
         }
         // Fallback: some Windows builds fail EnumProcessModules on WOW64/protected queries, while executable itself exports V8.
         if !engine_loaded
-            && report
-                .is_some_and(|r| matches!(r.host_family, HostFamily::Electron | HostFamily::Nwjs))
+            && report.is_some_and(|r| {
+                matches!(
+                    r.host_family,
+                    HostFamily::Electron | HostFamily::Nwjs | HostFamily::CustomChromium
+                )
+            })
             && inspect_pe(exe).is_some_and(|s| s.exports_msvc_v8)
         {
             engine_loaded = true;
@@ -301,8 +305,16 @@ fn detect_loaded_engine_state(
                 || s.contains("nwjs Framework.framework")
                 || s.contains("WebKit.framework")
                 || s.ends_with("/XUL")
-        }) || report
-            .is_some_and(|r| matches!(r.host_family, HostFamily::Electron | HostFamily::Nwjs));
+                || s.contains(".framework/")
+        }) || report.is_some_and(|r| {
+            matches!(
+                r.host_family,
+                HostFamily::Electron
+                    | HostFamily::Nwjs
+                    | HostFamily::CustomChromium
+                    | HostFamily::Gecko
+            )
+        });
         (Vec::new(), engine_loaded)
     }
     #[cfg(not(any(target_os = "macos", windows)))]
