@@ -81,10 +81,14 @@ fn format_machine_error(error: &Error) -> Value {
     )
 }
 
-fn session_route(route: SessionRouteArg) -> SessionRoute {
+fn session_route(route: SessionRouteArg) -> Result<SessionRoute> {
     match route {
-        SessionRouteArg::ElectronGadget => SessionRoute::ElectronGadget,
-        SessionRouteArg::Webkit => SessionRoute::Webkit,
+        SessionRouteArg::ElectronGadget => Ok(SessionRoute::ElectronGadget),
+        SessionRouteArg::Webkit => Ok(SessionRoute::Webkit),
+        SessionRouteArg::Cdp => Err(Error::prepare(
+            ErrorKind::InvalidInput,
+            "CDP route uses session launch directly and has no Frida session descriptor",
+        )),
     }
 }
 
@@ -189,21 +193,41 @@ fn run(args: Args) -> Result<Value> {
         )?)
         .expect("launch plan serializes")),
         Command::Session { action } => match action {
+            SessionCommand::Discover { app, pid } => Ok(serde_json::to_value(
+                injectra_hosts::discover_running(app.as_deref(), pid)?,
+            )
+            .expect("discovery report serializes")),
             SessionCommand::Launch {
                 app,
                 gadget,
                 route,
                 launcher,
+                port,
+                user_data_dir,
+                wait_ms,
                 output,
                 args,
-            } => launch_session(&LaunchSessionRequest {
-                app,
-                gadget,
-                arguments: args,
-                route: session_route(route),
-                launcher: launcher_mode(launcher),
-                output,
-            }),
+            } => {
+                if route == SessionRouteArg::Cdp {
+                    injectra_hosts::launch_loopback_session(
+                        &app,
+                        "cdp",
+                        port,
+                        user_data_dir.as_deref(),
+                        &args,
+                        wait_ms,
+                    )
+                } else {
+                    launch_session(&LaunchSessionRequest {
+                        app,
+                        gadget,
+                        arguments: args,
+                        route: session_route(route)?,
+                        launcher: launcher_mode(launcher),
+                        output,
+                    })
+                }
+            }
             SessionCommand::Register {
                 state,
                 output,
@@ -211,12 +235,13 @@ fn run(args: Args) -> Result<Value> {
             } => register_session(&RegisterSessionRequest {
                 state,
                 output,
-                route: session_route(route),
+                route: session_route(route)?,
             }),
             SessionCommand::Verify { session, route } => {
-                verify_session(&session, route.map(session_route))
+                verify_session(&session, route.map(session_route).transpose()?)
             }
             SessionCommand::AttachV8 {
+                app,
                 pid,
                 exe,
                 started,
@@ -225,35 +250,47 @@ fn run(args: Args) -> Result<Value> {
                 source_file,
             } => {
                 ensure_windows_v8_supported()?;
+                let resolved = injectra_hosts::resolve_windows_v8_target(
+                    app.as_deref(),
+                    pid,
+                    exe.as_deref(),
+                    module.as_deref(),
+                )?;
                 if let Some(out_dir) = bootstrap_output {
                     let (artifact, bootstrap_path) =
-                        injectra_preparation::prepare_attached_bootstrap(&out_dir, &exe, pid)?;
+                        injectra_preparation::prepare_attached_bootstrap(
+                            &out_dir,
+                            &resolved.exe,
+                            resolved.pid,
+                        )?;
                     let escaped = serde_json::to_string(&bootstrap_path.to_string_lossy())
                         .expect("path serializes");
                     let source = format!(
                         "(function(){{const r=(process.mainModule&&process.mainModule.require)||globalThis.require;if(typeof r!=='function')throw new Error('Node require unavailable in target isolate');return r({escaped});}})()"
                     );
                     let dispatch = attach_windows_v8(&WindowsV8AttachRequest {
-                        pid,
-                        exe,
+                        pid: resolved.pid,
+                        exe: resolved.exe.clone(),
                         started,
-                        module,
+                        module: resolved.module.clone(),
                         source,
                     })?;
                     Ok(json!({
                         "artifact_file": artifact.artifact_file,
                         "controller_origin": artifact.controller_origin,
-                        "pid": pid,
+                        "pid": resolved.pid,
+                        "exe": resolved.exe,
+                        "module": resolved.module,
                         "entry_strategy": artifact.entry_strategy,
                         "dispatch": dispatch,
                     }))
                 } else {
                     let source = read_eval_source(None, source_file)?;
                     attach_windows_v8(&WindowsV8AttachRequest {
-                        pid,
-                        exe,
+                        pid: resolved.pid,
+                        exe: resolved.exe,
                         started,
-                        module,
+                        module: resolved.module,
                         source,
                     })
                 }

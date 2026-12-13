@@ -4,7 +4,14 @@ rpc.exports={
  start(modulePath){
   if(Process.platform!=='windows'||!['ia32','x64'].includes(Process.arch))throw Error('Windows x86/x64 only');
   const x64=Process.arch==='x64';
-  const m=Process.enumerateModules().find(m=>m.path.toLowerCase()===modulePath.toLowerCase());
+  const target=modulePath.toLowerCase();
+  const mods=Process.enumerateModules();
+  let m=mods.find(item=>item.path.toLowerCase()===target);
+  if(!m&&!target.includes('\\')&&!target.includes('/')){
+   const byName=mods.filter(item=>item.name.toLowerCase()===target);
+   if(byName.length===1)m=byName[0];
+   else if(byName.length>1)throw Error('Ambiguous engine module basename; pass full path');
+  }
   if(!m)throw Error('Explicit engine module is not loaded');
   const fn=(n,args,member=false)=>new NativeFunction(m.getExportByName(n),'pointer',args,x64?'win64':member?'thiscall':'mscdecl');
   const current=fn(x64?'?GetCurrent@Isolate@v8@@SAPEAV12@XZ':'?GetCurrent@Isolate@v8@@SAPAV12@XZ',[]);

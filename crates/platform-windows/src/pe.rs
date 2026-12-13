@@ -9,6 +9,12 @@ use std::{
 const MAX_RSRC_BYTES: usize = 16 * 1024 * 1024;
 const MAX_INTEGRITY_JSON_BYTES: usize = 1024 * 1024;
 const MAX_SECTIONS: usize = 128;
+const MAX_EXPORT_NAMES: usize = 131_072;
+const MAX_EXPORT_STRTAB_BYTES: usize = 32 * 1024 * 1024;
+
+const MSVC_V8_GET_CURRENT: &[u8] = b"?GetCurrent@Isolate@v8@@";
+const MSVC_V8_HANDLE_SCOPE: &[u8] = b"??0HandleScope@v8@@";
+const MSVC_V8_COMPILE_SCRIPT: &[u8] = b"?Compile@Script@v8@@";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -39,6 +45,7 @@ pub struct PeIntegrityRecord {
 pub struct PeSummary {
     pub arch: PeArch,
     pub asar_integrity: Vec<PeIntegrityRecord>,
+    pub exports_msvc_v8: bool,
 }
 
 #[derive(Clone, Copy)]
@@ -140,6 +147,137 @@ fn parse_integrity_json(bytes: &[u8]) -> Vec<PeIntegrityRecord> {
     serde_json::from_slice::<Vec<PeIntegrityRecord>>(trimmed).unwrap_or_default()
 }
 
+fn parse_exports_msvc_v8(
+    file: &mut File,
+    sections: &[SectionHeader],
+    export_rva: u32,
+    export_size: u32,
+) -> bool {
+    if export_rva == 0 || export_size < 40 {
+        return false;
+    }
+    let Some((edir_off, edir_avail)) = rva_to_file_offset(sections, export_rva) else {
+        return false;
+    };
+    if edir_avail < 40 {
+        return false;
+    }
+    let mut edir = [0u8; 40];
+    if file.seek(SeekFrom::Start(edir_off)).is_err() || file.read_exact(&mut edir).is_err() {
+        return false;
+    }
+    let Some(raw_num_names) = u32_le(&edir, 24) else {
+        return false;
+    };
+    let Some(names_rva) = u32_le(&edir, 32) else {
+        return false;
+    };
+    let num_names = (raw_num_names as usize).min(MAX_EXPORT_NAMES);
+    if num_names == 0 || names_rva == 0 {
+        return false;
+    }
+    let Some((names_off, names_avail)) = rva_to_file_offset(sections, names_rva) else {
+        return false;
+    };
+    let table_count = num_names.min(names_avail / 4);
+    if table_count == 0 {
+        return false;
+    }
+    let mut name_rvas_buf = vec![0u8; table_count * 4];
+    if file.seek(SeekFrom::Start(names_off)).is_err()
+        || file.read_exact(&mut name_rvas_buf).is_err()
+    {
+        return false;
+    }
+
+    let mut min_rva = u32::MAX;
+    let mut max_rva = 0u32;
+    let mut name_rvas = Vec::with_capacity(table_count);
+    for chunk in name_rvas_buf.chunks_exact(4) {
+        let rva = u32::from_le_bytes([chunk[0], chunk[1], chunk[2], chunk[3]]);
+        if rva != 0 {
+            min_rva = min_rva.min(rva);
+            max_rva = max_rva.max(rva);
+            name_rvas.push(rva);
+        }
+    }
+    if name_rvas.is_empty() {
+        return false;
+    }
+
+    let mut seen_get_current = false;
+    let mut seen_handle_scope = false;
+    let mut seen_compile = false;
+    let check_name = |name: &[u8], s0: &mut bool, s1: &mut bool, s2: &mut bool| -> bool {
+        if !*s0 && name.starts_with(MSVC_V8_GET_CURRENT) {
+            *s0 = true;
+        }
+        if !*s1 && name.starts_with(MSVC_V8_HANDLE_SCOPE) {
+            *s1 = true;
+        }
+        if !*s2 && name.starts_with(MSVC_V8_COMPILE_SCRIPT) {
+            *s2 = true;
+        }
+        *s0 && *s1 && *s2
+    };
+
+    if let Some((min_off, min_avail)) = rva_to_file_offset(sections, min_rva)
+        && let Some(span_needed) = max_rva
+            .checked_sub(min_rva)
+            .and_then(|d| (d as usize).checked_add(256))
+    {
+        let read_len = span_needed.min(min_avail).min(MAX_EXPORT_STRTAB_BYTES);
+        if span_needed <= MAX_EXPORT_STRTAB_BYTES && read_len > 0 {
+            let mut strtab = vec![0u8; read_len];
+            if file.seek(SeekFrom::Start(min_off)).is_ok() && file.read_exact(&mut strtab).is_ok() {
+                for &rva in &name_rvas {
+                    let rel = (rva - min_rva) as usize;
+                    if rel < strtab.len() {
+                        let tail = &strtab[rel..];
+                        let end = tail.iter().position(|&b| b == 0).unwrap_or(tail.len());
+                        if check_name(
+                            &tail[..end],
+                            &mut seen_get_current,
+                            &mut seen_handle_scope,
+                            &mut seen_compile,
+                        ) {
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            }
+        }
+    }
+
+    let mut scratch = [0u8; 128];
+    for rva in name_rvas {
+        let Some((off, avail)) = rva_to_file_offset(sections, rva) else {
+            continue;
+        };
+        let to_read = avail.min(scratch.len());
+        if to_read == 0
+            || file.seek(SeekFrom::Start(off)).is_err()
+            || file.read_exact(&mut scratch[..to_read]).is_err()
+        {
+            continue;
+        }
+        let end = scratch[..to_read]
+            .iter()
+            .position(|&b| b == 0)
+            .unwrap_or(to_read);
+        if check_name(
+            &scratch[..end],
+            &mut seen_get_current,
+            &mut seen_handle_scope,
+            &mut seen_compile,
+        ) {
+            return true;
+        }
+    }
+    false
+}
+
 pub fn inspect_pe(path: &Path) -> Option<PeSummary> {
     let mut file = File::open(path).ok()?;
     let mut dos = [0u8; 64];
@@ -167,6 +305,7 @@ pub fn inspect_pe(path: &Path) -> Option<PeSummary> {
         return Some(PeSummary {
             arch,
             asar_integrity: Vec::new(),
+            exports_msvc_v8: false,
         });
     }
     let mut opt = vec![0u8; opt_size];
@@ -191,14 +330,23 @@ pub fn inspect_pe(path: &Path) -> Option<PeSummary> {
             return Some(PeSummary {
                 arch,
                 asar_integrity: Vec::new(),
+                exports_msvc_v8: false,
             });
         }
     };
     let num_dirs = u32_le(&opt, data_dir_off.checked_sub(4)?).unwrap_or(0);
+    let exports_msvc_v8 = if num_dirs >= 1 {
+        let export_rva = u32_le(&opt, data_dir_off).unwrap_or(0);
+        let export_size = u32_le(&opt, data_dir_off + 4).unwrap_or(0);
+        parse_exports_msvc_v8(&mut file, &sections, export_rva, export_size)
+    } else {
+        false
+    };
     if num_dirs <= 2 {
         return Some(PeSummary {
             arch,
             asar_integrity: Vec::new(),
+            exports_msvc_v8,
         });
     }
     let rsrc_dir_entry = data_dir_off + 2 * 8;
@@ -208,12 +356,14 @@ pub fn inspect_pe(path: &Path) -> Option<PeSummary> {
         return Some(PeSummary {
             arch,
             asar_integrity: Vec::new(),
+            exports_msvc_v8,
         });
     }
     let Some((rsrc_file_off, avail)) = rva_to_file_offset(&sections, rsrc_rva) else {
         return Some(PeSummary {
             arch,
             asar_integrity: Vec::new(),
+            exports_msvc_v8,
         });
     };
     let read_len = rsrc_size.min(avail);
@@ -222,6 +372,7 @@ pub fn inspect_pe(path: &Path) -> Option<PeSummary> {
         return Some(PeSummary {
             arch,
             asar_integrity: Vec::new(),
+            exports_msvc_v8,
         });
     }
 
@@ -247,6 +398,7 @@ pub fn inspect_pe(path: &Path) -> Option<PeSummary> {
     Some(PeSummary {
         arch,
         asar_integrity,
+        exports_msvc_v8,
     })
 }
 
@@ -372,6 +524,81 @@ mod tests {
         fs::write(&invalid, b"not a PE").unwrap();
         assert!(inspect_pe(&invalid).is_none());
 
+        let v8_dll = dir.join("v8_engine.dll");
+        fs::write(
+            &v8_dll,
+            build_synthetic_pe_with_exports(
+                PeArch::X64,
+                &[
+                    "?GetCurrent@Isolate@v8@@SAPEAV12@XZ",
+                    "??0HandleScope@v8@@QEAA@PEAVIsolate@1@@Z",
+                    "?Compile@Script@v8@@SA?AV?$MaybeLocal@VScript@v8@@@2@V?$Local@VContext@v8@@@2@V?$Local@VString@v8@@@2@PEAVScriptOrigin@2@@Z",
+                ],
+            ),
+        )
+        .unwrap();
+        let s_v8 = inspect_pe(&v8_dll).expect("valid PE64 with exports");
+        assert!(s_v8.exports_msvc_v8);
+
+        let non_v8_dll = dir.join("other32.dll");
+        fs::write(
+            &non_v8_dll,
+            build_synthetic_pe_with_exports(PeArch::X86, &["DllGetClassObject", "CreateWebView"]),
+        )
+        .unwrap();
+        let s_non_v8 = inspect_pe(&non_v8_dll).expect("valid PE32 with non-V8 exports");
+        assert!(!s_non_v8.exports_msvc_v8);
+
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    fn build_synthetic_pe_with_exports(arch: PeArch, names: &[&str]) -> Vec<u8> {
+        let is_64 = arch != PeArch::X86;
+        let machine: u16 = match arch {
+            PeArch::X86 => 0x014c,
+            PeArch::X64 => 0x8664,
+            PeArch::Arm64 => 0xaa64,
+        };
+        let opt_size: u16 = if is_64 { 240 } else { 224 };
+        let pe_off = 0x80usize;
+        let edata_rva = 0x3000u32;
+        let edata_raw_off = 0x400u32;
+
+        // 40 bytes directory + names.len()*4 bytes name RVAs + NUL-terminated ASCII strings
+        let str_table_rel = 40 + names.len() * 4;
+        let mut edata = vec![0u8; str_table_rel];
+        edata[24..28].copy_from_slice(&(names.len() as u32).to_le_bytes());
+        edata[32..36].copy_from_slice(&(edata_rva + 40).to_le_bytes());
+        for (idx, name) in names.iter().enumerate() {
+            let str_rel = edata.len() as u32;
+            edata[40 + idx * 4..44 + idx * 4].copy_from_slice(&(edata_rva + str_rel).to_le_bytes());
+            edata.extend_from_slice(name.as_bytes());
+            edata.push(0);
+        }
+
+        let mut img = vec![0u8; edata_raw_off as usize + edata.len()];
+        img[0..2].copy_from_slice(b"MZ");
+        img[0x3c..0x40].copy_from_slice(&(pe_off as u32).to_le_bytes());
+        img[pe_off..pe_off + 4].copy_from_slice(b"PE\0\0");
+        img[pe_off + 4..pe_off + 6].copy_from_slice(&machine.to_le_bytes());
+        img[pe_off + 6..pe_off + 8].copy_from_slice(&1u16.to_le_bytes());
+        img[pe_off + 20..pe_off + 22].copy_from_slice(&opt_size.to_le_bytes());
+
+        let opt_off = pe_off + 24;
+        let magic: u16 = if is_64 { 0x20b } else { 0x10b };
+        img[opt_off..opt_off + 2].copy_from_slice(&magic.to_le_bytes());
+        let dd_off = opt_off + if is_64 { 112 } else { 96 };
+        img[dd_off - 4..dd_off].copy_from_slice(&16u32.to_le_bytes());
+        img[dd_off..dd_off + 4].copy_from_slice(&edata_rva.to_le_bytes());
+        img[dd_off + 4..dd_off + 8].copy_from_slice(&(edata.len() as u32).to_le_bytes());
+
+        let sec_off = opt_off + usize::from(opt_size);
+        img[sec_off..sec_off + 6].copy_from_slice(b".edata");
+        img[sec_off + 8..sec_off + 12].copy_from_slice(&(edata.len() as u32).to_le_bytes());
+        img[sec_off + 12..sec_off + 16].copy_from_slice(&edata_rva.to_le_bytes());
+        img[sec_off + 16..sec_off + 20].copy_from_slice(&(edata.len() as u32).to_le_bytes());
+        img[sec_off + 20..sec_off + 24].copy_from_slice(&edata_raw_off.to_le_bytes());
+        img[edata_raw_off as usize..].copy_from_slice(&edata);
+        img
     }
 }

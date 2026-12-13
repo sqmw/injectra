@@ -1,9 +1,14 @@
 //! Host-specific identification and read-only launch recipes.
 mod asar_probe;
+pub mod discover;
 pub mod electron;
 pub mod inspect;
 
 pub use asar_probe::PackageSummary;
+pub use discover::{
+    DiscoveredProcess, ProcessDiscoveryReport, ResolvedWindowsV8Target, discover_running,
+    launch_loopback_session, resolve_windows_v8_target,
+};
 use injectra_core::{Error, ErrorKind, Result};
 pub use inspect::{HostFamily, InspectionReport, RouteAssessment, inspect_app};
 use serde::Serialize;

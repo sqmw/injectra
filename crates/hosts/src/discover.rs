@@ -1,0 +1,803 @@
+//! Running process & engine auto-discovery, V8 target resolution, and controlled loopback launch.
+use crate::{HostFamily, InspectionReport, inspect_app, launch_plan};
+use injectra_core::{Error, ErrorKind, Result};
+use injectra_platform_windows::pe::inspect_pe;
+use serde::Serialize;
+use serde_json::{Value, json};
+use std::{
+    fs::{self, OpenOptions},
+    io::{Read, Write},
+    net::{Ipv4Addr, SocketAddr, TcpListener, TcpStream},
+    path::{Path, PathBuf},
+    process::{Command, Stdio},
+    thread,
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
+};
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct RawProcess {
+    pid: u32,
+    parent_pid: Option<u32>,
+    executable: PathBuf,
+    command_line: String,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct DiscoveredProcess {
+    pub pid: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub parent_pid: Option<u32>,
+    pub executable: PathBuf,
+    pub role: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub remote_debugging_port: Option<u16>,
+    pub cdp_ready: bool,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub v8_modules: Vec<PathBuf>,
+    pub web_engine_loaded: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct ProcessDiscoveryReport {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub target_path: Option<PathBuf>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub host_family: Option<HostFamily>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub engine: Option<&'static str>,
+    pub host_stage: &'static str,
+    pub active_cdp_ports: Vec<u16>,
+    pub main_candidates: Vec<DiscoveredProcess>,
+    pub auxiliary_count: usize,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub disk_v8_modules: Vec<PathBuf>,
+    pub recommended_routes: Vec<&'static str>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ResolvedWindowsV8Target {
+    pub pid: u32,
+    pub exe: PathBuf,
+    pub module: Option<PathBuf>,
+}
+
+fn enumerate_processes() -> Result<Vec<RawProcess>> {
+    #[cfg(target_os = "macos")]
+    {
+        Ok(injectra_platform_macos::list_running_processes()?
+            .into_iter()
+            .map(|p| RawProcess {
+                pid: p.pid,
+                parent_pid: p.parent_pid,
+                executable: p.executable,
+                command_line: p.command_line,
+            })
+            .collect())
+    }
+    #[cfg(windows)]
+    {
+        Ok(injectra_platform_windows::list_running_processes()?
+            .into_iter()
+            .map(|p| RawProcess {
+                pid: p.pid,
+                parent_pid: p.parent_pid,
+                executable: p.executable,
+                command_line: p.command_line,
+            })
+            .collect())
+    }
+    #[cfg(not(any(target_os = "macos", windows)))]
+    {
+        Err(Error::prepare(
+            ErrorKind::Unsupported,
+            "running process discovery is supported on macOS and Windows hosts only",
+        ))
+    }
+}
+
+fn norm_key(path: &Path) -> String {
+    let canonical = injectra_platform_windows::normalize_canonical_path(path)
+        .unwrap_or_else(|_| path.to_path_buf());
+    let text = canonical.to_string_lossy();
+    if cfg!(windows) {
+        text.replace('/', "\\").to_ascii_lowercase()
+    } else {
+        text.into_owned()
+    }
+}
+
+fn path_within_root(proc_exe: &Path, root: &Path) -> bool {
+    let p_key = norm_key(proc_exe);
+    let r_key = norm_key(root);
+    if root.is_file() {
+        return p_key == r_key;
+    }
+    let sep = if cfg!(windows) { '\\' } else { '/' };
+    let r_trimmed = r_key.trim_end_matches(['/', '\\']);
+    if p_key == r_trimmed {
+        return true;
+    }
+    let prefix = format!("{r_trimmed}{sep}");
+    p_key.starts_with(&prefix)
+}
+
+fn is_auxiliary_process(proc: &RawProcess) -> bool {
+    let cmd = &proc.command_line;
+    if cmd.contains("--type=") || cmd.contains("--type ") {
+        return true;
+    }
+    let exe_str = proc.executable.to_string_lossy();
+    if cfg!(target_os = "macos")
+        && (exe_str.contains("Helper.app/")
+            || exe_str.contains("Helper (")
+            || exe_str.ends_with("/crashpad_handler"))
+    {
+        return true;
+    }
+    injectra_platform_windows::is_auxiliary_exe_path(&proc.executable)
+}
+
+fn extract_flag_value(command_line: &str, flag: &str) -> Option<String> {
+    let eq_prefix = format!("{flag}=");
+    if let Some(pos) = command_line.find(&eq_prefix) {
+        let rest = &command_line[pos + eq_prefix.len()..];
+        let val = if let Some(quoted) = rest.strip_prefix('"') {
+            quoted.split('"').next().unwrap_or_default()
+        } else if let Some(quoted) = rest.strip_prefix('\'') {
+            quoted.split('\'').next().unwrap_or_default()
+        } else {
+            rest.split_whitespace().next().unwrap_or_default()
+        };
+        if !val.is_empty() {
+            return Some(val.to_owned());
+        }
+    }
+    let sp_prefix = format!("{flag} ");
+    if let Some(pos) = command_line.find(&sp_prefix) {
+        let rest = command_line[pos + sp_prefix.len()..].trim_start();
+        let val = if let Some(quoted) = rest.strip_prefix('"') {
+            quoted.split('"').next().unwrap_or_default()
+        } else if let Some(quoted) = rest.strip_prefix('\'') {
+            quoted.split('\'').next().unwrap_or_default()
+        } else {
+            rest.split_whitespace().next().unwrap_or_default()
+        };
+        if !val.is_empty() && !val.starts_with('-') {
+            return Some(val.to_owned());
+        }
+    }
+    None
+}
+
+fn read_devtools_active_port(user_data_dir: &Path) -> Option<u16> {
+    let content = fs::read_to_string(user_data_dir.join("DevToolsActivePort")).ok()?;
+    let first = content.lines().next()?.trim();
+    first.parse::<u16>().ok().filter(|&p| p > 0)
+}
+
+pub(crate) fn extract_cdp_port(command_line: &str) -> Option<u16> {
+    if let Some(raw) = extract_flag_value(command_line, "--remote-debugging-port")
+        && let Ok(port) = raw.parse::<u16>()
+        && port > 0
+    {
+        return Some(port);
+    }
+    if let Some(dir) = extract_flag_value(command_line, "--user-data-dir") {
+        return read_devtools_active_port(Path::new(&dir));
+    }
+    None
+}
+
+pub(crate) fn is_cdp_endpoint_ready(port: u16) -> bool {
+    let addr = SocketAddr::from((Ipv4Addr::LOCALHOST, port));
+    let Ok(mut stream) = TcpStream::connect_timeout(&addr, Duration::from_millis(250)) else {
+        return false;
+    };
+    let _ = stream.set_read_timeout(Some(Duration::from_millis(400)));
+    let _ = stream.set_write_timeout(Some(Duration::from_millis(400)));
+    if stream
+        .write_all(b"GET /json/version HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n")
+        .is_err()
+    {
+        return false;
+    }
+    let mut buf = [0u8; 256];
+    let Ok(n) = stream.read(&mut buf) else {
+        return false;
+    };
+    let head = String::from_utf8_lossy(&buf[..n]);
+    head.starts_with("HTTP/1.") && head.contains(" 200 ")
+}
+
+fn infer_app_root_from_exe(exe: &Path) -> PathBuf {
+    #[cfg(target_os = "macos")]
+    {
+        for ancestor in exe.ancestors() {
+            if ancestor.extension().and_then(|s| s.to_str()) == Some("app") {
+                return ancestor.to_path_buf();
+            }
+        }
+    }
+    let Some(parent) = exe.parent() else {
+        return exe.to_path_buf();
+    };
+    // Step up once from versioned subdirectories (e.g. app-1.17.0 or versions/9.9.37-54395) if a PE root exists above.
+    if let Some(grandparent) = parent.parent()
+        && let Some(dir_name) = parent.file_name().and_then(|s| s.to_str())
+        && (dir_name.starts_with("app-")
+            || dir_name.chars().next().is_some_and(|c| c.is_ascii_digit()))
+    {
+        return grandparent.to_path_buf();
+    }
+    parent.to_path_buf()
+}
+
+fn detect_loaded_engine_state(
+    pid: u32,
+    exe: &Path,
+    disk_v8_modules: &[PathBuf],
+    report: Option<&InspectionReport>,
+) -> (Vec<PathBuf>, bool) {
+    #[cfg(windows)]
+    {
+        let disk_keys: Vec<String> = disk_v8_modules.iter().map(|p| norm_key(p)).collect();
+        let loaded = injectra_platform_windows::list_process_modules(pid).unwrap_or_default();
+        let mut v8_modules = Vec::new();
+        let mut engine_loaded = false;
+        let exe_dir = exe.parent().map(norm_key).unwrap_or_default();
+
+        for mod_path in &loaded {
+            let key = norm_key(mod_path);
+            let name_lower = mod_path
+                .file_name()
+                .and_then(|s| s.to_str())
+                .unwrap_or_default()
+                .to_ascii_lowercase();
+            if matches!(
+                name_lower.as_str(),
+                "libcef.dll"
+                    | "webview2loader.dll"
+                    | "embeddedbrowserwebview.dll"
+                    | "nw.dll"
+                    | "xul.dll"
+                    | "node.dll"
+            ) {
+                engine_loaded = true;
+            }
+            if disk_keys.contains(&key) {
+                engine_loaded = true;
+                if !v8_modules.iter().any(|existing| existing == mod_path) {
+                    v8_modules.push(mod_path.clone());
+                }
+            } else if !exe_dir.is_empty()
+                && key.starts_with(&exe_dir)
+                && inspect_pe(mod_path).is_some_and(|s| s.exports_msvc_v8)
+            {
+                engine_loaded = true;
+                if !v8_modules.iter().any(|existing| existing == mod_path) {
+                    v8_modules.push(mod_path.clone());
+                }
+            }
+        }
+        // Fallback: some Windows builds fail EnumProcessModules on WOW64/protected queries, while executable itself exports V8.
+        if !engine_loaded
+            && report
+                .is_some_and(|r| matches!(r.host_family, HostFamily::Electron | HostFamily::Nwjs))
+            && inspect_pe(exe).is_some_and(|s| s.exports_msvc_v8)
+        {
+            engine_loaded = true;
+            v8_modules.push(exe.to_path_buf());
+        }
+        (v8_modules, engine_loaded)
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let _ = (exe, disk_v8_modules);
+        let mapped = injectra_platform_macos::list_process_mapped_files(pid);
+        let engine_loaded = mapped.iter().any(|p| {
+            let s = p.to_string_lossy();
+            s.contains("Electron Framework.framework")
+                || s.contains("Chromium Embedded Framework.framework")
+                || s.contains("nwjs Framework.framework")
+                || s.contains("WebKit.framework")
+                || s.ends_with("/XUL")
+        }) || report
+            .is_some_and(|r| matches!(r.host_family, HostFamily::Electron | HostFamily::Nwjs));
+        (Vec::new(), engine_loaded)
+    }
+    #[cfg(not(any(target_os = "macos", windows)))]
+    {
+        let _ = (pid, exe, disk_v8_modules, report);
+        (Vec::new(), false)
+    }
+}
+
+pub fn discover_running(app: Option<&Path>, pid: Option<u32>) -> Result<ProcessDiscoveryReport> {
+    if app.is_none() && pid.is_none() {
+        return Err(Error::prepare(
+            ErrorKind::InvalidInput,
+            "either --app or --pid is required for session discover",
+        ));
+    }
+
+    let processes = enumerate_processes()?;
+    let target_path = if let Some(app_path) = app {
+        Some(injectra_platform_windows::normalize_canonical_path(
+            app_path,
+        )?)
+    } else if let Some(target_pid) = pid {
+        processes
+            .iter()
+            .find(|p| p.pid == target_pid)
+            .map(|p| infer_app_root_from_exe(&p.executable))
+    } else {
+        None
+    };
+
+    let inspection = target_path
+        .as_deref()
+        .and_then(|p| inspect_app(p, None).ok());
+    let disk_v8_modules = target_path
+        .as_deref()
+        .and_then(|p| {
+            if cfg!(windows) {
+                injectra_platform_windows::find_v8_modules(p).ok()
+            } else {
+                None
+            }
+        })
+        .unwrap_or_default();
+
+    let mut matched: Vec<&RawProcess> = Vec::new();
+    if let Some(target_pid) = pid {
+        if let Some(exact) = processes.iter().find(|p| p.pid == target_pid) {
+            matched.push(exact);
+            if is_auxiliary_process(exact)
+                && let Some(parent_pid) = exact.parent_pid
+                && let Some(parent) = processes.iter().find(|p| p.pid == parent_pid)
+            {
+                matched.push(parent);
+            }
+        }
+    } else if let Some(root) = target_path.as_deref() {
+        for proc in &processes {
+            if path_within_root(&proc.executable, root)
+                || inspection
+                    .as_ref()
+                    .is_some_and(|r| norm_key(&proc.executable) == norm_key(&r.executable))
+            {
+                matched.push(proc);
+            }
+        }
+    }
+
+    let mut main_candidates = Vec::new();
+    let mut auxiliary_count = 0usize;
+    let mut active_cdp_ports = Vec::new();
+
+    for proc in matched {
+        let aux = is_auxiliary_process(proc);
+        let debug_port = extract_cdp_port(&proc.command_line);
+        let cdp_ready = debug_port.is_some_and(is_cdp_endpoint_ready);
+        if cdp_ready
+            && let Some(port) = debug_port
+            && !active_cdp_ports.contains(&port)
+        {
+            active_cdp_ports.push(port);
+        }
+        if aux {
+            auxiliary_count += 1;
+            continue;
+        }
+        let (v8_modules, mut web_engine_loaded) = detect_loaded_engine_state(
+            proc.pid,
+            &proc.executable,
+            &disk_v8_modules,
+            inspection.as_ref(),
+        );
+        if cdp_ready {
+            web_engine_loaded = true;
+        }
+        main_candidates.push(DiscoveredProcess {
+            pid: proc.pid,
+            parent_pid: proc.parent_pid,
+            executable: proc.executable.clone(),
+            role: "main",
+            remote_debugging_port: debug_port,
+            cdp_ready,
+            v8_modules,
+            web_engine_loaded,
+        });
+    }
+
+    let host_stage = if main_candidates.is_empty() {
+        "not_running"
+    } else if !active_cdp_ports.is_empty() {
+        "web_ready_cdp"
+    } else if main_candidates.iter().any(|c| c.web_engine_loaded) {
+        "web_engine_loaded"
+    } else if inspection.is_some() {
+        "native_pre_webview"
+    } else {
+        "web_engine_loaded"
+    };
+
+    let mut recommended_routes = Vec::new();
+    if let Some(ref rep) = inspection {
+        for r in &rep.routes {
+            if r.supported && !recommended_routes.contains(&r.route) {
+                recommended_routes.push(r.route);
+            }
+        }
+    }
+    if !disk_v8_modules.is_empty() && !recommended_routes.contains(&"windows-v8") {
+        recommended_routes.push("windows-v8");
+    }
+
+    Ok(ProcessDiscoveryReport {
+        target_path,
+        host_family: inspection.as_ref().map(|r| r.host_family),
+        engine: inspection.as_ref().map(|r| r.engine),
+        host_stage,
+        active_cdp_ports,
+        main_candidates,
+        auxiliary_count,
+        disk_v8_modules,
+        recommended_routes,
+    })
+}
+
+pub fn resolve_windows_v8_target(
+    app: Option<&Path>,
+    pid: Option<u32>,
+    exe: Option<&Path>,
+    module: Option<&Path>,
+) -> Result<ResolvedWindowsV8Target> {
+    if app.is_none() && pid.is_none() {
+        return Err(Error::prepare(
+            ErrorKind::InvalidInput,
+            "either --app or --pid is required for attach-v8",
+        ));
+    }
+
+    // Legacy explicit --pid + --exe fast path: preserve exact identity, only auto-filling module if omitted.
+    if let (Some(pid_val), Some(exe_path)) = (pid, exe) {
+        if pid_val == 0 {
+            return Err(Error::prepare(
+                ErrorKind::InvalidInput,
+                "Target PID must be nonzero",
+            ));
+        }
+        let exe_canon = injectra_platform_windows::normalize_canonical_path(exe_path)
+            .unwrap_or_else(|_| exe_path.to_path_buf());
+        let resolved_module = if let Some(explicit_mod) = module {
+            Some(explicit_mod.to_path_buf())
+        } else if inspect_pe(&exe_canon).is_some_and(|s| s.exports_msvc_v8) {
+            None
+        } else {
+            let root = app
+                .map(Path::to_path_buf)
+                .unwrap_or_else(|| infer_app_root_from_exe(&exe_canon));
+            injectra_platform_windows::find_v8_modules(&root)
+                .ok()
+                .and_then(|mods| mods.into_iter().next())
+        };
+        return Ok(ResolvedWindowsV8Target {
+            pid: pid_val,
+            exe: exe_canon,
+            module: resolved_module,
+        });
+    }
+
+    let report = discover_running(app, pid)?;
+    if report.main_candidates.is_empty() {
+        return Err(Error::prepare(
+            ErrorKind::TargetNotFound,
+            format!(
+                "No running main process found for {}; pass a running --pid or launch the app first (auxiliary child count: {})",
+                app.map(|p| p.display().to_string())
+                    .or_else(|| pid.map(|v| format!("PID {v}")))
+                    .unwrap_or_default(),
+                report.auxiliary_count
+            ),
+        ));
+    }
+    if report.main_candidates.len() > 1 {
+        let candidates: Vec<String> = report
+            .main_candidates
+            .iter()
+            .map(|c| format!("pid={} ({})", c.pid, c.executable.display()))
+            .collect();
+        return Err(Error::prepare(
+            ErrorKind::InvalidInput,
+            format!(
+                "Multiple running main instances matched; rerun with --pid from candidates: [{}]",
+                candidates.join(", ")
+            ),
+        ));
+    }
+
+    let candidate = &report.main_candidates[0];
+    let resolved_module = if let Some(explicit_mod) = module {
+        Some(explicit_mod.to_path_buf())
+    } else if let Some(loaded_mod) = candidate.v8_modules.first() {
+        Some(loaded_mod.clone())
+    } else if let Some(disk_mod) = report.disk_v8_modules.first() {
+        Some(disk_mod.clone())
+    } else {
+        let root = app
+            .map(Path::to_path_buf)
+            .unwrap_or_else(|| infer_app_root_from_exe(&candidate.executable));
+        injectra_platform_windows::find_v8_modules(&root)
+            .ok()
+            .and_then(|mods| mods.into_iter().next())
+    };
+
+    Ok(ResolvedWindowsV8Target {
+        pid: candidate.pid,
+        exe: candidate.executable.clone(),
+        module: resolved_module,
+    })
+}
+
+fn allocate_loopback_port() -> Result<u16> {
+    let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0))?;
+    Ok(listener.local_addr()?.port())
+}
+
+fn session_log_path(prefix: &str) -> Result<PathBuf> {
+    let base = std::env::temp_dir().join("injectra-sessions");
+    fs::create_dir_all(&base)?;
+    let nanos = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    Ok(base.join(format!("{prefix}-{nanos}.log")))
+}
+
+fn is_tcp_loopback_open(port: u16) -> bool {
+    let addr = SocketAddr::from((Ipv4Addr::LOCALHOST, port));
+    TcpStream::connect_timeout(&addr, Duration::from_millis(150)).is_ok()
+}
+
+fn parse_bidi_log_port(log_path: &Path) -> Option<u16> {
+    let text = fs::read_to_string(log_path).ok()?;
+    let marker = "WebDriver BiDi listening on ws://127.0.0.1:";
+    let pos = text.rfind(marker)?;
+    let digits: String = text[pos + marker.len()..]
+        .chars()
+        .take_while(|c| c.is_ascii_digit())
+        .collect();
+    digits.parse::<u16>().ok().filter(|&p| p > 0)
+}
+
+pub fn launch_loopback_session(
+    app: &Path,
+    route: &str,
+    requested_port: Option<u16>,
+    user_data_dir: Option<&Path>,
+    extra_args: &[String],
+    wait_ms: u64,
+) -> Result<Value> {
+    if route != "cdp" && route != "gecko-bidi" {
+        return Err(Error::prepare(
+            ErrorKind::InvalidInput,
+            format!("Unsupported loopback session launch route: {route}"),
+        ));
+    }
+    let canonical_app = injectra_platform_windows::normalize_canonical_path(app)?;
+    if let Ok(running) = discover_running(Some(&canonical_app), None)
+        && !running.main_candidates.is_empty()
+        && user_data_dir.is_none()
+    {
+        return Err(Error::prepare(
+            ErrorKind::Connection,
+            format!(
+                "Target application already has {} running main process(es) (active CDP ports: {:?}); pass an isolated --user-data-dir to avoid interfering with the user's running instance",
+                running.main_candidates.len(),
+                running.active_cdp_ports
+            ),
+        ));
+    }
+
+    let report = inspect_app(&canonical_app, None)?;
+    if route == "gecko-bidi" && report.engine != "gecko" {
+        return Err(Error::prepare(
+            ErrorKind::Unsupported,
+            format!(
+                "Route gecko-bidi requires a Gecko host (detected engine: {})",
+                report.engine
+            ),
+        ));
+    }
+    if route == "cdp"
+        && !report
+            .routes
+            .iter()
+            .any(|r| r.route == "cdp" && r.supported)
+    {
+        return Err(Error::prepare(
+            ErrorKind::Unsupported,
+            format!(
+                "Target engine ({}) does not support CDP loopback launch",
+                report.engine
+            ),
+        ));
+    }
+
+    let port = match requested_port {
+        Some(0) => {
+            return Err(Error::prepare(
+                ErrorKind::InvalidInput,
+                "debugging port must be nonzero",
+            ));
+        }
+        Some(p) => p,
+        None => allocate_loopback_port()?,
+    };
+
+    let plan = launch_plan(&canonical_app, port)?;
+    let mut cmd = Command::new(&plan.executable);
+    cmd.env_remove("ELECTRON_RUN_AS_NODE");
+    let mut final_args = Vec::new();
+    let user_data_abs = if let Some(dir) = user_data_dir {
+        fs::create_dir_all(dir)?;
+        Some(injectra_platform_windows::normalize_canonical_path(dir)?)
+    } else {
+        None
+    };
+
+    if route == "gecko-bidi" {
+        if let Some(ref profile_dir) = user_data_abs {
+            final_args.push("-profile".into());
+            final_args.push(profile_dir.to_string_lossy().into_owned());
+        }
+        final_args.extend(plan.arguments);
+    } else {
+        final_args.extend(plan.arguments);
+        if let Some(ref dir) = user_data_abs {
+            if report.engine == "webview2" {
+                cmd.env("WEBVIEW2_USER_DATA_FOLDER", dir);
+            } else {
+                final_args.push(format!("--user-data-dir={}", dir.display()));
+            }
+        }
+    }
+    for (k, v) in &plan.environment {
+        cmd.env(k, v);
+    }
+    final_args.extend(extra_args.iter().cloned());
+    cmd.args(&final_args);
+
+    let log_path = session_log_path(route)?;
+    let stdout_file = OpenOptions::new()
+        .create(true)
+        .write(true)
+        .truncate(true)
+        .open(&log_path)?;
+    let stderr_file = stdout_file.try_clone()?;
+    cmd.stdin(Stdio::null())
+        .stdout(Stdio::from(stdout_file))
+        .stderr(Stdio::from(stderr_file));
+
+    let mut child = cmd.spawn().map_err(|e| {
+        Error::prepare(
+            ErrorKind::Connection,
+            format!("Failed to launch {}: {e}", plan.executable.display()),
+        )
+    })?;
+    let child_pid = child.id();
+
+    let deadline = Instant::now() + Duration::from_millis(wait_ms.max(1000));
+    let mut confirmed_port = port;
+    loop {
+        if let Some(status) = child.try_wait()? {
+            let log_tail = fs::read_to_string(&log_path).unwrap_or_default();
+            return Err(Error::prepare(
+                ErrorKind::Connection,
+                format!(
+                    "Launched process exited early with {status} before {route} became ready (log: {}): {}",
+                    log_path.display(),
+                    log_tail
+                        .lines()
+                        .rev()
+                        .take(5)
+                        .collect::<Vec<_>>()
+                        .join(" | ")
+                ),
+            ));
+        }
+        if route == "cdp" {
+            if is_cdp_endpoint_ready(confirmed_port) {
+                break;
+            }
+            if let Some(ref dir) = user_data_abs
+                && let Some(active) = read_devtools_active_port(dir)
+                && is_cdp_endpoint_ready(active)
+            {
+                confirmed_port = active;
+                break;
+            }
+        } else if let Some(logged_port) = parse_bidi_log_port(&log_path) {
+            confirmed_port = logged_port;
+            if is_tcp_loopback_open(confirmed_port) {
+                break;
+            }
+        } else if is_tcp_loopback_open(confirmed_port) {
+            break;
+        }
+        if Instant::now() >= deadline {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Err(Error::prepare(
+                ErrorKind::Timeout,
+                format!(
+                    "Timed out after {wait_ms}ms waiting for {route} on 127.0.0.1:{confirmed_port}; spawned PID {child_pid} terminated (log: {})",
+                    log_path.display()
+                ),
+            ));
+        }
+        thread::sleep(Duration::from_millis(100));
+    }
+
+    Ok(json!({
+        "pid": child_pid,
+        "route": route,
+        "port": confirmed_port,
+        "executable": plan.executable,
+        "arguments": final_args,
+        "user_data_dir": user_data_abs,
+        "log_file": log_path,
+        "ready": true,
+    }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn extracts_cdp_port_and_classifies_auxiliary_processes() {
+        assert_eq!(
+            extract_cdp_port("\"App.exe\" --remote-debugging-port=9229 --foo"),
+            Some(9229)
+        );
+        assert_eq!(
+            extract_cdp_port("App --remote-debugging-port 9333"),
+            Some(9333)
+        );
+        let dir = std::env::temp_dir().join("injectra-discover-active-port-test");
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(
+            dir.join("DevToolsActivePort"),
+            "9444\n/devtools/browser/1\n",
+        )
+        .unwrap();
+        let cmd = format!("App --user-data-dir=\"{}\"", dir.display());
+        assert_eq!(extract_cdp_port(&cmd), Some(9444));
+        let _ = fs::remove_dir_all(&dir);
+
+        let renderer = RawProcess {
+            pid: 2,
+            parent_pid: Some(1),
+            executable: PathBuf::from("/Applications/Demo.app/Contents/MacOS/Demo"),
+            command_line: "/Applications/Demo.app/Contents/MacOS/Demo --type=renderer".into(),
+        };
+        assert!(is_auxiliary_process(&renderer));
+
+        let main_proc = RawProcess {
+            pid: 1,
+            parent_pid: Some(0),
+            executable: PathBuf::from("/Applications/Demo.app/Contents/MacOS/Demo"),
+            command_line: "/Applications/Demo.app/Contents/MacOS/Demo".into(),
+        };
+        assert!(!is_auxiliary_process(&main_proc));
+    }
+
+    #[test]
+    fn discover_running_requires_app_or_pid() {
+        let err = discover_running(None, None).unwrap_err();
+        assert_eq!(err.kind, ErrorKind::InvalidInput);
+    }
+}

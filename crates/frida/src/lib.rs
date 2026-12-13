@@ -219,7 +219,14 @@ pub fn attach_windows_v8(request: &WindowsV8AttachRequest) -> Result<Value> {
     let module = request
         .module
         .as_deref()
-        .map(std::path::absolute)
+        .map(|p| {
+            let s = p.to_string_lossy();
+            if !s.contains('/') && !s.contains('\\') && !p.is_file() {
+                Ok(p.to_path_buf())
+            } else {
+                std::path::absolute(p)
+            }
+        })
         .transpose()?;
     let root = resources::materialize(&[])?;
     controller::invoke_with(

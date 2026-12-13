@@ -18,8 +18,9 @@ pub enum Backend {
     ElectronGadget,
     Webkit,
 }
-#[derive(Clone, Copy, Debug, ValueEnum)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
 pub enum SessionRouteArg {
+    Cdp,
     ElectronGadget,
     Webkit,
 }
@@ -31,7 +32,14 @@ pub enum LauncherArg {
 }
 #[derive(Subcommand)]
 pub enum SessionCommand {
-    /// Launch an isolated macOS target instance with Gadget and register a v2 session descriptor.
+    /// Discover running main/auxiliary processes, active CDP ports, and loaded Web/V8 engine modules.
+    Discover {
+        #[arg(long, required_unless_present = "pid")]
+        app: Option<PathBuf>,
+        #[arg(long, required_unless_present = "app")]
+        pid: Option<u32>,
+    },
+    /// Launch an isolated target instance (loopback CDP or macOS Gadget/WebKit session).
     Launch {
         #[arg(long)]
         app: PathBuf,
@@ -41,6 +49,12 @@ pub enum SessionCommand {
         route: SessionRouteArg,
         #[arg(long, value_enum, default_value_t = LauncherArg::Direct)]
         launcher: LauncherArg,
+        #[arg(long)]
+        port: Option<u16>,
+        #[arg(long)]
+        user_data_dir: Option<PathBuf>,
+        #[arg(long, default_value_t = 15000)]
+        wait_ms: u64,
         #[arg(long)]
         output: Option<PathBuf>,
         #[arg(long = "arg", allow_hyphen_values = true)]
@@ -62,12 +76,14 @@ pub enum SessionCommand {
         #[arg(long, value_enum)]
         route: Option<SessionRouteArg>,
     },
-    /// Attach to an explicit verified Windows process via MSVC V8 symbols (x64/x86) to dispatch a Bootstrap runtime or script.
+    /// Attach to a Windows process via MSVC V8 symbols (x64/x86) using --app or --pid (zero-glue auto-resolution).
     AttachV8 {
+        #[arg(long, required_unless_present = "pid")]
+        app: Option<PathBuf>,
+        #[arg(long, required_unless_present = "app")]
+        pid: Option<u32>,
         #[arg(long)]
-        pid: u32,
-        #[arg(long)]
-        exe: PathBuf,
+        exe: Option<PathBuf>,
         #[arg(long)]
         started: Option<u64>,
         #[arg(long)]
@@ -418,6 +434,36 @@ mod tests {
             ])
             .is_ok()
         );
+        assert!(
+            Args::try_parse_from([
+                "injectra",
+                "session",
+                "attach-v8",
+                "--app",
+                "QQ",
+                "--bootstrap-output",
+                "out"
+            ])
+            .is_ok()
+        );
+        assert!(
+            Args::try_parse_from(["injectra", "session", "discover", "--app", "App.app"]).is_ok()
+        );
+        assert!(
+            Args::try_parse_from([
+                "injectra",
+                "session",
+                "launch",
+                "--app",
+                "App.app",
+                "--route",
+                "cdp",
+                "--user-data-dir",
+                "profile"
+            ])
+            .is_ok()
+        );
+        assert!(Args::try_parse_from(["injectra", "session", "discover"]).is_err());
         assert!(
             Args::try_parse_from([
                 "injectra",

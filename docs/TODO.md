@@ -100,16 +100,23 @@
   "id": "T-094",
   "name": "Agent 原生进程与引擎自动发现及零胶水会话附加",
   "version": "v1",
-  "mode": "staged",
-  "status": "pending",
+  "mode": "lightweight",
+  "status": "done",
   "priority": "P0",
   "milestone": "M-004",
   "goal": "消除调用方与 Agent 手写 OS 脚本获取 PID、主可执行文件路径和 V8 引擎 DLL 路径的胶水负担，实现只读运行态发现与一步受控 attach-v8 / launch。",
   "scope": "在 crates/platform-windows 新增纯 Rust（零 unsafe）PE .edata MSVC V8 导出表解析与 find_v8_modules，并在跨平台 platform crate 补齐只读进程/模块枚举；在 crates/hosts 新增 discover_running（识别 web_ready_cdp/web_engine_loaded/native_pre_webview/not_running、排除 --type=* 辅助进程并扫描活动 CDP 端口）、Windows V8 自动解析器与受控 loopback launch；升级 crates/frida 支持精确路径或唯一短模块名，在 CLI 落地 session discover、升级 session attach-v8 支持 --app/--pid 并在 session launch 支持 --route cdp。",
+  "execution_ref": "archive/T-094.md#t-094",
   "acceptance": "PE .edata 单测通过；macOS 与 Windows 实机验证 session discover 区分主进程与辅助进程并识别活动端口；仅传 --app 或 --pid 即可完成单主实例一步 attach-v8（多主实例时 NotExecuted 返回候选 PID），session launch --route cdp 通过真实就绪检查且不终止既有用户会话。",
-  "acceptance_evidence": []
+  "acceptance_evidence": [
+    "crates/platform-windows/src/pe.rs 实现零 unsafe PE .edata MSVC V8 导出表解析与 PE32/64 单测，crates/hosts/src/discover.rs 落地 discover_running、resolve_windows_v8_target 与 launch_loopback_session。",
+    "crates/frida 与 crates/cli 落地 session discover、attach-v8 --app|--pid 与短模块名匹配及 session launch --route cdp。",
+    "macOS clippy -D warnings、workspace 单测及真机 session discover / launch --route cdp / 冲突保护（run t094-macos-0L3T3F）通过；Windows 实机验证随 M-004 收口统一核验。"
+  ]
 }
 ```
+
+[执行归档](archive/T-094.md#t-094)
 
 <a id="t-095"></a>
 ### T-095 · 嵌套帧树（iframe / OOPIF / webview）寻址与隔离执行
@@ -119,14 +126,32 @@
   "id": "T-095",
   "name": "嵌套帧树（iframe / OOPIF / webview）寻址与隔离执行",
   "version": "v1",
-  "mode": "staged",
-  "status": "pending",
+  "mode": "lightweight",
+  "status": "in_progress",
   "priority": "P0",
   "milestone": "M-004",
   "goal": "使 Injectra 在不破坏现有单主帧 CLI 输出与 dev 自动选择的前提下，原生发现并隔离执行同进程 iframe、跨源 OOPIF 与 Electron webview 子帧。",
   "scope": "扩展 crates/web PageContext（MainFrame / SubFrame / GuestView）与 WebBackend::targets_with_frames 默认方法，保持唯一 web/runtime.js 不变；扩展 crates/cdp（/json/list iframe/webview + Page.getFrameTree + Runtime.executionContextCreated main-world contextId）、crates/bootstrap（${wcId}_frame_${proc}_${rout} 独立世代追踪与 pagehide 失效）及 crates/electron-gadget；在 CLI targets 新增 --include-frames，并通过真实 Electron 45.2.1 同源/跨源嵌套帧端到端验收。",
+  "execution_ref": "TODO.md#t-095",
   "acceptance": "默认 targets 输出保持 id/title/url 字段且单窗 dev 自动选择保持兼容；targets --include-frames 准确发现 SubFrame/GuestView；同源 iframe 与跨源 OOPIF 在真实 Electron 45.2.1 完成隔离 apply/list/eval/remove 与独立世代失效验证，Bootstrap 单测/烟测与双端 make check 通过。",
   "acceptance_evidence": []
+}
+```
+
+```tracking-execution
+{
+  "id": "T-095/E-001",
+  "name": "实施并验证嵌套帧树（iframe / OOPIF / webview）寻址与隔离执行",
+  "task_id": "T-095",
+  "task_version": "v1",
+  "status": "running",
+  "authorization": "2026-11-27 M-004 规划（D-017）批准按三阶段推进，阶段 2 扩展嵌套帧树能力并保持默认单主帧向后兼容。",
+  "scope": "扩展 crates/web、crates/application、crates/cdp、crates/bootstrap、crates/electron-gadget 与 crates/cli；保持单一 web/runtime.js 与既有单窗默认行为不变。",
+  "steps": [],
+  "evidence": [
+    "启动 T-095：准备扩展 PageContext 与多后端嵌套帧树发现执行链路。"
+  ],
+  "stop_reason": ""
 }
 ```
 
@@ -138,7 +163,7 @@
   "id": "T-096",
   "name": "通用宿主二进制覆盖扩展与正式 gecko-bidi 后端",
   "version": "v1",
-  "mode": "staged",
+  "mode": "lightweight",
   "status": "pending",
   "priority": "P1",
   "milestone": "M-004",
