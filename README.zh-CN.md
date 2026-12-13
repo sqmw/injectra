@@ -21,11 +21,11 @@ Qin Sun (2026). *Injectra: Retrofitting Extensibility into Web-Based Desktop App
 
 | 能力 | 用途 |
 | --- | --- |
-| runtime 运行期注入 | 发现已运行且可接入的页面，按精确目标加载外部 Bundle。默认 CDP；可选 Electron Gadget、WKWebView 后端分别有自己的前提。 |
-| 轻量 pre-runtime 开发 | 对**派生应用副本**准备少量 Bootstrap 引导，通过 `prepare` / `dev` 监听外部页面增量；日常修改载荷无需重新准备应用。 |
+| runtime 运行期注入 | 通过 `session discover` 自动发现运行进程与活动端口，支持顶层页与 `targets --include-frames` 嵌套子帧选择并加载外部 Bundle。默认 CDP 与正式 `--backend gecko-bidi` 为协议主路线；可选 Electron Gadget、WKWebView 与 Windows MSVC V8 附加分别有明确前提。 |
+| 轻量 pre-runtime 开发 | 对**派生应用副本**准备少量 Bootstrap 引导，通过 `prepare` / `dev` 监听外部页面增量；日常修改载荷无需重新准备应用，静态受限布局（如 `.jsc`/系统 WebView）给出结构化 `reason_codes` 与 `suggested_routes` 切层引导。 |
 | 单一共享 Web runtime | 加载 JS/HTML/CSS、按相同 ID 更新 Bundle，并提供自有节点移除和已登记的清理回调。 |
 | 明确的执行反馈 | 保留目标身份，区分 `NotExecuted`、`Executed`、`Unknown`；不自动重放不确定结果。 |
-| 可替换的接入实现 | 协议、宿主布局、平台操作和执行域分别隔离；共享 runtime 不按应用品牌分支。 |
+| 可替换的接入实现 | 协议、宿主布局、平台操作和执行域分别隔离；通过通用二进制特征识别 `CustomChromium` 与 `Gecko`，不在共享 runtime 按应用品牌分支。 |
 
 **两种时机，同一执行路径：** runtime 连接已有入口；pre-runtime 在开发实例启动前建立入口，后续页面更新继续复用 Web 契约与共享 runtime。
 
@@ -36,14 +36,16 @@ flowchart TD
     CLI["Rust CLI"] --> APP["应用用例 / dev 执行循环"]
     APP --> RT["Bundle + 共享 runtime 程序"]
     RT --> WEB["WebBackend / WebSession"]
-    WEB --> CDP["CDP"]
+    WEB --> CDP["CDP（顶层页与子帧）"]
+    WEB --> GECKO["Gecko BiDi"]
     WEB --> GADGET["Electron Gadget / V8 桥接"]
     WEB --> WK["WKWebView 桥接"]
     WEB --> BOOT["Bootstrap 通道"]
     CLI --> PREP["prepare：宿主 / 资源格式 / 平台"]
     PREP --> COPY["派生开发应用"]
     COPY --> BOOT
-    CDP --> PAGE["选定的真实应用页面"]
+    CDP --> PAGE["选定的真实应用页面 / 子帧"]
+    GECKO --> PAGE
     GADGET --> PAGE
     WK --> PAGE
     BOOT --> PAGE
@@ -60,7 +62,7 @@ flowchart TD
 | Trusted Types / CSP | 声明式安全 DOM 挂载（`html_mode: "dom"`）与 `PolicyBlocked` 策略错误分离已在严格 Trusted Types 夹具（`trusted-types 'none'`）及真实商业宿主（macOS `Devin.app`、Windows `Devin`、Windows `Quark`）完成实机验收。 |
 | Windows | 既有历史批次（`T-043`/`T-044`）的 **38 款安装应用中，35 款取得页面注入证据**（包含本机 CLI/CDP、Gecko 测试客户端与早期实验 Bootstrap/V8，历史计数原样保留）。后续以正式 CLI 完成的代表商业宿主回测单列于 `T-088`。 |
 | Windows 缺口 | 优酷：启动/Widevine 依赖失败；百度网盘、企业微信：观测到原生欢迎/登录窗口时仍未取得 Web 入口。FlowUs、Manus 按用户要求另行跳过。 |
-| Gecko | Firefox/Thunderbird 使用独立测试客户端与宿主 API，尚未成为正式 Gecko CLI 后端。 |
+| Gecko | 正式 Firefox WebDriver BiDi CLI 后端（`--backend gecko-bidi`）已在 macOS Firefox 160.0 完成实机验证（含 `targets --include-frames`、`html_mode: "dom"` 与退出自动 `session.end` 释放）；Thunderbird Marionette 仍为独立测试客户端路线，Windows `gecko-bidi` 实机验证待宿主联机后补齐。 |
 | Linux 与原生内存 | 没有 Linux 真实应用兼容性声明；原生内存操作仅有自有缓冲区合同测试。 |
 
 验证单位是**版本 × 平台 × 路线 × 页面 × 验证合同**。存在 DLL、开放端口、附加成功或测试替身通过，都不等于页面执行成功。不同历史批次不合并成一次实验；本页不宣称一个统一的 macOS 成功率。

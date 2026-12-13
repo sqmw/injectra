@@ -12,7 +12,7 @@
 
 ## 当前任务
 
-[T-096 · 通用宿主二进制覆盖扩展与正式 gecko-bidi 后端 @v1](TODO.md#t-096)：进行中（M-004 阶段 3）。
+[T-096 · 通用宿主二进制覆盖扩展与正式 gecko-bidi 后端 @v1](TODO.md#t-096)：阻塞暂停（M-004 阶段 3；代码、15 crate 架构与 macOS `Quark.app`/Firefox 160.0 `gecko-bidi` 实测已合入，待 Lenovo Windows 上线补齐 `T-094`/`T-096` Windows 端复验与收口）。
 
 [T-072 · README 中英文状态段落全历史清理 @v2](TODO.md#t-072)：受控历史已清理并推送；GitHub旧SHA保留对象仍可读，见执行证据。
 

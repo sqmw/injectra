@@ -10,14 +10,20 @@
 flowchart TD
   CLI[CLI 装配] --> APP[application Web用例]
   CLI --> CDP[cdp 真实页面后端]
+  CLI --> GB[gecko-bidi Firefox BiDi后端]
   CLI --> EG[electron-gadget 页面后端]
   CLI --> WK[webkit 页面后端]
+  CLI --> BOOT[bootstrap 引导通道]
+  CLI --> PREP[preparation 派生准备]
+  GB --> WEB
   EG --> WEB
   WK --> WEB
+  BOOT --> WEB
+  PREP --> BOOT
   EG --> FRIDA[frida 可选通信]
   WK --> FRIDA
   FRIDA --> CORE
-  CLI --> HOST[hosts 宿主诊断与规划]
+  CLI --> HOST[hosts 宿主诊断/发现与规划]
   CLI --> FRIDA
   APP --> WEB[web 页面契约与载荷]
   CDP --> WEB
@@ -25,8 +31,8 @@ flowchart TD
   APP --> CORE
   CDP --> CORE
   NATIVE[native 原生契约] --> CORE
-  HOST --> MAC[platform-macos 应用元数据]
-  HOST --> WIN[platform-windows 布局与PE元数据]
+  HOST --> MAC[platform-macos 元数据与进程枚举]
+  HOST --> WIN[platform-windows 布局/PE与进程枚举]
   HOST --> CORE
   MAC --> CORE
   WIN --> CORE
@@ -38,14 +44,15 @@ flowchart TD
 | core | BackendId、TargetRef、Capability、错误类别（含`PolicyBlocked`策略拦截分离）/阶段/执行确定性；无项目crate依赖、无serde_json，无页面/进程操作方法 |
 | web | WebTarget、PageContext、WebBackend/WebSession；manifest v1（含`html_mode: inner-html|dom`）加载、纯Rust安全DOM编译与共享程序生成；JSON返回值只属于Web域 |
 | application | targets/apply/remove/execute库用例；后端参数注入，连接前检查实例身份，执行前核对会话目标与页面能力 |
-| cdp | 既有CDP Web后端；回环端口、精确页面、CDP响应/异常映射；不包含应用名称、载荷加载或原生方法 |
-| frida | 可选助手通信、身份核对、截止、macOS `session_ops` 与 Windows MSVC V8 `v8_attach`；只依赖core，无Web/Node/应用业务假设 |
-| electron-gadget / webkit | 并列实现WebBackend/WebSession，各自持有宿主桥接；依赖core/web/frida |
+| cdp | 既有CDP Web后端；回环端口、顶层页与同源iframe/OOPIF/webview主世界上下文、CDP响应/异常映射；不包含应用名称、载荷加载或原生方法 |
+| gecko-bidi | 正式Firefox WebDriver BiDi Web后端（无状态CLI边界自动`session.new`/`session.end`、递归`SubFrame`与`gecko-tab:`跨会话映射）；只依赖core/web |
+| frida | 可选助手通信、身份核对、截止、macOS `session_ops` 与 Windows MSVC V8 `v8_attach`（支持唯一短模块名）；只依赖core，无Web/Node/应用业务假设 |
+| electron-gadget / webkit | 并列实现WebBackend/WebSession，各自持有宿主桥接（Electron Gadget支持帧子树）；依赖core/web/frida |
 | native | NativeTarget、目标架构/地址、NativeSession及独立MemoryRead/MemoryWrite；受控测试与生产契约分开，无真实后端或Web依赖 |
-| platform-macos | inspect_app：.app可执行路径、Framework详情、otool动态库链接与codesign签名/entitlements摘要；不识别Electron或生成调试参数 |
-| platform-windows | inspect_layout 与纯Rust只读PE解析：Windows目录/版本子目录布局、PE架构（x86/x64/arm64）与`INTEGRITY`/`ELECTRONASAR`元数据；无unsafe、不识别浏览器策略 |
-| hosts | 跨宿主只读识别（`inspect_app`）、纯Rust Electron ASAR/入口探测与通用CDP/WebView2启动规划（`launch_plan`）；依赖platform-macos与platform-windows，不管理用户进程 |
-| cli | 解析参数、装配CDP/Gadget/WK/Frida会话管理（含`session attach-v8`）、跨平台`prepare`/`dev`与宿主诊断、投影兼容JSON或`--machine`信封；不承载注入用例流程 |
+| platform-macos | inspect_app与只读进程/动态库映射枚举：.app可执行路径、Framework详情、otool动态库链接、codesign摘要与`list_running_processes`；不识别宿主或自动结束进程 |
+| platform-windows | inspect_layout、进程/模块枚举与纯Rust只读PE解析：Windows目录/版本子目录布局、PE架构（x86/x64/arm64）、`INTEGRITY`/`ELECTRONASAR`与`.edata` MSVC V8导出检测；无unsafe、不识别浏览器策略 |
+| hosts | 跨宿主只读识别（`inspect_app`，含`CustomChromium`/`Gecko`与`reason_codes`/`suggested_routes`）、纯Rust Electron ASAR/入口探测、运行态进程/端口发现（`discover_running`）与受控启动（`launch_loopback_session`/`launch_plan`）；依赖platform-macos与platform-windows，不强制终止既有用户进程 |
+| cli | 解析参数、装配CDP/Gecko BiDi/Gadget/WK/Frida会话管理（含`session discover`、`attach-v8 --app|--pid`、`session launch --route cdp|gecko-bidi`）、`targets --include-frames`、跨平台`prepare`/`dev`与宿主诊断、投影兼容JSON或`--machine`信封；不承载注入用例流程 |
 
 公共基础与原生契约可独立构建，不依赖浏览器库、Frida或原生FFI。当前采用静态crate装配；动态插件ABI和调度器不是此架构的必要前提。
 
@@ -55,7 +62,7 @@ flowchart TD
 
 适配方案指需要独立维护的接入/执行实现或策略，包括具有独立代码路径的宿主ABI变体、应用专有接入特例；不按软件名称、文件/crate数、实例或纯配置记录计数。相同实现覆盖多个应用只算同一方案，改变路径/端口/目标ID不产生新方案。共用身份、传输、日志等辅助模块不各算一套完整方案；不能把不同适配代码塞进同一模块来少计。
 
-当前静态登记八项独立接入/入口策略：CDP、Electron Gadget、WKWebView、Electron Bootstrap、Windows MSVC V8 附加（`windows-v8`）五条运行/桥接路线，以及 `cjs-insert`、`main-delegate` 和 `esm-delegate` 三种准备入口策略（详尽机制与边界见[多架构宿主机制](host-mechanisms.md)）。资源格式的读取/重建、包内链接隔离与平台签名/PE 摘要更新是这些策略的辅助适配，不按应用重复计数；[委托条件与验证](../validation/qq-cli-dev.md)。Hook 实验与一次性演示脚本未成为正式适配方案；以后纳入产品时，需同时登记其真实独立策略及支持条件，不能用 CLI 后端枚举数量掩盖内部新增的适配变体。
+当前静态登记九项独立接入/入口策略：CDP、Gecko WebDriver BiDi（`gecko-bidi`）、Electron Gadget、WKWebView、Electron Bootstrap、Windows MSVC V8 附加（`windows-v8`）六条运行/桥接路线，以及 `cjs-insert`、`main-delegate` 和 `esm-delegate` 三种准备入口策略（详尽机制与边界见[多架构宿主机制](host-mechanisms.md)）。资源格式的读取/重建、包内链接隔离、平台签名/PE 摘要更新，以及纯 Rust PE `.edata` V8 导出扫描与自定义 Chromium/Gecko 通用二进制识别是这些路线的辅助能力，不按应用重复计数；[委托条件与验证](../validation/qq-cli-dev.md)。Hook 实验、Thunderbird Marionette 测试脚本与一次性演示脚本未成为正式适配方案；以后纳入产品时，需同时登记其真实独立策略及支持条件，不能用 CLI 后端枚举数量掩盖内部新增的适配变体。
 
 | 实现层 | 实际复用粒度 | 当前限制 |
 | --- | --- | --- |
@@ -92,13 +99,13 @@ CDP发送或等待响应后失联、超时或无法解析响应保守记为Unkno
 
 ## Web执行域
 
-- WebTarget具有TargetRef、title/url和PageContext。当前上下文是MainFrame；仅作页面目标，不包含worker或原生插桩环境。
-- WebBackend提供id/targets/connect；connect只能接受其本实例TargetRef，并返回绑定该目标的WebSession。
+- WebTarget具有TargetRef、title/url和`PageContext`（`MainFrame`、`SubFrame`、`GuestView`）。默认`targets`仅返回兼容性顶层页字段（`id`/`title`/`url`），传入`--include-frames`时在`frames`语义下发现嵌套同源iframe、跨源OOPIF与Electron `<webview>`并保留`parent_target`/`frame_id`/`url`等元数据；不包含worker或原生插桩环境。
+- WebBackend提供id/targets/`targets_with_frames`/connect；connect只能接受其本实例TargetRef，并返回绑定该目标的WebSession。
 - WebSession提供target/capabilities/evaluate_page；页面求值等待Promise、以JSON值返回，脚本异常必须保留。某个JS引擎可执行脚本并不足以声明`web.page.evaluate`。
-- application公开targets/apply/remove/list/eval/execute；后端由调用者注入，不导入具体适配。apply保持manifest v1的目录/大小校验和原有共享程序生成；list读取共享runtime注册表；eval委托给web::evaluate_expression并走同一execute能力与目标门禁；execute核对后端身份、会话目标与页面能力。
-- CLI在单次命令边界将显式端口和原target ID转换为内部TargetRef；输出投影回原id/title/url，不暴露实例ID。默认命令仍装配CDP，显式electron-gadget/webkit选择对应并列后端。全局`--machine`开关向`stdout`投影单行JSON信封（含`ErrorKind`/`Phase`/`Certainty`与`causes`）并按确定性返回退出码`0/2/3/4/5`，同时保留默认模式输出与退出码`0/1/2`。
+- application公开targets/`targets_with_frames`/apply/remove/list/eval/execute；后端由调用者注入，不导入具体适配。apply保持manifest v1的目录/大小校验和原有共享程序生成；list读取共享runtime注册表；eval委托给web::evaluate_expression并走同一execute能力与目标门禁；execute核对后端身份、会话目标与页面能力。
+- CLI在单次命令边界将显式端口和原target ID转换为内部TargetRef；输出投影回原id/title/url，不暴露实例ID。默认命令仍装配CDP，显式`gecko-bidi`/`electron-gadget`/`webkit`选择对应并列后端。全局`--machine`开关向`stdout`投影单行JSON信封（含`ErrorKind`/`Phase`/`Certainty`与`causes`）并按确定性返回退出码`0/2/3/4/5`，同时保留默认模式输出与退出码`0/1/2`。
 
-当前CDP仅发现page目标并使用主页面默认上下文；不声明frame/isolated-world兼容性。`js.evaluate`等通用脚本能力不能替代页面能力。
+当前正式支持`MainFrame`与可发现的`SubFrame`/`GuestView`页面上下文执行；不包含service/shared worker或原生插桩环境，且`js.evaluate`等通用脚本能力仍不能替代页面能力。
 
 ## 原生执行域
 
@@ -113,7 +120,7 @@ CDP发送或等待响应后失联、超时或无法解析响应保守记为Unkno
 
 ## 平台与宿主
 
-platform-macos::inspect_app返回通用的macOS应用包元数据；platform-windows::inspect_layout返回Windows目录/版本子目录布局、PE架构与只读`INTEGRITY`/`ELECTRONASAR`记录。hosts::inspect_app基于包结构或跨平台目录/可执行组件只读识别Electron、NW.js、CEF、WKWebView与WebView2，评估可用路线（含macOS/Windows `prepare-dev` 与 `windows-v8`）及签名/ABI阻塞项并给出纯Rust Electron ASAR/入口探测（含ESM与字节码识别），未知或原生无Web目标返回Unsupported；hosts::launch_plan为支持CDP回环入口的宿主生成只读LaunchPlan（包括WebView2环境变量规划），WKWebView无CDP路由明确拒绝，计划不自动启动/重启/结束既有用户应用。
+platform-macos::inspect_app返回通用的macOS应用包元数据并支持只读进程/动态库映射枚举；platform-windows::inspect_layout返回Windows目录/版本子目录布局、PE架构、只读`INTEGRITY`/`ELECTRONASAR`、`exports_msvc_v8`与进程/模块枚举。hosts::inspect_app基于包结构、目录及通用BMH二进制标记只读识别Electron、NW.js、CEF、CustomChromium、Gecko与SystemWebview，评估可用路线并输出结构化`reason_codes`/`suggested_routes`；hosts::discover_running分离主进程与`--type=*`辅助进程并探测活动CDP/V8就绪态；hosts::launch_plan/launch_loopback_session分别负责只读规划与受控隔离启动，不自动终止既有用户进程。
 
 ## 验收句柄
 

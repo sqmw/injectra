@@ -1,6 +1,6 @@
 # macOS Gecko 接入验证
 
-属于[T-021](TODO.md#t-021)；从官方Firefox开始，采用独立profile和本地测试页，不登录账号。目标是验证BiDi接入与共享Web runtime；当前正式CLI仍只有CDP/Electron Gadget/WKWebView，测试脚本不作为正式Gecko后端。
+属于[T-021](TODO.md#t-021)及后续[M-004 / T-096](TODO.md#t-096)；`T-021`最初从官方Firefox以独立测试客户端验证BiDi接入与共享Web runtime；随后`T-096`已在`crates/gecko-bidi`合入正式`--backend gecko-bidi`（含子帧枚举、`html_mode="dom"`及命令结束自动`session.end`释放），并通过真实Firefox 160.0正式CLI验收（`firefox-bidi-llLCAR`）。Thunderbird Marionette测试脚本仍不作为正式CLI后端。
 
 成立条件：真实Firefox页面发现、JS/CSS/HTML、Promise/异常、更新移除及另页隔离可验证；失败条件：只有端口/会话成功、无法执行到页面或不能确认清理。原始结果保存在仓库外，按run保留。
 
@@ -33,3 +33,7 @@ make test-gecko使用独立HOME/profile和本地HTTP页面，直接连接Firefox
 - 实现者自审：复用唯一Web runtime；独立profile/PID核验；只退出本次spawn句柄；没有产品后端注册、Cargo依赖或原功能变化。测试数据仅为临时按钮，不是可交付插件。源码按本任务提交恢复；下载应用和运行证据不因源码回退自动删除。
 
 最终仓库检查：make check通过18 Rust/5 Web/8 WK host，Node与Python脚本语法、文档/任务检查通过；应用截图已查看。正式crates、Cargo依赖及共享runtime相对885b8b5无变更。
+
+## 2026-12-13 M-004 正式 `gecko-bidi` 后端更新（`T-096`）
+
+- `firefox-bidi-llLCAR`：正式CLI新增`crates/gecko-bidi`（`--backend gecko-bidi`）与`session launch --route gecko-bidi`。在保留上述15项BiDi基线检查全部通过的基础上，新增第16项正式CLI实测通过：通过`injectra --machine`完成Firefox 160.0 `targets`、`targets --include-frames`（递归发现同页`/subframe`）、`html_mode="dom"`子帧`apply`/`list`/`eval`/`remove`、验证`gecko-tab:`父页面`0`残留，并核验多条无状态CLI命令连续执行后由`Drop`强制发送`session.end`释放在途BiDi会话。Windows平台`gecko-bidi`实机复验因宿主离线暂悬。

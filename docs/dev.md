@@ -12,12 +12,13 @@
 
 ## 目标应用接入
 
-1. 只读识别与参数规划：
-   - `inspect-app --app <PATH> [--port <PORT>]`只读探测目标应用的宿主架构（Electron/NW.js/CEF/WKWebView/WebView2）、ASAR/目录入口形态（含ESM或字节码识别）、代码签名/符号阻塞项、可用路线及可选启动规划，不启动或修改目标；未知或原生无Web应用明确返回`Unsupported`。
-   - `launch-plan --app <PATH> --port <PORT>`复用同一只读识别层输出回环CDP启动参数或环境变量规划（覆盖Electron、NW.js、CEF与WebView2；无CDP参数路由如WKWebView则明确拒绝）。
-2. 如已有目标进程，是否退出与如何保存工作由用户决定。使用规划参数自行启动目标；部分应用不会开放或继承调试参数，不据此自动改包、重签名或绕过保护。
-3. 使用`electron-gadget`或`webkit`路由时，可通过`session launch --app <APP> --route <ROUTE> [--gadget <DYLIB>]`、`session register --state <STATE_JSON> --output <SESSION_JSON> --route <ROUTE>`与`session verify --session <SESSION_JSON> [--route <ROUTE>]`管理受控实例与v2会话（见[Frida说明](frida-backends.md)），不自动终止已运行的同可执行文件实例。在Windows x64/x86上可使用`session attach-v8 --pid <PID> --exe <EXE> [--module <DLL>] (--bootstrap-output <DIR> | --source-file <JS>)`向已核验身份的运行中进程派发Bootstrap或受控脚本。
-4. 核对监听为回环地址或确认会话就绪后，执行`targets --port <PORT>`（或`--backend <BACKEND> --session <SESSION_JSON>`）；检查title/url并使用精确ID。没有页面、页面消失或不支持时停止，不默选第一个窗口。
+1. 只读识别与运行态发现、参数规划：
+   - `inspect-app --app <PATH> [--port <PORT>]`只读探测目标应用的宿主架构（Electron/NW.js/CEF/CustomChromium/Gecko/WKWebView/WebView2）、ASAR/目录入口形态（含ESM或字节码识别）、代码签名/符号阻塞项、结构化`reason_codes`与切层引导`suggested_routes`及可选启动规划，不启动或修改目标；未知或原生无Web应用明确返回`Unsupported`。
+   - `session discover --app <PATH> | --pid <PID>`只读枚举目标应用正在运行的主进程、排除`--type=*`辅助进程、扫描活动CDP端口并检测V8引擎模块加载状态（分类为`not_running`、`native_pre_webview`、`web_engine_loaded`、`web_ready_cdp`）。
+   - `launch-plan --app <PATH> --port <PORT>`复用同一只读识别层输出回环CDP、`WebView2`环境变量或`gecko-bidi`启动参数规划；无调试协议参数路由如WKWebView则明确拒绝。
+2. 如已有目标进程，是否退出与如何保存工作由用户决定。使用规划参数自行启动目标，或使用`session launch --app <APP> --route cdp|gecko-bidi [--port <PORT>] [--user-data-dir <DIR>]`启动独立受控实例（自动清除`ELECTRON_RUN_AS_NODE`并在检测到同可执行文件冲突会话时保守拒绝）。部分应用不会开放或继承调试参数，不据此自动改包、重签名或绕过保护。
+3. 使用`electron-gadget`或`webkit`路由时，可通过`session launch --app <APP> --route <ROUTE> [--gadget <DYLIB>]`、`session register --state <STATE_JSON> --output <SESSION_JSON> --route <ROUTE>`与`session verify --session <SESSION_JSON> [--route <ROUTE>]`管理受控实例与v2会话（见[Frida说明](frida-backends.md)），不自动终止已运行的同可执行文件实例。在Windows x64/x86上可使用`session attach-v8 (--app <PATH> | --pid <PID>) [--exe <EXE>] [--module <PATH_OR_NAME>] (--bootstrap-output <DIR> | --source-file <JS>)`零胶水自动解析单主实例及V8模块路径并派发Bootstrap或受控脚本（多主实例冲突时拒绝并返回候选PID）。
+4. 核对监听为回环地址或确认会话就绪后，执行`targets --port <PORT>`（支持`--backend gecko-bidi --port <PORT>`，以及`--backend electron-gadget|webkit --session <SESSION_JSON>`）；需要包含同源iframe、跨源OOPIF或Electron `<webview>`子帧时追加`--include-frames`。检查title/url并使用精确ID。没有页面、页面消失或不支持时停止，不默选第一个窗口。
 5. `apply --port <PORT> --target <ID> --bundle <MANIFEST>`应用，`remove --port <PORT> --target <ID> --id <BUNDLE_ID>`移除。
 6. `list --port <PORT> --target <ID>`查询当前页面在共享runtime注册表中的受管Bundle（`id`、`nodes`、`cleanups`）；此操作只读注册表状态。
 7. `eval --port <PORT> --target <ID> (--expression <JS> | --file <PATH>)`在目标页面上下文执行JavaScript表达式并等待Promise返回JSON（顶层`undefined`归一为`null`；文件上限1 MiB）。`eval`以目标页面权限运行，并非沙箱或技术意义上的只读隔离；调用方负责所提交表达式的副作用。

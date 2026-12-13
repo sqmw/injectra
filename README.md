@@ -21,11 +21,11 @@ Use **Cite this repository** to copy the paper citation. When reporting results 
 
 | Capability | Purpose |
 | --- | --- |
-| Runtime injection | Discover an accessible running page, select its exact target, and execute an external Bundle. CDP is the default route; optional Electron Gadget and WKWebView backends have separate prerequisites. |
-| Lightweight pre-runtime development | Prepare a **derived application copy** with a small Bootstrap entry, then watch external page increments through `prepare` / `dev`. Editing a payload does not require preparing the application again. |
+| Runtime injection | Discover running processes/ports (`session discover`), select a main page or nested subframe (`targets --include-frames`), and execute an external Bundle. CDP and Firefox WebDriver BiDi (`--backend gecko-bidi`) are first-class protocol routes; optional Electron Gadget, WKWebView, and Windows MSVC V8 attach have separate prerequisites. |
+| Lightweight pre-runtime development | Prepare a **derived application copy** with a small Bootstrap entry, then watch external page increments through `prepare` / `dev`. Editing a payload does not require preparing the application again; blocked static paths return structured `reason_codes` and `suggested_routes`. |
 | One shared Web runtime | Load JS/HTML/CSS, replace an existing Bundle with the same ID, and expose owned-node removal and registered cleanup callbacks across Web backends. |
 | Explicit execution feedback | Preserve target identity and distinguish `NotExecuted`, `Executed`, and `Unknown`. Uncertain results are not automatically replayed. |
-| Replaceable access mechanisms | Separate protocols, host layouts, platform operations, and execution domains; avoid application-brand branches in the shared runtime. |
+| Replaceable access mechanisms | Separate protocols, host layouts, platform operations, and execution domains; detect `CustomChromium` and `Gecko` via generic binary markers rather than application-brand branches. |
 
 **Two timings, one execution path:** runtime connects to an already accessible application; pre-runtime prepares an entry before a development instance starts. Pre-runtime page updates then reuse the Web contracts and shared runtime.
 
@@ -36,14 +36,16 @@ flowchart TD
     CLI["Rust CLI"] --> APP["Application use cases / dev loop"]
     APP --> RT["Bundle + shared runtime program"]
     RT --> WEB["WebBackend / WebSession"]
-    WEB --> CDP["CDP"]
+    WEB --> CDP["CDP (main & subframes)"]
+    WEB --> GECKO["Gecko BiDi"]
     WEB --> GADGET["Electron Gadget / V8 bridge"]
     WEB --> WK["WKWebView bridge"]
     WEB --> BOOT["Bootstrap channel"]
     CLI --> PREP["prepare: host / resource format / platform"]
     PREP --> COPY["Derived development app"]
     COPY --> BOOT
-    CDP --> PAGE["Selected real application page"]
+    CDP --> PAGE["Selected real application page / frame"]
+    GECKO --> PAGE
     GADGET --> PAGE
     WK --> PAGE
     BOOT --> PAGE
@@ -60,7 +62,7 @@ The common `core` contains identity, capabilities, errors, and execution certain
 | Trusted Types / CSP | Declarative DOM mounting (`html_mode: "dom"`) and `PolicyBlocked` error separation verified on Chromium strict Trusted Types fixtures (`trusted-types 'none'`) and commercial hosts (macOS `Devin.app`, Windows `Devin`, Windows `Quark`). |
 | Windows | **35 of 38 installed applications obtained page-injection evidence** in the recorded `T-043`/`T-044` campaign (combining native CLI/CDP, Gecko test clients, and experimental Bootstrap/V8 routes; preserved read-only without rewriting historical counts). Subsequent formal Windows CLI commercial proofs are recorded separately in `T-088`. |
 | Windows gaps | Youku: startup/Widevine dependency failure. Baidu Netdisk and WeCom: Web entry not obtained in the observed native welcome/login state. FlowUs and Manus were skipped separately by user request. |
-| Gecko | Firefox/Thunderbird experiments use separate test clients and host APIs. They are not formal Gecko CLI backends. |
+| Gecko | Formal Firefox WebDriver BiDi CLI backend (`--backend gecko-bidi`) verified on macOS Firefox 160.0 (including `targets --include-frames`, `html_mode: "dom"`, and automatic `session.end` cleanup); Thunderbird Marionette remains a separate test-client path, and Windows `gecko-bidi` live verification is pending host reconnection. |
 | Linux and native memory | No real-application compatibility claim for Linux; native memory operations remain contract tests using owned buffers. |
 
 These are **version × platform × route × page × validation-contract** results. A DLL, an open port, successful attachment, or a test double is not proof of page execution. Different historical batches are not merged into one experiment; this page does not assert a consolidated macOS success rate.

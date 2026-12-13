@@ -17,7 +17,8 @@
 | **Tauri（v1 / v2）与系统 WebView** | 链接系统 `WebKit.framework`（`WKWebView`）；生产包通常将前端压缩编译进原生 Mach-O 只读段 | 携带 `WebView2Loader.dll`（Edge WebView2）；生产包通常将前端压缩编译进原生 PE 只读段 | Windows：`WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` 开启回环 `cdp`。<br>macOS：`webkit` Gadget 路由（要求 `codesign` 允许动态库加载） | **不支持 pre-runtime 改包**：不修改原生二进制只读数据段或提取重打包自定义协议资源 |
 | **CEF** | `Contents/Frameworks/Chromium Embedded Framework.framework`（`org.cef.framework`） | 携带 `libcef.dll`（可能位于版本子目录或独立子目录） | Runtime：标准回环 `--remote-debugging-port` 与 `--remote-debugging-address=127.0.0.1` → `cdp` | 宿主由原生 C/C++ 控制页面创建；停留在原生登录/欢迎窗（如 `DuiHostWnd`、`WeChatLogin`）且未初始化 CEF 页面时目标列表为空，不伪造 Web 目标；结构体偏移 Hook（`tests/windows/cef-init.js`）因强耦合版本布局保留在实验工具层 |
 | **NW.js** | `Contents/Frameworks/nwjs Framework.framework`（`io.nwjs.nwjs.framework`） | 携带 `nw.dll` | Runtime：标准回环 `cdp`（已在 NW.js `0.119.2` 只读诊断与规划核验） | 当前不建专用 NW.js pre-runtime 包装，优先沿用标准 CDP |
-| **Gecko（Firefox / Thunderbird）** | 协议驱动（BiDi / Marionette） | 协议驱动（BiDi / Marionette） | 当前由独立测试客户端验证，尚未纳入正式 CLI 后端 | 不改写浏览器内置资源包 |
+| **CustomChromium** | 不依赖标准框架目录名；基于可执行体/私有框架中的 BMH 二进制标记（`remote-debugging-port` + `DevToolsActivePort`）通用识别（已在 macOS `Quark.app` 实测） | 同左，扫描主模块与同目录核心 `.dll` 中的 Chromium 调试开关与端口标记 | Runtime：`cdp`（标准回环调试开关规划）；Windows 若导出 MSVC V8 符号同时开放 `windows-v8` | 不假设标准 ASAR 布局；如未检出 `package.json`/ASAR，不提供 `prepare-dev` |
+| **Gecko（Firefox 等）** | 通过可执行体/`Info.plist`/系统包内的 `XUL` 标记通用识别 | 携带 `xul.dll` 通用识别 | Runtime：正式 `--backend gecko-bidi`（WebDriver BiDi，`firefox-bidi-llLCAR` 验证含 `SubFrame` 与 `html_mode="dom"`） | 不改写浏览器内置资源包（`prepare-dev` 返回引导切换 `gecko-bidi`） |
 
 ## Electron 跨平台准备与完整性细则
 
@@ -38,31 +39,33 @@
 | 代码签名影响 | 本地 ad-hoc `codesign` 并附 `com.apple.security.cs.disable-library-validation`；`isolated` 模式剥离团队/钥匙串权限组；沙箱应用需显式 `--data-mode shared` | 修改 PE 资源会使派生副本上的原 Authenticode 签名失效；原安装目录保持只读不变，派生前后复核原关键文件 SHA-256 |
 | 预检与隔离运行 | `HOME` / `CFFIXED_USER_HOME` / `--user-data-dir` / `--use-mock-keychain` | `USERPROFILE` / `APPDATA` / `LOCALAPPDATA` / `--user-data-dir` / `--no-first-run`；通过 `INJECTRA_PREFLIGHT_FILE` 兼容无控制台的 Windows GUI 子系统 `.exe` 预检回执 |
 
-### 3. Windows 运行期 MSVC V8 附加（`windows-v8`）
+### 3. Windows 运行期 MSVC V8 附加与零胶水发现（`windows-v8` / `session discover`）
 
-针对忽略 CDP 开关且不便改包的已运行 Windows Electron / Node 进程（仅限显式指定 PID、镜像路径与进程创建世代）：
+针对忽略 CDP 开关或不便改包的已运行 Windows Chromium/Electron/Node 进程，Agent 与调用方优先使用零胶水入口（也保留显式 `--pid`/`--exe`/`--started`/`--module` 精确覆盖）：
 
-1. 先通过 Win32 `OpenProcess`、`GetProcessTimes`、`QueryFullProcessImageNameW` 核验 PID 对应的规范化可执行路径与创建时间戳，防止 PID 复用误附加。
-2. 在显式目标模块（主 `.exe` 或宿主 `.dll`）上核对完整 MSVC C++ 导出符号（`x64` `win64` 或 `ia32` `thiscall`/`mscdecl` 下的 `v8::Isolate::GetCurrent`、`GetCurrentContext`、`HandleScope`、`String::NewFromUtf8`、`Script::Compile`、`Script::Run`）。
-3. 挂钩 Win32 事件泵（`GetQueuedCompletionStatusEx`、`GetQueuedCompletionStatus`、`PeekMessageW`）的返回点，在目标 I/O 线程上执行单次受控派发（例如加载独立物化的 `.injectra/bootstrap.cjs`），随后立即卸载全部 Hook；仅当卸载确认零尝试时判定 `NotExecuted`，明确返回时判定 `Executed`，其余不确定状态保守判定 `Unknown` 且不自动重放。
+1. 先通过 `session discover --app <PATH> | --pid <PID>` 与纯 Rust `pe::exports_msvc_v8`（读取 PE `.edata` `IMAGE_EXPORT_DIRECTORY`，零 `unsafe`）自动分离主进程与 `--type=*` 辅助进程，探测 `DevToolsActivePort` 与 HTTP `/json/version`，将宿主分类为 `not_running` / `native_pre_webview` / `web_engine_loaded` / `web_ready_cdp`。
+2. 调用 `session attach-v8 --app <PATH>` 或 `--pid <PID>` 时自动解析主进程、规范化可执行路径与导出 V8 符号的主/DLL 模块（多主实例冲突直接以 `TargetNotFound`/`NotExecuted` 返回候选 PID，不猜选）；核对 PID 与创建时间戳防止复用误附加。
+3. 支持完整路径与唯一短模块名匹配的 MSVC C++ 导出符号（`x64` `win64` 或 `ia32` `thiscall`/`mscdecl` 下的 `v8::Isolate::GetCurrent`、`GetCurrentContext`、`HandleScope`、`String::NewFromUtf8`、`Script::Compile`、`Script::Run`）。
+4. 挂钩 Win32 事件泵（`GetQueuedCompletionStatusEx`、`GetQueuedCompletionStatus`、`PeekMessageW`）的返回点，在目标 I/O 线程上执行单次受控派发（例如加载独立物化的 `.injectra/bootstrap.cjs`），随后立即卸载全部 Hook；仅当卸载确认零尝试时判定 `NotExecuted`，明确返回时判定 `Executed`，其余不确定状态保守判定 `Unknown` 且不自动重放。
 
 ## 核心 Crate 抽象映射
 
 | 职责 | 正式 Crate | 依赖边界 |
 | --- | --- | --- |
-| macOS `.app` 元数据、Framework、`otool`、`codesign` | [platform-macos](../../crates/platform-macos/src/lib.rs) | 仅依赖 `injectra-core` |
-| Windows 目录/版本子目录布局、PE 架构与 `INTEGRITY`/`ELECTRONASAR` 只读解析 | [platform-windows](../../crates/platform-windows/src/lib.rs) | 仅依赖 `injectra-core` |
-| 跨宿主只读识别（`inspect-app`）、纯 Rust ASAR/入口探测与 `launch-plan` | [hosts](../../crates/hosts/src/inspect.rs) | 依赖 `core`、`platform-macos`、`platform-windows` |
+| macOS `.app` 元数据、Framework、`otool`/`codesign` 与进程枚举 | [platform-macos](../../crates/platform-macos/src/lib.rs) | 仅依赖 `injectra-core` |
+| Windows 目录/版本子目录布局、PE 架构、`INTEGRITY`/`ELECTRONASAR` 与 `.edata` V8 导出解析 | [platform-windows](../../crates/platform-windows/src/lib.rs) | 仅依赖 `injectra-core` |
+| 跨宿主只读识别（`inspect-app`）、运行态进程/端口发现（`discover_running`）、受控启动（`launch_loopback_session`）与 `launch-plan` | [hosts](../../crates/hosts/src/inspect.rs) | 依赖 `core`、`platform-macos`、`platform-windows` |
+| 正式 Firefox WebDriver BiDi 协议后端（含递归子帧、`gecko-tab:` 稳定标识与退出 `session.end`） | [gecko-bidi](../../crates/gecko-bidi/src/lib.rs) | 依赖 `core`、`web` |
 | 跨平台 Electron 派生副本准备、ESM/CJS 入口处理、预检与派生实例启动/重连 | [preparation](../../crates/preparation/src/lib.rs) | 依赖 `core`、`bootstrap` |
 | 可选 Frida 会话管理（macOS Gadget `launch/register/verify` 与 Windows `attach-v8`） | [frida](../../crates/frida/src/lib.rs) | 仅依赖 `core` |
-| 认证回环 Bootstrap 桥接与共享页面后端 | [bootstrap](../../crates/bootstrap/src/lib.rs) | 依赖 `core`、`web` |
+| 认证回环 Bootstrap 桥接（含 `${wcId}_frame_${proc}_${rout}` 子帧）与共享页面后端 | [bootstrap](../../crates/bootstrap/src/lib.rs) | 依赖 `core`、`web` |
 
-## 明确 `Unsupported` 边界
+## 明确 `Unsupported` 与切层引导边界
 
-以下场景不纳入通用引擎支持范围，遇到时必须显式返回 `ErrorKind::Unsupported`：
+以下场景不纳入通用静态/侵入路线，遇到时明确返回 `ErrorKind::Unsupported`；同时 `inspect-app` 在 `RouteAssessment` 中输出结构化 `reason_codes` 与 `suggested_routes`，引导调用方切换到适用的 runtime/pre-runtime 控制层：
 
-- V8 预编译字节码入口（`.jsc` / bytenode）或自定义加密/混淆打包器；
-- 原生可执行文件只读段（`.rodata` / Mach-O / PE 嵌入资源）二进制补丁；
+- V8 预编译字节码入口（`.jsc` / bytenode）或自定义加密/混淆打包器（拒绝 `prepare-dev`，引导 `windows-v8` / `cdp` / `electron-gadget` 等运行期路线）；
+- 原生可执行文件只读段（`.rodata` / Mach-O / PE 嵌入资源）二进制补丁（系统 WebView 拒绝 `prepare-dev`，引导 `cdp` 环境变量或 `webkit` 路线）；
 - 绕过操作系统保护（SIP、Hardened Runtime 强制校验、沙箱容器/钥匙串权限绕过）；
 - 针对特定应用品牌的硬编码路径、窗口名或业务规则分支；
-- `iframe` / `<webview>` 子帧注入（不在 `M-002` 范围内，维持 `MainFrame` 契约）。
+- 顶层 `service worker`/`shared worker` 与独立第三方进程（不伪造为页面；`SubFrame` 与 `GuestView` 已通过 `targets --include-frames` 纳入页面执行支持）。

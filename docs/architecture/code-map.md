@@ -11,14 +11,14 @@
 | Web载荷加载 | [bundle.rs](../../crates/web/src/bundle.rs)、[dom.rs](../../crates/web/src/dom.rs)：版本、路径、资源限制与纯Rust安全DOM编译 | 本地manifest → Bundle / DOM树 | 内联loader/DOM测试、[临时夹具](../../tests/support/bundle.rs)；[使用](../dev.md) |
 | 程序生成 | [web](../../crates/web/src/lib.rs)：共享runtime嵌入、数据序列化、list/eval封装 | Bundle/表达式 → JS程序 | Electron端到端与Trusted Types实测 |
 | 共享注入执行 | [runtime.js](../../web/runtime.js)：拥有节点、清理、声明式安全DOM挂载、策略错误标记、list注册表查询、重复/并发注入 | 单次注入、只读查询及既有辅助行为；无平台判断或导航恢复 | [runtime.test.mjs](../../tests/runtime.test.mjs) |
-| CDP发现 | [discovery.rs](../../crates/cdp/src/discovery.rs)：本地HTTP发现 | CDP页面 → WebTarget | Electron发现实测 |
-| CDP连接执行 | [session.rs](../../crates/cdp/src/session.rs)、[WebBackend](../../crates/cdp/src/lib.rs) | WebSocket/CDP → WebSession | [传输合同测试](../../crates/cdp/src/session/tests.rs)；Electron实测 |
-| macOS平台 | [platform-macos](../../crates/platform-macos/src/lib.rs)：.app元数据、Framework详情、otool链接与codesign签名摘要 | 路径 → ApplicationInfo；无宿主识别或进程管理 | 只读诊断与Electron.app规划实测 |
-| Windows平台 | [platform-windows](../../crates/platform-windows/src/lib.rs)、[pe.rs](../../crates/platform-windows/src/pe.rs)：目录/版本子目录布局、PE架构与`INTEGRITY`/`ELECTRONASAR`只读解析 | 路径 → WindowsAppLayout；无unsafe、无宿主决策 | PE32/64与版本化目录单测；[多架构机制](host-mechanisms.md) |
-| Web执行契约 | [contracts](../../crates/web/src/contracts.rs)：WebBackend/WebSession/页面上下文 | 只声明页面执行，区别于通用JS环境 | [应用合同测试](../../crates/application/tests/web_contract.rs) |
-| 应用用例 | [application](../../crates/application/src/lib.rs)：targets/apply/remove/list/eval/execute | 注入后端；身份与能力检查，不固定CDP | 同上 |
+| CDP发现与连接 | [discovery.rs](../../crates/cdp/src/discovery.rs)、[session.rs](../../crates/cdp/src/session.rs)、[WebBackend](../../crates/cdp/src/lib.rs) | 顶层页、`/devtools/iframe/`、`Page.getFrameTree` 主世界上下文与 OOPIF → WebSession | [传输合同测试](../../crates/cdp/src/session/tests.rs)；Electron 实测 |
+| Gecko BiDi 正式后端 | [gecko-bidi](../../crates/gecko-bidi/src/lib.rs) | WebDriver BiDi `session.new`/`session.end`、递归 `SubFrame` 与跨进程 `gecko-tab:` ID → WebSession | 内联单测；Firefox 160.0 CLI 实测；[Gecko说明](../gecko-validation.md) |
+| macOS平台 | [platform-macos](../../crates/platform-macos/src/lib.rs)：.app元数据、Framework详情、otool/codesign 与只读进程/映射枚举 | 路径/PID → ApplicationInfo / ProcessSummary；无宿主决策或自动杀进程 | 只读诊断与Electron.app规划实测 |
+| Windows平台 | [platform-windows](../../crates/platform-windows/src/lib.rs)、[pe.rs](../../crates/platform-windows/src/pe.rs)：目录/版本子目录布局、PE架构、`INTEGRITY`/`ELECTRONASAR`、`.edata` MSVC V8 导出扫描与只读进程/模块枚举 | 路径/PID → WindowsAppLayout / PeSummary / ProcessSummary；无unsafe、无宿主决策 | PE32/64 `.edata` 与版本化目录单测；[多架构机制](host-mechanisms.md) |
+| Web执行契约 | [contracts](../../crates/web/src/contracts.rs)：WebBackend/WebSession/`PageContext`（`MainFrame`/`SubFrame`/`GuestView`）与`targets_with_frames` | 声明顶层页与子帧页面执行，区别于通用JS环境 | [应用合同测试](../../crates/application/tests/web_contract.rs) |
+| 应用用例 | [application](../../crates/application/src/lib.rs)：`targets`/`targets_with_frames`/apply/remove/list/eval/execute | 注入后端；身份与能力检查，不固定CDP | 同上 |
 | 原生域 | [target](../../crates/native/src/target.rs)、[memory](../../crates/native/src/memory.rs)：原生目标、地址、独立读写端口 | 无Web、无真实后端 | [受控缓冲区测试](../../crates/native/src/memory/tests.rs)、[契约](boundaries.md) |
-| 宿主诊断与规划 | [hosts/inspect](../../crates/hosts/src/inspect.rs)、[asar_probe](../../crates/hosts/src/asar_probe.rs)、[electron](../../crates/hosts/src/electron.rs) | 元数据/目录 → InspectionReport / LaunchPlan | ASAR/分类单测、Electron/CEF/NW.js/WebKit实测 |
+| 宿主诊断、发现与规划 | [hosts/inspect](../../crates/hosts/src/inspect.rs)、[asar_probe](../../crates/hosts/src/asar_probe.rs)、[discover](../../crates/hosts/src/discover.rs)、[electron](../../crates/hosts/src/electron.rs) | 二进制/目录诊断（含`CustomChromium`/`Gecko`与`reason_codes`/`suggested_routes`）、运行态进程/端口发现与受控启动 | ASAR/分类/发现单测、Electron/CEF/NW.js/Quark/Firefox/WebKit实测 |
 | CLI装配 | [main.rs](../../crates/cli/src/main.rs)、[args.rs](../../crates/cli/src/args.rs) | 参数 → 诊断/会话/适配/载荷 → 默认JSON或`--machine`信封及确定性退出码 | [smoke](../../scripts/electron-smoke.mjs) |
 | 测试输入（非插件） | [临时夹具](../../tests/support/bundle.rs)、[Electron smoke](../../scripts/electron-smoke.mjs) | 仅在临时目录生成最小输入，结束后清理Rust夹具；不依赖插件库 | make check / make test-electron |
 | 工程入口 | [Makefile](../../Makefile)、[cargo.sh](../../scripts/cargo.sh)、[测试环境](../../scripts/test-env.mjs) | 外部缓存，不污染同步工作区 | make check；[开发](../dev.md) |
@@ -36,7 +36,7 @@ Frida内部边界：[控制端执行](../../crates/frida/src/controller.rs)、[�
 
 WK宿主边界：[Mac AppKit发现/调度](../../crates/webkit/helper/macos_appkit.js)与[WK执行/回调](../../crates/webkit/helper/webkit_agent.js)由[入口](../../crates/webkit/helper/agent.js)装配；[宿主合同](../../tests/webkit/host-contract.test.mjs)不代表手机实现。
 
-Gecko专项验证：[官方下载校验](../../scripts/setup-gecko-tests.py)、[Firefox实机测试](../../scripts/gecko-smoke.mjs)、[测试用BiDi连接](../../tests/gecko/bidi-client.mjs)；见[验证边界](../gecko-validation.md)，不属于正式CLI后端。
+Gecko正式CLI后端与专项验证：正式BiDi后端位于[gecko-bidi](../../crates/gecko-bidi/src/lib.rs)（`--backend gecko-bidi`）；[官方下载校验](../../scripts/setup-gecko-tests.py)与[Firefox实机测试](../../scripts/gecko-smoke.mjs)按[验证边界](../gecko-validation.md)在macOS Firefox 160.0复核，[测试用BiDi连接](../../tests/gecko/bidi-client.mjs)仍只作测试夹具。
 
 Thunderbird验证：[宿主与内容页测试](../../scripts/thunderbird-smoke.mjs)、[Marionette测试连接](../../tests/gecko/marionette-client.mjs)、[共用runtime断言](../../tests/gecko/runtime-checks.mjs)；[说明](../thunderbird-validation.md)，不作为公开产品后端。
 
