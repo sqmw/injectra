@@ -13,6 +13,7 @@
 | 共享注入执行 | [runtime.js](../../web/runtime.js)：拥有节点、清理、声明式安全DOM挂载、策略错误标记、`waitMs`有界等待`DOMContentLoaded`、list注册表查询、重复/并发注入 | 单次注入、只读查询及既有辅助行为；无平台判断或导航恢复 | [runtime.test.mjs](../../tests/runtime.test.mjs) |
 | CDP发现与连接 | [discovery.rs](../../crates/cdp/src/discovery.rs)、[session.rs](../../crates/cdp/src/session.rs)、[WebBackend](../../crates/cdp/src/lib.rs) | 顶层页、`/devtools/iframe/`、子帧树、OOPIF、`Page.addScriptToEvaluateOnNewDocument` 与 `Target.setAutoAttach` 生命周期事件 → WebSession | [传输合同测试](../../crates/cdp/src/session/tests.rs)；Electron/Windows 实测 |
 | Gecko BiDi 正式后端 | [gecko-bidi](../../crates/gecko-bidi/src/lib.rs) | WebDriver BiDi `session.new`/`session.end`、递归 `SubFrame`、跨进程 `gecko-tab:` ID、`script.addPreloadScript` 与系统访问缺失 `PolicyBlocked` 映射 → WebSession | 内联单测；Firefox/LibreWolf/Zen 实测；[Gecko说明](../gecko-validation.md) |
+| WebView2 COM 正式后端 | [webview2](../../crates/webview2/src/lib.rs)、[webview2_route.py](../../crates/webview2/helper/webview2_route.py)、[webview2_agent.js](../../crates/webview2/helper/webview2_agent.js) | Windows x64 免重启/免调试口 `ICoreWebView2` 动态定位（冻结 IID + PE `.pdata` 边界）与宿主 UI 线程安全投递，仅声明 `PAGE_EVALUATE` → WebSession | [webview2_route 单测](../../tests/frida/test_webview2_route.py)；Windows `pot`/`hoppscotch` 实测；[D-019](../DECISIONS.md#d-019) |
 | macOS平台 | [platform-macos](../../crates/platform-macos/src/lib.rs)：.app元数据、Framework详情、otool/codesign 与只读进程/映射枚举 | 路径/PID → ApplicationInfo / ProcessSummary；无宿主决策或自动杀进程 | 只读诊断与Electron.app规划实测 |
 | Windows平台 | [platform-windows](../../crates/platform-windows/src/lib.rs)、[pe.rs](../../crates/platform-windows/src/pe.rs)：目录/版本子目录布局、PE架构、`INTEGRITY`/`ELECTRONASAR`、`.edata` MSVC V8 导出扫描与只读进程/模块枚举 | 路径/PID → WindowsAppLayout / PeSummary / ProcessSummary；无unsafe、无宿主决策 | PE32/64 `.edata` 与版本化目录单测；[多架构机制](host-mechanisms.md) |
 | Web执行契约 | [contracts](../../crates/web/src/contracts.rs)：WebBackend/WebSession/`PAGE_PRELOAD`/`PreloadRegistration`/`LifecycleEvent`/`PageContext` 与`preload_apply` | 声明顶层页、子帧与文档初始化预载契约，区别于通用JS环境 | [应用合同测试](../../crates/application/tests/web_contract.rs) |
@@ -28,7 +29,7 @@
 | 架构依赖门 | [check-architecture](../../scripts/check-architecture.mjs) | Cargo metadata验证执行域/具体后端方向，core/native独立 | make architecture-check；[契约](boundaries.md) |
 | 文档检查 | [check-docs](../../scripts/check-docs.mjs) | 相对链接/显式锚点/可达性，覆盖README与仓库文档 | make doc-check，不证明业务正确性 |
 
-新增并列后端与会话收敛：共享[Frida通信与会话管理](../../crates/frida/src/lib.rs)（[session_ops.py](../../crates/frida/helper/session_ops.py)）、[Electron Gadget](../../crates/electron-gadget/src/lib.rs)、[CLI装配](../../crates/cli/src/backend.rs)；[使用/边界](../frida-backends.md)。
+新增并列后端与会话收敛（`16 crate` 架构）：共享[Frida通信与会话管理](../../crates/frida/src/lib.rs)（[session_ops.py](../../crates/frida/helper/session_ops.py)）、[Electron Gadget](../../crates/electron-gadget/src/lib.rs)、[WebView2后端](../../crates/webview2/src/lib.rs)、[CLI装配](../../crates/cli/src/backend.rs)；[使用/边界](../frida-backends.md)。
 
 [WKWebView后端](../../crates/webkit/src/lib.rs)复用Frida通信；原生主线程API、异步completion与范围见[WebKit说明](../webkit-backend.md)。
 

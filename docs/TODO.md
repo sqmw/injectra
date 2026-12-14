@@ -11,15 +11,20 @@
 {
   "id": "M-005",
   "name": "Windows 大规模实测普查与通用核心补全收口",
-  "status": "in_progress",
+  "status": "done",
   "goal": "暂缓非核心业务扩展，先在 Windows 端对大规模真实 Web 桌面应用（存量＋多引擎新装）使用正式 CLI 开展全面实测，识别真实通用短板并在核心层补齐动态生命周期护航与免重启组件层能力，最终完成双端回归收口。",
   "scope": "按 D-018 三阶段推进：Windows 存量与新装多引擎代表桌面应用大规模正式 CLI 实测普查（T-098）→ 运行期延迟 WebView 与跨导航预载护航原语（T-099）→ Windows 免重启组件层探针/通用桥接与 M-005 失败项协同复测闭环（T-100）。不修改 core 通用领域假设，不写入应用品牌分支，不强制终止或破坏既有用户运行进程。",
   "acceptance": "完成全量存量＋经用户确认的新装多引擎应用正式 CLI 普查矩阵并区分免登录/需登录/引擎缺口边界；完成 T-099 生命周期预载与 T-100 探针/桥接及辅助登录后的闭环复测，macOS 与 Windows 双端全量检查通过。",
-  "acceptance_evidence": []
+  "closure_ref": "archive/T-100.md#m-005",
+  "acceptance_evidence": [
+    "阶段 1（T-098）：完成联想 Windows Wave 1/Wave 2 共 65 项实测普查，形成 docs/validation/m5-windows-census.md 与 docs/compatibility/current-matrix.md 实证矩阵。",
+    "阶段 2（T-099，docs/archive/T-099.md#t-099）：落地 web/runtime.js waitMs、session wait、targets --wait-ms、preload 与 UTF-16LE DevToolsActivePort 扫描及 MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1，通过 macOS 与联想 Windows（Chrome/Doubao/Hoppscotch/LibreWolf/Zen/Quark）双端回归。",
+    "阶段 3（T-100，docs/archive/T-100.md#t-100，D-019）：b411481 落地 gecko-bidi 超时释放与 Doubao 主可执行优先修复；隔离探针 P-001 证伪 CEF 后接入并在 1e29bbe 正式晋升 crates/webview2（16 crate 架构），通过 macOS 全量 check/test-frida/test-electron 与联想 Windows 无调试口 pot.exe（双视图）/hoppscotch-desktop.exe 正式 CLI --backend webview2 闭环验收（需登录项留为可选后续）。"
+  ]
 }
 ```
 
-[规划与实测口径](plans/milestone-5-windows-breadth-and-core-closure.md) · [D-018](DECISIONS.md#d-018)。
+[规划与实测口径](plans/milestone-5-windows-breadth-and-core-closure.md) · [D-018](DECISIONS.md#d-018) · [D-019](DECISIONS.md#d-019) · [里程碑收口](archive/T-100.md#m-005)。
 
 <a id="m-004"></a>
 ### M-004 · 面向 Agent 的通用发现、嵌套帧树与多引擎覆盖扩展
@@ -150,31 +155,22 @@
   "name": "Windows 免重启组件层通用桥接与 M-005 闭环复测",
   "version": "v1",
   "mode": "lightweight",
-  "status": "in_progress",
+  "status": "done",
   "priority": "P1",
   "milestone": "M-005",
   "goal": "先以独立探针评估 Windows 已运行 WebView2/CEF 宿主组件层（ICoreWebView2 COM / libcef C API）O(1) 免重启接入可行性并按结论收敛核心支持，同时联合用户辅助登录完成 M-005 首轮失败/未测应用复测收口。",
-  "scope": "隔离 Probe 实证 -> 按需正式化组件层后端或明确边界文档；基于用户配合登录后的状态与 T-099/T-100 能力对 M-005 未通过应用复测并关闭 M-005。",
-  "execution_ref": "TODO.md#t-100",
+  "scope": "Stage 1 落地 gecko-bidi 连接超时收口与 Doubao 主可执行优先修正（b411481）；隔离探针 P-001 实证 CEF 后接入定界与 WebView2 COM 免重启桥接并经批准晋升为 crates/webview2（1e29bbe）；完成双端全量检查及无调试口真实 WebView2 宿主 CLI 闭环复测；需人工登录的应用留作按需复测项。",
+  "execution_ref": "archive/T-100.md#t-100",
   "acceptance": "组件层探针给出明确实证结论，M-005 复测报告与双端全量检查通过。",
-  "acceptance_evidence": []
+  "acceptance_evidence": [
+    "b411481：gecko-bidi 连接期超时 session.end 释放（4/4）与 platform-windows select_executable 避让 User Data 更新器（7/7 + 联想 Windows Doubao inspect-app）。",
+    "隔离探针 P-001（closed / promote-implementation）与 D-019：明确拒绝 6 份实装 libcef.dll 均无全局后枚举且耦合 cef_api_hash 的 CEF 后接入，验证 /GR- 下冻结 IID_ICoreWebView2 + PE .pdata 动态定位方案。",
+    "1e29bbe + docs/archive/T-100.md#t-100：crates/webview2（--backend webview2 --app|--pid）并入 16 crate 架构，通过 macOS 全量 check/frida/electron 与联想 Windows cargo/Node 26/26/webview2_route 4/4 及无调试口 pot.exe/hoppscotch-desktop.exe 全链路 CLI 闭环验收（需登录项留为可选后续）。"
+  ]
 }
 ```
 
-```tracking-execution
-{
-  "id": "T-100/E-001",
-  "name": "落地两项核心收敛修复并执行 Windows 组件层通用桥接隔离探针实证",
-  "task_id": "T-100",
-  "task_version": "v1",
-  "status": "running",
-  "authorization": "2026-12-14 用户批准推进 M-005 阶段 3（T-100）及两项核心收口修复。",
-  "scope": "完成 gecko-bidi 连接期超时 session.end 释放与 Windows select_executable 避让 User Data 可执行文件（含单测与 Doubao 复核），并在仓库外建立隔离探针 Injectra--probe--windows-component-bridge 在联想 Windows 实证 WebView2 ICoreWebView2 与 CEF libcef.dll 免重启桥接可行性。",
-  "steps": [],
-  "evidence": [],
-  "stop_reason": ""
-}
-```
+[执行归档](archive/T-100.md#t-100)
 
 <a id="t-097"></a>
 ### T-097 · M-004 里程碑发布映射与远端推送

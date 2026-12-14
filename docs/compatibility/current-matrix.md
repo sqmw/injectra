@@ -224,6 +224,14 @@ T-038按[QQ → 腾讯视频 → Claude资源补丁](three-app-resource-patch.md
 - **Windows Gecko BiDi 系统页与跨导航预载（`LibreWolf` 与 `Zen Browser`）**：`LibreWolf` 经 `launch-plan`（含 `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1`）在特权页 `about:home` 完成 `apply`/`list`/`eval`/`remove` 全链路通过；由于 `LibreWolf` 策略阻断由 `about:home`/`about:blank` 经页面脚本外跳回环 HTTP，且冷启直带 HTTP URL 会令 `session.new` 超过 10 秒超时，跨导航 `preload`（`page1?auto=1` → `page2` → `page3`）在 Windows Gecko 对照载体 `Zen Browser`（`zen.exe`）完成实机全通（`navigations=1`, `removed_preload=true`，退出后 `page3` 零残留）。
 - **Windows Chromium 阶段等待与跨导航预载（`Quark`）**：在 `Quark`（`D:\exe\Quark\7.6.0.1089\quark.exe`）通过 `session wait --stage web-ready-cdp` → `targets --wait-ms` → `preload` 从 `chrome://new-tab-page/` 跨导航至本地 `/page2` 并校验交互与移除全通过。
 
+### 2026-12-14 Windows 免重启 WebView2 组件桥接与 M-005 闭环回归（T-100 / M-005）
+
+依据隔离探针 `P-001`（`Injectra--probe--windows-component-bridge`）与 [D-019](../DECISIONS.md#d-019) 结论，完成 Stage 1 两项核心修复（`b411481`）及 `crates/webview2` 正式入核（`1e29bbe`），并通过 macOS 与联想 Windows（`DESKTOP-F4B6E6C`）双端验收；详细执行记录与未覆盖边界归档于 [T-100 归档](../archive/T-100.md#t-100)。
+
+- **两项前置核心收口（`b411481`）**：`gecko-bidi` `BidiConnection::open_with_timeout` 在 `session.new` 超时路径按 `Drop` 尽量发送 `session.end`（4/4 单测通过）；`platform-windows::select_executable` 优先主运行时目录可执行文件，避让 `User Data` 子目录更新程序（7/7 单测通过，联想 Windows 只读 `inspect-app --app "%LOCALAPPDATA%\Doubao"` 选中 `Application\Doubao.exe`）。
+- **Windows CEF 创建后免重启路线正式定界（`P-001` Track C）**：审计 6 份实装 `libcef.dll`（`LeAppStore`、`Ready For Assistant` x64 `211`；`PCManager`、`BaiduNetdisk` x86 `212`；`CloudMusic` x64 `200`；`WeCom` x86 `207`），全部依赖版本耦合 `cef_api_hash` / `cef_version_info` 且任意全局后枚举导出为 `false`，按 [D-019](../DECISIONS.md#d-019) 明确拒绝将其作为通用免重启后接入后端。
+- **Windows WebView2 COM 免重启正式后端实测（`1e29bbe`，`--backend webview2 --app|--pid`）**：在不传递调试参数且未发现任何 CDP 端口（`discover_stage: "web_engine_loaded"`, `cdp_ports: []`）的运行中 `pot.exe`（2 个视图：`https://tauri.localhost/daemon.html`、`https://tauri.localhost/`）与 `hoppscotch-desktop.exe`（`http://app.hoppscotch/`）上，正式 CLI 全部通过 `targets` / `apply` / `list` / `eval` / 同 ID 更新 / 失配目标拒绝（`TargetNotFound`、`NotExecuted`、退出码 `3`）/ `remove` / 清空校验与宿主存活验证（`host_alive_after: true`），全程零遗留进程与任务。当前 `webview2` 仅声明 `PAGE_EVALUATE`（Windows x64）；另外 [T-098](../TODO.md#t-098) 中需人工交互登录的应用（如 `BaiduNetdisk`、`WeCom`、`Telegram`、`CocosCreator` 等）未纳入无人值守自动复测，后续按用户配合登录按需复核。
+
 ## 统计与更新
 
 历史应用矩阵保留44个版本/路线组合、41个应用名（不含上述新增分节）：原40候选全部保留，补入豆包2.33.5、抖音7.9直接附加、抖音8.7 Gadget及一项WebKit路线分类。此计数是总表覆盖范围，不是新增实测次数或总体成功率。

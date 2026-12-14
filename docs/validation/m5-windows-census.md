@@ -127,3 +127,11 @@
 - **`LibreWolf`（Gecko 系统页访问）**：`launch-plan` 自动注入 `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1` 后，`about:home` 整组 `apply`/`list`/`eval`/`remove` 通过；`Zen Browser` 完成 `gecko-bidi` 跨导航 `preload` 全通过。
 - **`Hoppscotch` & `Quark`（闪屏交接与跨导航预载）**：`Hoppscotch` 在 `about:blank` 瞬时目标销毁时严格保真 `Certainty::Unknown`，而在 `http://app.hoppscotch/` 主页通过重加载 `preload` 与 `auto_attached=2`；`Quark` 通过 `session wait --stage web-ready-cdp` 与跨导航 `preload` 全通过。
 - **留待 [T-100](../TODO.md#t-100)**：`BaiduNetdisk`、`WeCom`、`Telegram`、`CocosCreator` 等需登录/工程触发的延迟 WebView，以及活跃/免重启场景下 WebView2/CEF 组件层桥接探针仍留待阶段 3 收口。
+
+## T-100 组件层桥接与 M-005 收口回归摘要
+
+2026-12-14 完成阶段 3 收口（决策见 [D-019](../DECISIONS.md#d-019)，完整记录见 [T-100 归档](../archive/T-100.md#t-100)）：
+
+- **Stage 1 核心修复与 CEF 定界**：`gecko-bidi` 连接超时清理与 `platform-windows::select_executable`（`Doubao` 只读 `inspect-app` 修正为 `Application\Doubao.exe`）已在联想 Windows 实证通过；`P-001` Track C 对 `LeAppStore`、`PCManager`、`Ready For Assistant`、`BaiduNetdisk`、`CloudMusic`、`WeCom` 共 6 份实装 `libcef.dll` 完成导出审计，确认均依赖 `cef_api_hash` 且无全局创建后浏览器枚举导出，故不建 CEF 后接入后端。
+- **WebView2 COM 免重启正式入核（`crates/webview2`，`1e29bbe`）**：通过冻结 `IID_ICoreWebView2` 与 PE `.pdata` 边界动态定位（适配 `/GR-` 剥离 RTTI 的 `EmbeddedBrowserWebView.dll`）及 UI 线程安全投递，在未开启 CDP 调试口的运行中 `pot.exe`（双视图）与 `hoppscotch-desktop.exe` 上通过正式 CLI `--backend webview2 --app` 全链路注入/更新/求值/失配拒绝/移除与宿主存活复测。
+- **诚实边界与留存可选跟进**：`crates/webview2` 当前限定 Windows x64 且仅声明 `PAGE_EVALUATE`；另原记录中依赖账号登录或工程打开触发视图的客户端（如 `BaiduNetdisk`、`WeCom`、`Telegram`、`CocosCreator` 等）在本轮无人值守自动化闭环中未触发强行登录，待用户交互登录后可按需使用既有正式 CLI/预载能力复核。

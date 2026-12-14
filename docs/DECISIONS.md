@@ -496,3 +496,30 @@ D-006参考归档边界补充：接入、桥接与验证工具可以保留，可
 ```
 
 [M-005规划](plans/milestone-5-windows-breadth-and-core-closure.md) · [M-005状态簿](TODO.md#m-005)。继续严守核心零品牌特判与不静默修改/终止既有用户运行实例边界。
+
+<a id="d-019"></a>
+## D-019 · Windows WebView2 COM 免重启组件层后端入核与 CEF 后接入定界
+
+```tracking-decision
+{
+  "id": "d-019",
+  "date": "2026-12-14",
+  "status": "accepted",
+  "conclusion": "依据隔离探针 P-001 的实证结果，在 16 crate 架构中正式沉淀 crates/webview2（--backend webview2 --app|--pid）：在不剥离用户进程或附加 --remote-debugging-port 的前提下，针对 Windows x64 下 MSVC RTTI 已剥离（/GR-）的 EmbeddedBrowserWebView.dll，基于冻结 16 字节 IID_ICoreWebView2 与 PE .pdata（EXCEPTION_DIRECTORY）动态定位 QueryInterface 虚表并通过 SendMessageTimeoutW 投递宿主 UI 线程，实现零重启、零硬编码偏移的通用 WebView2 组件层桥接（当前仅声明 PAGE_EVALUATE，不暴露未实证的子帧与 preload 能力）。同时基于 6 份 Windows 实装 libcef.dll 审计结果（全部依赖 cef_api_hash / cef_version_info 版本耦合校验且任意全局 CefBrowser 后枚举导出数为 0），明确拒绝将 CEF 创建后 C API 纳入免重启通用后端，CEF 宿主继续按既有启动调试口或创建前挂接路线处理。",
+  "trigger": "T-100 / P-001 完成 Windows 组件层（WebView2 ICoreWebView2 COM 与 CEF libcef.dll C API）O(1) 免重启可行性实证；Track W1 在不依赖调试参数的 pot.exe 与 hoppscotch-desktop.exe 稳定验证通过，Track C 实证 CEF 不存在跨版本免重启创建后通用枚举入口。",
+  "context": "承接 M-005（D-018）阶段 1 普查暴露出的 Windows 无调试口活跃进程组件层盲区；M-004 已确立 15 crate 分层与面向 Agent 的 --app|--pid 自动发现契约。",
+  "affects": [
+    "16 crate 工作区架构与 crates/webview2 正式后端",
+    "CLI --backend webview2 与 hosts/inspect SuggestedRoutes 排序",
+    "CEF 创建后 C API 免重启路线的正式排除边界"
+  ],
+  "alternatives": [
+    "在核心写入按 EmbeddedBrowserWebView.dll / libcef.dll 小版本号维护硬编码偏移表的私有适配：违反 O(1) 通用性与零私有脆弱维护约束",
+    "在缺乏全局 CefBrowser 枚举导出且结构体布局随 cef_api_hash 漂移的 libcef.dll 上硬做创建时间后启发式扫描：高崩溃风险且无法跨版本通用"
+  ],
+  "commit": "本条所在提交（源码先行提交于 1e29bbe）",
+  "supersedes": []
+}
+```
+
+[M-005规划](plans/milestone-5-windows-breadth-and-core-closure.md) · [M-005状态簿](TODO.md#m-005) · [T-100归档](archive/T-100.md#t-100) · [架构边界](architecture/boundaries.md)。
