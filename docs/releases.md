@@ -1,5 +1,14 @@
 # 版本与交付映射
 
+## milestone/windows-census-and-webview2-bridge · 2026-12-14
+
+- 对应 [M-005 · Windows 大规模实测普查与通用核心补全收口](TODO.md#m-005)（[规划](plans/milestone-5-windows-breadth-and-core-closure.md) · [D-018](DECISIONS.md#d-018) · [D-019](DECISIONS.md#d-019) · [收口档案](archive/T-100.md#m-005)）的注解式里程碑 tag。能力与双端实测闭环基线提交为 `21d880d`（源码基线 `1e29bbe`）；本条目所属提交仅补充发布映射，不移动既有 tag、不改动产品源码或重跑已通过产物。CLI 包版本仍为 `0.1.0`，本标识仅对应源码 tag，不含预编译安装包或 GitHub Release。
+- 包含 `M-005` 三个已完成阶段：
+  1. [T-098](archive/T-098.md#t-098)（`3697fd8`、`e65b0d7`、`a5dbe47`）：在联想 Windows 交互桌面隔离会话完成 Wave 1＋Wave 2 共 `65` 项真实 Web 桌面应用正式 CLI 普查，产出结构化通过分类与核心缺口清单（[M-005 Windows 普查报告](validation/m5-windows-census.md)）。
+  2. [T-099](archive/T-099.md#t-099)（`a22ad9c`、`c98d088`、`6090e45`）：落地 `web/runtime.js` `waitMs`、`session wait`、`targets --wait-ms`、`preload`（CDP `Page.addScriptToEvaluateOnNewDocument` + `Target.setAutoAttach` / Gecko BiDi `script.addPreloadScript` + `session.subscribe`）、`MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1` 与 UTF-16LE `DevToolsActivePort` 扫描，通过 Electron `45.2.1`、Firefox `160.0` 与联想 Windows `Chrome`/`Doubao`/`Hoppscotch`/`LibreWolf`/`Zen Browser`/`Quark` 双端回归。
+  3. [T-100](archive/T-100.md#t-100)（`b411481`、`1e29bbe`、`21d880d`）：完成 `gecko-bidi` `session.new` 超时 `Drop` 释放与 `platform-windows::select_executable` 主程序优先排序修正；经独立探针 `P-001` 实证确立 6 份 `libcef.dll` 创建后枚举缺失边界（`D-019` 明确拒绝 CEF 后接入）与 WebView2 `/GR-` 下冻结 `IID_ICoreWebView2` + PE `.pdata` 动态定位可行性，正式入核 `crates/webview2`（`16 crate` 架构、`--backend webview2 --app|--pid`、`PAGE_EVALUATE`），通过 macOS 全量门检与联想 Windows 无调试口 `pot.exe`（双视图）/`hoppscotch-desktop.exe` 闭环验收。
+- 明确保留既有边界：`crates/webview2` 当前限定 Windows x64 且仅声明 `PAGE_EVALUATE`（不暴露未实证的 `preload` 与子帧能力）；CEF 创建后 C API 免重启后接入明确拒收；需人工交互登录客户端（`BaiduNetdisk`、`WeCom`、`Telegram`、`CocosCreator` 等）保留为按需协同复核项；`web-ui-plugins` 与 `UI Annotation Lab` 保持核心仓库外隔离。
+
 ## milestone/agent-discovery-frames-and-gecko-bidi · 2026-12-14
 
 - 对应 [M-004 · 面向 Agent 的通用发现、嵌套帧树与多引擎覆盖扩展](TODO.md#m-004)（[规划](plans/milestone-4-general-agent-engine.md) · [D-017](DECISIONS.md#d-017) · [收口档案](archive/T-096.md#m-004)）的注解式里程碑 tag。能力与双端实测基线提交为 `3bcbdfb`；本条目所属提交仅补充发布映射与 [T-097](archive/T-097.md#t-097) 归档记录，不移动既有 tag、不改动产品源码或重跑已通过产物。CLI 包版本仍为 `0.1.0`，本标识仅对应源码 tag，不含预编译安装包或 GitHub Release。
