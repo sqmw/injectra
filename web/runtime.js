@@ -89,6 +89,35 @@ async function injectraRuntime(request, execute) {
       return { id, status: previous ? "removed" : "absent" };
     }
     if (request.operation !== "apply") throw new Error("Unknown operation");
+    if ((!document.head || !document.body) && document.readyState === "loading") {
+      await new Promise(resolve => {
+        let done = false;
+        let pollTimer = null;
+        let deadlineTimer = null;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          if (pollTimer) clearTimeout(pollTimer);
+          if (deadlineTimer) clearTimeout(deadlineTimer);
+          document.removeEventListener?.("DOMContentLoaded", onReady);
+          resolve();
+        };
+        const onReady = () => {
+          if (document.head && document.body) finish();
+        };
+        document.addEventListener?.("DOMContentLoaded", onReady, { once: true });
+        const poll = () => {
+          if (done) return;
+          if ((document.head && document.body) || document.readyState !== "loading") {
+            finish();
+            return;
+          }
+          pollTimer = setTimeout(poll, 50);
+        };
+        pollTimer = setTimeout(poll, 50);
+        deadlineTimer = setTimeout(finish, 3000);
+      });
+    }
     if (!document.head || !document.body) throw new Error("Page not ready: document head/body missing");
 
     const entry = { nodes: [], cleanups: [] };

@@ -18,6 +18,8 @@ const ELECTRON_FUSE_V2: &[u8] = b"AGbevlPCksUGKNL8TSn7wGmJEuJsXb2A";
 const HANDLE_SCOPE_SYMBOL: &[u8] = b"_ZN2v811HandleScopeC1EPNS_7IsolateE";
 const CHROMIUM_SWITCH_MARKER: &[u8] = b"remote-debugging-port";
 const CHROMIUM_PORT_FILE_MARKER: &[u8] = b"DevToolsActivePort";
+const WEBVIEW2_STATIC_MARKER_UTF16: &[u8] =
+    b"E\0m\0b\0e\0d\0d\0e\0d\0B\0r\0o\0w\0s\0e\0r\0W\0e\0b\0V\0i\0e\0w\0";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "kebab-case")]
@@ -667,6 +669,29 @@ fn classify_directory_or_executable(path: &Path, port: Option<u16>) -> Result<In
         });
     }
 
+    if !has_webview2 {
+        let mut wv2_exes = vec![executable.clone()];
+        for candidate in &layout.component_files {
+            if candidate != &executable
+                && candidate.parent() == Some(layout.component_dir.as_path())
+                && candidate
+                    .extension()
+                    .and_then(|s| s.to_str())
+                    .is_some_and(|e| e.eq_ignore_ascii_case("exe"))
+                && !injectra_platform_windows::is_auxiliary_exe_path(candidate)
+            {
+                wv2_exes.push(candidate.clone());
+            }
+        }
+        for wv2_exe in wv2_exes {
+            if scan_binary_markers(&wv2_exe, &[WEBVIEW2_STATIC_MARKER_UTF16])[0] {
+                has_webview2 = true;
+                detected.push("webview2-static-loader".into());
+                break;
+            }
+        }
+    }
+
     if has_webview2 {
         return Ok(InspectionReport {
             target_path: path.to_path_buf(),
@@ -1133,5 +1158,42 @@ mod tests {
         );
         assert!(esm_report.routes.iter().any(|r| r.route == "windows-v8"));
         let _ = fs::remove_dir_all(&win_esm);
+
+        let wv2_static = temp_dir("wv2-static-dir");
+        let mut static_exe = vec![0u8; 4096];
+        static_exe[0..2].copy_from_slice(b"MZ");
+        static_exe[512..512 + WEBVIEW2_STATIC_MARKER_UTF16.len()]
+            .copy_from_slice(WEBVIEW2_STATIC_MARKER_UTF16);
+        fs::write(wv2_static.join("TauriStatic.exe"), &static_exe).unwrap();
+        let wv2_s_rep = inspect_app(&wv2_static, Some(9334)).unwrap();
+        assert_eq!(wv2_s_rep.host_family, HostFamily::SystemWebview);
+        assert_eq!(wv2_s_rep.engine, "webview2");
+        assert!(
+            wv2_s_rep
+                .detected_components
+                .iter()
+                .any(|c| c == "webview2-static-loader")
+        );
+        let _ = fs::remove_dir_all(&wv2_static);
+
+        let ver_chrome = temp_dir("ver-chrome-dir");
+        let app_dir = ver_chrome.join("Application");
+        let ver_dir = app_dir.join("158.0.8127.109");
+        let locales = ver_dir.join("AAA_Locales");
+        fs::create_dir_all(&locales).unwrap();
+        for idx in 0..550 {
+            fs::write(locales.join(format!("l_{idx:04}.pak")), b"pak").unwrap();
+        }
+        fs::write(app_dir.join("chrome.exe"), b"MZ").unwrap();
+        let mut chrome_dll = vec![0u8; 70 * 1024];
+        chrome_dll[0..2].copy_from_slice(b"MZ");
+        chrome_dll[1024..1024 + b"remote-debugging-port".len()]
+            .copy_from_slice(b"remote-debugging-port");
+        chrome_dll[2048..2048 + b"DevToolsActivePort".len()].copy_from_slice(b"DevToolsActivePort");
+        fs::write(ver_dir.join("chrome.dll"), &chrome_dll).unwrap();
+        let ver_rep = inspect_app(&ver_chrome, Some(9667)).unwrap();
+        assert_eq!(ver_rep.host_family, HostFamily::CustomChromium);
+        assert_eq!(ver_rep.engine, "chromium");
+        let _ = fs::remove_dir_all(&ver_chrome);
     }
 }

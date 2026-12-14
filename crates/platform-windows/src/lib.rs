@@ -432,7 +432,12 @@ pub fn inspect_layout(path: &Path) -> Result<WindowsAppLayout> {
         ));
     };
 
-    let component_files = collect_shallow_files(&root_dir, 3, 512);
+    let mut component_files = collect_shallow_files(&root_dir, 3, 512);
+    for pe in collect_pe_files(&root_dir, 4, 1024) {
+        if !component_files.iter().any(|existing| existing == &pe) {
+            component_files.push(pe);
+        }
+    }
     let mut resources_dirs = Vec::new();
     for file in &component_files {
         let name = file
@@ -617,5 +622,32 @@ mod tests {
         );
         assert_eq!(mods.len(), 2);
         assert!(parse_process_modules_json("null").is_empty());
+    }
+
+    #[test]
+    fn merges_nested_pe_files_even_when_hundreds_of_pak_files_exist() {
+        let dir = std::env::temp_dir().join(format!(
+            "injectra-win-nested-pe-{}",
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let app_root = dir.join("Browser");
+        let ver_dir = app_root.join("Application").join("158.0.1.0");
+        let locales_dir = ver_dir.join("AAA_Locales");
+        fs::create_dir_all(&locales_dir).unwrap();
+        for idx in 0..550 {
+            fs::write(locales_dir.join(format!("locale_{idx:04}.pak")), b"pak").unwrap();
+        }
+        fs::write(app_root.join("Application").join("browser.exe"), b"MZ").unwrap();
+        let core_dll = ver_dir.join("chrome.dll");
+        fs::write(&core_dll, b"MZ").unwrap();
+
+        let layout = inspect_layout(&app_root).unwrap();
+        let canonical_core = fs::canonicalize(&core_dll).unwrap();
+        assert!(layout.component_files.iter().any(|p| p == &canonical_core));
+
+        let _ = fs::remove_dir_all(&dir);
     }
 }

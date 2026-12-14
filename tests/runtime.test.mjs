@@ -176,3 +176,56 @@ test("declarative dom mount works when innerHTML is blocked by Trusted Types and
     dom.window.close();
   }
 });
+
+test("apply awaits DOMContentLoaded when document is loading and rejects when readyState is not loading without head/body", async () => {
+  // 1. Immediate failure when readyState is complete and head/body are absent.
+  const brokenDom = new JSDOM("", { runScripts: "outside-only" });
+  const brokenDoc = brokenDom.window.document;
+  brokenDoc.head?.remove();
+  brokenDoc.body?.remove();
+  const brokenRuntime = brokenDom.window.eval(`(${source})`);
+  try {
+    await assert.rejects(
+      brokenRuntime({ operation: "apply", id: "missing-dom", css: "body{}", html: "" }, async () => {}),
+      /Page not ready: document head\/body missing/,
+    );
+  } finally { brokenDom.window.close(); }
+
+  // 2. Bounded wait succeeds once head/body become available during loading state.
+  const listeners = new Map();
+  const fakeStyle = { dataset: {} };
+  const fakeRoot = { dataset: {}, innerHTML: "" };
+  let appendedHead = false;
+  let appendedBody = false;
+  const fakeDoc = {
+    readyState: "loading",
+    head: null,
+    body: null,
+    addEventListener(type, fn) { listeners.set(type, fn); },
+    removeEventListener(type) { listeners.delete(type); },
+    createElement(tag) {
+      if (tag === "style") return fakeStyle;
+      if (tag === "div") return fakeRoot;
+      return {};
+    },
+  };
+  const loadingDom = new JSDOM("<!doctype html><html><head></head><body></body></html>", { runScripts: "outside-only" });
+  const loadingRuntime = loadingDom.window.eval(
+    `(${source.replace(/\bdocument\b/g, "__injectraTestDoc")})`,
+  );
+  // Test directly via VM function wrapper bound to fakeDoc using globalThis on JSDOM window:
+  loadingDom.window.__injectraTestDoc = fakeDoc;
+  setTimeout(() => {
+    fakeDoc.head = { append() { appendedHead = true; } };
+    fakeDoc.body = { append() { appendedBody = true; } };
+    fakeDoc.readyState = "interactive";
+    const fn = listeners.get("DOMContentLoaded");
+    if (fn) fn();
+  }, 40);
+  try {
+    const applied = await loadingRuntime({ operation: "apply", id: "loading-wait", css: "a{}", html: "<p>ok</p>" }, async () => {});
+    assert.equal(applied.status, "applied");
+    assert.equal(appendedHead, true);
+    assert.equal(appendedBody, true);
+  } finally { loadingDom.window.close(); }
+});
