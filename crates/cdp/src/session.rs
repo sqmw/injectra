@@ -602,10 +602,7 @@ impl WebSession for CdpSession {
             return Ok(out);
         }
         let deadline = Instant::now() + timeout;
-        loop {
-            let Some(remaining) = deadline.checked_duration_since(Instant::now()) else {
-                break;
-            };
+        while let Some(remaining) = deadline.checked_duration_since(Instant::now()) {
             let step = remaining.min(Duration::from_millis(200));
             let _ = self.socket.get_mut().set_read_timeout(Some(step));
             let read_res = self.socket.read();
