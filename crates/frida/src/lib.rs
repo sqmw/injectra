@@ -67,6 +67,22 @@ pub fn ensure_windows_v8_supported() -> Result<()> {
     controller::ensure_windows_supported()
 }
 
+pub fn ensure_windows_x64_supported() -> Result<()> {
+    controller::ensure_windows_x64_supported()
+}
+
+pub fn invoke_windows_x64_helper(
+    resources: &[(&'static str, &'static str)],
+    entry: &str,
+    request: Value,
+    timeout: Duration,
+    timeout_certainty: Certainty,
+) -> Result<Value> {
+    controller::ensure_windows_x64_supported()?;
+    let root = resources::materialize(resources)?;
+    controller::invoke_with(root, entry, request, timeout, timeout_certainty)
+}
+
 #[derive(Clone)]
 pub struct Bridge {
     session: PathBuf,

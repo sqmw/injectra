@@ -29,6 +29,15 @@ pub(crate) fn ensure_windows_supported() -> Result<()> {
     }
     Ok(())
 }
+pub(crate) fn ensure_windows_x64_supported() -> Result<()> {
+    if !cfg!(all(target_os = "windows", target_arch = "x86_64")) {
+        return Err(Error::prepare(
+            ErrorKind::Unsupported,
+            "Windows WebView2 COM backend requires a Windows x64 host",
+        ));
+    }
+    Ok(())
+}
 pub(crate) fn invoke(root: PathBuf, request: Value) -> Result<Value> {
     invoke_with(
         root,

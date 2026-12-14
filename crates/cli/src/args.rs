@@ -18,6 +18,7 @@ pub enum Backend {
     GeckoBidi,
     ElectronGadget,
     Webkit,
+    Webview2,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
 pub enum SessionRouteArg {
@@ -130,17 +131,29 @@ pub struct Endpoint {
     #[arg(
         long,
         required_if_eq_any([("backend", "cdp"), ("backend", "gecko-bidi")]),
-        required_unless_present = "session",
-        conflicts_with = "session"
+        required_unless_present_any = ["session", "pid", "app"],
+        conflicts_with_all = ["session", "pid", "app"]
     )]
     pub port: Option<u16>,
     #[arg(
         long,
         required_if_eq_any([("backend", "electron-gadget"),("backend", "webkit")]),
         requires = "backend",
-        conflicts_with = "port"
+        conflicts_with_all = ["port", "pid", "app"]
     )]
     pub session: Option<PathBuf>,
+    #[arg(
+        long,
+        requires = "backend",
+        conflicts_with_all = ["port", "session", "app"]
+    )]
+    pub pid: Option<u32>,
+    #[arg(
+        long,
+        requires = "backend",
+        conflicts_with_all = ["port", "session", "pid"]
+    )]
+    pub app: Option<PathBuf>,
 }
 #[derive(Subcommand)]
 pub enum Command {
@@ -578,6 +591,54 @@ mod tests {
                 "1234",
                 "--exe",
                 "Host.exe"
+            ])
+            .is_err()
+        );
+        assert!(
+            Args::try_parse_from([
+                "injectra",
+                "targets",
+                "--backend",
+                "webview2",
+                "--pid",
+                "42"
+            ])
+            .is_ok()
+        );
+        assert!(
+            Args::try_parse_from([
+                "injectra",
+                "targets",
+                "--backend",
+                "webview2",
+                "--app",
+                "C:\\Program Files\\pot"
+            ])
+            .is_ok()
+        );
+        assert!(
+            Args::try_parse_from([
+                "injectra",
+                "targets",
+                "--backend",
+                "webview2",
+                "--pid",
+                "42",
+                "--port",
+                "9222"
+            ])
+            .is_err()
+        );
+        assert!(
+            Args::try_parse_from([
+                "injectra",
+                "targets",
+                "--backend",
+                "webview2",
+                "--pid",
+                "42",
+                "--app",
+                "App"
             ])
             .is_err()
         );

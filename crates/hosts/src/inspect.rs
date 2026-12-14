@@ -717,6 +717,28 @@ fn classify_directory_or_executable(path: &Path, port: Option<u16>) -> Result<In
                     suggested_routes: Vec::new(),
                 },
                 RouteAssessment {
+                    route: "webview2",
+                    supported: cfg!(all(target_os = "windows", target_arch = "x86_64")),
+                    prerequisites: vec![
+                        "Running Windows x64 host with EmbeddedBrowserWebView.dll loaded; attach via --backend webview2 --app <PATH> | --pid <PID> (no restart required)".into(),
+                    ],
+                    blockers: if cfg!(all(target_os = "windows", target_arch = "x86_64")) {
+                        Vec::new()
+                    } else {
+                        vec!["Windows WebView2 COM backend requires a Windows x64 host".into()]
+                    },
+                    reason_codes: if cfg!(all(target_os = "windows", target_arch = "x86_64")) {
+                        Vec::new()
+                    } else {
+                        vec!["host_platform_mismatch"]
+                    },
+                    suggested_routes: if cfg!(all(target_os = "windows", target_arch = "x86_64")) {
+                        Vec::new()
+                    } else {
+                        vec!["cdp"]
+                    },
+                },
+                RouteAssessment {
                     route: "prepare-dev",
                     supported: false,
                     prerequisites: Vec::new(),
@@ -1070,9 +1092,22 @@ mod tests {
         let report = inspect_app(&wv2, Some(9333)).unwrap();
         assert_eq!(report.host_family, HostFamily::SystemWebview);
         assert_eq!(report.engine, "webview2");
-        assert_eq!(report.routes[1].route, "prepare-dev");
+        let wv2_route = report
+            .routes
+            .iter()
+            .find(|r| r.route == "webview2")
+            .unwrap();
+        assert_eq!(
+            wv2_route.supported,
+            cfg!(all(target_os = "windows", target_arch = "x86_64"))
+        );
+        let prep_route = report
+            .routes
+            .iter()
+            .find(|r| r.route == "prepare-dev")
+            .unwrap();
         assert!(
-            report.routes[1]
+            prep_route
                 .reason_codes
                 .contains(&"compiled_embedded_assets")
         );

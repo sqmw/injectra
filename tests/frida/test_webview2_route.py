@@ -1,0 +1,181 @@
+import pathlib
+import sys
+import types
+import unittest
+from unittest import mock
+
+FRIDA_HELPER_DIR = pathlib.Path(__file__).resolve().parents[2] / "crates" / "frida" / "helper"
+WEBVIEW2_HELPER_DIR = pathlib.Path(__file__).resolve().parents[2] / "crates" / "webview2" / "helper"
+sys.path.insert(0, str(FRIDA_HELPER_DIR))
+sys.path.insert(0, str(WEBVIEW2_HELPER_DIR))
+
+import webview2_route  # noqa: E402
+
+
+class FakeExports:
+    def __init__(self, views, eval_fn=None):
+        self._views = views
+        self._eval_fn = eval_fn
+
+    def targets(self):
+        return {"ok": True, "value": self._views}
+
+    def evaluate(self, core_ptr, url, source, timeout_ms):
+        return self._eval_fn(core_ptr, url, source, timeout_ms)
+
+
+class FakeScript:
+    def __init__(self, exports):
+        self.exports_sync = exports
+        self.loaded = False
+
+    def load(self):
+        self.loaded = True
+
+
+class FakeSession:
+    def __init__(self, script):
+        self._script = script
+        self.detached = False
+
+    def create_script(self, _source):
+        return self._script
+
+    def detach(self):
+        self.detached = True
+
+
+class FakeFrida:
+    def __init__(self, session):
+        self.session = session
+        self.attached_pid = None
+
+    def attach(self, pid):
+        self.attached_pid = pid
+        return self.session
+
+
+class Webview2RouteContractTests(unittest.TestCase):
+    def test_build_target_id_is_deterministic_and_url_bound(self):
+        id1 = webview2_route.build_target_id(42, "0xABC", "https://example.test/a")
+        id2 = webview2_route.build_target_id(42, "0xabc", "https://example.test/a")
+        id3 = webview2_route.build_target_id(42, "0xabc", "https://example.test/b")
+        self.assertEqual(id1, id2)
+        self.assertNotEqual(id1, id3)
+        self.assertTrue(id1.startswith("webview2:42:0xabc:"))
+
+    def test_rejects_non_win32_host_cleanly(self):
+        with mock.patch.object(sys, "platform", "darwin"):
+            ok, _val, err = webview2_route.run_request(
+                {"schema": 1, "operation": "targets", "payload": {"pid": 42}},
+            )
+        self.assertFalse(ok)
+        self.assertEqual(err[0], "unsupported")
+        self.assertEqual(err[1], "NotExecuted")
+
+    def test_rejects_invalid_pid_and_missing_eval_fields_on_win32(self):
+        with mock.patch.object(sys, "platform", "win32"):
+            ok, _val, err = webview2_route.run_request(
+                {"schema": 1, "operation": "targets", "payload": {"pid": 0}},
+            )
+            self.assertFalse(ok)
+            self.assertEqual(err[:2], ("invalid_input", "NotExecuted"))
+
+            ok2, _val2, err2 = webview2_route.run_request(
+                {"schema": 1, "operation": "evaluate", "payload": {"pid": 42, "target": "", "source": "1"}},
+            )
+            self.assertFalse(ok2)
+            self.assertEqual(err2[:2], ("invalid_input", "NotExecuted"))
+
+    def test_targets_and_evaluate_enforce_identity_and_certainty_contracts(self):
+        views = [
+            {"core_ptr": "0x1000", "url": "http://app.hoppscotch/", "title": "http://app.hoppscotch/"},
+        ]
+        tid = webview2_route.build_target_id(42, "0x1000", "http://app.hoppscotch/")
+
+        def eval_ok(core_ptr, url, source, timeout_ms):
+            self.assertEqual(core_ptr, "0x1000")
+            self.assertEqual(url, "http://app.hoppscotch/")
+            self.assertEqual(source, "1 + 1")
+            self.assertGreater(timeout_ms, 0)
+            return {"ok": True, "value": 2}
+
+        with mock.patch.object(sys, "platform", "win32"):
+            # Enumerate targets
+            sess1 = FakeSession(FakeScript(FakeExports(views)))
+            ok, res, err = webview2_route.run_request(
+                {"schema": 1, "operation": "targets", "payload": {"pid": 42}},
+                frida_mod=FakeFrida(sess1),
+                identity_fn=lambda _pid: {"exe": "c:\\pot.exe", "started": 100},
+                agent_source="//stub",
+            )
+            self.assertTrue(ok)
+            self.assertIsNone(err)
+            self.assertTrue(sess1.detached)
+            self.assertEqual(res[0]["id"], tid)
+
+            # Evaluate matched target
+            sess2 = FakeSession(FakeScript(FakeExports(views, eval_ok)))
+            ok, val, err = webview2_route.run_request(
+                {"schema": 1, "operation": "evaluate", "payload": {"pid": 42, "target": tid, "source": "1 + 1"}},
+                frida_mod=FakeFrida(sess2),
+                identity_fn=lambda _pid: {"exe": "c:\\pot.exe", "started": 100},
+                agent_source="//stub",
+            )
+            self.assertTrue(ok)
+            self.assertEqual(val, 2)
+            self.assertTrue(sess2.detached)
+
+            # Stale target rejected before execute -> NotExecuted
+            sess3 = FakeSession(FakeScript(FakeExports(views, eval_ok)))
+            ok, _val, err = webview2_route.run_request(
+                {"schema": 1, "operation": "evaluate", "payload": {"pid": 42, "target": tid + "stale", "source": "1"}},
+                frida_mod=FakeFrida(sess3),
+                identity_fn=lambda _pid: {"exe": "c:\\pot.exe", "started": 100},
+                agent_source="//stub",
+            )
+            self.assertFalse(ok)
+            self.assertEqual(err[:2], ("target_not_found", "NotExecuted"))
+
+            # PID generation mismatch after attach -> NotExecuted
+            gen = iter([{"exe": "c:\\pot.exe", "started": 100}, {"exe": "c:\\pot.exe", "started": 200}])
+            sess4 = FakeSession(FakeScript(FakeExports(views, eval_ok)))
+            ok, _val, err = webview2_route.run_request(
+                {"schema": 1, "operation": "targets", "payload": {"pid": 42}},
+                frida_mod=FakeFrida(sess4),
+                identity_fn=lambda _pid: next(gen),
+                agent_source="//stub",
+            )
+            self.assertFalse(ok)
+            self.assertEqual(err[:2], ("target_not_found", "NotExecuted"))
+            self.assertTrue(sess4.detached)
+
+            # JS execution failure -> Executed; transport failure mid-evaluate -> Unknown
+            sess5 = FakeSession(
+                FakeScript(FakeExports(views, lambda *_: {"ok": False, "kind": "execution", "certainty": "Executed", "message": "boom"}))
+            )
+            ok, _val, err = webview2_route.run_request(
+                {"schema": 1, "operation": "evaluate", "payload": {"pid": 42, "target": tid, "source": "throw 1"}},
+                frida_mod=FakeFrida(sess5),
+                identity_fn=lambda _pid: {"exe": "c:\\pot.exe", "started": 100},
+                agent_source="//stub",
+            )
+            self.assertFalse(ok)
+            self.assertEqual(err[:2], ("execution", "Executed"))
+
+            def raise_transport(*_):
+                raise RuntimeError("detached")
+
+            sess6 = FakeSession(FakeScript(FakeExports(views, raise_transport)))
+            ok, _val, err = webview2_route.run_request(
+                {"schema": 1, "operation": "evaluate", "payload": {"pid": 42, "target": tid, "source": "1"}},
+                frida_mod=FakeFrida(sess6),
+                identity_fn=lambda _pid: {"exe": "c:\\pot.exe", "started": 100},
+                agent_source="//stub",
+            )
+            self.assertFalse(ok)
+            self.assertEqual(err[:2], ("connection", "Unknown"))
+
+
+if __name__ == "__main__":
+    unittest.main()

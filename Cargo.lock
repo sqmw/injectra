@@ -710,6 +710,7 @@ dependencies = [
  "injectra-preparation",
  "injectra-web",
  "injectra-webkit",
+ "injectra-webview2",
  "libc",
  "serde",
  "serde_json",
@@ -819,6 +820,17 @@ dependencies = [
  "injectra-web",
  "serde_json",
  "tempfile",
+]
+
+[[package]]
+name = "injectra-webview2"
+version = "0.1.0"
+dependencies = [
+ "injectra-application",
+ "injectra-core",
+ "injectra-frida",
+ "injectra-web",
+ "serde_json",
 ]
 
 [[package]]
