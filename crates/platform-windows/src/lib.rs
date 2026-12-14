@@ -359,6 +359,47 @@ pub fn list_process_modules(_pid: u32) -> Result<Vec<PathBuf>> {
     }
 }
 
+fn is_non_runtime_data_subpath(root_dir: &Path, path: &Path) -> bool {
+    let Ok(rel) = path.strip_prefix(root_dir) else {
+        return false;
+    };
+    let Some(parent) = rel.parent() else {
+        return false;
+    };
+    parent.components().any(|comp| {
+        let s = comp.as_os_str().to_string_lossy().to_ascii_lowercase();
+        matches!(
+            s.as_str(),
+            "user data"
+                | "userdata"
+                | "update"
+                | "update_data"
+                | "updates"
+                | "unpack"
+                | "cache"
+                | "temp"
+                | "logs"
+        )
+    })
+}
+
+fn is_application_subpath(root_dir: &Path, path: &Path) -> bool {
+    let Ok(rel) = path.strip_prefix(root_dir) else {
+        return false;
+    };
+    rel.components().next().is_some_and(|comp| {
+        comp.as_os_str()
+            .to_string_lossy()
+            .eq_ignore_ascii_case("application")
+    })
+}
+
+fn relative_depth(root_dir: &Path, path: &Path) -> usize {
+    path.strip_prefix(root_dir)
+        .map(|rel| rel.components().count())
+        .unwrap_or(usize::MAX)
+}
+
 fn select_executable(
     root_dir: &Path,
     files: &[PathBuf],
@@ -399,6 +440,44 @@ fn select_executable(
     });
     if let Some((_, _, _, found)) = ranked.first() {
         return Some((*found).clone());
+    }
+
+    #[derive(Eq, PartialEq)]
+    struct NestedExeCandidate<'a> {
+        stem_match: bool,
+        in_application: bool,
+        depth: usize,
+        version: Vec<u64>,
+        size: u64,
+        path: &'a PathBuf,
+    }
+    let mut nested: Vec<NestedExeCandidate<'_>> = files
+        .iter()
+        .filter(|p| {
+            is_executable_file(p)
+                && !is_auxiliary_windows_exe(p)
+                && !is_non_runtime_data_subpath(root_dir, p)
+        })
+        .map(|file| NestedExeCandidate {
+            stem_match: stem_matches_dir_name(file, root_dir),
+            in_application: is_application_subpath(root_dir, file),
+            depth: relative_depth(root_dir, file),
+            version: version_path_key(file),
+            size: file_size_or_zero(file),
+            path: file,
+        })
+        .collect();
+    nested.sort_by(|a, b| {
+        b.stem_match
+            .cmp(&a.stem_match)
+            .then_with(|| b.in_application.cmp(&a.in_application))
+            .then_with(|| a.depth.cmp(&b.depth))
+            .then_with(|| b.version.cmp(&a.version))
+            .then_with(|| b.size.cmp(&a.size))
+            .then_with(|| a.path.cmp(b.path))
+    });
+    if let Some(found) = nested.first() {
+        return Some(found.path.clone());
     }
 
     let mut top_any: Vec<&PathBuf> = files
@@ -647,6 +726,59 @@ mod tests {
         let layout = inspect_layout(&app_root).unwrap();
         let canonical_core = normalize_canonical_path(&core_dll).unwrap();
         assert!(layout.component_files.iter().any(|p| p == &canonical_core));
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn prefers_application_main_exe_over_user_data_updater() {
+        let dir = std::env::temp_dir().join(format!(
+            "injectra-win-doubao-layout-{}",
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let app_root = dir.join("Doubao");
+        fs::create_dir_all(app_root.join("Application").join("app")).unwrap();
+        fs::create_dir_all(app_root.join("User Data").join("update_data")).unwrap();
+        fs::create_dir_all(app_root.join("User Data").join("update").join("unpack")).unwrap();
+
+        let main_exe = app_root.join("Application").join("Doubao.exe");
+        fs::write(&main_exe, b"MZ").unwrap();
+        fs::write(
+            app_root.join("Application").join("app").join("Doubao.dll"),
+            b"MZ",
+        )
+        .unwrap();
+        fs::write(
+            app_root.join("Application").join("app").join("Doubao.exe"),
+            b"MZ",
+        )
+        .unwrap();
+        fs::write(
+            app_root
+                .join("User Data")
+                .join("update_data")
+                .join("update.exe"),
+            b"MZ",
+        )
+        .unwrap();
+        fs::write(
+            app_root
+                .join("User Data")
+                .join("update")
+                .join("unpack")
+                .join("Doubao.exe"),
+            vec![b'M', b'Z', 1, 2, 3, 4],
+        )
+        .unwrap();
+
+        let layout = inspect_layout(&app_root).unwrap();
+        assert_eq!(
+            layout.executable,
+            normalize_canonical_path(&main_exe).unwrap()
+        );
 
         let _ = fs::remove_dir_all(&dir);
     }

@@ -150,14 +150,29 @@
   "name": "Windows 免重启组件层通用桥接与 M-005 闭环复测",
   "version": "v1",
   "mode": "lightweight",
-  "status": "pending",
+  "status": "in_progress",
   "priority": "P1",
   "milestone": "M-005",
   "goal": "先以独立探针评估 Windows 已运行 WebView2/CEF 宿主组件层（ICoreWebView2 COM / libcef C API）O(1) 免重启接入可行性并按结论收敛核心支持，同时联合用户辅助登录完成 M-005 首轮失败/未测应用复测收口。",
   "scope": "隔离 Probe 实证 -> 按需正式化组件层后端或明确边界文档；基于用户配合登录后的状态与 T-099/T-100 能力对 M-005 未通过应用复测并关闭 M-005。",
-  "execution_ref": "",
+  "execution_ref": "TODO.md#t-100",
   "acceptance": "组件层探针给出明确实证结论，M-005 复测报告与双端全量检查通过。",
   "acceptance_evidence": []
+}
+```
+
+```tracking-execution
+{
+  "id": "T-100/E-001",
+  "name": "落地两项核心收敛修复并执行 Windows 组件层通用桥接隔离探针实证",
+  "task_id": "T-100",
+  "task_version": "v1",
+  "status": "running",
+  "authorization": "2026-12-14 用户批准推进 M-005 阶段 3（T-100）及两项核心收口修复。",
+  "scope": "完成 gecko-bidi 连接期超时 session.end 释放与 Windows select_executable 避让 User Data 可执行文件（含单测与 Doubao 复核），并在仓库外建立隔离探针 Injectra--probe--windows-component-bridge 在联想 Windows 实证 WebView2 ICoreWebView2 与 CEF libcef.dll 免重启桥接可行性。",
+  "steps": [],
+  "evidence": [],
+  "stop_reason": ""
 }
 ```
 

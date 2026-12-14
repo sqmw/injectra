@@ -50,10 +50,14 @@ struct BidiConnection {
 
 impl BidiConnection {
     fn open(port: u16) -> Result<Self> {
+        Self::open_with_timeout(port, CONNECT_TIMEOUT)
+    }
+
+    fn open_with_timeout(port: u16, connect_timeout: Duration) -> Result<Self> {
         let url = validate_bidi_url(port)?;
         let stream = TcpStream::connect_timeout(
             &SocketAddr::from((Ipv4Addr::LOCALHOST, port)),
-            CONNECT_TIMEOUT,
+            connect_timeout,
         )
         .map_err(|e| {
             Error::new(
@@ -65,7 +69,7 @@ impl BidiConnection {
             .caused_by(e)
         })?;
         stream
-            .set_read_timeout(Some(CONNECT_TIMEOUT))
+            .set_read_timeout(Some(connect_timeout))
             .map_err(|e| {
                 Error::new(
                     ErrorKind::Connection,
@@ -76,7 +80,7 @@ impl BidiConnection {
                 .caused_by(e)
             })?;
         stream
-            .set_write_timeout(Some(CONNECT_TIMEOUT))
+            .set_write_timeout(Some(connect_timeout))
             .map_err(|e| {
                 Error::new(
                     ErrorKind::Connection,
@@ -107,13 +111,20 @@ impl BidiConnection {
             session_active: false,
             pending_events: Vec::new(),
         };
-        conn.call(
+        if let Err(err) = conn.call(
             "session.new",
             json!({"capabilities": {}}),
             Phase::Connect,
             Certainty::NotExecuted,
-            CONNECT_TIMEOUT,
-        )?;
+            connect_timeout,
+        ) {
+            // If `session.new` timed out after the server queued/created the singleton session,
+            // attempt a bounded `session.end` on Drop so future CLI calls are not locked out.
+            if err.kind == ErrorKind::Timeout {
+                conn.session_active = true;
+            }
+            return Err(err);
+        }
         conn.session_active = true;
         Ok(conn)
     }
@@ -1197,5 +1208,52 @@ mod tests {
         stop_flag.store(true, Ordering::Relaxed);
         let _ = TcpStream::connect((Ipv4Addr::LOCALHOST, port));
         server.join().unwrap();
+    }
+
+    #[test]
+    fn session_new_timeout_attempts_session_end_on_drop() {
+        let listener = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let saw_session_end = Arc::new(AtomicBool::new(false));
+        let saw_flag = Arc::clone(&saw_session_end);
+
+        let server = std::thread::spawn(move || {
+            let (stream, _) = listener.accept().unwrap();
+            let mut ws = tungstenite::accept(stream).unwrap();
+            while let Ok(msg) = ws.read() {
+                if let Message::Text(text) = msg {
+                    let req: Value = serde_json::from_str(&text).unwrap();
+                    let id = req["id"].as_u64().unwrap();
+                    match req["method"].as_str().unwrap_or("") {
+                        "session.new" => {
+                            std::thread::sleep(Duration::from_millis(250));
+                            let _ = ws.send(Message::Text(
+                                json!({"type":"success","id":id,"result":{"sessionId":"late","capabilities":{}}})
+                                    .to_string()
+                                    .into(),
+                            ));
+                        }
+                        "session.end" => {
+                            saw_flag.store(true, Ordering::Relaxed);
+                            let _ = ws.send(Message::Text(
+                                json!({"type":"success","id":id,"result":{}})
+                                    .to_string()
+                                    .into(),
+                            ));
+                            break;
+                        }
+                        _ => {}
+                    }
+                }
+            }
+        });
+
+        let err = match BidiConnection::open_with_timeout(port, Duration::from_millis(120)) {
+            Ok(_) => panic!("expected session.new timeout"),
+            Err(err) => err,
+        };
+        assert_eq!((err.kind, err.phase), (ErrorKind::Timeout, Phase::Connect));
+        server.join().unwrap();
+        assert!(saw_session_end.load(Ordering::Relaxed));
     }
 }
