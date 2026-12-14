@@ -125,31 +125,21 @@
   "name": "运行期动态生命周期与文档预载护航原语",
   "version": "v1",
   "mode": "lightweight",
-  "status": "in_progress",
+  "status": "done",
   "priority": "P0",
   "milestone": "M-005",
   "goal": "针对真实应用普查中暴露的原生登录壳延迟创建 WebView（native_pre_webview → web_ready）与跨导航/重建失注问题，在核心协议层补齐有界等待与声明式文档初始化预载能力。",
   "scope": "扩展 web 契约与 runtime.js waitMs、cdp（Page.addScriptToEvaluateOnNewDocument + Target.setAutoAttach）、gecko-bidi（script.addPreloadScript + 系统访问 PolicyBlocked 映射）、hosts（launch-plan Gecko 系统访问开关、Windows UTF-16LE DevToolsActivePort 与 wait_for_host_stage）、application 与 cli（session wait / targets --wait-ms / preload），保持 Unknown 不自动盲目重放语义并完成 macOS 与 Windows 双端实测。",
-  "execution_ref": "TODO.md#t-099",
+  "execution_ref": "archive/T-099.md#t-099",
   "acceptance": "在真实或可控延迟 WebView / 跨导航 Electron 与 Firefox / Windows Hoppscotch 与 LibreWolf 场景中通过自动预载与独立清理，并完成 macOS 与 Windows 回归。",
-  "acceptance_evidence": []
+  "acceptance_evidence": [
+    "提交 a22ad9c 与 clippy 修复 c98d088 落地运行期有界等待（runtime.js waitMs、hosts wait_for_host_stage、targets --wait-ms、session wait）、CDP/BiDi 文档预载与生命周期监听（preload）及 MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1 / UTF-16LE 标记扫描；macOS make check、Frida 39/39、Windows format 7/7、Electron 45.2.1 smoke 18/18 及 verify_t099_macos.mjs（Electron + Firefox 160.0）全通过。",
+    "联想 Windows（c98d088）全量 Rust/Node（26/26）编译测试与实机 verify_t099_win.mjs 全通过（0 残留任务/进程）：Chrome/Doubao custom-chromium 识别、Hoppscotch 闪屏 Unknown 边界与主页重加载 preload、LibreWolf about:home 全链路、Zen Browser 跨导航 gecko-bidi preload 与 Quark session wait + preload 均实测通过。"
+  ]
 }
 ```
 
-```tracking-execution
-{
-  "id": "T-099/E-001",
-  "name": "实施运行期有界等待、CDP/BiDi 文档初始化预载原语与双端实机验证",
-  "task_id": "T-099",
-  "task_version": "v1",
-  "status": "running",
-  "authorization": "2026-12-14 用户批示按建议推进 M-005 阶段 2（T-099）。",
-  "scope": "按 T-099 计划实施 Web 契约、CDP/Gecko-BiDi 预载、hosts 等待与启动环境变量修复、CLI session wait/targets --wait-ms/preload 及 macOS/Lenovo Windows 真机验证。",
-  "steps": [],
-  "evidence": [],
-  "stop_reason": ""
-}
-```
+[执行归档](archive/T-099.md#t-099)
 
 <a id="t-100"></a>
 ### T-100 · Windows 免重启组件层通用桥接与 M-005 闭环复测

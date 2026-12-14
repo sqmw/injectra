@@ -118,3 +118,12 @@
    - 登录依赖项：`BaiduNetdisk`、`WeCom`、`Telegram`、`CocosCreator`（打开任意项目）。
    - 关闭后即可隔离实测的用户活跃项：`Chrome`、`Edge`、`Firefox`、`Notion`、`CloudMusic`、`Douyin`、`Qianwen`、`TencentVideo`、`WorkBuddy`、`aDrive`。
    - 需普通权限重装的 CEF 样本：`Spotify`（非管理员任务安装）及网络平稳时可补装的 CEF/Electron 候选（`OBSStudio`、`Obsidian`、`Bruno` 等）。
+
+## T-099 运行期修复后 Windows 回归摘要
+
+2026-12-14 在不修改既有 Wave 1 / Wave 2 历史明细的前提下，针对上节暴露出的第 1–3 类核心缺口在联想 Windows 完成 [T-099](../TODO.md#t-099) 实机闭环回归（汇总边界见 [兼容性总表](../compatibility/current-matrix.md) 与 [T-099 归档](../archive/T-099.md#t-099)）：
+
+- **`Chrome` / `Doubao`（大体积 Chromium DLL）**：静态 UTF-16LE `DevToolsActivePort` 标记与流式扫库生效，两者均识别为 `custom-chromium`（`chrome.dll` / `Doubao.dll`）；另记录 `Doubao` 目录启发式当前选中 `User Data\update_data\update.exe` 为 `executable` 的待改进观察。
+- **`LibreWolf`（Gecko 系统页访问）**：`launch-plan` 自动注入 `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1` 后，`about:home` 整组 `apply`/`list`/`eval`/`remove` 通过；`Zen Browser` 完成 `gecko-bidi` 跨导航 `preload` 全通过。
+- **`Hoppscotch` & `Quark`（闪屏交接与跨导航预载）**：`Hoppscotch` 在 `about:blank` 瞬时目标销毁时严格保真 `Certainty::Unknown`，而在 `http://app.hoppscotch/` 主页通过重加载 `preload` 与 `auto_attached=2`；`Quark` 通过 `session wait --stage web-ready-cdp` 与跨导航 `preload` 全通过。
+- **留待 [T-100](../TODO.md#t-100)**：`BaiduNetdisk`、`WeCom`、`Telegram`、`CocosCreator` 等需登录/工程触发的延迟 WebView，以及活跃/免重启场景下 WebView2/CEF 组件层桥接探针仍留待阶段 3 收口。

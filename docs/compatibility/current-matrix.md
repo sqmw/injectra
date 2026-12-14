@@ -214,6 +214,16 @@ T-038按[QQ → 腾讯视频 → Claude资源补丁](three-app-resource-patch.md
 | Xmind | macOS | 24.01.13311 | Electron / Chromium | 版本未实测 | 未验证 | 未验证；已运行且有用户文档；保留现有实例 | [普查](macos-cdp-survey.md) |
 | ZCode | macOS | 3.1.0 | Electron / Chromium | Chrome/146.0.7680.80 | CDP | 通过（产品CLI）；CSS/HTML/JS、点击、同ID更新及remove整组通过 | [普查](macos-cdp-survey.md) |
 
+### 2026-12-14 运行期生命周期与文档预载补充验证（M-005 / T-099）
+
+在统一补齐 `web/runtime.js` `waitMs`、`session wait`、`targets --wait-ms`、`preload`（CDP `Page.addScriptToEvaluateOnNewDocument` + `Target.setAutoAttach` / Gecko BiDi `script.addPreloadScript` + `session.subscribe`）、`MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1` 与 UTF-16LE `DevToolsActivePort` 扫描后（基线提交 `a22ad9c` / `c98d088`），完成 macOS 与联想 Windows 双端正式 CLI 实测；详细运行记录归档于 [T-099 归档](../archive/T-099.md#t-099)。
+
+- **macOS 基线**：`make check`、`make test-frida`（39/39）、`make test-windows-format`（7/7）与 `make test-electron`（Electron 45.2.1，18/18）全部通过；实机 `verify_t099_macos.mjs` 在受控 Electron 45.2.1（`waitStage=web_ready_cdp`、`preload` 跨导航 2 次、移除预载后新页无残留）与 Firefox 160.0（`inspect-app` 输出 `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1`、`preload` 跨导航 1 次、退出移除后新页无残留）双通过。
+- **Windows `inspect-app` 只读识别复核**：`Google Chrome`（`C:\Program Files\Google\Chrome`）与 `Doubao`（`AppData\Local\Doubao`）目录均可正确识别为 `engine: "chromium"`、`host_family: "custom-chromium"` 并检出 `chrome.dll` / `Doubao.dll` 与 `chromium-devtools-markers`（当前已知边界：`Doubao` 的目录启发式 `executable` 选中了 `User Data\update_data\update.exe`，需后续细化可执行文件选择优先级）。
+- **Windows Tauri / WebView2 首屏切换与重加载预载（`Hoppscotch`）**：在 `about:blank` 闪屏窗口约 2 秒销毁瞬间可按契约返回 `Certainty::Unknown`（退出码 `5`、不自动重放）；针对正式主目标 `http://app.hoppscotch/` 执行 `preload` 通过重加载跨文档保活与双 Worker `Target.setAutoAttach`（`auto_attached=2`, `navigations=1`, `removed_preload=true`），后续 `list`/`eval`/`remove` 全通。
+- **Windows Gecko BiDi 系统页与跨导航预载（`LibreWolf` 与 `Zen Browser`）**：`LibreWolf` 经 `launch-plan`（含 `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1`）在特权页 `about:home` 完成 `apply`/`list`/`eval`/`remove` 全链路通过；由于 `LibreWolf` 策略阻断由 `about:home`/`about:blank` 经页面脚本外跳回环 HTTP，且冷启直带 HTTP URL 会令 `session.new` 超过 10 秒超时，跨导航 `preload`（`page1?auto=1` → `page2` → `page3`）在 Windows Gecko 对照载体 `Zen Browser`（`zen.exe`）完成实机全通（`navigations=1`, `removed_preload=true`，退出后 `page3` 零残留）。
+- **Windows Chromium 阶段等待与跨导航预载（`Quark`）**：在 `Quark`（`D:\exe\Quark\7.6.0.1089\quark.exe`）通过 `session wait --stage web-ready-cdp` → `targets --wait-ms` → `preload` 从 `chrome://new-tab-page/` 跨导航至本地 `/page2` 并校验交互与移除全通过。
+
 ## 统计与更新
 
 历史应用矩阵保留44个版本/路线组合、41个应用名（不含上述新增分节）：原40候选全部保留，补入豆包2.33.5、抖音7.9直接附加、抖音8.7 Gadget及一项WebKit路线分类。此计数是总表覆盖范围，不是新增实测次数或总体成功率。
