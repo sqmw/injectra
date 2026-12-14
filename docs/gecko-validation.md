@@ -1,6 +1,6 @@
 # macOS Gecko 接入验证
 
-属于[T-021](TODO.md#t-021)及后续[M-004 / T-096](TODO.md#t-096)；`T-021`最初从官方Firefox以独立测试客户端验证BiDi接入与共享Web runtime；随后`T-096`已在`crates/gecko-bidi`合入正式`--backend gecko-bidi`（含子帧枚举、`html_mode="dom"`及命令结束自动`session.end`释放），并通过真实Firefox 160.0正式CLI验收（`firefox-bidi-llLCAR`）。Thunderbird Marionette测试脚本仍不作为正式CLI后端。
+属于[T-021](TODO.md#t-021)及后续[M-004 / T-096](TODO.md#t-096)；`T-021`最初从官方Firefox以独立测试客户端验证BiDi接入与共享Web runtime；随后`T-096`已在`crates/gecko-bidi`合入正式`--backend gecko-bidi`（含子帧枚举、`html_mode="dom"`及命令结束自动`session.end`释放），并先后通过macOS Firefox 160.0（`firefox-bidi-llLCAR`）与Lenovo Windows Firefox 160.0.1（`win-m4-PnqaXO`，无桌面SSH `--headless`模式）正式CLI验收。Thunderbird Marionette测试脚本仍不作为正式CLI后端。
 
 成立条件：真实Firefox页面发现、JS/CSS/HTML、Promise/异常、更新移除及另页隔离可验证；失败条件：只有端口/会话成功、无法执行到页面或不能确认清理。原始结果保存在仓库外，按run保留。
 
@@ -34,6 +34,7 @@ make test-gecko使用独立HOME/profile和本地HTTP页面，直接连接Firefox
 
 最终仓库检查：make check通过18 Rust/5 Web/8 WK host，Node与Python脚本语法、文档/任务检查通过；应用截图已查看。正式crates、Cargo依赖及共享runtime相对885b8b5无变更。
 
-## 2026-12-13 M-004 正式 `gecko-bidi` 后端更新（`T-096`）
+## 2026-12-13 / 2026-12-14 M-004 正式 `gecko-bidi` 后端更新（`T-096`）
 
-- `firefox-bidi-llLCAR`：正式CLI新增`crates/gecko-bidi`（`--backend gecko-bidi`）与`session launch --route gecko-bidi`。在保留上述15项BiDi基线检查全部通过的基础上，新增第16项正式CLI实测通过：通过`injectra --machine`完成Firefox 160.0 `targets`、`targets --include-frames`（递归发现同页`/subframe`）、`html_mode="dom"`子帧`apply`/`list`/`eval`/`remove`、验证`gecko-tab:`父页面`0`残留，并核验多条无状态CLI命令连续执行后由`Drop`强制发送`session.end`释放在途BiDi会话。Windows平台`gecko-bidi`实机复验因宿主离线暂悬。
+- `firefox-bidi-llLCAR`（macOS）：正式CLI新增`crates/gecko-bidi`（`--backend gecko-bidi`）与`session launch --route gecko-bidi`。在保留上述15项BiDi基线检查全部通过的基础上，新增第16项正式CLI实测通过：通过`injectra --machine`完成Firefox 160.0 `targets`、`targets --include-frames`（递归发现同页`/subframe`）、`html_mode="dom"`子帧`apply`/`list`/`eval`/`remove`、验证`gecko-tab:`父页面`0`残留，并核验多条无状态CLI命令连续执行后由`Drop`强制发送`session.end`释放在途BiDi会话。
+- `win-m4-PnqaXO`（Lenovo Windows `x64`）：`D:\exe\Firefox\firefox.exe`（`160.0.1`）在非交互SSH会话中（无D3D11桌面合成器，显式传入`--arg --headless`）通过`session launch --route gecko-bidi`、递归`targets --include-frames`、`html_mode="dom"`子帧注入/清理、父页面`0`残留及连续无状态命令`session.end`释放，原有运行中的用户Firefox实例未受干扰。

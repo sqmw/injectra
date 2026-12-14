@@ -11,15 +11,20 @@
 {
   "id": "M-004",
   "name": "面向 Agent 的通用发现、嵌套帧树与多引擎覆盖扩展",
-  "status": "in_progress",
+  "status": "done",
   "goal": "围绕一般性、通用型注入与 LLM/Agent 零胶水调用定位，补齐运行态进程/PE导出表自动发现与一步附加/启动、嵌套帧树（iframe/OOPIF/webview）隔离执行，以及自定义 Chromium/Gecko 通用覆盖与正式 gecko-bidi 后端。",
   "scope": "按 D-017 三阶段渐进推进：Agent 原生进程/引擎自动发现与零胶水会话附加/启动（T-094）、嵌套帧树寻址与隔离执行（T-095）、通用宿主二进制特征识别、静态受限切层引导与正式 crates/gecko-bidi 后端（T-096）。保持 core/platform-windows 零 unsafe、零应用品牌硬编码与不强杀既有用户实例边界，不把 O(N) 单应用私有加壳脱壳逻辑并入静态核心。",
   "acceptance": "所有成员任务（T-094..T-096）均完成或获准收口：Agent 仅传 --app 或 --pid 即可完成发现与单主实例一步 attach-v8 / session launch；targets --include-frames 支持同进程 iframe、跨源 OOPIF 与 Electron webview 隔离注入和清理且 100% 兼容旧默认 targets 与单窗 dev；inspect-app 可基于通用二进制特征识别自定义 Chromium 与 Gecko 并为 .jsc/系统 WebView 返回 suggested_routes；gecko-bidi 正式接入并在双端全量回归通过。",
-  "acceptance_evidence": []
+  "closure_ref": "archive/T-096.md#m-004",
+  "acceptance_evidence": [
+    "阶段 1（T-094，478afa7）：platform-windows 零 unsafe .edata PE32/64 V8 扫描、跨平台只读进程枚举、hosts discover_running 与 attach-v8 --app|--pid / launch --route cdp 落地，通过 macOS Electron 45.2.1（t094-macos-0L3T3F）及 Lenovo Windows QQ 发现/零胶水 V8 夹具单多实例碰撞/Electron 启动发现（win-m4-PnqaXO）双端实证。",
+    "阶段 2（T-095，14dafdb）：PageContext（MainFrame/SubFrame/GuestView）与 targets --include-frames 打通 CDP/Bootstrap/ElectronGadget 隔离执行且保持唯一 web/runtime.js 与默认 targets/dev 兼容，通过 macOS（electron-BmaqPv、preparation-fixtures-EMwrDn 5/5）与 Lenovo Windows 同源 iframe/跨源 OOPIF（win-m4-PnqaXO、win-formal-qlBAW9）双端实证。",
+    "阶段 3（T-096，133ec19/bbe9685）：落地 CustomChromium/Gecko BMH 通用特征识别、reason_codes/suggested_routes 切层引导与正式 crates/gecko-bidi 后端（15 crate 架构、D-010 9/32 策略计数），通过 macOS Quark.app/Firefox 160.0（firefox-bidi-llLCAR）及 Lenovo Windows Quark/Firefox 160.0.1（win-m4-PnqaXO）双端全量验收。"
+  ]
 }
 ```
 
-[规划与架构边界](plans/milestone-4-general-agent-engine.md) · [D-017](DECISIONS.md#d-017)。
+[规划与架构边界](plans/milestone-4-general-agent-engine.md) · [D-017](DECISIONS.md#d-017) · [里程碑收口](archive/T-096.md#m-004)。
 
 <a id="m-003"></a>
 ### M-003 · 商业宿主正式 CLI 实证闭环与准备器减重收口
@@ -152,37 +157,22 @@
   "name": "通用宿主二进制覆盖扩展与正式 gecko-bidi 后端",
   "version": "v1",
   "mode": "lightweight",
-  "status": "blocked",
+  "status": "done",
   "priority": "P1",
   "milestone": "M-004",
   "goal": "摆脱对固定目录命名的依赖，基于通用二进制特征覆盖自定义 Chromium 与 Gecko 宿主，为静态受限路线提供结构化时机切层引导，并将 gecko-bidi 正式纳入产品 CLI 与 crate 架构。",
   "scope": "在 crates/hosts 新增基于 BMH 二进制特征标记（remote-debugging-port + DevToolsActivePort）的 HostFamily::CustomChromium 与 HostFamily::Gecko 识别，并在 RouteAssessment 输出结构化 reason_codes 与 suggested_routes；新建 crates/gecko-bidi（WebBackend/WebSession、SubFrame 递归树、drop 时强制 session.end 释放）；注册 15 crate 架构白名单与 D-010 9/32 策略计数，在真实 Firefox 160.0、Quark.app 及双端全量回归验证后收口 M-004。",
-  "execution_ref": "TODO.md#t-096",
+  "execution_ref": "archive/T-096.md#t-096",
   "acceptance": "macOS Quark.app 与 Firefox.app 的只读 inspect-app 与 launch-plan 按通用二进制特征准确识别，静态受限路径返回结构化 reason_codes 与 suggested_routes；crates/gecko-bidi 通过合约单测与真实 Firefox 160.0 正式 CLI（含子帧、html_mode=\"dom\" 与连续无状态命令 session.end 释放）验证；15 crate 架构与双端全量回归通过，M-004 验收关闭。",
   "acceptance_evidence": [
-    "已达成（代码与 macOS 实测，133ec19）：15 crate 架构与 D-010 9/32 策略计数对齐，make check/test-frida/test-windows-format/doc-check 全绿；macOS Quark.app（CustomChromium）与 Firefox 160.0（gecko-bidi，run firefox-bidi-llLCAR 16 项通过，含 SubFrame/dom/Drop session.end）实机通过；待 Lenovo Windows 联机补齐双端实机复验。"
+    "133ec19 & bbe9685：落地 HostFamily::CustomChromium/Gecko 识别、RouteAssessment reason_codes/suggested_routes、crates/gecko-bidi 正式后端与 15 crate / D-010 9/32 策略对齐。",
+    "macOS 全量验证通过：make check（docs 151/1304、15 crates、clippy -D warnings、WK 8/8、Gecko parsed-html 3/3、workspace tests、Web 7/7；live.rs 1 ignored）、make test-frida（39/39）、make test-windows-format（7/7）、Quark.app 诊断及 Firefox 160.0 CLI --backend gecko-bidi 16 项实测（firefox-bidi-llLCAR）。",
+    "Lenovo Windows 全量验证通过（DESKTOP-F4B6E6C，rustc 1.96.1，2b08728）：cargo build/clippy -D warnings/test（0 failed，4 ignored）、Node 19/19、15 crate 架构检查、windows-formal-smoke（win-formal-qlBAW9）与 win_m4_smoke（win-m4-PnqaXO，含 .jsc/WebView2 切层、QQ QQNT.dll 发现、Quark/Firefox 诊断、零胶水 attach-v8 --app|--pid 及多实例拒绝、Electron launch/discover 与同源 iframe/OOPIF、无桌面 SSH 下 Firefox 160.0.1 --headless gecko-bidi 子帧）。"
   ]
 }
 ```
 
-```tracking-execution
-{
-  "id": "T-096/E-001",
-  "name": "实施 CustomChromium/Gecko 识别、切层引导、正式 gecko-bidi 后端及 M-004 双端验收收口",
-  "task_id": "T-096",
-  "task_version": "v1",
-  "status": "paused",
-  "authorization": "2026-11-27 M-004 规划（D-017）批准按三阶段推进，阶段 3 完成通用宿主识别扩展、crates/gecko-bidi 与 M-004 双端验收收口。",
-  "scope": "扩展 crates/hosts 与 crates/preparation 诊断/切层提示，新建 crates/gecko-bidi 并注册 15 crate 架构与 CLI --backend gecko-bidi，完成 Firefox 160.0、Quark.app 与 Lenovo Windows 全量回归后收口文档与状态。",
-  "steps": [],
-  "evidence": [
-    "133ec19：crates/hosts/src/inspect.rs 落地 HostFamily::CustomChromium（BMH remote-debugging-port + DevToolsActivePort）、HostFamily::Gecko 及 RouteAssessment 结构化 reason_codes / suggested_routes（hosts 单测 7/7）；crates/preparation/helper/entry.mjs 同步切层提示；discover.rs 补全 Windows CustomChromium 导出回退。",
-    "133ec19：新建正式 crates/gecko-bidi（跨会话 gecko-tab: + 数字子帧树 + Drop 强制 session.end，单测 2/2），注册 scripts/check-architecture.mjs 15 crate 白名单与 cli --backend gecko-bidi。",
-    "macOS 实测通过：inspect-app /Applications/Quark.app 识别 custom-chromium；inspect-app Firefox.app 识别 gecko；scripts/gecko-smoke.mjs 在 Firefox 160.0（run firefox-bidi-llLCAR）16 项全部通过（含 --include-frames 子帧 html_mode=dom 与 session.end 释放）；make test-windows-format（7/7）、make test-frida（39/39）与 make check（docs 151/1298、arch 15 crates、webkit 8/8、gecko parsed-html 3/3、workspace tests 与 web 7/7）全绿。"
-  ],
-  "stop_reason": "2026-12-13 22:11 +08:00 Windows 实机通道离线阻塞：frp/SSH（kingsun22515.ipyingshe.net:43213）、局域网 192.168.124.37:22、PortBraid 10022/10028、DESKTOP-OIUVLC2.local 均不可达，Syncthing 双节点 connected=false；代码已定稿并提交（133ec19），已备好 win_m4_smoke.mjs，待 Lenovo Windows 联机后补齐 Windows 实机验收与 M-004 最终收口。"
-}
-```
+[执行归档](archive/T-096.md#t-096)
 
 <a id="t-092"></a>
 ### T-092 · 切换 GitHub Actions 检查为仅手动触发

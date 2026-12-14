@@ -1,6 +1,6 @@
 # 应用平台与内核兼容性总表
 
-更新时间：2026-12-13。历史应用矩阵来自[T-014](../TODO.md#t-014)（ee5640c）；后续 T-017、T-021、T-022、T-032、T-043/T-044、`M-002`、`T-088` 与 `M-004` 证据分别列在独立分节，不重算或回填历史普查。**以后查看兼容性以本表为入口；旧普查和单项报告仅承担证据职责，不再各自表示全项目最新状态。**
+更新时间：2026-12-14。历史应用矩阵来自[T-014](../TODO.md#t-014)（ee5640c）；后续 T-017、T-021、T-022、T-032、T-043/T-044、`M-002`、`T-088` 与 `M-004` 证据分别列在独立分节，不重算或回填历史普查。**以后查看兼容性以本表为入口；旧普查和单项报告仅承担证据职责，不再各自表示全项目最新状态。**
 
 ## 阅读口径
 
@@ -19,13 +19,13 @@
 
 | 正式 CLI 路线 | 实测平台 | 已验证夹具与代表商业宿主 | 明确限制与未覆盖范围 |
 | --- | --- | --- | --- |
-| 运行期 CDP（`targets`/`apply`/`remove`/`list`/`eval`，含 `html_mode="dom"` 与 `PolicyBlocked`） | macOS `arm64`、Windows `x64` | Electron `45.2.1` 严格 Trusted Types 夹具（`trusted-types 'none'`，`16/16`）；`T-088` 商业宿主 macOS `Devin.app`（Electron `42.2.0`）、Windows `Devin`、Windows `Quark`（均验证 `inner-html` 报 `PolicyBlocked` 零残留、`html_mode="dom"` 全链路通过）；`T-017` 官方 CEF `156` / NW.js `0.119.2`；既有 macOS/Windows CDP 商业软件证据 | 仅限顶层 `MainFrame`（`iframe`/`<webview>` 子帧暂缓）；宿主须开放获授权回环调试端口 |
+| 运行期 CDP（`targets`/`apply`/`remove`/`list`/`eval`，支持 `--include-frames`、含 `html_mode="dom"` 与 `PolicyBlocked`） | macOS `arm64`、Windows `x64` | Electron `45.2.1` 严格 Trusted Types 与同源 `iframe`/跨源 `OOPIF` 夹具（macOS `electron-BmaqPv`、Windows `win-m4-PnqaXO`）；`T-088` 商业宿主 macOS `Devin.app`（Electron `42.2.0`）、Windows `Devin`、Windows `Quark`；`T-017` 官方 CEF `156` / NW.js `0.119.2`；既有 macOS/Windows CDP 商业软件证据 | 默认 `targets` 保持仅顶层 `MainFrame` 输出以兼容旧调用方，显式 `--include-frames` 发现 `SubFrame`/`GuestView`；宿主须开放获授权回环调试端口 |
 | 非 CDP Electron Gadget（`session launch/register/verify` + `--backend electron-gadget`） | macOS `arm64` | 独立 Electron `36.4.0` 夹具、抖音 `8.7.0` 隔离实例 | 需可选 Python/Frida 与 `FridaGadget.dylib`；受 Hardened Runtime 无调试权限或缺少 V8 `HandleScope` 导出符号限制时由 `inspect-app` 报阻塞 |
 | 非 CDP WKWebView（`session launch/register/verify` + `--backend webkit`） | macOS `arm64` | 独立 Swift WKWebView 宿主、Codex Switcher `0.2.11`（Tauri）空目录实例 | 需可选 Python/Frida 与授权会话；不覆盖 iOS 或受系统签名保护拒载的原包 |
 | Pre-runtime 准备与外置热更新（`prepare` → `dev`） | macOS `arm64`、Windows `x64` | macOS Electron `45.2.1` 五布局（`directory`/`asar`/`nested_asar`/`esm`/`esm_asar`）、Claude `4.23118.1`、QQ `6.9.86`；Windows 四布局（含 Junction 与 PE `INTEGRITY`）及 `T-088` 真实商业宿主 Windows `Folo`（`app-1.17.0`，`esm-delegate` + PE `INTEGRITY` + UTF-8 BOM manifest `v1→v2` 热更新） | V8 字节码（`.jsc`）、自定义加密加壳及原生编译内嵌资源（如 Tauri 生产包）明确报 `Unsupported`；`T-090` 已将 ASAR 改写统一切换至纯 Rust `asar.rs` 并移除 `@electron/asar` 与 `chromium-pickle-js` |
 | Windows V8 运行期桥接（`session attach-v8 --bootstrap-output` → `dev`） | Windows `x64`（ABI 支持 `x64`/`ia32`） | 自有 Windows `node.exe` 夹具；`T-088` 真实商业宿主 Windows `QQ`（`QQ.exe` + `versions\9.9.37-54395\QQNT.dll`，`windows-v8-attach` 承接 `dev` 完成 `v1→v2` 热更新） | 需可选 Windows Python/Frida 与导出 MSVC V8 符号；`--module` 强制完整模块绝对路径匹配以防同名 DLL 欺骗 |
 | 只读宿主诊断与启动规划（`inspect-app` / `launch-plan`，含 `--machine`） | macOS `arm64`、Windows `x64` | 跨宿主识别 Electron（CJS/ESM/字节码/嵌套 ASAR/PE `INTEGRITY`）、NW.js、CEF、WKWebView、WebView2；`T-088` 核验 Windows `Quark`（最新 `7.5.4.1068\quark.exe`）、`Douyin`（`pe-x86`）、`Folo`、`QQ` 及 `notepad.exe`/macOS `Quark.app` `Unsupported`（退出码 `3`） | 非标准自定义框架（如 macOS `Quark.app` 的 `Quark Framework.framework`）与无 Web UI 原生程序明确报 `Unsupported`，不做应用品牌特判 |
-| Gecko（Firefox BiDi / Thunderbird Marionette） | macOS `arm64`（正式 CLI）、Windows `x64`（测试客户端；M-004 实机待联机复验） | `T-096` 正式 CLI `--backend gecko-bidi` 已在 Firefox `160.0` 通过（`firefox-bidi-llLCAR`，含 `SubFrame` 与 `html_mode="dom"`）；Thunderbird `159.0` 仍保持测试客户端证据（见下方 `T-022`/`T-024`） | Thunderbird Marionette 暂未纳入正式 CLI；Windows 正式 `gecko-bidi` 尚待宿主联机实测 |
+| Gecko（Firefox BiDi / Thunderbird Marionette） | macOS `arm64`（正式 CLI）、Windows `x64`（正式 CLI 与测试客户端） | `T-096` 正式 CLI `--backend gecko-bidi` 已在 macOS Firefox `160.0`（`firefox-bidi-llLCAR`）与 Lenovo Windows Firefox `160.0.1`（`win-m4-PnqaXO`，无桌面 SSH `--headless` 实测，含 `SubFrame` 与 `html_mode="dom"`）通过；Thunderbird `159.0` 仍保持测试客户端证据（见下方 `T-022`/`T-024`） | Thunderbird Marionette 暂未纳入正式 CLI |
 
 ### T-088 商业宿主正式 CLI 回测摘要（2026-11-27，零实验脚本）
 
@@ -39,15 +39,15 @@
 | `Douyin`（Windows `ia32` / `pe-x86`） | `injectra.exe --machine inspect-app` / `launch-plan` | 准确选定根 `douyin.exe` 并识别 `pe-x86` 与 `app.asar`（只读诊断核对） | [M-003 实证报告](../validation/m3-commercial-cli.md) |
 | `notepad.exe`（Windows）/ `Quark.app`（macOS） | `injectra --machine inspect-app` | 确定性返回 `Unsupported`（退出码 `3`，`NotExecuted`），不做品牌特判 | [M-003 实证报告](../validation/m3-commercial-cli.md) |
 
-## M-004 面向 Agent 自动发现、嵌套帧树与 `gecko-bidi` 进展（2026-12-13）
+## M-004 面向 Agent 自动发现、嵌套帧树与 `gecko-bidi` 实证闭环（2026-12-14）
 
-本节仅记录 macOS 已实测通过项与明确挂起的 Windows 待复验项，不与 `T-088` 或历史批次混合计数：
+本节记录 M-004（[收口归档](../archive/T-096.md#m-004)）在 macOS `arm64` 与 Lenovo Windows `x64` 上的双端实测证据，不与 `T-088` 或历史批次混合计数：
 
-| 验证方向与对象 | 平台 / 路线 | 已实测结果（macOS） | 当前状态与遗留阻塞 |
+| 验证方向与对象 | 平台 / 路线 | 已实测结果（macOS & Windows） | 边界与补充说明 |
 | --- | --- | --- | --- |
-| `T-094` Agent 进程发现与受控启动 | macOS `arm64`（Electron `45.2.1`，`t094-macos-0L3T3F`） | `session discover` 准确经历 `not_running` → `session launch --route cdp`（PID `89396`，端口 `49678`）→ `web_ready_cdp`（`auxiliary_count: 3`），冲突启动返回退出码 `3`/`NotExecuted` | Windows 实机 `session discover` 与零胶水 `attach-v8 --app|--pid` 因 Lenovo Windows 宿主离线挂起 |
-| `T-095` 嵌套帧树隔离执行 | macOS `arm64`（Electron `45.2.1` CDP `electron-BmaqPv`、Bootstrap、Gadget、`preparation-fixtures-EMwrDn` 5/5） | 同源 `iframe` 与跨源 `OOPIF` 完成隔离 `apply`/`list`/`eval`/`remove`，父帧 `0` 残留，缺失子帧报 `TargetNotFound`/`NotExecuted`，兼容旧版默认 `targets` | 已收口完成；Electron Gadget 与 Bootstrap 子帧能力同步合入 |
-| `T-096` 通用二进制覆盖与 `gecko-bidi` | macOS `arm64`（`Quark.app`、`Firefox 160.0` `firefox-bidi-llLCAR`） | `inspect-app` 通用识别 `Quark.app`（`CustomChromium`）与 `Firefox.app`（`Gecko`）；正式 CLI `--backend gecko-bidi` 通过 16 项实测（含 `--include-frames` 子帧、`html_mode="dom"` 与退出 `session.end`） | Windows 实机 `CustomChromium`/`.jsc` 切层引导与 `make test-windows` 因 Lenovo 宿主离线挂起 |
+| `T-094` Agent 进程发现、零胶水 `attach-v8` 与受控启动 | macOS `arm64`（`t094-macos-0L3T3F`）；Windows `x64`（`win-m4-PnqaXO`、`win-formal-qlBAW9`） | macOS Electron `45.2.1` 验证 `session discover`（`not_running` → `web_ready_cdp`，`auxiliary_count: 3`）与 `session launch --route cdp` / 冲突拒绝；Windows `x64` 验证 `D:\exe\QQ` 自动发现 `QQNT.dll`、零 PID/EXE/模块名 `attach-v8 --app`、多主实例拒绝（`InvalidInput`/`NotExecuted` 退出码 `3` 列出候选 PID）、`--pid` 精准附着与 Electron `launch`/`discover`（`auxiliary_count: 3`） | 多主实例默认拒收不猜选；仅终止脚本自有测试 PID，不干扰用户既有进程 |
+| `T-095` 嵌套帧树隔离执行 | macOS `arm64`（`electron-BmaqPv`、`preparation-fixtures-EMwrDn` 5/5、`make test-frida` 39/39）；Windows `x64`（`win-m4-PnqaXO`、`win-formal-qlBAW9`） | 双端 Electron 同源 `iframe` 与跨源 `OOPIF` 完成隔离 `apply`/`list`/`eval`/`remove`，父帧 `0` 残留，缺失子帧报 `TargetNotFound`/`NotExecuted`；Windows `prepare`/`dev` 四布局及 Bootstrap 子帧契约全绿 | 仅在显式 `--include-frames` 暴露子帧，默认 `targets` 与单窗 `dev` 保持兼容 |
+| `T-096` 通用二进制覆盖与 `gecko-bidi` | macOS `arm64`（`Quark.app`、`Firefox 160.0` `firefox-bidi-llLCAR`）；Windows `x64`（`Quark`、`Firefox 160.0.1` `win-m4-PnqaXO`） | 双端 `inspect-app` 识别 `Quark`/`Firefox` 及 `.jsc`/`WebView2` `reason_codes`/`suggested_routes`；正式 CLI `--backend gecko-bidi` 在 macOS Firefox `160.0` 与 Windows Firefox `160.0.1`（SSH 无桌面会话 `--headless`）均通过 `--include-frames` 子帧 `html_mode="dom"` 全链路及 `Drop` 自动 `session.end` | Windows 非交互 SSH 会话无 D3D11 桌面合成器时须传 `--headless`，完整桌面渲染另见交互会话验证 |
 
 ## Windows复验（历史批次：T-043 / T-044）
 
