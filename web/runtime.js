@@ -90,6 +90,7 @@ async function injectraRuntime(request, execute) {
     }
     if (request.operation !== "apply") throw new Error("Unknown operation");
     if ((!document.head || !document.body) && document.readyState === "loading") {
+      const waitMs = Math.min(Math.max(Number(request.waitMs) || 3000, 100), 30000);
       await new Promise(resolve => {
         let done = false;
         let pollTimer = null;
@@ -115,7 +116,7 @@ async function injectraRuntime(request, execute) {
           pollTimer = setTimeout(poll, 50);
         };
         pollTimer = setTimeout(poll, 50);
-        deadlineTimer = setTimeout(finish, 3000);
+        deadlineTimer = setTimeout(finish, waitMs);
       });
     }
     if (!document.head || !document.body) throw new Error("Page not ready: document head/body missing");

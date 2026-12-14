@@ -1,6 +1,9 @@
 //! Loopback WebDriver BiDi (Gecko/Firefox) page adapter. No application names or user payloads.
 use injectra_core::{BackendId, Certainty, Error, ErrorKind, Phase, Result, TargetRef};
-use injectra_web::{PAGE_EVALUATE, PageContext, WebBackend, WebSession, WebTarget};
+use injectra_web::{
+    LifecycleEvent, PAGE_EVALUATE, PAGE_PRELOAD, PageContext, PreloadRegistration, WebBackend,
+    WebSession, WebTarget,
+};
 use serde_json::{Value, json};
 use std::{
     net::{Ipv4Addr, SocketAddr, TcpStream},
@@ -12,6 +15,8 @@ use url::Url;
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const COMMAND_TIMEOUT: Duration = Duration::from_secs(10);
 const CLOSE_TIMEOUT: Duration = Duration::from_secs(2);
+const PAGE_PRELOAD_CAPS: &[injectra_core::Capability] = &[PAGE_EVALUATE, PAGE_PRELOAD];
+const EVAL_ONLY_CAPS: &[injectra_core::Capability] = &[PAGE_EVALUATE];
 
 fn failure(kind: ErrorKind, phase: Phase, certainty: Certainty, message: String) -> Error {
     Error::new(kind, phase, certainty, message)
@@ -40,6 +45,7 @@ struct BidiConnection {
     socket: WebSocket<TcpStream>,
     next_id: u64,
     session_active: bool,
+    pending_events: Vec<Value>,
 }
 
 impl BidiConnection {
@@ -99,6 +105,7 @@ impl BidiConnection {
             socket,
             next_id: 1,
             session_active: false,
+            pending_events: Vec::new(),
         };
         conn.call(
             "session.new",
@@ -160,7 +167,7 @@ impl BidiConnection {
                     )
                     .caused_by(e)
                 })?;
-            match self.socket.read().map_err(|e| {
+            let read_res = self.socket.read().map_err(|e| {
                 let kind = match &e {
                     tungstenite::Error::Io(io)
                         if matches!(
@@ -173,7 +180,12 @@ impl BidiConnection {
                     _ => ErrorKind::Connection,
                 };
                 Error::new(kind, phase, default_certainty, e.to_string()).caused_by(e)
-            })? {
+            });
+            let _ = self
+                .socket
+                .get_mut()
+                .set_read_timeout(Some(COMMAND_TIMEOUT));
+            match read_res? {
                 Message::Text(text) => {
                     let response: Value = serde_json::from_str(&text).map_err(|e| {
                         Error::new(
@@ -185,6 +197,11 @@ impl BidiConnection {
                         .caused_by(e)
                     })?;
                     if response.get("id").and_then(Value::as_u64) != Some(id) {
+                        if response.get("type").and_then(Value::as_str) == Some("event")
+                            || response.get("method").is_some()
+                        {
+                            self.pending_events.push(response);
+                        }
                         continue;
                     }
                     if response.get("type").and_then(Value::as_str) == Some("error") {
@@ -196,6 +213,16 @@ impl BidiConnection {
                             .get("message")
                             .and_then(Value::as_str)
                             .unwrap_or(err_code);
+                        if err_code == "unsupported operation"
+                            && message.contains("System access is required")
+                        {
+                            return Err(Error::new(
+                                ErrorKind::PolicyBlocked,
+                                phase,
+                                Certainty::NotExecuted,
+                                format!("BiDi {err_code}: {message}"),
+                            ));
+                        }
                         if matches!(err_code, "no such frame" | "no such window") {
                             return Err(Error::new(
                                 ErrorKind::TargetNotFound,
@@ -371,6 +398,23 @@ fn push_children(
     }
 }
 
+fn find_owning_top_level_context(contexts: &[Value], live_context: &str) -> Option<String> {
+    for top in contexts {
+        let Some(top_id) = top.get("context").and_then(Value::as_str) else {
+            continue;
+        };
+        if top_id == live_context {
+            return Some(top_id.to_owned());
+        }
+        if let Some(children) = top.get("children").and_then(Value::as_array)
+            && tree_contains_context(children, live_context)
+        {
+            return Some(top_id.to_owned());
+        }
+    }
+    None
+}
+
 fn tree_contains_context(contexts: &[Value], wanted: &str) -> bool {
     contexts.iter().any(|node| {
         if node.get("context").and_then(Value::as_str) == Some(wanted) {
@@ -499,10 +543,16 @@ impl WebBackend for GeckoBidiBackend {
                 "target must match exactly one active BiDi browsing context; run targets again",
             )
         })?;
+        let top_level_context = find_owning_top_level_context(contexts, &live_context)
+            .unwrap_or_else(|| live_context.clone());
+        let is_top_level = top_level_context == live_context;
         Ok(Box::new(GeckoBidiSession {
             conn,
             target: target.clone(),
             live_context,
+            top_level_context,
+            is_top_level,
+            subscribed: false,
         }))
     }
 }
@@ -511,6 +561,62 @@ struct GeckoBidiSession {
     conn: BidiConnection,
     target: TargetRef,
     live_context: String,
+    top_level_context: String,
+    is_top_level: bool,
+    subscribed: bool,
+}
+
+impl GeckoBidiSession {
+    fn drain_lifecycle_buffer(&mut self) -> Vec<LifecycleEvent> {
+        let buffered = std::mem::take(&mut self.conn.pending_events);
+        let mut events = Vec::new();
+        for ev in buffered {
+            let method = ev.get("method").and_then(Value::as_str).unwrap_or("");
+            let params = &ev["params"];
+            match method {
+                "browsingContext.domContentLoaded" => {
+                    let target_id = params
+                        .get("context")
+                        .and_then(Value::as_str)
+                        .unwrap_or_default()
+                        .to_owned();
+                    let url = params
+                        .get("url")
+                        .and_then(Value::as_str)
+                        .unwrap_or_default()
+                        .to_owned();
+                    events.push(LifecycleEvent::Navigated { target_id, url });
+                }
+                "browsingContext.contextCreated" => {
+                    let target_id = params
+                        .get("context")
+                        .and_then(Value::as_str)
+                        .unwrap_or_default()
+                        .to_owned();
+                    let url = params
+                        .get("url")
+                        .and_then(Value::as_str)
+                        .unwrap_or_default()
+                        .to_owned();
+                    events.push(LifecycleEvent::ChildAttached {
+                        session_id: target_id.clone(),
+                        target_id,
+                        url,
+                        preload_installed: true,
+                    });
+                }
+                "browsingContext.contextDestroyed" => {
+                    if let Some(target_id) = params.get("context").and_then(Value::as_str) {
+                        events.push(LifecycleEvent::TargetDestroyed {
+                            target_id: target_id.to_owned(),
+                        });
+                    }
+                }
+                _ => {}
+            }
+        }
+        events
+    }
 }
 
 impl WebSession for GeckoBidiSession {
@@ -519,7 +625,11 @@ impl WebSession for GeckoBidiSession {
     }
 
     fn capabilities(&self) -> &[injectra_core::Capability] {
-        &[PAGE_EVALUATE]
+        if self.is_top_level {
+            PAGE_PRELOAD_CAPS
+        } else {
+            EVAL_ONLY_CAPS
+        }
     }
 
     fn evaluate_page(&mut self, source: &str) -> Result<Value> {
@@ -587,6 +697,143 @@ impl WebSession for GeckoBidiSession {
                 format!("Unexpected BiDi evaluation reply type: {other:?}"),
             )),
         }
+    }
+
+    fn add_preload_script(&mut self, source: &str) -> Result<PreloadRegistration> {
+        if !self.is_top_level {
+            return Err(Error::prepare(
+                ErrorKind::Unsupported,
+                "WebDriver BiDi preload scripts require a top-level browsing context",
+            ));
+        }
+        let fn_decl = format!("() => {{\n  void (\n{source}\n  );\n}}");
+        let res = self.conn.call(
+            "script.addPreloadScript",
+            json!({
+                "functionDeclaration": fn_decl,
+                "contexts": [self.top_level_context],
+            }),
+            Phase::Execute,
+            Certainty::Unknown,
+            COMMAND_TIMEOUT,
+        )?;
+        let script_id = res
+            .get("script")
+            .and_then(Value::as_str)
+            .ok_or_else(|| {
+                Error::new(
+                    ErrorKind::Protocol,
+                    Phase::Decode,
+                    Certainty::Unknown,
+                    "WebDriver BiDi script.addPreloadScript missing script ID",
+                )
+            })?
+            .to_owned();
+        if !self.subscribed
+            && self
+                .conn
+                .call(
+                    "session.subscribe",
+                    json!({
+                        "events": [
+                            "browsingContext.domContentLoaded",
+                            "browsingContext.contextCreated",
+                            "browsingContext.contextDestroyed"
+                        ],
+                        "contexts": [self.top_level_context],
+                    }),
+                    Phase::Execute,
+                    Certainty::Unknown,
+                    COMMAND_TIMEOUT,
+                )
+                .is_ok()
+        {
+            self.subscribed = true;
+        }
+        let _ = self.drain_lifecycle_buffer();
+        Ok(PreloadRegistration { script_id })
+    }
+
+    fn remove_preload_script(&mut self, script_id: &str) -> Result<()> {
+        if !self.is_top_level {
+            return Err(Error::prepare(
+                ErrorKind::Unsupported,
+                "WebDriver BiDi preload scripts require a top-level browsing context",
+            ));
+        }
+        self.conn.call(
+            "script.removePreloadScript",
+            json!({ "script": script_id }),
+            Phase::Execute,
+            Certainty::Unknown,
+            COMMAND_TIMEOUT,
+        )?;
+        Ok(())
+    }
+
+    fn poll_lifecycle(&mut self, timeout: Duration) -> Result<Vec<LifecycleEvent>> {
+        let mut out = self.drain_lifecycle_buffer();
+        if !out.is_empty() || timeout.is_zero() {
+            return Ok(out);
+        }
+        let deadline = Instant::now() + timeout;
+        loop {
+            let Some(remaining) = deadline.checked_duration_since(Instant::now()) else {
+                break;
+            };
+            let step = remaining.min(Duration::from_millis(200));
+            let _ = self.conn.socket.get_mut().set_read_timeout(Some(step));
+            let read_res = self.conn.socket.read();
+            let _ = self
+                .conn
+                .socket
+                .get_mut()
+                .set_read_timeout(Some(COMMAND_TIMEOUT));
+            match read_res {
+                Ok(Message::Text(text)) => {
+                    if let Ok(msg) = serde_json::from_str::<Value>(&text)
+                        && (msg.get("type").and_then(Value::as_str) == Some("event")
+                            || msg.get("method").is_some())
+                    {
+                        self.conn.pending_events.push(msg);
+                        out.extend(self.drain_lifecycle_buffer());
+                        if !out.is_empty() {
+                            break;
+                        }
+                    }
+                }
+                Ok(Message::Ping(_)) => {
+                    let _ = self.conn.socket.flush();
+                }
+                Ok(Message::Close(_)) => {
+                    return Err(Error::new(
+                        ErrorKind::Connection,
+                        Phase::Execute,
+                        Certainty::Unknown,
+                        "WebDriver BiDi connection closed",
+                    ));
+                }
+                Err(tungstenite::Error::Io(io))
+                    if matches!(
+                        io.kind(),
+                        std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock
+                    ) =>
+                {
+                    break;
+                }
+                Err(e) => {
+                    return Err(Error::new(
+                        ErrorKind::Connection,
+                        Phase::Execute,
+                        Certainty::Unknown,
+                        e.to_string(),
+                    )
+                    .caused_by(e));
+                }
+                Ok(_) => {}
+            }
+        }
+        Ok(out)
     }
 }
 
@@ -805,5 +1052,153 @@ mod tests {
             resolve_bidi_context(contexts_navigated.as_array().unwrap(), &tab_key),
             None
         );
+    }
+
+    #[test]
+    fn bidi_preload_lifecycle_and_system_access_policy_mapping_work() {
+        let listener = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let stop_flag = Arc::new(AtomicBool::new(false));
+        let stop_server = stop_flag.clone();
+
+        let server = std::thread::spawn(move || {
+            while !stop_server.load(Ordering::Relaxed) {
+                let Ok((stream, _)) = listener.accept() else {
+                    break;
+                };
+                if stop_server.load(Ordering::Relaxed) {
+                    break;
+                }
+                let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
+                let Ok(mut ws) = tungstenite::accept(stream) else {
+                    continue;
+                };
+                while let Ok(msg) = ws.read() {
+                    if msg.is_close() {
+                        break;
+                    }
+                    let Ok(text) = msg.to_text() else { continue };
+                    let req: Value = serde_json::from_str(text).unwrap();
+                    let id = req["id"].clone();
+                    match req["method"].as_str().unwrap_or("") {
+                        "session.new" => {
+                            ws.send(Message::Text(
+                                json!({"type":"success","id":id,"result":{"sessionId":"s-pre","capabilities":{}}})
+                                    .to_string()
+                                    .into(),
+                            ))
+                            .unwrap();
+                        }
+                        "session.end" => {
+                            ws.send(Message::Text(
+                                json!({"type":"success","id":id,"result":{}})
+                                    .to_string()
+                                    .into(),
+                            ))
+                            .unwrap();
+                            break;
+                        }
+                        "browsingContext.getTree" => {
+                            ws.send(Message::Text(
+                                json!({
+                                    "type": "success",
+                                    "id": id,
+                                    "result": {
+                                        "contexts": [{ "context": "CTX-TOP", "url": "about:home", "children": [] }]
+                                    }
+                                })
+                                .to_string()
+                                .into(),
+                            ))
+                            .unwrap();
+                        }
+                        "script.evaluate" => {
+                            ws.send(Message::Text(
+                                json!({
+                                    "type": "error",
+                                    "id": id,
+                                    "error": "unsupported operation",
+                                    "message": "System access is required. Start LibreWolf with the \"MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1\" environment variable set to enable it."
+                                })
+                                .to_string()
+                                .into(),
+                            ))
+                            .unwrap();
+                        }
+                        "script.addPreloadScript" => {
+                            assert!(
+                                req["params"]["functionDeclaration"]
+                                    .as_str()
+                                    .unwrap_or("")
+                                    .starts_with("() => {")
+                            );
+                            assert_eq!(req["params"]["contexts"], json!(["CTX-TOP"]));
+                            ws.send(Message::Text(
+                                json!({"type":"success","id":id,"result":{"script":"bidi-pre-1"}})
+                                    .to_string()
+                                    .into(),
+                            ))
+                            .unwrap();
+                        }
+                        "session.subscribe" => {
+                            ws.send(Message::Text(
+                                json!({"type":"success","id":id,"result":{}})
+                                    .to_string()
+                                    .into(),
+                            ))
+                            .unwrap();
+                            ws.send(Message::Text(
+                                json!({
+                                    "type": "event",
+                                    "method": "browsingContext.domContentLoaded",
+                                    "params": { "context": "CTX-TOP", "url": "https://example.test/" }
+                                })
+                                .to_string()
+                                .into(),
+                            ))
+                            .unwrap();
+                        }
+                        "script.removePreloadScript" => {
+                            assert_eq!(req["params"]["script"], json!("bidi-pre-1"));
+                            ws.send(Message::Text(
+                                json!({"type":"success","id":id,"result":{}})
+                                    .to_string()
+                                    .into(),
+                            ))
+                            .unwrap();
+                        }
+                        _ => {}
+                    }
+                }
+            }
+        });
+
+        let backend = GeckoBidiBackend::new(port).unwrap();
+        let target = TargetRef::new(backend.id(), "CTX-TOP");
+
+        let sys_err = injectra_application::eval(&backend, &target, "'ok'").unwrap_err();
+        assert_eq!(
+            (sys_err.kind, sys_err.certainty),
+            (ErrorKind::PolicyBlocked, Certainty::NotExecuted)
+        );
+
+        let mut sess = backend.connect(&target).unwrap();
+        assert!(sess.capabilities().contains(&PAGE_PRELOAD));
+        let reg = sess.add_preload_script("1").unwrap();
+        assert_eq!(reg.script_id, "bidi-pre-1");
+        let events = sess.poll_lifecycle(Duration::from_millis(100)).unwrap();
+        assert_eq!(
+            events,
+            vec![LifecycleEvent::Navigated {
+                target_id: "CTX-TOP".into(),
+                url: "https://example.test/".into(),
+            }]
+        );
+        sess.remove_preload_script(&reg.script_id).unwrap();
+        drop(sess);
+
+        stop_flag.store(true, Ordering::Relaxed);
+        let _ = TcpStream::connect((Ipv4Addr::LOCALHOST, port));
+        server.join().unwrap();
     }
 }

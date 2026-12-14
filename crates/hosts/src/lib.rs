@@ -6,8 +6,9 @@ pub mod inspect;
 
 pub use asar_probe::PackageSummary;
 pub use discover::{
-    DiscoveredProcess, ProcessDiscoveryReport, ResolvedWindowsV8Target, discover_running,
-    launch_loopback_session, resolve_windows_v8_target,
+    DiscoveredProcess, ProcessDiscoveryReport, ResolvedWindowsV8Target, WaitDiscoveryReport,
+    WaitStage, discover_running, launch_loopback_session, resolve_windows_v8_target,
+    wait_for_host_stage,
 };
 use injectra_core::{Error, ErrorKind, Result};
 pub use inspect::{HostFamily, InspectionReport, RouteAssessment, inspect_app};

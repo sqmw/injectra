@@ -261,3 +261,183 @@ mod failure_contract {
         assert_eq!(invalid.certainty, Certainty::NotExecuted);
     }
 }
+
+#[test]
+fn preload_installs_auto_attach_handles_children_and_maps_disconnect_to_unknown() {
+    let listener = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let child_resumed = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let child_resumed_flag = child_resumed.clone();
+
+    let server = std::thread::spawn(move || {
+        let (stream, _) = listener.accept().unwrap();
+        stream.set_read_timeout(Some(TIMEOUT)).unwrap();
+        let mut socket = tungstenite::accept(stream).unwrap();
+        let mut child_attached_sent = false;
+        loop {
+            let Ok(msg) = socket.read() else { break };
+            if msg.is_close() {
+                break;
+            }
+            let Ok(text) = msg.to_text() else { continue };
+            let cmd: Value = serde_json::from_str(text).unwrap();
+            let id = cmd["id"].clone();
+            let sid = cmd.get("sessionId").and_then(Value::as_str);
+            match (sid, cmd["method"].as_str().unwrap_or("")) {
+                (None, "Page.enable") => {
+                    socket
+                        .send(Message::Text(
+                            json!({"id": id, "result": {}}).to_string().into(),
+                        ))
+                        .unwrap();
+                }
+                (None, "Page.addScriptToEvaluateOnNewDocument") => {
+                    socket
+                        .send(Message::Text(
+                            json!({"id": id, "result": {"identifier": "top-script-1"}})
+                                .to_string()
+                                .into(),
+                        ))
+                        .unwrap();
+                }
+                (None, "Target.setAutoAttach") => {
+                    assert_eq!(cmd["params"]["flatten"], json!(true));
+                    socket
+                        .send(Message::Text(
+                            json!({"id": id, "result": {}}).to_string().into(),
+                        ))
+                        .unwrap();
+                    if !child_attached_sent {
+                        child_attached_sent = true;
+                        socket
+                            .send(Message::Text(
+                                json!({
+                                    "method": "Target.attachedToTarget",
+                                    "params": {
+                                        "sessionId": "child-sess-1",
+                                        "targetInfo": { "targetId": "CHILD-1", "url": "https://sub.test/" },
+                                        "waitingForDebugger": true
+                                    }
+                                })
+                                .to_string()
+                                .into(),
+                            ))
+                            .unwrap();
+                    }
+                }
+                (Some("child-sess-1"), "Page.enable") => {
+                    socket
+                        .send(Message::Text(
+                            json!({"id": id, "sessionId": "child-sess-1", "result": {}})
+                                .to_string()
+                                .into(),
+                        ))
+                        .unwrap();
+                }
+                (Some("child-sess-1"), "Page.addScriptToEvaluateOnNewDocument") => {
+                    socket
+                        .send(Message::Text(
+                            json!({
+                                "id": id,
+                                "sessionId": "child-sess-1",
+                                "result": {"identifier": "child-script-1"}
+                            })
+                            .to_string()
+                            .into(),
+                        ))
+                        .unwrap();
+                }
+                (Some("child-sess-1"), "Runtime.runIfWaitingForDebugger") => {
+                    child_resumed_flag.store(true, std::sync::atomic::Ordering::Relaxed);
+                    socket
+                        .send(Message::Text(
+                            json!({"id": id, "sessionId": "child-sess-1", "result": {}})
+                                .to_string()
+                                .into(),
+                        ))
+                        .unwrap();
+                    socket
+                        .send(Message::Text(
+                            json!({
+                                "method": "Page.frameNavigated",
+                                "params": { "frame": { "id": "MAIN", "url": "https://app.test/next" } }
+                            })
+                            .to_string()
+                            .into(),
+                        ))
+                        .unwrap();
+                }
+                (None, "Page.removeScriptToEvaluateOnNewDocument") => {
+                    assert_eq!(cmd["params"]["identifier"], json!("top-script-1"));
+                    socket
+                        .send(Message::Text(
+                            json!({"id": id, "result": {}}).to_string().into(),
+                        ))
+                        .unwrap();
+                }
+                (Some("child-sess-1"), "Page.removeScriptToEvaluateOnNewDocument") => {
+                    assert_eq!(cmd["params"]["identifier"], json!("child-script-1"));
+                    socket
+                        .send(Message::Text(
+                            json!({"id": id, "sessionId": "child-sess-1", "result": {}})
+                                .to_string()
+                                .into(),
+                        ))
+                        .unwrap();
+                    let _ = socket.close(None);
+                    break;
+                }
+                _ => {}
+            }
+        }
+    });
+
+    let ws_url = format!("ws://127.0.0.1:{port}/devtools/page/MAIN");
+    let mut sess = CdpSession::connect(
+        &ws_url,
+        port,
+        TargetRef::new(&injectra_core::BackendId::fresh(), "MAIN"),
+    )
+    .unwrap();
+    assert!(sess.capabilities().contains(&PAGE_PRELOAD));
+
+    let reg = sess.add_preload_script("globalThis.__p=1;").unwrap();
+    assert_eq!(reg.script_id, "top-script-1");
+
+    let mut seen_child = false;
+    let mut seen_nav = false;
+    for _ in 0..4 {
+        for ev in sess.poll_lifecycle(Duration::from_millis(100)).unwrap() {
+            match ev {
+                LifecycleEvent::ChildAttached {
+                    session_id,
+                    preload_installed,
+                    ..
+                } => {
+                    assert_eq!(session_id, "child-sess-1");
+                    assert!(preload_installed);
+                    seen_child = true;
+                }
+                LifecycleEvent::Navigated { url, .. } => {
+                    assert_eq!(url, "https://app.test/next");
+                    seen_nav = true;
+                }
+                LifecycleEvent::TargetDestroyed { .. } => {}
+            }
+        }
+        if seen_child && seen_nav {
+            break;
+        }
+    }
+    assert!(seen_child && seen_nav);
+    assert!(child_resumed.load(std::sync::atomic::Ordering::Relaxed));
+
+    sess.remove_preload_script(&reg.script_id).unwrap();
+    let disconnect_err = sess.poll_lifecycle(Duration::from_millis(100)).unwrap_err();
+    assert_eq!(
+        (disconnect_err.kind, disconnect_err.certainty),
+        (ErrorKind::Connection, Certainty::Unknown)
+    );
+    drop(sess);
+    server.join().unwrap();
+}

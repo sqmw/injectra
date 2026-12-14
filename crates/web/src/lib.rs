@@ -3,15 +3,19 @@ mod bundle;
 mod contracts;
 pub mod dom;
 pub use bundle::{Bundle, HtmlMode};
-pub use contracts::{PAGE_EVALUATE, PageContext, WebBackend, WebSession, WebTarget};
+pub use contracts::{
+    LifecycleEvent, PAGE_EVALUATE, PAGE_PRELOAD, PageContext, PreloadRegistration, WebBackend,
+    WebSession, WebTarget,
+};
 
 use injectra_core::Result;
-use serde_json::json;
+use serde_json::{Value, json};
 
 const RUNTIME: &str = include_str!("../../../web/runtime.js");
+const PRELOAD_WAIT_MS: u64 = 10_000;
 
-pub fn apply(bundle: &Bundle) -> Result<String> {
-    let request = match bundle.html_mode {
+fn build_apply_request(bundle: &Bundle, wait_ms: Option<u64>) -> Result<Value> {
+    let mut request = match bundle.html_mode {
         HtmlMode::InnerHtml => json!({
             "operation": "apply",
             "id": bundle.id,
@@ -33,6 +37,14 @@ pub fn apply(bundle: &Bundle) -> Result<String> {
             })
         }
     };
+    if let Some(ms) = wait_ms {
+        request["waitMs"] = json!(ms);
+    }
+    Ok(request)
+}
+
+fn compile_apply_program(bundle: &Bundle, wait_ms: Option<u64>) -> Result<String> {
+    let request = build_apply_request(bundle, wait_ms)?;
     // The script is deliberately executable source, whereas CSS/HTML/DOM/id are JSON data.
     // Never interpolate those data fields into executable JavaScript literals.
     Ok(format!(
@@ -40,6 +52,15 @@ pub fn apply(bundle: &Bundle) -> Result<String> {
         serde_json::to_string(&request).expect("request serializes"),
         bundle.js
     ))
+}
+
+pub fn apply(bundle: &Bundle) -> Result<String> {
+    compile_apply_program(bundle, None)
+}
+
+/// Compile a bundle program configured with a longer DOM readiness window for DocumentStart preload.
+pub fn preload_apply(bundle: &Bundle) -> Result<String> {
+    compile_apply_program(bundle, Some(PRELOAD_WAIT_MS))
 }
 
 pub fn remove(id: &str) -> Result<String> {
@@ -106,5 +127,9 @@ mod tests {
         let err = apply(&bad_bundle).unwrap_err();
         assert_eq!(err.kind, injectra_core::ErrorKind::InvalidInput);
         assert_eq!(err.certainty, injectra_core::Certainty::NotExecuted);
+
+        let preload_program = preload_apply(&ok_bundle).unwrap();
+        assert!(preload_program.contains(r#""waitMs":10000"#));
+        assert!(preload_program.contains(r#""dom":[{"a":[["data-k","1"]]"#));
     }
 }

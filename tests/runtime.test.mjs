@@ -228,4 +228,59 @@ test("apply awaits DOMContentLoaded when document is loading and rejects when re
     assert.equal(appendedHead, true);
     assert.equal(appendedBody, true);
   } finally { loadingDom.window.close(); }
+
+  // 3. DocumentStart preload waitMs honors bounded override when head/body arrive after initial tick.
+  const preloadListeners = new Map();
+  let preloadAppendedHead = false;
+  let preloadAppendedBody = false;
+  const preloadDoc = {
+    readyState: "loading",
+    head: null,
+    body: null,
+    addEventListener(type, fn) { preloadListeners.set(type, fn); },
+    removeEventListener(type) { preloadListeners.delete(type); },
+    createElement(tag) { return { tag, dataset: {}, appendChild() {}, setAttribute() {} }; },
+    createTextNode(t) { return { textContent: t }; },
+  };
+  const preloadDom = new JSDOM("<!doctype html><html><head></head><body></body></html>", { runScripts: "outside-only" });
+  const preloadRuntime = preloadDom.window.eval(
+    `(${source.replace(/\bdocument\b/g, "__injectraPreloadDoc")})`,
+  );
+  preloadDom.window.__injectraPreloadDoc = preloadDoc;
+  setTimeout(() => {
+    preloadDoc.head = { append() { preloadAppendedHead = true; } };
+    preloadDoc.body = { append() { preloadAppendedBody = true; } };
+    preloadDoc.readyState = "interactive";
+    const fn = preloadListeners.get("DOMContentLoaded");
+    if (fn) fn();
+  }, 180);
+  try {
+    const applied = await preloadRuntime(
+      { operation: "apply", id: "preload-wait", css: "a{}", html: "", dom: [{ t: "span", c: ["ok"] }], waitMs: 10000 },
+      async () => {},
+    );
+    assert.equal(applied.status, "applied");
+    assert.equal(preloadAppendedHead, true);
+    assert.equal(preloadAppendedBody, true);
+  } finally { preloadDom.window.close(); }
+
+  // 4. Lower-clamped waitMs times out deterministically when readyState stays loading with missing DOM roots.
+  const stuckDoc = {
+    readyState: "loading",
+    head: null,
+    body: null,
+    addEventListener() {},
+    removeEventListener() {},
+  };
+  const stuckDom = new JSDOM("<!doctype html><html><head></head><body></body></html>", { runScripts: "outside-only" });
+  const stuckRuntime = stuckDom.window.eval(
+    `(${source.replace(/\bdocument\b/g, "__injectraStuckDoc")})`,
+  );
+  stuckDom.window.__injectraStuckDoc = stuckDoc;
+  try {
+    await assert.rejects(
+      stuckRuntime({ operation: "apply", id: "preload-timeout", css: "a{}", html: "", waitMs: 100 }, async () => {}),
+      /Page not ready: __injectraStuckDoc head\/body missing/,
+    );
+  } finally { stuckDom.window.close(); }
 });

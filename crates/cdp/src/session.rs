@@ -1,5 +1,5 @@
 use injectra_core::{Capability, Certainty, Error, ErrorKind, Phase, Result, TargetRef};
-use injectra_web::{PAGE_EVALUATE, WebSession};
+use injectra_web::{LifecycleEvent, PAGE_EVALUATE, PAGE_PRELOAD, PreloadRegistration, WebSession};
 use serde_json::{Value, json};
 use std::{
     net::{Ipv4Addr, SocketAddr, TcpStream},
@@ -9,6 +9,8 @@ use tungstenite::{Message, WebSocket};
 use url::Url;
 
 const TIMEOUT: Duration = Duration::from_secs(5);
+const PAGE_PRELOAD_CAPS: &[Capability] = &[PAGE_EVALUATE, PAGE_PRELOAD];
+const EVAL_ONLY_CAPS: &[Capability] = &[PAGE_EVALUATE];
 fn failure<E: std::error::Error + Send + Sync + 'static>(
     kind: ErrorKind,
     phase: Phase,
@@ -63,6 +65,11 @@ pub(crate) struct CdpSession {
     next_id: u64,
     target: TargetRef,
     frame_id: Option<String>,
+    page_enabled: bool,
+    auto_attach_enabled: bool,
+    preload_sources: Vec<(String, String)>,
+    child_preloads: Vec<(String, String)>,
+    pending_events: Vec<Value>,
 }
 impl CdpSession {
     pub fn connect(address: &str, port: u16, target: TargetRef) -> Result<Self> {
@@ -108,6 +115,11 @@ impl CdpSession {
             next_id: 1,
             target,
             frame_id,
+            page_enabled: false,
+            auto_attach_enabled: false,
+            preload_sources: Vec::new(),
+            child_preloads: Vec::new(),
+            pending_events: Vec::new(),
         })
     }
 
@@ -189,17 +201,71 @@ impl CdpSession {
         phase: Phase,
         send_err_certainty: Certainty,
     ) -> Result<(Value, Vec<Value>)> {
+        self.call_inner(
+            method,
+            params,
+            None,
+            phase,
+            send_err_certainty,
+            send_err_certainty,
+            true,
+        )
+    }
+
+    fn call_on_session(
+        &mut self,
+        session_id: Option<&str>,
+        method: &str,
+        params: Value,
+        phase: Phase,
+        certainty: Certainty,
+    ) -> Result<Value> {
+        self.call_inner(
+            method, params, session_id, phase, certainty, certainty, false,
+        )
+        .map(|(res, _)| res)
+    }
+
+    fn call(&mut self, method: &str, params: Value) -> Result<Value> {
+        self.call_inner(
+            method,
+            params,
+            None,
+            Phase::Execute,
+            Certainty::Unknown,
+            Certainty::Unknown,
+            false,
+        )
+        .map(|(res, _)| res)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn call_inner(
+        &mut self,
+        method: &str,
+        params: Value,
+        session_id: Option<&str>,
+        phase: Phase,
+        send_err_certainty: Certainty,
+        reply_err_certainty: Certainty,
+        collect_events: bool,
+    ) -> Result<(Value, Vec<Value>)> {
         let id = self.next_id;
         self.next_id += 1;
+        let mut payload = json!({"id": id, "method": method, "params": params});
+        if let Some(sid) = session_id {
+            payload["sessionId"] = json!(sid);
+        }
+        let send_phase = if matches!(phase, Phase::Execute) {
+            Phase::Submit
+        } else {
+            phase
+        };
         self.socket
-            .send(Message::Text(
-                json!({"id":id,"method":method,"params":params})
-                    .to_string()
-                    .into(),
-            ))
-            .map_err(|e| failure(ErrorKind::Connection, Phase::Submit, send_err_certainty, e))?;
+            .send(Message::Text(payload.to_string().into()))
+            .map_err(|e| failure(ErrorKind::Connection, send_phase, send_err_certainty, e))?;
         let deadline = Instant::now() + TIMEOUT;
-        let mut events = Vec::new();
+        let mut collected = Vec::new();
         loop {
             let remaining = deadline
                 .checked_duration_since(Instant::now())
@@ -207,35 +273,30 @@ impl CdpSession {
                     Error::new(
                         ErrorKind::Timeout,
                         phase,
-                        send_err_certainty,
+                        reply_err_certainty,
                         "CDP command timed out",
                     )
                 })?;
             self.socket
                 .get_mut()
                 .set_read_timeout(Some(remaining))
-                .map_err(|e| failure(ErrorKind::Connection, phase, send_err_certainty, e))?;
-            match self.socket.read().map_err(|e| {
-                let kind = match &e {
-                    tungstenite::Error::Io(io)
-                        if matches!(
-                            io.kind(),
-                            std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock
-                        ) =>
-                    {
-                        ErrorKind::Timeout
-                    }
-                    _ => ErrorKind::Connection,
-                };
-                failure(kind, phase, send_err_certainty, e)
-            })? {
+                .map_err(|e| failure(ErrorKind::Connection, phase, reply_err_certainty, e))?;
+            let read_res = self.socket.read().map_err(|e| {
+                let err = uncertain(e, phase);
+                Error::new(err.kind, phase, reply_err_certainty, err.to_string())
+            });
+            let _ = self.socket.get_mut().set_read_timeout(Some(TIMEOUT));
+            match read_res? {
                 Message::Text(text) => {
                     let response: Value = serde_json::from_str(&text).map_err(|e| {
-                        failure(ErrorKind::Protocol, Phase::Decode, send_err_certainty, e)
+                        failure(ErrorKind::Protocol, Phase::Decode, reply_err_certainty, e)
                     })?;
                     if response["id"].as_u64() != Some(id) {
                         if response.get("method").is_some() {
-                            events.push(response);
+                            if collect_events {
+                                collected.push(response.clone());
+                            }
+                            self.pending_events.push(response);
                         }
                         continue;
                     }
@@ -243,7 +304,7 @@ impl CdpSession {
                         return Err(Error::new(
                             ErrorKind::Protocol,
                             phase,
-                            send_err_certainty,
+                            reply_err_certainty,
                             format!("CDP error: {error}"),
                         ));
                     }
@@ -251,102 +312,150 @@ impl CdpSession {
                         Error::new(
                             ErrorKind::Protocol,
                             Phase::Decode,
-                            send_err_certainty,
+                            reply_err_certainty,
                             "CDP reply missing result",
                         )
                     })?;
-                    return Ok((res, events));
+                    return Ok((res, collected));
                 }
                 Message::Close(_) => {
                     return Err(Error::new(
                         ErrorKind::Connection,
                         phase,
-                        send_err_certainty,
+                        reply_err_certainty,
                         "debugger connection closed",
                     ));
                 }
                 Message::Ping(_) => self
                     .socket
                     .flush()
-                    .map_err(|e| failure(ErrorKind::Connection, phase, send_err_certainty, e))?,
+                    .map_err(|e| failure(ErrorKind::Connection, phase, reply_err_certainty, e))?,
                 _ => {}
             }
         }
     }
 
-    fn call(&mut self, method: &str, params: Value) -> Result<Value> {
-        let id = self.next_id;
-        self.next_id += 1;
-        self.socket
-            .send(Message::Text(
-                json!({"id":id,"method":method,"params":params})
-                    .to_string()
-                    .into(),
-            ))
-            .map_err(|e| uncertain(e, Phase::Submit))?;
-        let deadline = Instant::now() + TIMEOUT;
-        loop {
-            let remaining = deadline
-                .checked_duration_since(Instant::now())
-                .ok_or_else(|| {
-                    Error::new(
-                        ErrorKind::Timeout,
-                        Phase::Execute,
-                        Certainty::Unknown,
-                        "CDP command timed out",
-                    )
-                })?;
-            self.socket
-                .get_mut()
-                .set_read_timeout(Some(remaining))
-                .map_err(|e| {
-                    failure(ErrorKind::Connection, Phase::Execute, Certainty::Unknown, e)
-                })?;
-            match self
-                .socket
-                .read()
-                .map_err(|e| uncertain(e, Phase::Execute))?
-            {
-                Message::Text(text) => {
-                    let response: Value = serde_json::from_str(&text).map_err(|e| {
-                        failure(ErrorKind::Protocol, Phase::Decode, Certainty::Unknown, e)
-                    })?;
-                    if response["id"].as_u64() != Some(id) {
+    fn ensure_page_enabled(&mut self) -> Result<()> {
+        if !self.page_enabled {
+            self.call_on_session(
+                None,
+                "Page.enable",
+                json!({}),
+                Phase::Connect,
+                Certainty::NotExecuted,
+            )?;
+            self.page_enabled = true;
+        }
+        Ok(())
+    }
+
+    fn attach_preloads_to_child(
+        &mut self,
+        child_session_id: &str,
+        page_like: bool,
+        waiting: bool,
+    ) -> bool {
+        let mut all_ok = page_like && !self.preload_sources.is_empty();
+        if page_like {
+            let _ = self.call_on_session(
+                Some(child_session_id),
+                "Page.enable",
+                json!({}),
+                Phase::Execute,
+                Certainty::Unknown,
+            );
+            for (_, src) in self.preload_sources.clone() {
+                match self.call_on_session(
+                    Some(child_session_id),
+                    "Page.addScriptToEvaluateOnNewDocument",
+                    json!({ "source": src }),
+                    Phase::Execute,
+                    Certainty::Unknown,
+                ) {
+                    Ok(res) => {
+                        if let Some(cid) = res.get("identifier").and_then(Value::as_str) {
+                            self.child_preloads
+                                .push((child_session_id.to_owned(), cid.to_owned()));
+                        }
+                    }
+                    Err(_) => {
+                        all_ok = false;
+                    }
+                }
+            }
+        }
+        if waiting {
+            let _ = self.call_on_session(
+                Some(child_session_id),
+                "Runtime.runIfWaitingForDebugger",
+                json!({}),
+                Phase::Execute,
+                Certainty::Unknown,
+            );
+        }
+        all_ok
+    }
+
+    fn drain_lifecycle_buffer(&mut self) -> Vec<LifecycleEvent> {
+        let buffered = std::mem::take(&mut self.pending_events);
+        let mut events = Vec::new();
+        for ev in buffered {
+            match ev["method"].as_str().unwrap_or("") {
+                "Target.attachedToTarget" => {
+                    let params = &ev["params"];
+                    let Some(sid) = params["sessionId"].as_str() else {
                         continue;
-                    }
-                    if let Some(error) = response.get("error") {
-                        // A generic protocol error does not prove the expression never ran.
-                        return Err(Error::new(
-                            ErrorKind::Protocol,
-                            Phase::Execute,
-                            Certainty::Unknown,
-                            format!("CDP error: {error}"),
-                        ));
-                    }
-                    return response.get("result").cloned().ok_or_else(|| {
-                        Error::new(
-                            ErrorKind::Protocol,
-                            Phase::Decode,
-                            Certainty::Unknown,
-                            "CDP reply missing result",
-                        )
+                    };
+                    let target_id = params["targetInfo"]["targetId"]
+                        .as_str()
+                        .unwrap_or(sid)
+                        .to_owned();
+                    let target_type = params["targetInfo"]["type"].as_str().unwrap_or("page");
+                    let page_like = matches!(target_type, "page" | "iframe" | "webview");
+                    let url = params["targetInfo"]["url"]
+                        .as_str()
+                        .unwrap_or_default()
+                        .to_owned();
+                    let waiting = params["waitingForDebugger"].as_bool().unwrap_or(false);
+                    let preload_installed = self.attach_preloads_to_child(sid, page_like, waiting);
+                    events.push(LifecycleEvent::ChildAttached {
+                        session_id: sid.to_owned(),
+                        target_id,
+                        url,
+                        preload_installed,
                     });
                 }
-                Message::Close(_) => {
-                    return Err(Error::new(
-                        ErrorKind::Connection,
-                        Phase::Execute,
-                        Certainty::Unknown,
-                        "debugger connection closed",
-                    ));
+                "Page.frameNavigated" => {
+                    let frame = &ev["params"]["frame"];
+                    if frame.get("parentId").and_then(Value::as_str).is_none() {
+                        events.push(LifecycleEvent::Navigated {
+                            target_id: frame["id"].as_str().unwrap_or_default().to_owned(),
+                            url: frame["url"].as_str().unwrap_or_default().to_owned(),
+                        });
+                    }
                 }
-                Message::Ping(_) => self
-                    .socket
-                    .flush()
-                    .map_err(|e| uncertain(e, Phase::Execute))?,
+                "Target.detachedFromTarget" => {
+                    let tid = ev["params"]["targetId"]
+                        .as_str()
+                        .or_else(|| ev["params"]["sessionId"].as_str())
+                        .unwrap_or_default();
+                    if !tid.is_empty() {
+                        events.push(LifecycleEvent::TargetDestroyed {
+                            target_id: tid.to_owned(),
+                        });
+                    }
+                }
+                "Target.targetDestroyed" => {
+                    if let Some(tid) = ev["params"]["targetId"].as_str() {
+                        events.push(LifecycleEvent::TargetDestroyed {
+                            target_id: tid.to_owned(),
+                        });
+                    }
+                }
                 _ => {}
             }
         }
+        events
     }
 }
 
@@ -377,7 +486,11 @@ impl WebSession for CdpSession {
         &self.target
     }
     fn capabilities(&self) -> &[Capability] {
-        &[PAGE_EVALUATE]
+        if self.frame_id.is_none() {
+            PAGE_PRELOAD_CAPS
+        } else {
+            EVAL_ONLY_CAPS
+        }
     }
     fn evaluate_page(&mut self, source: &str) -> Result<Value> {
         let mut params =
@@ -403,6 +516,138 @@ impl WebSession for CdpSession {
                 "JavaScript result is not JSON serializable",
             )
         })
+    }
+
+    fn add_preload_script(&mut self, source: &str) -> Result<PreloadRegistration> {
+        if self.frame_id.is_some() {
+            return Err(Error::prepare(
+                ErrorKind::Unsupported,
+                "document-start preload requires a top-level page or OOPIF target",
+            ));
+        }
+        self.ensure_page_enabled()?;
+        let res = self.call_on_session(
+            None,
+            "Page.addScriptToEvaluateOnNewDocument",
+            json!({ "source": source }),
+            Phase::Execute,
+            Certainty::Unknown,
+        )?;
+        let script_id = res
+            .get("identifier")
+            .and_then(Value::as_str)
+            .ok_or_else(|| {
+                Error::new(
+                    ErrorKind::Protocol,
+                    Phase::Decode,
+                    Certainty::Unknown,
+                    "CDP Page.addScriptToEvaluateOnNewDocument missing identifier",
+                )
+            })?
+            .to_owned();
+        self.preload_sources
+            .push((script_id.clone(), source.to_owned()));
+        if !self.auto_attach_enabled
+            && self
+                .call_on_session(
+                    None,
+                    "Target.setAutoAttach",
+                    json!({
+                        "autoAttach": true,
+                        "waitForDebuggerOnStart": true,
+                        "flatten": true
+                    }),
+                    Phase::Execute,
+                    Certainty::Unknown,
+                )
+                .is_ok()
+        {
+            self.auto_attach_enabled = true;
+        }
+        let _ = self.drain_lifecycle_buffer();
+        Ok(PreloadRegistration { script_id })
+    }
+
+    fn remove_preload_script(&mut self, script_id: &str) -> Result<()> {
+        if self.frame_id.is_some() {
+            return Err(Error::prepare(
+                ErrorKind::Unsupported,
+                "document-start preload requires a top-level page or OOPIF target",
+            ));
+        }
+        self.call_on_session(
+            None,
+            "Page.removeScriptToEvaluateOnNewDocument",
+            json!({ "identifier": script_id }),
+            Phase::Execute,
+            Certainty::Unknown,
+        )?;
+        self.preload_sources.retain(|(id, _)| id != script_id);
+        let child_ids = std::mem::take(&mut self.child_preloads);
+        for (sid, cid) in child_ids {
+            let _ = self.call_on_session(
+                Some(&sid),
+                "Page.removeScriptToEvaluateOnNewDocument",
+                json!({ "identifier": cid }),
+                Phase::Execute,
+                Certainty::Unknown,
+            );
+        }
+        Ok(())
+    }
+
+    fn poll_lifecycle(&mut self, timeout: Duration) -> Result<Vec<LifecycleEvent>> {
+        let mut out = self.drain_lifecycle_buffer();
+        if !out.is_empty() || timeout.is_zero() {
+            return Ok(out);
+        }
+        let deadline = Instant::now() + timeout;
+        loop {
+            let Some(remaining) = deadline.checked_duration_since(Instant::now()) else {
+                break;
+            };
+            let step = remaining.min(Duration::from_millis(200));
+            let _ = self.socket.get_mut().set_read_timeout(Some(step));
+            let read_res = self.socket.read();
+            let _ = self.socket.get_mut().set_read_timeout(Some(TIMEOUT));
+            match read_res {
+                Ok(Message::Text(text)) => {
+                    if let Ok(msg) = serde_json::from_str::<Value>(&text)
+                        && msg.get("method").is_some()
+                    {
+                        self.pending_events.push(msg);
+                        out.extend(self.drain_lifecycle_buffer());
+                        if !out.is_empty() {
+                            break;
+                        }
+                    }
+                }
+                Ok(Message::Ping(_)) => {
+                    self.socket
+                        .flush()
+                        .map_err(|e| uncertain(e, Phase::Execute))?;
+                }
+                Ok(Message::Close(_)) => {
+                    return Err(Error::new(
+                        ErrorKind::Connection,
+                        Phase::Execute,
+                        Certainty::Unknown,
+                        "debugger connection closed",
+                    ));
+                }
+                Err(tungstenite::Error::Io(io))
+                    if matches!(
+                        io.kind(),
+                        std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock
+                    ) =>
+                {
+                    break;
+                }
+                Err(e) => return Err(uncertain(e, Phase::Execute)),
+                Ok(_) => {}
+            }
+        }
+        Ok(out)
     }
 }
 #[cfg(test)]

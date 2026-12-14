@@ -1,7 +1,7 @@
 mod args;
 mod backend;
 mod dev;
-use args::{Args, Command, LauncherArg, SessionCommand, SessionRouteArg};
+use args::{Args, Command, LauncherArg, SessionCommand, SessionRouteArg, WaitStageArg};
 use clap::Parser;
 use injectra_core::{Certainty, Error, ErrorKind, Phase, Result, TargetRef};
 use injectra_frida::{
@@ -10,7 +10,17 @@ use injectra_frida::{
     register_session, verify_session,
 };
 use serde_json::{Value, json};
-use std::{ffi::OsStr, fs, io::Read, path::PathBuf, process::ExitCode};
+use std::{
+    ffi::OsStr,
+    fs,
+    io::Read,
+    path::PathBuf,
+    process::ExitCode,
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    },
+};
 
 const EVAL_LIMIT: u64 = 1024 * 1024;
 
@@ -134,10 +144,12 @@ fn run(args: Args) -> Result<Value> {
         Command::Targets {
             endpoint,
             include_frames,
+            wait_ms,
         } => {
             let backend = backend::create(endpoint)?;
+            let targets =
+                injectra_application::targets_wait(backend.as_ref(), include_frames, wait_ms, 200)?;
             if include_frames {
-                let targets = injectra_application::targets_with_frames(backend.as_ref())?;
                 Ok(Value::Array(
                     targets
                         .into_iter()
@@ -152,7 +164,6 @@ fn run(args: Args) -> Result<Value> {
                         .collect(),
                 ))
             } else {
-                let targets = injectra_application::targets(backend.as_ref())?;
                 // Preserve the v0.1 CLI wire format, without serializing internal identity.
                 Ok(Value::Array(
                     targets
@@ -161,6 +172,41 @@ fn run(args: Args) -> Result<Value> {
                         .collect(),
                 ))
             }
+        }
+        Command::Preload {
+            endpoint,
+            target,
+            bundle,
+            skip_initial_apply,
+            remove_on_exit,
+            duration_ms,
+            ready_file,
+        } => {
+            let backend = backend::create(endpoint)?;
+            let stop = Arc::new(AtomicBool::new(false));
+            let signal = stop.clone();
+            let rt = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()?;
+            rt.spawn(async move {
+                let _ = tokio::signal::ctrl_c().await;
+                signal.store(true, Ordering::Relaxed);
+            });
+            let _guard = rt.enter();
+            let result = injectra_application::preload_watch(
+                backend.as_ref(),
+                &TargetRef::new(backend.id(), target),
+                &bundle,
+                &injectra_application::PreloadOptions {
+                    apply_now: !skip_initial_apply,
+                    remove_on_exit,
+                    duration_ms,
+                    ready_file,
+                },
+                &stop,
+            );
+            rt.shutdown_timeout(std::time::Duration::from_millis(100));
+            result
         }
         Command::Apply {
             endpoint,
@@ -217,6 +263,26 @@ fn run(args: Args) -> Result<Value> {
                 injectra_hosts::discover_running(app.as_deref(), pid)?,
             )
             .expect("discovery report serializes")),
+            SessionCommand::Wait {
+                app,
+                pid,
+                stage,
+                wait_ms,
+                poll_ms,
+            } => {
+                let target_stage = match stage {
+                    WaitStageArg::WebReadyCdp => injectra_hosts::WaitStage::WebReadyCdp,
+                    WaitStageArg::WebEngineLoaded => injectra_hosts::WaitStage::WebEngineLoaded,
+                };
+                Ok(serde_json::to_value(injectra_hosts::wait_for_host_stage(
+                    app.as_deref(),
+                    pid,
+                    target_stage,
+                    wait_ms,
+                    poll_ms,
+                )?)
+                .expect("wait report serializes"))
+            }
             SessionCommand::Launch {
                 app,
                 gadget,

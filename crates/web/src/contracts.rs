@@ -1,8 +1,33 @@
-use injectra_core::{BackendId, Capability, Result, TargetRef};
+use injectra_core::{BackendId, Capability, Error, ErrorKind, Result, TargetRef};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::time::Duration;
 
 pub const PAGE_EVALUATE: Capability = Capability("web.page.evaluate");
+pub const PAGE_PRELOAD: Capability = Capability("web.page.preload");
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PreloadRegistration {
+    pub script_id: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "kebab-case")]
+pub enum LifecycleEvent {
+    Navigated {
+        target_id: String,
+        url: String,
+    },
+    ChildAttached {
+        session_id: String,
+        target_id: String,
+        url: String,
+        preload_installed: bool,
+    },
+    TargetDestroyed {
+        target_id: String,
+    },
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "kebab-case")]
@@ -36,6 +61,30 @@ pub trait WebSession {
     fn target(&self) -> &TargetRef;
     fn capabilities(&self) -> &[Capability];
     fn evaluate_page(&mut self, source: &str) -> Result<Value>;
+
+    /// Register a document-initialization script executed automatically on future navigations.
+    fn add_preload_script(&mut self, _source: &str) -> Result<PreloadRegistration> {
+        Err(Error::prepare(
+            ErrorKind::Unsupported,
+            "session backend does not support document-start preload scripts",
+        ))
+    }
+
+    /// Unregister a previously installed document-initialization script.
+    fn remove_preload_script(&mut self, _script_id: &str) -> Result<()> {
+        Err(Error::prepare(
+            ErrorKind::Unsupported,
+            "session backend does not support document-start preload scripts",
+        ))
+    }
+
+    /// Drain pending navigation or child-target lifecycle events up to `timeout`.
+    fn poll_lifecycle(&mut self, _timeout: Duration) -> Result<Vec<LifecycleEvent>> {
+        Err(Error::prepare(
+            ErrorKind::Unsupported,
+            "session backend does not support lifecycle event polling",
+        ))
+    }
 }
 
 pub trait WebBackend {

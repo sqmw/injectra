@@ -32,6 +32,11 @@ pub enum LauncherArg {
     #[value(name = "launchservices")]
     LaunchServices,
 }
+#[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
+pub enum WaitStageArg {
+    WebReadyCdp,
+    WebEngineLoaded,
+}
 #[derive(Subcommand)]
 pub enum SessionCommand {
     /// Discover running main/auxiliary processes, active CDP ports, and loaded Web/V8 engine modules.
@@ -40,6 +45,19 @@ pub enum SessionCommand {
         app: Option<PathBuf>,
         #[arg(long, required_unless_present = "app")]
         pid: Option<u32>,
+    },
+    /// Poll a running host within a bounded window until web_ready_cdp or web_engine_loaded.
+    Wait {
+        #[arg(long, required_unless_present = "pid")]
+        app: Option<PathBuf>,
+        #[arg(long, required_unless_present = "app")]
+        pid: Option<u32>,
+        #[arg(long, value_enum, default_value_t = WaitStageArg::WebReadyCdp)]
+        stage: WaitStageArg,
+        #[arg(long, default_value_t = 15000)]
+        wait_ms: u64,
+        #[arg(long, default_value_t = 250)]
+        poll_ms: u64,
     },
     /// Launch an isolated target instance (loopback CDP or macOS Gadget/WebKit session).
     Launch {
@@ -153,6 +171,26 @@ pub enum Command {
         endpoint: Endpoint,
         #[arg(long)]
         include_frames: bool,
+        /// Optional bounded wait in milliseconds for at least one target to appear.
+        #[arg(long, default_value_t = 0)]
+        wait_ms: u64,
+    },
+    /// Arm document-start preload across navigations and child targets until stopped or duration expires.
+    Preload {
+        #[command(flatten)]
+        endpoint: Endpoint,
+        #[arg(long)]
+        target: String,
+        #[arg(long)]
+        bundle: PathBuf,
+        #[arg(long)]
+        skip_initial_apply: bool,
+        #[arg(long)]
+        remove_on_exit: bool,
+        #[arg(long, default_value_t = 0)]
+        duration_ms: u64,
+        #[arg(long)]
+        ready_file: Option<PathBuf>,
     },
     /// Apply a trusted local bundle to exactly one page (no automatic reinjection).
     Apply {
@@ -295,6 +333,40 @@ mod tests {
             .is_ok()
         );
         assert!(Args::try_parse_from(["injectra", "targets", "--session", "s.json"]).is_err());
+        assert!(
+            Args::try_parse_from(["injectra", "targets", "--port", "9222", "--wait-ms", "5000"])
+                .is_ok()
+        );
+        assert!(
+            Args::try_parse_from([
+                "injectra",
+                "session",
+                "wait",
+                "--app",
+                "App",
+                "--stage",
+                "web-engine-loaded",
+                "--wait-ms",
+                "8000"
+            ])
+            .is_ok()
+        );
+        assert!(
+            Args::try_parse_from([
+                "injectra",
+                "preload",
+                "--port",
+                "9222",
+                "--target",
+                "T1",
+                "--bundle",
+                "manifest.json",
+                "--duration-ms",
+                "2000",
+                "--remove-on-exit"
+            ])
+            .is_ok()
+        );
     }
 
     #[test]

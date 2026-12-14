@@ -99,36 +99,22 @@
   "name": "Windows 大规模 Web 桌面应用正式 CLI 实测普查",
   "version": "v1",
   "mode": "lightweight",
-  "status": "in_progress",
+  "status": "done",
   "priority": "P0",
   "milestone": "M-005",
   "goal": "在联想 Windows（DESKTOP-F4B6E6C）全程使用 M-004 正式 CLI 对存量全部 Web 桌面应用与新装多引擎代表应用开展真实页面注入普查，产出可核验的真实通过率、需登录协同清单与通用引擎缺陷输入。",
-  "scope": "Wave 1 对联想 Windows 全量存量桌面软件执行只读 inspect-app/discover 及非运行态隔离正式 CLI 实测（严守不触碰基础设施与用户运行中进程），并只读核对 Wave 2 跨 Electron/Tauri-WebView2/CEF/Gecko/原生对照的 winget 安装清单；经用户确认后执行 Wave 2 安装实测与需登录协同项复验，同步兼容性矩阵。",
-  "execution_ref": "TODO.md#t-098",
-  "acceptance": "完成全量存量应用 Wave 1 实测矩阵与 Wave 2 候选核验；完成用户确认安装的 Wave 2 应用实测与结果分类汇总，无遗留测试进程或用户运行实例干扰。",
-  "acceptance_evidence": []
+  "scope": "Wave 1 对联想 Windows 全量存量桌面软件执行只读 inspect-app/discover 及非运行态隔离正式 CLI 实测（严守不触碰基础设施与用户运行中进程），并核对安装 Wave 2 跨 Electron/Tauri-WebView2/CEF/Gecko/原生对照的多引擎候选，同步兼容性矩阵并收口归档；需登录与活跃保留项移交后续协同/T-100 闭环。",
+  "execution_ref": "archive/T-098.md#t-098",
+  "acceptance": "完成全量存量应用 Wave 1 实测矩阵与 Wave 2 候选核验；完成 Wave 2 安装应用实测与结果分类汇总，无遗留测试进程或用户运行实例干扰。",
+  "acceptance_evidence": [
+    "3697fd8 / e65b0d7 落地 3 项 O(1) 核心识别与 DOMContentLoaded 有界等待修复并双端通过，使 Wave 1 复测新增通过 5 项（Quark、TraeSoloCN、Xmind、CockpitTools、CodexSwitcher）及 Figma V8 附着验证。",
+    "Wave 1（45 项）+ Wave 2（20 项候选，12 项已装）合计 41 项隔离实测中 27 项完整通过正式 CLI（含 6/7 Tauri/WebView2、20/26 Electron 及 ZenBrowser gecko-bidi），精准暴露 Hoppscotch 首屏跳转、LibreWolf 系统访问策略、BaiduNetdisk/WeCom/Telegram 延迟 WebView 等共性缺口。",
+    "详细实证数据写入 docs/validation/m5-windows-census.md 并索引至 docs/compatibility/current-matrix.md 与 docs/validation.md（提交 a5dbe47），零残留任务/进程。"
+  ]
 }
 ```
 
-```tracking-execution
-{
-  "id": "T-098/E-001",
-  "name": "执行联想 Windows 存量全量只读盘点、非运行态正式 CLI 实测及 Wave 2 多引擎安装普查",
-  "task_id": "T-098",
-  "task_version": "v1",
-  "status": "running",
-  "authorization": "2026-12-14 用户明确要求优先在 Windows 端对各类 Web 桌面应用进行全面实际测试，并连续批准按推荐推进 Wave 1 核心修复复测与 Wave 2 实测。",
-  "scope": "仅在联想 Windows 隔离目录运行 formal CLI（injectra.exe --machine），严格保护既有运行用户进程与基础设施；完成 Wave 1 45 项存量、3697fd8 核心修复复测、Wave 2 20 项 winget 候选实测并汇总 M-005 普查报告，待用户确认是否协同登录/退出复测或直接闭环进入 T-099。",
-  "steps": [],
-  "evidence": [
-    "3697fd8 / e65b0d7 落地 3 项 O(1) 核心修复（platform-windows 嵌套 PE 合并、hosts 静态 WebView2 UTF-16LE 标记、web/runtime.js DOMContentLoaded 有界等待），macOS 与联想 Windows 全量构建/Clippy/单测通过。",
-    "Wave 1（45 项存量 + 复测，m5-win-census-wave1）：16 项安全保留；29 项非保留实测中 19 项完整通过正式 CLI（含复测新增通过 CockpitTools、CodexSwitcher、Quark、TraeSoloCN、Xmind），另 Figma 完成零胶水 attach-v8 --pid 验证。",
-    "Wave 2（20 项候选，m5-win-census-wave2）：12 项完成安装与实测（8 项 passed-formal-cli：Yaak、Pot、Readest、CCSwitch、VSCode、CherryStudio、Notesnook、ZenBrowser；Hoppscotch partial-formal-cli；LibreWolf apply-failed 缺 MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1；Telegram native-pre-webview；Zed inspect-unsupported），8 项 winget 安装阶段失败（7 项 300s 下载超时、Spotify 管理员上下文拒装）。",
-    "全部普查明细、安全零残留审计（0 残留任务/进程、保护服务 PID 未变）与核心缺口输入记录于 docs/validation/m5-windows-census.md，并已索引至 docs/compatibility/current-matrix.md 与 docs/validation.md。"
-  ],
-  "stop_reason": ""
-}
-```
+[执行归档](archive/T-098.md#t-098)
 
 <a id="t-099"></a>
 ### T-099 · 运行期动态生命周期与文档预载护航原语
@@ -139,14 +125,29 @@
   "name": "运行期动态生命周期与文档预载护航原语",
   "version": "v1",
   "mode": "lightweight",
-  "status": "pending",
+  "status": "in_progress",
   "priority": "P0",
   "milestone": "M-005",
   "goal": "针对真实应用普查中暴露的原生登录壳延迟创建 WebView（native_pre_webview → web_ready）与跨导航/重建失注问题，在核心协议层补齐有界等待与声明式文档初始化预载能力。",
-  "scope": "扩展 cdp（Page.addScriptToEvaluateOnNewDocument + Target.setAutoAttach）、gecko-bidi（script.addPreloadScript）与 hosts/cli 生命周期模式，保持 Unknown 不自动盲目重放语义。",
-  "execution_ref": "",
-  "acceptance": "在真实或可控延迟 WebView / 跨导航 Electron 与 Firefox 场景中通过自动预载与独立清理，并完成 macOS 与 Windows 回归。",
+  "scope": "扩展 web 契约与 runtime.js waitMs、cdp（Page.addScriptToEvaluateOnNewDocument + Target.setAutoAttach）、gecko-bidi（script.addPreloadScript + 系统访问 PolicyBlocked 映射）、hosts（launch-plan Gecko 系统访问开关、Windows UTF-16LE DevToolsActivePort 与 wait_for_host_stage）、application 与 cli（session wait / targets --wait-ms / preload），保持 Unknown 不自动盲目重放语义并完成 macOS 与 Windows 双端实测。",
+  "execution_ref": "TODO.md#t-099",
+  "acceptance": "在真实或可控延迟 WebView / 跨导航 Electron 与 Firefox / Windows Hoppscotch 与 LibreWolf 场景中通过自动预载与独立清理，并完成 macOS 与 Windows 回归。",
   "acceptance_evidence": []
+}
+```
+
+```tracking-execution
+{
+  "id": "T-099/E-001",
+  "name": "实施运行期有界等待、CDP/BiDi 文档初始化预载原语与双端实机验证",
+  "task_id": "T-099",
+  "task_version": "v1",
+  "status": "running",
+  "authorization": "2026-12-14 用户批示按建议推进 M-005 阶段 2（T-099）。",
+  "scope": "按 T-099 计划实施 Web 契约、CDP/Gecko-BiDi 预载、hosts 等待与启动环境变量修复、CLI session wait/targets --wait-ms/preload 及 macOS/Lenovo Windows 真机验证。",
+  "steps": [],
+  "evidence": [],
+  "stop_reason": ""
 }
 ```
 

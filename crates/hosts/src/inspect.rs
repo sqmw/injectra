@@ -18,6 +18,8 @@ const ELECTRON_FUSE_V2: &[u8] = b"AGbevlPCksUGKNL8TSn7wGmJEuJsXb2A";
 const HANDLE_SCOPE_SYMBOL: &[u8] = b"_ZN2v811HandleScopeC1EPNS_7IsolateE";
 const CHROMIUM_SWITCH_MARKER: &[u8] = b"remote-debugging-port";
 const CHROMIUM_PORT_FILE_MARKER: &[u8] = b"DevToolsActivePort";
+const CHROMIUM_PORT_FILE_MARKER_UTF16: &[u8] =
+    b"D\0e\0v\0T\0o\0o\0l\0s\0A\0c\0t\0i\0v\0e\0P\0o\0r\0t\0";
 const WEBVIEW2_STATIC_MARKER_UTF16: &[u8] =
     b"E\0m\0b\0e\0d\0d\0e\0d\0B\0r\0o\0w\0s\0e\0r\0W\0e\0b\0V\0i\0e\0w\0";
 
@@ -72,6 +74,8 @@ pub(crate) fn chromium_cdp_plan(executable: PathBuf, port: u16) -> LaunchPlan {
 }
 
 fn gecko_bidi_plan(executable: PathBuf, port: u16) -> LaunchPlan {
+    let mut environment = BTreeMap::new();
+    environment.insert("MOZ_REMOTE_ALLOW_SYSTEM_ACCESS".into(), "1".into());
     LaunchPlan {
         executable,
         arguments: vec![
@@ -80,7 +84,7 @@ fn gecko_bidi_plan(executable: PathBuf, port: u16) -> LaunchPlan {
             "--remote-debugging-port".into(),
             port.to_string(),
         ],
-        environment: BTreeMap::new(),
+        environment,
         note: "Plan only; does not launch, restart or modify the app. Pair with an isolated -profile directory and --backend gecko-bidi.",
     }
 }
@@ -746,9 +750,13 @@ fn classify_directory_or_executable(path: &Path, port: Option<u16>) -> Result<In
     for candidate in scan_targets {
         let hits = scan_binary_markers(
             &candidate,
-            &[CHROMIUM_SWITCH_MARKER, CHROMIUM_PORT_FILE_MARKER],
+            &[
+                CHROMIUM_SWITCH_MARKER,
+                CHROMIUM_PORT_FILE_MARKER,
+                CHROMIUM_PORT_FILE_MARKER_UTF16,
+            ],
         );
-        if hits[0] && hits[1] {
+        if hits[0] && (hits[1] || hits[2]) {
             if let Some(name) = candidate.file_name().and_then(|s| s.to_str()) {
                 detected.push(name.to_owned());
             }
@@ -1085,6 +1093,14 @@ mod tests {
         assert_eq!(g_rep.host_family, HostFamily::Gecko);
         assert_eq!(g_rep.engine, "gecko");
         assert_eq!(g_rep.routes[0].route, "gecko-bidi");
+        assert_eq!(
+            g_rep
+                .launch_plan
+                .as_ref()
+                .and_then(|p| p.environment.get("MOZ_REMOTE_ALLOW_SYSTEM_ACCESS"))
+                .map(String::as_str),
+            Some("1")
+        );
         let _ = fs::remove_dir_all(&gecko_dir);
 
         let custom_dir = temp_dir("custom-chromium-dir");
@@ -1189,7 +1205,8 @@ mod tests {
         chrome_dll[0..2].copy_from_slice(b"MZ");
         chrome_dll[1024..1024 + b"remote-debugging-port".len()]
             .copy_from_slice(b"remote-debugging-port");
-        chrome_dll[2048..2048 + b"DevToolsActivePort".len()].copy_from_slice(b"DevToolsActivePort");
+        chrome_dll[2048..2048 + CHROMIUM_PORT_FILE_MARKER_UTF16.len()]
+            .copy_from_slice(CHROMIUM_PORT_FILE_MARKER_UTF16);
         fs::write(ver_dir.join("chrome.dll"), &chrome_dll).unwrap();
         let ver_rep = inspect_app(&ver_chrome, Some(9667)).unwrap();
         assert_eq!(ver_rep.host_family, HostFamily::CustomChromium);

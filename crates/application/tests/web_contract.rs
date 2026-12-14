@@ -260,3 +260,224 @@ fn policy_blocked_mount_error_is_separated_from_script_execution_error() {
     assert_eq!(script_err.kind, ErrorKind::Execution);
     assert_eq!(script_err.certainty, Certainty::Executed);
 }
+
+#[test]
+fn preload_watch_and_targets_wait_enforce_capabilities_lifecycle_and_no_retry_on_unknown() {
+    use injectra_application::{PreloadOptions, preload_watch, targets_wait};
+    use injectra_web::{LifecycleEvent, PAGE_PRELOAD, PreloadRegistration};
+    use std::sync::atomic::AtomicBool;
+    use std::time::Duration;
+
+    let input = fixture::BundleFixture::new();
+
+    // 1. Backends lacking PAGE_PRELOAD deterministically reject preload_watch before mutating.
+    let no_preload = Backend::page();
+    let err = preload_watch(
+        &no_preload,
+        &no_preload.target(),
+        &input.manifest,
+        &PreloadOptions {
+            apply_now: true,
+            remove_on_exit: false,
+            duration_ms: 50,
+            ready_file: None,
+        },
+        &AtomicBool::new(false),
+    )
+    .unwrap_err();
+    assert_eq!(
+        (err.kind, err.certainty),
+        (ErrorKind::Unsupported, Certainty::NotExecuted)
+    );
+
+    // 2. Full mock preload lifecycle, ready_file atomic marker, navigation counting, and Unknown disconnect.
+    struct LifecycleBackend {
+        id: BackendId,
+        fail_poll: bool,
+        fail_apply: bool,
+        empty_polls_before_target: Cell<usize>,
+        eval_calls: Rc<Cell<usize>>,
+        removed_scripts: Rc<RefCell<Vec<String>>>,
+    }
+    struct LifecycleSession {
+        target: TargetRef,
+        fail_poll: bool,
+        fail_apply: bool,
+        eval_calls: Rc<Cell<usize>>,
+        removed_scripts: Rc<RefCell<Vec<String>>>,
+        polled: bool,
+    }
+    impl WebSession for LifecycleSession {
+        fn target(&self) -> &TargetRef {
+            &self.target
+        }
+        fn capabilities(&self) -> &[Capability] {
+            &[PAGE_EVALUATE, PAGE_PRELOAD]
+        }
+        fn evaluate_page(&mut self, _source: &str) -> Result<Value> {
+            self.eval_calls.set(self.eval_calls.get() + 1);
+            if self.fail_apply {
+                return Err(Error::new(
+                    ErrorKind::Connection,
+                    Phase::Execute,
+                    Certainty::Unknown,
+                    "lost during initial apply",
+                ));
+            }
+            Ok(json!({"status":"applied"}))
+        }
+        fn add_preload_script(&mut self, source: &str) -> Result<PreloadRegistration> {
+            assert!(source.contains(r#""waitMs":10000"#));
+            Ok(PreloadRegistration {
+                script_id: "pre-1".into(),
+            })
+        }
+        fn remove_preload_script(&mut self, script_id: &str) -> Result<()> {
+            self.removed_scripts.borrow_mut().push(script_id.into());
+            Ok(())
+        }
+        fn poll_lifecycle(&mut self, _timeout: Duration) -> Result<Vec<LifecycleEvent>> {
+            if self.fail_poll {
+                return Err(Error::new(
+                    ErrorKind::Connection,
+                    Phase::Execute,
+                    Certainty::Unknown,
+                    "socket closed",
+                ));
+            }
+            if !self.polled {
+                self.polled = true;
+                return Ok(vec![
+                    LifecycleEvent::Navigated {
+                        target_id: "t1".into(),
+                        url: "https://example.test/next".into(),
+                    },
+                    LifecycleEvent::ChildAttached {
+                        session_id: "s1".into(),
+                        target_id: "c1".into(),
+                        url: "https://sub.example.test/".into(),
+                        preload_installed: true,
+                    },
+                ]);
+            }
+            Ok(vec![])
+        }
+    }
+    impl WebBackend for LifecycleBackend {
+        fn id(&self) -> &BackendId {
+            &self.id
+        }
+        fn targets(&self) -> Result<Vec<WebTarget>> {
+            let left = self.empty_polls_before_target.get();
+            if left > 0 {
+                self.empty_polls_before_target.set(left - 1);
+                return Ok(vec![]);
+            }
+            Ok(vec![WebTarget {
+                reference: TargetRef::new(&self.id, "t1"),
+                title: "t1".into(),
+                url: "https://example.test".into(),
+                context: injectra_web::PageContext::MainFrame,
+            }])
+        }
+        fn connect(&self, target: &TargetRef) -> Result<Box<dyn WebSession>> {
+            Ok(Box::new(LifecycleSession {
+                target: target.clone(),
+                fail_poll: self.fail_poll,
+                fail_apply: self.fail_apply,
+                eval_calls: self.eval_calls.clone(),
+                removed_scripts: self.removed_scripts.clone(),
+                polled: false,
+            }))
+        }
+    }
+
+    let backend = LifecycleBackend {
+        id: BackendId::fresh(),
+        fail_poll: false,
+        fail_apply: false,
+        empty_polls_before_target: Cell::new(2),
+        eval_calls: Rc::default(),
+        removed_scripts: Rc::default(),
+    };
+    let found = targets_wait(&backend, false, 1000, 50).unwrap();
+    assert_eq!(found.len(), 1);
+
+    let ready_dir = fixture::BundleFixture::new();
+    let ready_file = ready_dir.manifest.parent().unwrap().join("ready.json");
+    let receipt = preload_watch(
+        &backend,
+        &found[0].reference,
+        &input.manifest,
+        &PreloadOptions {
+            apply_now: true,
+            remove_on_exit: true,
+            duration_ms: 80,
+            ready_file: Some(ready_file.clone()),
+        },
+        &AtomicBool::new(false),
+    )
+    .unwrap();
+    assert_eq!(receipt["navigations"], json!(1));
+    assert_eq!(receipt["auto_attached"], json!(1));
+    assert_eq!(receipt["removed_preload"], json!(true));
+    assert!(ready_file.exists());
+    assert_eq!(*backend.removed_scripts.borrow(), vec!["pre-1"]);
+    assert_eq!(backend.eval_calls.get(), 2);
+
+    // 3. Disconnect / Unknown error during initial apply or poll never retries.
+    let failing_apply = LifecycleBackend {
+        id: BackendId::fresh(),
+        fail_poll: false,
+        fail_apply: true,
+        empty_polls_before_target: Cell::new(0),
+        eval_calls: Rc::default(),
+        removed_scripts: Rc::default(),
+    };
+    let err = preload_watch(
+        &failing_apply,
+        &TargetRef::new(&failing_apply.id, "t1"),
+        &input.manifest,
+        &PreloadOptions {
+            apply_now: true,
+            remove_on_exit: false,
+            duration_ms: 100,
+            ready_file: None,
+        },
+        &AtomicBool::new(false),
+    )
+    .unwrap_err();
+    assert_eq!(
+        (err.kind, err.certainty),
+        (ErrorKind::Connection, Certainty::Unknown)
+    );
+    assert_eq!(failing_apply.eval_calls.get(), 1);
+    assert_eq!(*failing_apply.removed_scripts.borrow(), vec!["pre-1"]);
+
+    let failing_poll = LifecycleBackend {
+        id: BackendId::fresh(),
+        fail_poll: true,
+        fail_apply: false,
+        empty_polls_before_target: Cell::new(0),
+        eval_calls: Rc::default(),
+        removed_scripts: Rc::default(),
+    };
+    let err = preload_watch(
+        &failing_poll,
+        &TargetRef::new(&failing_poll.id, "t1"),
+        &input.manifest,
+        &PreloadOptions {
+            apply_now: true,
+            remove_on_exit: false,
+            duration_ms: 100,
+            ready_file: None,
+        },
+        &AtomicBool::new(false),
+    )
+    .unwrap_err();
+    assert_eq!(
+        (err.kind, err.certainty),
+        (ErrorKind::Connection, Certainty::Unknown)
+    );
+    assert_eq!(failing_poll.eval_calls.get(), 1);
+}
