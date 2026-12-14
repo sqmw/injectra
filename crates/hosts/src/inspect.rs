@@ -715,7 +715,7 @@ fn classify_directory_or_executable(path: &Path, port: Option<u16>) -> Result<In
             (len >= 64 * 1024).then_some((len, p))
         })
         .collect();
-    dlls.sort_by(|a, b| b.0.cmp(&a.0));
+    dlls.sort_by_key(|b| std::cmp::Reverse(b.0));
     let mut scan_targets = vec![executable.clone()];
     scan_targets.extend(dlls.into_iter().take(12).map(|(_, p)| p.clone()));
     for candidate in scan_targets {
