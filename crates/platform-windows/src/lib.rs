@@ -645,7 +645,7 @@ mod tests {
         fs::write(&core_dll, b"MZ").unwrap();
 
         let layout = inspect_layout(&app_root).unwrap();
-        let canonical_core = fs::canonicalize(&core_dll).unwrap();
+        let canonical_core = normalize_canonical_path(&core_dll).unwrap();
         assert!(layout.component_files.iter().any(|p| p == &canonical_core));
 
         let _ = fs::remove_dir_all(&dir);
