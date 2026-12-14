@@ -1,6 +1,6 @@
 # 应用平台与内核兼容性总表
 
-更新时间：2026-12-14。历史应用矩阵来自[T-014](../TODO.md#t-014)（ee5640c）；后续 T-017、T-021、T-022、T-032、T-043/T-044、`M-002`、`T-088` 与 `M-004` 证据分别列在独立分节，不重算或回填历史普查。**以后查看兼容性以本表为入口；旧普查和单项报告仅承担证据职责，不再各自表示全项目最新状态。**
+更新时间：2026-12-14。历史应用矩阵来自[T-014](../TODO.md#t-014)（ee5640c）；后续 T-017、T-021、T-022、T-032、T-043/T-044、`M-002`、`T-088`、`M-004` 与 `M-005`（`T-098`）证据分别列在独立分节，不重算或回填历史普查。**以后查看兼容性以本表为入口；旧普查和单项报告仅承担证据职责，不再各自表示全项目最新状态。**
 
 ## 阅读口径
 
@@ -38,6 +38,15 @@
 | `QQ`（Windows `x64`，`9.9.37-54395`，`QQNT.dll`） | `injectra.exe --machine session attach-v8 --bootstrap-output` → `dev` | `windows-v8-attach`（`hooks=3`）直接承接 `dev` 完成 `v1→v2` 热更新，替代原 `T-044` 实验脚本与跨机控制端 | [M-003 实证报告](../validation/m3-commercial-cli.md) |
 | `Douyin`（Windows `ia32` / `pe-x86`） | `injectra.exe --machine inspect-app` / `launch-plan` | 准确选定根 `douyin.exe` 并识别 `pe-x86` 与 `app.asar`（只读诊断核对） | [M-003 实证报告](../validation/m3-commercial-cli.md) |
 | `notepad.exe`（Windows）/ `Quark.app`（macOS） | `injectra --machine inspect-app` | 确定性返回 `Unsupported`（退出码 `3`，`NotExecuted`），不做品牌特判 | [M-003 实证报告](../validation/m3-commercial-cli.md) |
+
+## M-005 Windows 大规模正式 CLI 普查摘要（2026-12-14，T-098）
+
+针对 Lenovo Windows（`DESKTOP-F4B6E6C`，`x64`，`e65b0d7` / 含 `3697fd8` 三项通用修复）全程使用 `injectra.exe --machine` 在交互桌面隔离会话完成两波 **65** 项桌面应用实测盘点（不干扰既有用户运行进程与系统驻留服务），详表见 [M-005 Windows 普查报告](../validation/m5-windows-census.md)（[T-098](../TODO.md#t-098)）：
+
+| 普查波次与范围 | 正式 CLI 完整通过 | 部分/其余可测阶段 | 保留或未安装（不外推失败） | 重点新增验证范围与缺口 |
+| --- | --- | --- | --- | --- |
+| Wave 1 存量普查（`45` 项；含 `3697fd8` 后复测） | **19 / 29** 非保留可测项 | `Figma` V8 零胶水附着通过；`4` 项 `cdp-no-page`；`2` 项 `native-pre-webview`；`2` 项 `exited-before-cdp`；`1` 项 `inspect-unsupported` | `16` 项只读保留（`6` 项保护服务/系统件 + `10` 项用户活跃应用） | `DOMContentLoaded` 等待与静态 WebView2 UTF-16LE 标记解锁 `Quark`、`TraeSoloCN`、`Xmind`、`CockpitTools`、`CodexSwitcher` |
+| Wave 2 `winget` 多引擎扩展（`20` 项候选） | **8 / 12** 已装项 | `1` 项 `partial-formal-cli`（`Hoppscotch` 首屏跳转）；`1` 项 `apply-failed`（`LibreWolf` `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1`）；`1` 项 `native-pre-webview`（`Telegram`）；`1` 项 `inspect-unsupported`（`Zed`） | `8` 项安装阶段失败（`7` 项 GitHub/CDN 大包 300s 超时，`Spotify` 管理员上下文拒绝） | 首次实证 `ZenBrowser`（Windows `gecko-bidi`）与 `Yaak`/`Pot`/`Readest`/`CCSwitch`/`VSCode`/`CherryStudio`/`Notesnook`；明确 [T-099](../TODO.md#t-099) 跨导航预载需求 |
 
 ## M-004 面向 Agent 自动发现、嵌套帧树与 `gecko-bidi` 实证闭环（2026-12-14）
 

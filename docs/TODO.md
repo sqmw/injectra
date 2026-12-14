@@ -113,15 +113,18 @@
 ```tracking-execution
 {
   "id": "T-098/E-001",
-  "name": "执行联想 Windows 存量全量只读盘点、非运行态正式 CLI 实测及 Wave 2 winget 清单核验",
+  "name": "执行联想 Windows 存量全量只读盘点、非运行态正式 CLI 实测及 Wave 2 多引擎安装普查",
   "task_id": "T-098",
   "task_version": "v1",
   "status": "running",
-  "authorization": "2026-12-14 用户明确要求优先在 Windows 端对各类 Web 桌面应用进行全面实际测试。",
-  "scope": "仅在联想 Windows 隔离目录运行 formal CLI（injectra.exe --machine），严格保护既有运行用户进程与基础设施；本轮只读核对 winget 列表，待结果汇报与确认后再安装 Wave 2 应用。",
+  "authorization": "2026-12-14 用户明确要求优先在 Windows 端对各类 Web 桌面应用进行全面实际测试，并连续批准按推荐推进 Wave 1 核心修复复测与 Wave 2 实测。",
+  "scope": "仅在联想 Windows 隔离目录运行 formal CLI（injectra.exe --machine），严格保护既有运行用户进程与基础设施；完成 Wave 1 45 项存量、3697fd8 核心修复复测、Wave 2 20 项 winget 候选实测并汇总 M-005 普查报告，待用户确认是否协同登录/退出复测或直接闭环进入 T-099。",
   "steps": [],
   "evidence": [
-    "启动 T-098 Wave 1 普查与 Wave 2 候选盘点。"
+    "3697fd8 / e65b0d7 落地 3 项 O(1) 核心修复（platform-windows 嵌套 PE 合并、hosts 静态 WebView2 UTF-16LE 标记、web/runtime.js DOMContentLoaded 有界等待），macOS 与联想 Windows 全量构建/Clippy/单测通过。",
+    "Wave 1（45 项存量 + 复测，m5-win-census-wave1）：16 项安全保留；29 项非保留实测中 19 项完整通过正式 CLI（含复测新增通过 CockpitTools、CodexSwitcher、Quark、TraeSoloCN、Xmind），另 Figma 完成零胶水 attach-v8 --pid 验证。",
+    "Wave 2（20 项候选，m5-win-census-wave2）：12 项完成安装与实测（8 项 passed-formal-cli：Yaak、Pot、Readest、CCSwitch、VSCode、CherryStudio、Notesnook、ZenBrowser；Hoppscotch partial-formal-cli；LibreWolf apply-failed 缺 MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1；Telegram native-pre-webview；Zed inspect-unsupported），8 项 winget 安装阶段失败（7 项 300s 下载超时、Spotify 管理员上下文拒装）。",
+    "全部普查明细、安全零残留审计（0 残留任务/进程、保护服务 PID 未变）与核心缺口输入记录于 docs/validation/m5-windows-census.md，并已索引至 docs/compatibility/current-matrix.md 与 docs/validation.md。"
   ],
   "stop_reason": ""
 }
