@@ -16,6 +16,8 @@
 
 随后在 [第四个里程碑 M-004](TODO.md#m-004)（见[D-017](DECISIONS.md#d-017)与[规划](plans/milestone-4-general-agent-engine.md)）中，按一般性、通用型（O(1) 机制复用）与 Agent 零胶水调用方向扩展运行态进程/导出表自动发现、嵌套帧树（`iframe`/OOPIF/`webview`）隔离执行、通用二进制宿主识别及 `gecko-bidi` 正式后端，静态受限目标通过结构化建议引导切换至运行期通道，不纳入单应用私有脱壳与系统安全旁路。
 
+2026-12-14 进入 [第五个里程碑 M-005](TODO.md#m-005)（见[D-018](DECISIONS.md#d-018)与[规划](plans/milestone-5-windows-breadth-and-core-closure.md)）：暂缓非核心上层业务与生态封装，优先在 Windows 端对大规模 Web 桌面应用（存量＋多引擎新装代表样本）使用正式 CLI 进行实测普查，并以真实暴露出的延迟 WebView / 跨导航失注与组件层免重启盲区驱动通用核心补全收口。
+
 面向以JS、HTML、CSS渲染界面的桌面应用，提供代码注入能力：运行期直接连接执行；pre-runtime可在派生副本中准备引导入口，用户增量保持外置，长期覆盖Electron之外的Web宿主。Web界面是目标类别，不意味着任何应用都已可接入或已验证兼容。
 
 | 方向 | 当前边界 |

@@ -468,3 +468,31 @@ D-006参考归档边界补充：接入、桥接与验证工具可以保留，可
 ```
 
 [M-004规划](plans/milestone-4-general-agent-engine.md) · [M-004状态簿](TODO.md#m-004)。延续核心分层与既有交付合同不变。
+
+<a id="d-018"></a>
+## D-018 · 第五个里程碑 Windows 大规模真实应用实测优先与核心补全路线
+
+```tracking-decision
+{
+  "id": "D-018",
+  "date": "2026-12-14",
+  "status": "accepted",
+  "conclusion": "第五个里程碑（M-005）确立“暂缓非核心上层业务/生态包装、优先在 Windows 端针对大规模 Web 桌面应用开展正式 CLI 全面实测并按实测暴露的通用缺陷收口核心”的执行次序：先以不干扰既有运行进程和非破坏隔离为前提，完成存量＋新装多引擎应用（Electron / Tauri-WebView2 / CEF / Gecko / 原生对照组）的 Wave 1/Wave 2 实测普查（T-098）；随后依据真实失配分布，补齐运行期延迟 WebView 等待与文档预载生命周期原语（T-099），并经探针评估与沉淀 Windows 免重启宿主组件层 O(1) 桥接及全项复测收口（T-100）。",
+  "trigger": "2026-12-14 在完成 M-004（milestone/agent-discovery-frames-and-gecko-bidi）并盘点四项后续演进候选后，用户明确校准：实际安装各类 Web-Based Desktop Applications 在 Windows 进行全面实测并核验真实通过率优先级最高（需登录项由用户配合登录），暂不急于拓展非核心业务层，先把基础通用、一般化的注入能力开发和验证扎实。",
+  "context": "承接 M-004（6110be2）；此前 T-043/T-044 历史 Windows 清单混有早期实验脚本且未覆盖 M-004 正式 CLI（--machine、html_mode=\"dom\"、session discover、attach-v8 --app|--pid、--include-frames、CustomChromium 与 gecko-bidi），亦缺少跨更广版本与 Tauri/WebView2/CEF/Gecko 多引擎安装样本的实测覆盖度证明。",
+  "affects": [
+    "M-005里程碑范围与三阶段顺序",
+    "Windows 大规模实测 Wave 1/Wave 2 执行与用户协同登录口径",
+    "运行期动态生命周期预载原语（T-099）",
+    "Windows 组件层免重启通用桥接评估与 M-005 闭环复测（T-100）"
+  ],
+  "alternatives": [
+    "先做仓库外 Agent Skill/MCP 封装与非核心业务演示再回测真实软件：易在基础引擎未经历足够多真实样本压测前固化上层接口，且偏离用户当前聚焦通用底层能力的要求",
+    "不装新样本仅凭已有夹具推算多引擎通用性：违背本仓库‘不用测试替身或少数版本外推全部应用兼容’的工程约束"
+  ],
+  "commit": "本条所在提交",
+  "supersedes": []
+}
+```
+
+[M-005规划](plans/milestone-5-windows-breadth-and-core-closure.md) · [M-005状态簿](TODO.md#m-005)。继续严守核心零品牌特判与不静默修改/终止既有用户运行实例边界。

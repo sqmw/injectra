@@ -4,6 +4,23 @@
 
 ## 里程碑
 
+<a id="m-005"></a>
+### M-005 · Windows 大规模实测普查与通用核心补全收口
+
+```tracking-milestone
+{
+  "id": "M-005",
+  "name": "Windows 大规模实测普查与通用核心补全收口",
+  "status": "in_progress",
+  "goal": "暂缓非核心业务扩展，先在 Windows 端对大规模真实 Web 桌面应用（存量＋多引擎新装）使用正式 CLI 开展全面实测，识别真实通用短板并在核心层补齐动态生命周期护航与免重启组件层能力，最终完成双端回归收口。",
+  "scope": "按 D-018 三阶段推进：Windows 存量与新装多引擎代表桌面应用大规模正式 CLI 实测普查（T-098）→ 运行期延迟 WebView 与跨导航预载护航原语（T-099）→ Windows 免重启组件层探针/通用桥接与 M-005 失败项协同复测闭环（T-100）。不修改 core 通用领域假设，不写入应用品牌分支，不强制终止或破坏既有用户运行进程。",
+  "acceptance": "完成全量存量＋经用户确认的新装多引擎应用正式 CLI 普查矩阵并区分免登录/需登录/引擎缺口边界；完成 T-099 生命周期预载与 T-100 探针/桥接及辅助登录后的闭环复测，macOS 与 Windows 双端全量检查通过。",
+  "acceptance_evidence": []
+}
+```
+
+[规划与实测口径](plans/milestone-5-windows-breadth-and-core-closure.md) · [D-018](DECISIONS.md#d-018)。
+
 <a id="m-004"></a>
 ### M-004 · 面向 Agent 的通用发现、嵌套帧树与多引擎覆盖扩展
 
@@ -72,6 +89,83 @@
 [规划与架构边界](plans/milestone-2-core-engine.md) · [D-015](DECISIONS.md#d-015) · [里程碑收口](archive/T-086.md#m-002)。
 
 ## 当前执行
+
+<a id="t-098"></a>
+### T-098 · Windows 大规模 Web 桌面应用正式 CLI 实测普查
+
+```tracking-task
+{
+  "id": "T-098",
+  "name": "Windows 大规模 Web 桌面应用正式 CLI 实测普查",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "in_progress",
+  "priority": "P0",
+  "milestone": "M-005",
+  "goal": "在联想 Windows（DESKTOP-F4B6E6C）全程使用 M-004 正式 CLI 对存量全部 Web 桌面应用与新装多引擎代表应用开展真实页面注入普查，产出可核验的真实通过率、需登录协同清单与通用引擎缺陷输入。",
+  "scope": "Wave 1 对联想 Windows 全量存量桌面软件执行只读 inspect-app/discover 及非运行态隔离正式 CLI 实测（严守不触碰基础设施与用户运行中进程），并只读核对 Wave 2 跨 Electron/Tauri-WebView2/CEF/Gecko/原生对照的 winget 安装清单；经用户确认后执行 Wave 2 安装实测与需登录协同项复验，同步兼容性矩阵。",
+  "execution_ref": "TODO.md#t-098",
+  "acceptance": "完成全量存量应用 Wave 1 实测矩阵与 Wave 2 候选核验；完成用户确认安装的 Wave 2 应用实测与结果分类汇总，无遗留测试进程或用户运行实例干扰。",
+  "acceptance_evidence": []
+}
+```
+
+```tracking-execution
+{
+  "id": "T-098/E-001",
+  "name": "执行联想 Windows 存量全量只读盘点、非运行态正式 CLI 实测及 Wave 2 winget 清单核验",
+  "task_id": "T-098",
+  "task_version": "v1",
+  "status": "running",
+  "authorization": "2026-12-14 用户明确要求优先在 Windows 端对各类 Web 桌面应用进行全面实际测试。",
+  "scope": "仅在联想 Windows 隔离目录运行 formal CLI（injectra.exe --machine），严格保护既有运行用户进程与基础设施；本轮只读核对 winget 列表，待结果汇报与确认后再安装 Wave 2 应用。",
+  "steps": [],
+  "evidence": [
+    "启动 T-098 Wave 1 普查与 Wave 2 候选盘点。"
+  ],
+  "stop_reason": ""
+}
+```
+
+<a id="t-099"></a>
+### T-099 · 运行期动态生命周期与文档预载护航原语
+
+```tracking-task
+{
+  "id": "T-099",
+  "name": "运行期动态生命周期与文档预载护航原语",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "pending",
+  "priority": "P0",
+  "milestone": "M-005",
+  "goal": "针对真实应用普查中暴露的原生登录壳延迟创建 WebView（native_pre_webview → web_ready）与跨导航/重建失注问题，在核心协议层补齐有界等待与声明式文档初始化预载能力。",
+  "scope": "扩展 cdp（Page.addScriptToEvaluateOnNewDocument + Target.setAutoAttach）、gecko-bidi（script.addPreloadScript）与 hosts/cli 生命周期模式，保持 Unknown 不自动盲目重放语义。",
+  "execution_ref": "",
+  "acceptance": "在真实或可控延迟 WebView / 跨导航 Electron 与 Firefox 场景中通过自动预载与独立清理，并完成 macOS 与 Windows 回归。",
+  "acceptance_evidence": []
+}
+```
+
+<a id="t-100"></a>
+### T-100 · Windows 免重启组件层通用桥接与 M-005 闭环复测
+
+```tracking-task
+{
+  "id": "T-100",
+  "name": "Windows 免重启组件层通用桥接与 M-005 闭环复测",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "pending",
+  "priority": "P1",
+  "milestone": "M-005",
+  "goal": "先以独立探针评估 Windows 已运行 WebView2/CEF 宿主组件层（ICoreWebView2 COM / libcef C API）O(1) 免重启接入可行性并按结论收敛核心支持，同时联合用户辅助登录完成 M-005 首轮失败/未测应用复测收口。",
+  "scope": "隔离 Probe 实证 -> 按需正式化组件层后端或明确边界文档；基于用户配合登录后的状态与 T-099/T-100 能力对 M-005 未通过应用复测并关闭 M-005。",
+  "execution_ref": "",
+  "acceptance": "组件层探针给出明确实证结论，M-005 复测报告与双端全量检查通过。",
+  "acceptance_evidence": []
+}
+```
 
 <a id="t-097"></a>
 ### T-097 · M-004 里程碑发布映射与远端推送

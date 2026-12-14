@@ -4,6 +4,8 @@
 
 ## 里程碑
 
+[M-005 · Windows 大规模实测普查与通用核心补全收口](TODO.md#m-005)（**进行中**）：暂缓非核心上层扩展，优先按三阶段推进 Windows 大规模真实 Web 桌面应用正式 CLI 普查（`T-098`）、运行期延迟 WebView 与文档预载护航（`T-099`）及组件层桥接探针与复测闭环（`T-100`），见[M-005 规划](plans/milestone-5-windows-breadth-and-core-closure.md)与[D-018](DECISIONS.md#d-018)。
+
 [M-004 · 面向 Agent 的通用发现、嵌套帧树与多引擎覆盖扩展](TODO.md#m-004)（**已完成**）：三个阶段（`T-094`..`T-096`）均已完成双端实机验收收口，见[M-004 规划](plans/milestone-4-general-agent-engine.md)、[M-004 收口归档](archive/T-096.md#m-004)与[D-017](DECISIONS.md#d-017)。
 
 [M-003 · 商业宿主正式 CLI 实证闭环与准备器减重收口](TODO.md#m-003)（**已完成**）：三个阶段（`T-088`..`T-090`）均已验收关闭，见[M-003 规划](plans/milestone-3-empirical-closure.md)与[D-016](DECISIONS.md#d-016)。
@@ -11,6 +13,12 @@
 [M-002 · 通用底层注入引擎与 CLI 底座夯实](TODO.md#m-002)（**已完成**）：四个阶段（`T-083`..`T-086`）均已验收关闭，见[M-002 规划](plans/milestone-2-core-engine.md)与[D-015](DECISIONS.md#d-015)。
 
 ## 当前任务
+
+[T-098 · Windows 大规模 Web 桌面应用正式 CLI 实测普查 @v1](TODO.md#t-098)：进行中（M-005 阶段 1；正在执行联想 Windows 存量应用全量只读盘点、非运行态正式 CLI 实测及 Wave 2 `winget` 清单核验）。
+
+[T-099 · 运行期动态生命周期与文档预载护航原语 @v1](TODO.md#t-099)：待启动（M-005 阶段 2）。
+
+[T-100 · Windows 免重启组件层通用桥接与 M-005 闭环复测 @v1](TODO.md#t-100)：待启动（M-005 阶段 3）。
 
 [T-072 · README 中英文状态段落全历史清理 @v2](TODO.md#t-072)：受控历史已清理并推送；GitHub旧SHA保留对象仍可读，见执行证据。
 
