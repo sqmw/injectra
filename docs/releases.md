@@ -1,5 +1,14 @@
 # 版本与交付映射
 
+## milestone/agent-discovery-frames-and-gecko-bidi · 2026-12-14
+
+- 对应 [M-004 · 面向 Agent 的通用发现、嵌套帧树与多引擎覆盖扩展](TODO.md#m-004)（[规划](plans/milestone-4-general-agent-engine.md) · [D-017](DECISIONS.md#d-017) · [收口档案](archive/T-096.md#m-004)）的注解式里程碑 tag。能力与双端实测基线提交为 `3bcbdfb`；本条目所属提交仅补充发布映射与 [T-097](archive/T-097.md#t-097) 归档记录，不移动既有 tag、不改动产品源码或重跑已通过产物。CLI 包版本仍为 `0.1.0`，本标识仅对应源码 tag，不含预编译安装包或 GitHub Release。
+- 包含 `M-004` 三个已完成阶段：
+  1. [T-094](archive/T-094.md#t-094)（`478afa7`）：在 `platform-windows` 落地零 `unsafe` PE `.edata` V8 导出扫描与跨平台只读进程/模块枚举（`session discover`），落地零胶水 `session attach-v8 --app|--pid`（多主实例冲突返回 `InvalidInput` / `NotExecuted` 退出码 `3` 与候选列表）及受控 `session launch --route cdp`，通过 macOS（`t094-macos-0L3T3F`）与 Lenovo Windows（`win-m4-PnqaXO`）双端实证。
+  2. [T-095](archive/T-095.md#t-095)（`14dafdb`）：扩展 `PageContext`（`MainFrame` / `SubFrame` / `GuestView`）与 `targets --include-frames`，在保持单一 [web/runtime.js](../web/runtime.js) 及旧版默认 `targets` / 单窗 `dev` 100% 向后兼容的前提下打通 CDP、Bootstrap 与 ElectronGadget 子帧隔离注入，通过 macOS（`electron-BmaqPv` / `preparation-fixtures-EMwrDn` 5/5）与 Lenovo Windows（`win-m4-PnqaXO` / `win-formal-qlBAW9`）双端实证。
+  3. [T-096](archive/T-096.md#t-096)（`133ec19`、`bbe9685`、`3bcbdfb`）：基于 BMH 二进制特征标记通用覆盖 `CustomChromium` 与 `Gecko`、输出结构化 `reason_codes` / `suggested_routes` 切层引导，并新建正式 [gecko-bidi](../crates/gecko-bidi/src/lib.rs) 后端（`15 crate` 架构、`D-010` `9/32` 策略计数、`gecko-tab:` 稳定标识 + 数字子帧树 + `Drop` 强制 `session.end` 释放），在 macOS（`Quark.app`、Firefox `160.0` `firefox-bidi-llLCAR`）与 Lenovo Windows（`Quark`、Firefox `160.0.1` `--headless` `win-m4-PnqaXO`）双端验收通过。
+- 明确保留既有边界：Thunderbird Marionette 仍保持独立测试客户端路径而不纳入正式 CLI；Windows `gecko-bidi` 实机在非交互 SSH 无 D3D11 合成器环境下限定于 `--headless` 条件验证（完整桌面合成另见交互会话）；`.jsc` 字节码与原生二进制只读段改写继续报 `Unsupported` 并由 `suggested_routes` 引导切换运行期路线；`web-ui-plugins` 与 `UI Annotation Lab` 保持核心仓库外隔离。
+
 ## milestone/empirical-closure-and-rust-asar · 2026-11-27
 
 - 对应 [M-003 · 商业宿主正式 CLI 实证闭环与准备器减重收口](TODO.md#m-003)（[规划](plans/milestone-3-empirical-closure.md) · [D-016](DECISIONS.md#d-016) · [收口档案](archive/T-090.md#m-003)）的注解式里程碑 tag。能力与双端实测基线提交为 `74f3eb2`；本条目所属提交仅补充发布映射与 `T-091` 归档记录，不移动既有 tag、不改动产品源码或重跑已通过产物。CLI 包版本仍为 `0.1.0`，本标识仅对应源码 tag，不含预编译安装包或 GitHub Release。

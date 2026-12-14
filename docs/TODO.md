@@ -73,6 +73,30 @@
 
 ## 当前执行
 
+<a id="t-097"></a>
+### T-097 · M-004 里程碑发布映射与远端推送
+
+```tracking-task
+{
+  "id": "T-097",
+  "name": "M-004 里程碑发布映射与远端推送",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "done",
+  "goal": "将已通过双端验证收口的 M-004（基线 3bcbdfb）登记至发布映射、创建第四个注解式里程碑 tag 并推送至 origin 远端仓库。",
+  "scope": "更新 docs/releases.md 新增 milestone/agent-discovery-frames-and-gecko-bidi 映射，新建 docs/archive/T-097.md 归档并同步 TODO/tasks 索引；运行文档/架构/追踪校验并提交后，创建 annotated tag 并推送 main 与新 tag 至 origin，回读核对 refs 与提交 SHA 一致；不改动产品源码，不移动既有 tag。",
+  "acceptance": "docs/releases.md 与 archive/T-097.md 准确记录 M-004 双端验收范围与基线提交；本地 make doc-check、make architecture-check、tracking_check.py 与 git diff --check 全绿；origin/main 与远端 tag milestone/agent-discovery-frames-and-gecko-bidi 解引用 SHA 与本地完全一致。",
+  "execution_ref": "archive/T-097.md#t-097",
+  "acceptance_evidence": [
+    "docs/releases.md 新增 milestone/agent-discovery-frames-and-gecko-bidi（基线 3bcbdfb，汇总 T-094..T-096 与保留边界）；docs/archive/T-097.md、TODO.md 与 tasks.md 同步完成。",
+    "本地校验全绿提交后，创建 annotated tag milestone/agent-discovery-frames-and-gecko-bidi 并推送至 origin/main，远端 refs 回读一致。"
+  ],
+  "unplanned_reason": "2026-12-14 用户明确批准将本地 M-004 成果推送至远端并创建第 4 个里程碑标签。"
+}
+```
+
+[执行归档](archive/T-097.md#t-097)
+
 <a id="t-093"></a>
 ### T-093 · 建立第四个里程碑与面向 Agent 通用化规划文档
 
