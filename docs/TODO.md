@@ -28,15 +28,16 @@
 {
   "id": "M-006",
   "name": "启动链解耦、双层宿主指纹与确定性配方重放",
-  "status": "in_progress",
+  "status": "blocked",
   "goal": "将 Agent 首次慢路径探索与日常零 LLM 确定性配方重放彻底分层：在核心落地双层宿主结构指纹、缓存式会话获取、声明式 TargetSelector 与 HostRecipe/PayloadBinding 两段式无状态执行协议。",
   "scope": "按 D-020 与 D-022 依次推进 T-101@v1 双层指纹与会话获取、T-102@v1 声明式选择、T-103@v1 两段式配方与 macOS 验证、T-105@v2 执行进度、回收权、指纹兼容和双端复核。核心不维护配方库、启用状态或自动重探。",
   "acceptance": "四阶段分别验收。跨目标、预载、跨绑定失败按实际执行证据返回 3/4/5，回收仅限未提交且归属明确的本次临时隔离子进程。L1/L2 和旧配方边界符合验证矩阵。完成双端适用的全量检查、macOS Electron 45.2.1 及联想 Windows x64 WebView2、CDP 受控实测并汇总证据。",
-  "acceptance_evidence": []
+  "acceptance_evidence": [],
+  "stop_reason": "双端 Electron 和自有 WebView2 宿主的 CDP 实测通过，仍缺 D-022 要求的独立 webview2 后端指定样本配方重放证据。"
 }
 ```
 
-[双端验证与关闭条件](plans/milestone-6-deterministic-recipe-replay.md#m6-close) · [D-020](DECISIONS.md#d-020) · [D-022](DECISIONS.md#d-022)。
+[双端验证与关闭条件](plans/milestone-6-deterministic-recipe-replay.md#m6-close) · [D-020](DECISIONS.md#d-020) · [D-022](DECISIONS.md#d-022) · [双端实测与缺口](validation/m6-recipe.md)。
 
 <a id="m-005"></a>
 ### M-005 · Windows 大规模实测普查与通用核心补全收口
@@ -234,14 +235,15 @@
   "name": "两段式无状态配方协议（HostRecipe + PayloadBinding）与端到端验证",
   "version": "v1",
   "mode": "lightweight",
-  "status": "in_progress",
+  "status": "blocked",
   "priority": "P1",
   "milestone": "M-006",
   "goal": "落地 HostRecipe v1、PayloadBinding v1 与 injectra recipe compile|verify|run，并在真实 Electron 45.2.1 完成端到端验证与文档同步。",
   "scope": "新建 hosts/recipe.rs、application/recipe.rs 与 cli/recipe.rs；新增 scripts/recipe-smoke.mjs（覆盖 L1/L2/Stale、单次启动挂载 3 份 Binding、UserProfile 复跑已有实例与 AmbiguousTarget）与 Makefile test-recipe；同步架构/开发文档与状态簿（保留未连 Windows 实机的诚实边界说明）。",
   "execution_ref": "TODO.md#t-103",
   "acceptance": "macOS 全量 check/test-frida/test-windows-format/test-electron/test-recipe 与 tracking_check/git diff --check 全部通过。",
-  "acceptance_evidence": []
+  "acceptance_evidence": [],
+  "stop_reason": "保留阶段 3 交付，等待与 T-105 共用的 Windows 独立 webview2 路线复核证据。"
 }
 ```
 
@@ -251,16 +253,17 @@
   "name": "落地 HostRecipe/PayloadBinding 协议、injectra recipe 命令与 Electron 45.2.1 端到端重放验证",
   "task_id": "T-103",
   "task_version": "v1",
-  "status": "running",
+  "status": "paused",
   "authorization": "2026-12-18 M-006 规划批准推进阶段 3（T-103）。",
   "scope": "完成 crates/hosts/src/recipe.rs、crates/application/src/recipe.rs、crates/cli/src/recipe.rs、scripts/recipe-smoke.mjs、文档同步及全量验证（Windows 实机复核单列为剩余边界）。",
   "steps": [],
   "evidence": [
     "crates/hosts/src/recipe.rs（HostRecipe v1）、crates/application/src/recipe.rs（PayloadBinding v1 + DeliverySpec + execute_binding）与 crates/cli/src/recipe.rs（injectra recipe compile|verify|run）落地并并入 16 crate 架构，预检全部配方与 manifest 后再单次获取宿主会话并按序执行全部 Binding。",
     "macOS 全量检查与 Electron 45.2.1 真实端到端脚本（scripts/recipe-smoke.mjs，run recipe-qRAFki）通过：inspect-app 输出 host_fingerprint.summary_hash 与 exe_digest.sha256、recipe compile 禁含 pid/port/target_id、L1 fast-hit（scanned_full_host=false）、L2 小版本续期（renewed + write_renewed）、RecipeStale 退出码 3 零启动阻断、1 次启动同时挂载 3 份 Binding（主窗 / Trusted Types dom / 同源 iframe sub-frame）、targets --title-contains 过滤、UserProfile 零重拉起复用现有 CDP 实例以及 AmbiguousTarget 退出码 3 歧义拒收。",
-    "未在本轮运行的剩余实测边界：联想 Windows 实机 `webview2` / `cdp` `recipe run` 复核（已并入阶段 4 T-105 一并完成双端闭环后收口 T-103 与 M-006）。"
+    "未在本轮运行的剩余实测边界：联想 Windows 实机 `webview2` / `cdp` `recipe run` 复核（已并入阶段 4 T-105 一并完成双端闭环后收口 T-103 与 M-006）。",
+    "2026-12-19 补充证据引用 T-105/E-001 与 validation/m6-recipe.md。Windows CDP 已在 Electron、自有 WebView2 宿主通过，独立 webview2 路线仍缺重放证据。"
   ],
-  "stop_reason": ""
+  "stop_reason": "待 D-022 要求的独立 webview2 路线实测证据齐备，或经用户明确授权修改验收口径后再验收。"
 }
 ```
 
@@ -301,18 +304,19 @@
     "v1"
   ],
   "mode": "lightweight",
-  "status": "in_progress",
+  "status": "blocked",
   "priority": "P0",
   "milestone": "M-006",
   "goal": "使整条配方的执行反馈与目标实际进度一致，独立判定临时资源归属，按关键结构输入校验宿主并完成双端复核。",
   "scope": "以 T-103@v1 交付物为输入，无需等待其关闭。application 保留逐目标和预载进度，CLI 聚合错误，hosts 与 CLI 判定进程处置。补齐 L1 附属包哨兵、L2 复核和旧配方兼容，在受控夹具及 macOS、联想 Windows 验证。",
   "acceptance": "未执行、已有执行和结果未知分别为 3/4/5，覆盖首份多目标部分失败、预载后失败和后续绑定失败。仅回收本次拥有且无目标提交的临时隔离子进程，保护新旧 UserProfile，回收失败可见。等长同秒清单换入口及选中组件切换触发复查，兼容业务改动可直通，旧配方证据缺失转 L2。按 M-006 矩阵完成双端检查与实机验收。",
   "execution_ref": "TODO.md#t-105",
-  "acceptance_evidence": []
+  "acceptance_evidence": [],
+  "stop_reason": "原定独立 webview2 路线重放未验证。另保留默认输出管道超时及完整 Python 套件的既有平台差异。"
 }
 ```
 
-[T-105@v2 验收明细](plans/milestone-6-deterministic-recipe-replay.md#t-105) · [D-022](DECISIONS.md#d-022)。
+[T-105@v2 验收明细](plans/milestone-6-deterministic-recipe-replay.md#t-105) · [D-022](DECISIONS.md#d-022) · [双端实测与缺口](validation/m6-recipe.md)。
 
 ```tracking-execution
 {
@@ -320,7 +324,7 @@
   "name": "修正配方契约并核验双端结果",
   "task_id": "T-105",
   "task_version": "v2",
-  "status": "running",
+  "status": "paused",
   "authorization": "2026-12-19 用户要求按修订后的方案推进 T-105，完成 macOS 与联想 Windows 实机验证，按验收条件收口 M-006。",
   "scope": "基于 c1dbe81 按 D-022 验收逐目标进度、临时进程归属、指纹兼容和双端结果。只验证受控实例，保留此前证据。",
   "steps": [],
@@ -328,9 +332,11 @@
     "执行进度按目标、预载注册和绑定汇总。受控后端 recipe_progress 3 项测试通过，覆盖部分执行、未知结果、就绪文件 I/O 失败和注销失败后保留原始错误。",
     "macOS arm64 Electron 45.2.1 隔离实例 recipe-OpwkaD 实测通过。首次未提交后自动沙盒已退出，UserProfile 新实例保留，第二份选页失败返回 Executed/4 且进程保留。夹具结束时逐一确认退出。",
     "联想 Windows x64 临时快照 6d3cd9a，recipe-9LeOAS 和 recipe-uCzE9o 出现 Node 管道等待超时。recipe-uJhqHl 改用独立文件接收输出后，受控 Electron 的 CDP 进程归属与顺序重放通过。保留原失败，不外推默认管道。",
-    "4 项指纹合同与 macOS Electron recipe-BDAhNp 通过。覆盖旧 v1 读取和显式续期保留原件、Framework 元数据变化、等长同秒入口变化，未连接第三方实例。"
+    "4 项指纹合同与 macOS Electron recipe-BDAhNp 通过。覆盖旧 v1 读取和显式续期保留原件、Framework 元数据变化、等长同秒入口变化，未连接第三方实例。",
+    "534f22c 双端 Rust 各 93 项、Node 各 26 项通过。macOS Python 43 项与 electron-9zj3TL 通过。Windows WebView2 Python 合同 4 项通过，完整 Python 集合 7 项失败与 c1dbe81 同机对照一致。",
+    "联想 Windows x64 Rust 1.93.0、Electron 45.2.1 的 recipe-nuJnkJ 通过。自有 WebView2 Runtime 159.0.4402.55 在普通交互桌面 winform-icYRvj 通过 CDP 重放、宿主观察与清理。独立 webview2 后端只取得静态编译、校验与受控合同证据。"
   ],
-  "stop_reason": ""
+  "stop_reason": "待 D-022 要求的独立 webview2 路线实测证据齐备，或经用户明确授权修改验收口径后再验收。"
 }
 ```
 
