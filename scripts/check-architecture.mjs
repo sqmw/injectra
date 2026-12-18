@@ -1,6 +1,7 @@
 // Validate the dependency boundaries that keep execution domains replaceable.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { checkStrategies, strategyLimit } from "./adaptation-strategies.mjs";
 import { root } from "./test-env.mjs";
 
 const command = spawnSync("cargo", ["metadata", "--no-deps", "--format-version", "1", "--locked", "--offline"], { cwd: root, encoding: "utf8" });
@@ -36,6 +37,8 @@ for (const [name, dependencies] of Object.entries(allowed)) {
   }
 }
 console.log(`Architecture OK: ${Object.keys(allowed).length} crate roles; core/native remain independent of Web and concrete backends.`);
+
+console.log(`D-010 strategies OK: ${checkStrategies()}/${strategyLimit} registered.`);
 
 // Injector ownership boundary: no distributable plugin manifests in source trees.
 const { readdirSync, readFileSync, existsSync } = await import('node:fs');

@@ -65,7 +65,11 @@ flowchart TD
 
 适配方案指需要独立维护的接入/执行实现或策略，包括具有独立代码路径的宿主ABI变体、应用专有接入特例；不按软件名称、文件/crate数、实例或纯配置记录计数。相同实现覆盖多个应用只算同一方案，改变路径/端口/目标ID不产生新方案。共用身份、传输、日志等辅助模块不各算一套完整方案；不能把不同适配代码塞进同一模块来少计。
 
-当前静态登记九项独立接入/入口策略：CDP、Gecko WebDriver BiDi（`gecko-bidi`）、Electron Gadget、WKWebView、Electron Bootstrap、Windows MSVC V8 附加（`windows-v8`）六条运行/桥接路线，以及 `cjs-insert`、`main-delegate` 和 `esm-delegate` 三种准备入口策略（详尽机制与边界见[多架构宿主机制](host-mechanisms.md)）。资源格式的读取/重建、包内链接隔离、平台签名/PE 摘要更新，以及纯 Rust PE `.edata` V8 导出扫描与自定义 Chromium/Gecko 通用二进制识别是这些路线的辅助能力，不按应用重复计数；[委托条件与验证](../validation/qq-cli-dev.md)。Hook 实验、Thunderbird Marionette 测试脚本与一次性演示脚本未成为正式适配方案；以后纳入产品时，需同时登记其真实独立策略及支持条件，不能用 CLI 后端枚举数量掩盖内部新增的适配变体。
+[D-010 清单](../../scripts/adaptation-strategies.mjs)当前登记 **10/32**。七条接入与执行路线包括 CDP、Gecko WebDriver BiDi（`gecko-bidi`）、Electron Gadget、WKWebView（`webkit`）、[Windows WebView2](../DECISIONS.md#d-019)、Electron Bootstrap 和 Windows MSVC V8 附加（`windows-v8`）。三种准备入口为 `cjs-insert`、`main-delegate`、`esm-delegate`，见[宿主机制](host-mechanisms.md)。
+
+`make architecture-check` 从 CLI 后端、会话与配方的路线枚举、实际后端分派、Bootstrap、V8 入口及准备器返回的策略标识反查登记。双向核对标识、实现文件和入口，缺项、重复、路径失效或超限均失败。[反例测试](../../tests/architecture/strategies.test.mjs)覆盖漏登和 32/33 边界。检查按当前声明形式读取源码，形式变化须同步更新提取规则。共用同一标识的内部实现差异仍由评审判定，新增独立 ABI 分支时同步登记和补充检查。
+
+资源格式的读取/重建、包内链接隔离、平台签名/PE 摘要更新，以及纯 Rust PE `.edata` V8 导出扫描与自定义 Chromium/Gecko 通用二进制识别是这些路线的辅助能力，不按应用重复计数；[委托条件与验证](../validation/qq-cli-dev.md)。Hook 实验、Thunderbird Marionette 测试脚本与一次性演示脚本未成为正式适配方案；以后纳入产品时，需同时登记其真实独立策略及支持条件，不能用 CLI 后端枚举数量掩盖内部新增的适配变体。
 
 | 实现层 | 实际复用粒度 | 当前限制 |
 | --- | --- | --- |

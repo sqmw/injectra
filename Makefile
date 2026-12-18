@@ -45,6 +45,7 @@ doc-check:
 
 architecture-check:
 	node scripts/check-architecture.mjs
+	node --test tests/architecture/strategies.test.mjs
 
 .PHONY: setup-frida
 setup-frida:

@@ -26,7 +26,7 @@
 | 软件参考源码（非产品模块） | [references](../../references/README.md)：apps按软件/路线归档，shared保留Electron/V8桥接及Web程序生成器 | 不加入根workspace；不参与默认构建/测试/发布；不复制Web runtime | make -C references check/stats；[抖音证据](../compatibility/douyin-gadget.md) |
 | 测试工具 | [setup-tests](../../scripts/setup-tests.mjs)、[锁文件](../../tests/package-lock.json)、[fixture](../../tests/electron/main.cjs) | 自有测试进程与profile | make test-electron；[验证](../validation.md) |
 | 真实应用验证 | [verify-live](../../scripts/verify-live.mjs)：精确目标上的CLI注入、断言、自有面板截图与清理 | 不管理用户进程，只接入显式端口/页面 | make verify-live；[豆包实测](../compatibility/doubao.md) |
-| 架构依赖门 | [check-architecture](../../scripts/check-architecture.mjs) | Cargo metadata验证执行域/具体后端方向，core/native独立 | make architecture-check；[契约](boundaries.md) |
+| 架构依赖门 | [check-architecture](../../scripts/check-architecture.mjs)、[适配策略清单](../../scripts/adaptation-strategies.mjs) | Cargo 依赖方向、插件归属与 D-010 独立策略登记反查 | `make architecture-check` · [反例](../../tests/architecture/strategies.test.mjs) · [契约](boundaries.md) |
 | 文档检查 | [check-docs](../../scripts/check-docs.mjs) | 相对链接/显式锚点/可达性，覆盖README与仓库文档 | make doc-check，不证明业务正确性 |
 
 新增并列后端与会话收敛（`16 crate` 架构）：共享[Frida通信与会话管理](../../crates/frida/src/lib.rs)（[session_ops.py](../../crates/frida/helper/session_ops.py)）、[Electron Gadget](../../crates/electron-gadget/src/lib.rs)、[WebView2后端](../../crates/webview2/src/lib.rs)、[CLI装配](../../crates/cli/src/backend.rs)；[使用/边界](../frida-backends.md)。

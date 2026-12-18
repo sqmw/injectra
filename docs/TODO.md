@@ -11,7 +11,7 @@
 {
   "id": "M-007",
   "name": "核心工程加固、全工作区 CI 门禁与模块解耦",
-  "status": "pending",
+  "status": "in_progress",
   "goal": "以可复现的 Windows 检查和正确的会话行为支撑常见场景，保持 16 crate 边界和既有公开契约。",
   "scope": "按 D-022 在 M-006 收口后依次推进 T-106@v2 的公开入口、Windows 全工作区 CI 与 D-010 策略清单，以及 T-107@v2 的请求目录治理、动态选页与按需性能优化。T-108@v2 独立候选，不参与关闭。",
   "acceptance": "公开能力与实测范围一致，干净 Windows 环境全工作区检查通过，已知正式策略漏登和第 33 项违规均能拦截。已结束现场有界、活跃请求受保护、动态目标和双端回归通过。留存性能测量结论，未触发优化须说明依据，不要求固定调用数或模块拆分。",
@@ -320,7 +320,7 @@
     "v1"
   ],
   "mode": "lightweight",
-  "status": "pending",
+  "status": "in_progress",
   "priority": "P1",
   "milestone": "M-007",
   "goal": "对齐公开能力和验证边界，在无项目缓存的 Windows 上验证整个工作区并检查 D-010 清单的完整性。",
@@ -332,6 +332,23 @@
 ```
 
 [T-106@v2 验收明细](plans/milestone-7-engineering-hardening.md#t-106) · [D-022](DECISIONS.md#d-022)。
+
+```tracking-execution
+{
+  "id": "T-106/E-001",
+  "name": "落实第一阶段并完成 macOS 与联想 Windows 验证",
+  "task_id": "T-106",
+  "task_version": "v2",
+  "status": "running",
+  "authorization": "2026-12-19 用户要求按修订后的 M-007 规划先完成 T-106，做好双端验证和文档同步。",
+  "scope": "以 879b3e3 为基线，只推进第一阶段。保留 workflow_dispatch，执行策略登记反例、两组隔离依赖验证、双端工作区检查与文档核对。",
+  "steps": [],
+  "evidence": [
+    "make architecture-check 输出 16 crate roles 和 D-010 10/32。6 组测试覆盖每项漏登、新增路线与准备入口、重复、失效路径、来源变化以及 32/33 边界。"
+  ],
+  "stop_reason": ""
+}
+```
 
 <a id="t-107"></a>
 ### T-107 · Frida 请求目录有界治理与 WebView2 按需性能优化
