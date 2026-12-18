@@ -1,10 +1,10 @@
 # M-006 · 双端配方验证记录
 
-[验收标准](../plans/milestone-6-deterministic-recipe-replay.md#m6-close) · [T-103@v1](../TODO.md#t-103) · [T-105@v2](../TODO.md#t-105) · [原始反例](../archive/T-109.md#t-109)
+[验收标准](../plans/milestone-6-deterministic-recipe-replay.md#m6-close) · [T-103@v1](../TODO.md#t-103) · [T-105@v3](../TODO.md#t-105) · [验收样本 D-023](../DECISIONS.md#d-023) · [原始反例](../archive/T-109.md#t-109)
 
 2026-12-19。验证对象为 `534f22c` 的代码和测试，包含 `4f3a2e5` 的执行反馈与 `6d3cd9a` 的进程归属修订。Rust 1.93.0、Node 24.6.0。Windows 从本机提交导出独立源码快照，双端核对归档、锁文件及 CLI 配方源码摘要。未改动原安装或使用既有用户应用实例。
 
-## 真实宿主与路线
+## 原有双端证据（T-105/E-001）
 
 | 运行环境 | 路线与运行记录 | 观察结果 |
 | --- | --- | --- |
@@ -14,6 +14,47 @@
 | 联想 Windows x64，静态 WebView2 布局和受控后端 | `webview2`，`static-compile.log`、`static-verify.log`、`python-webview2.log` | 静态编译与校验得到 `attach-webview2`、`fast-hit`，Python 合同 4/4。未执行原定第三方样本的独立 `webview2` 路线重放 |
 
 验收按实际接入路线区分。WebView2 Runtime 经 CDP 的通过结果只覆盖公开调试入口。[T-100](../archive/T-100.md#t-100) 的历史单步验证不计入本轮配方重放。
+
+<a id="webview2-independent"></a>
+## 自有宿主独立路线（T-105/E-002）
+
+[D-023](../DECISIONS.md#d-023) 在实测前将独立路线的验收样本限定为自有 WebView2 宿主。联想 Windows x64 使用已登录用户的普通权限交互桌面、SDK 1.0.4402.50 和 Runtime 159.0.4402.55。独立运行使用 `534f22c` 的同一 CLI 二进制，未启用 CDP，未改变产品后端。
+
+### WinForms 未通过的两次尝试
+
+| 运行 | 到达阶段 | 结果 |
+| --- | --- | --- |
+| `wv-m6-20261219-013806` | 原 WinForms 测试窗口，额外的目标预检 | `Connect / Connection / NotExecuted`，退出 3，尚未执行配方 |
+| `wv-m6-20261219-0141-ready` | 另建运行，窗口确认页面就绪且初始标记为空，直接重放 | `Connect / Connection / NotExecuted`，退出 3，完成 0/1 份绑定 |
+
+两次均为连接阶段的访问异常，宿主正常退出。现有证据未定位异常根因。此前 `winform-icYRvj` 使用 CDP，不能抵消这两次失败。
+
+### Win32 独立对照
+
+在新的 `wv-m6-20261219-0144-win32` 运行中，测试窗口采用原生 Win32 外壳，页面通过自己的 DOM 观察器向宿主报告状态。沿用同一页面内容、静态 HTML 标记和独立后端验收条件。宿主与观察方式同时变化，不从对照结果推断 WinForms 失败原因。
+
+检查分三层。首先，宿主拒绝带额外浏览器参数启动。对该宿主及其 WebView2 子进程检查启动参数与 TCP 监听，并核对发现报告。其次，对照配方哈希、CLI 路线和已启动的宿主 PID。最后，同时检查载荷列表和页面观察记录，确认移除后宿主存活，随后由自有窗口响应停止文件退出。
+
+| 同一配方的运行顺序 | 宿主 PID | 校验与重放 | 页面和载荷列表 | 清理与退出 |
+| --- | --- | --- | --- | --- |
+| 首次 | 17568 | `fast-hit`，`webview2`，`applied` | 空 → `checked` → 空，列表 1 → 0 | 移除后仍存活，主动退出 0 |
+| 重启夹具，新配置目录 | 24312 | `fast-hit`，`webview2`，`applied` | 空 → `checked` → 空，列表 1 → 0 | 移除后仍存活，主动退出 0 |
+
+两次均从同一份 `HostRecipe` 和 `PayloadBinding` 读取，文件摘要未变。重放回执的 `route` 与 `backend` 均为 `webview2`，`spawned_new_process=false`，无会话端口。回执 PID 与宿主自报 PID 相同，单页命中。每次重放前后，宿主和 6 个 WebView2 子进程均未带远程调试参数，TCP 监听数为 0，发现报告 `active_cdp_ports=[]`，`cdp_ready=false`。结束后核对无测试宿主残留，已注销临时交互任务。
+
+**结论**。D-023 要求的独立路线在自有 Win32 窗口上通过。WinForms 独立路线仍未通过，未将结果外推到第三方宿主。两次页面标记出现与重放输出文件落盘相隔约 30–31 秒，清空与移除输出落盘亦相隔约 30–31 秒。这里记录的是两个观察点的时间差，不能直接解释为页面执行耗时。
+
+### 回执定位与校验
+
+本机外部缓存 `runs/t105-ZwzjgI/v3-receipts/` 以运行 ID 分目录保存结果，联想验证目录使用 `t105-ZwzjgI/<运行 ID>/`。对照 `first/`、`second/` 的前后检查、机器回执、页面观察文件与 `observation.json`，并在两端核对 `result.json`。关键工件的 SHA-256 如下。
+
+| 工件 | SHA-256 |
+| --- | --- |
+| Windows CLI | `e439358b7834a677467f2f86f28a1d6cffd494d92f4581035f338347a575e17f` |
+| Win32 测试宿主 | `a4990959daaf5da4b11cba121ac91e670f4c7751ff1146885c8fc585e5acd3f1` |
+| HostRecipe | `3d0f86ef2bb24bd34741191ccc509cb7d0c21640460af05285d049893764b189` |
+| PayloadBinding | `2507da2c03a97766f153e32a25b5c9e802538edaae1633595863d60f533b6996` |
+| Win32 两次重放汇总 | `b268bc345703174625308c2f857c775858788d318ddc98481ad97590329d10dd` |
 
 ## 双端断言
 

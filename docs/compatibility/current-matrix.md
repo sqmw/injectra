@@ -16,7 +16,9 @@
 | 平台与受控宿主 | 路线 | 结果与边界 |
 | --- | --- | --- |
 | macOS arm64 / 联想 Windows x64，Electron 45.2.1 隔离副本 | CDP | 顺序重放、进程归属、部分失败、指纹与旧版续期通过。Windows 使用文件捕获输出，默认管道超时见[双端记录](../validation/m6-recipe.md) |
-| 联想 Windows x64，自有 WinForms 宿主，WebView2 Runtime 159.0.4402.55 | CDP | 交互桌面上重放、宿主观察、移除及存活验证通过。独立 `webview2` 路线的指定样本重放未测，不沿用 T-100 的单步结果 |
+| 联想 Windows x64，自有 WinForms 宿主，WebView2 Runtime 159.0.4402.55 | CDP | 交互桌面上重放、宿主观察、移除及存活验证通过。只覆盖公开调试入口 |
+| 联想 Windows x64，自有 Win32 宿主，WebView2 Runtime 159.0.4402.55 | 独立 `webview2`，无 CDP | 同一配方跨两次实例启动通过，挂载、页面观察、移除、空列表和存活均已验证，见[独立路线实测](../validation/m6-recipe.md#webview2-independent) |
+| 联想 Windows x64，自有 WinForms 宿主，WebView2 Runtime 159.0.4402.55 | 独立 `webview2`，无 CDP | 未通过。目标预检和另一轮直接重放均在连接阶段返回 `NotExecuted`，保留原始记录 |
 
 ## M-002 / M-003 正式 CLI 路线总览与商业宿主实证（2026-11-27）
 

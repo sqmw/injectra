@@ -16,7 +16,7 @@ T-034继续：[启动观察器与自测](validation/startup-observer.md) · [阿
 | 要核对什么 | 权威入口 |
 | --- | --- |
 | 当前各应用、平台、内核及路线结果 | [兼容性总表](compatibility/current-matrix.md) |
-| M-006 双端配方验证、进程归属、指纹、Windows 输出限制 | [T-105 双端验证记录](validation/m6-recipe.md) |
+| M-006 双端配方验证、无 CDP 的自有 WebView2 宿主、进程归属、指纹、Windows 输出限制 | [T-105 双端验证记录](validation/m6-recipe.md) |
 | M-005 Windows 大规模 Web 桌面应用正式 CLI 普查（T-098） | [Windows 大规模普查报告](validation/m5-windows-census.md) |
 | M-003 代表商业宿主正式 CLI 实证回测（T-088） | [商业宿主正式 CLI 回测](validation/m3-commercial-cli.md) |
 | 长期架构重构的产品回归与独立构建 | [架构验收](validation/architecture-foundation.md) |

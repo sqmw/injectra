@@ -1,5 +1,10 @@
 # 版本与交付映射
 
+## M-006 · 启动链解耦、双层宿主指纹与确定性配方重放（2026-12-19）
+
+- [本地里程碑验收](archive/T-105.md#m-006)的产品代码基线为 `534f22c`，CLI 包版本 `0.1.0`。`dd4b414` 登记自有 WebView2 验收样本。本次仅记录里程碑关闭，没有新建标签或发布安装包。
+- [双端验证](validation/m6-recipe.md)包括 macOS 和联想 Windows 的 Electron 45.2.1 CDP 重放，以及联想 Windows 自有 Win32 宿主的独立 `webview2` 重放。自有 WinForms 的无 CDP 对照未通过，Windows 输出管道和 Python 平台差异见同一记录。
+
 ## milestone/windows-census-and-webview2-bridge · 2026-12-14
 
 - 对应 [M-005 · Windows 大规模实测普查与通用核心补全收口](TODO.md#m-005)（[规划](plans/milestone-5-windows-breadth-and-core-closure.md) · [D-018](DECISIONS.md#d-018) · [D-019](DECISIONS.md#d-019) · [收口档案](archive/T-100.md#m-005)）的注解式里程碑 tag。能力与双端实测闭环基线提交为 `21d880d`（源码基线 `1e29bbe`）；本条目所属提交仅补充发布映射，不移动既有 tag、不改动产品源码或重跑已通过产物。CLI 包版本仍为 `0.1.0`，本标识仅对应源码 tag，不含预编译安装包或 GitHub Release。
