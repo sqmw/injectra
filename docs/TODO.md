@@ -121,31 +121,21 @@
   "name": "声明式目标选择器（TargetSelector）与歧义阻断",
   "version": "v1",
   "mode": "lightweight",
-  "status": "in_progress",
+  "status": "done",
   "priority": "P0",
   "milestone": "M-006",
   "goal": "在 web/application/cli 落地零新依赖声明式 TargetSelector（URL/Title/PageContext/基数），0 命中报 TargetNotFound、ExactOne 多命中立即报 AmbiguousTarget。",
   "scope": "新建 crates/web/src/selector.rs（纯 Rust 迭代线性 glob、ContextFilter、MatchCardinality、deny_unknown_fields），新增 application::select_targets_wait 与 web_contract 契约测试，在 CLI targets 增加向后兼容可选过滤参数。",
-  "execution_ref": "TODO.md#t-102",
+  "execution_ref": "archive/T-102.md#t-102",
   "acceptance": "TargetSelector 单测、application 契约测试与 targets 过滤回归及全量检查通过。",
-  "acceptance_evidence": []
+  "acceptance_evidence": [
+    "crates/web/src/selector.rs 与 crates/application/src/lib.rs（select_targets_wait）单测及 web_contract 9/9 通过，严格 fail-closed 覆盖 TargetNotFound 与 AmbiguousTarget。",
+    "sh scripts/cargo.sh fmt --all && make check && make test-frida（43/43）&& make test-windows-format（7/7）全部通过。"
+  ]
 }
 ```
 
-```tracking-execution
-{
-  "id": "T-102/E-001",
-  "name": "落地声明式 TargetSelector、select_targets_wait 契约与 targets 可选过滤",
-  "task_id": "T-102",
-  "task_version": "v1",
-  "status": "running",
-  "authorization": "2026-12-18 M-006 规划批准推进阶段 2（T-102）。",
-  "scope": "完成 crates/web/src/selector.rs、application::select_targets_wait 与 CLI targets 可选过滤参数并通过全量测试与本地提交。",
-  "steps": [],
-  "evidence": [],
-  "stop_reason": ""
-}
-```
+[执行归档](archive/T-102.md#t-102)
 
 <a id="t-101"></a>
 ### T-101 · 启动链解耦与双层宿主结构指纹
@@ -181,7 +171,7 @@
   "name": "两段式无状态配方协议（HostRecipe + PayloadBinding）与端到端验证",
   "version": "v1",
   "mode": "lightweight",
-  "status": "pending",
+  "status": "in_progress",
   "priority": "P1",
   "milestone": "M-006",
   "goal": "落地 HostRecipe v1、PayloadBinding v1 与 injectra recipe compile|verify|run，并在真实 Electron 45.2.1 完成端到端验证与文档同步。",
@@ -189,6 +179,21 @@
   "execution_ref": "TODO.md#t-103",
   "acceptance": "macOS 全量 check/test-frida/test-windows-format/test-electron/test-recipe 与 tracking_check/git diff --check 全部通过。",
   "acceptance_evidence": []
+}
+```
+
+```tracking-execution
+{
+  "id": "T-103/E-001",
+  "name": "落地 HostRecipe/PayloadBinding 协议、injectra recipe 命令与 Electron 45.2.1 端到端重放验证",
+  "task_id": "T-103",
+  "task_version": "v1",
+  "status": "running",
+  "authorization": "2026-12-18 M-006 规划批准推进阶段 3（T-103）。",
+  "scope": "完成 crates/hosts/src/recipe.rs、crates/application/src/recipe.rs、crates/cli/src/recipe.rs、scripts/recipe-smoke.mjs、文档同步及全量验证（Windows 实机复核单列为剩余边界）。",
+  "steps": [],
+  "evidence": [],
+  "stop_reason": ""
 }
 ```
 

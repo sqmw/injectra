@@ -481,3 +481,136 @@ fn preload_watch_and_targets_wait_enforce_capabilities_lifecycle_and_no_retry_on
     );
     assert_eq!(failing_poll.eval_calls.get(), 1);
 }
+
+#[test]
+fn select_targets_wait_handles_delayed_hits_subframes_ambiguity_and_timeout() {
+    use injectra_application::select_targets_wait;
+    use injectra_web::{ContextFilter, MatchCardinality, PageContext, TargetSelector};
+
+    struct SelectorBackend {
+        id: BackendId,
+        polls_before_appear: Cell<usize>,
+        targets_seq: RefCell<Vec<WebTarget>>,
+        frames_calls: Cell<usize>,
+    }
+    impl WebBackend for SelectorBackend {
+        fn id(&self) -> &BackendId {
+            &self.id
+        }
+        fn targets(&self) -> Result<Vec<WebTarget>> {
+            let rem = self.polls_before_appear.get();
+            if rem > 0 {
+                self.polls_before_appear.set(rem - 1);
+                return Ok(Vec::new());
+            }
+            Ok(self
+                .targets_seq
+                .borrow()
+                .iter()
+                .filter(|t| matches!(t.context, PageContext::MainFrame))
+                .cloned()
+                .collect())
+        }
+        fn targets_with_frames(&self) -> Result<Vec<WebTarget>> {
+            self.frames_calls.set(self.frames_calls.get() + 1);
+            let rem = self.polls_before_appear.get();
+            if rem > 0 {
+                self.polls_before_appear.set(rem - 1);
+                return Ok(Vec::new());
+            }
+            Ok(self.targets_seq.borrow().clone())
+        }
+        fn connect(&self, target: &TargetRef) -> Result<Box<dyn WebSession>> {
+            Ok(Box::new(Session {
+                target: target.clone(),
+                programs: Rc::default(),
+                caps: vec![PAGE_EVALUATE],
+                fail: false,
+            }))
+        }
+    }
+
+    let id = BackendId::fresh();
+    let sample_targets = vec![
+        WebTarget {
+            reference: TargetRef::new(&id, "m1"),
+            title: "Main Page".into(),
+            url: "https://app.local/main".into(),
+            context: PageContext::MainFrame,
+        },
+        WebTarget {
+            reference: TargetRef::new(&id, "m2"),
+            title: "Main Clone".into(),
+            url: "https://app.local/clone".into(),
+            context: PageContext::MainFrame,
+        },
+        WebTarget {
+            reference: TargetRef::new(&id, "s1"),
+            title: "Frame".into(),
+            url: "https://app.local/frame".into(),
+            context: PageContext::SubFrame {
+                parent_id: "m1".into(),
+                frame_id: "f1".into(),
+                depth: 1,
+                name: None,
+            },
+        },
+    ];
+
+    // 1. Delayed appearance succeeds inside wait_ms
+    let delayed = SelectorBackend {
+        id: id.clone(),
+        polls_before_appear: Cell::new(2),
+        targets_seq: RefCell::new(sample_targets.clone()),
+        frames_calls: Cell::new(0),
+    };
+    let main_sel = TargetSelector {
+        url_glob: Some("*/main".into()),
+        ..Default::default()
+    };
+    let hits = select_targets_wait(&delayed, &main_sel, 500, 50).unwrap();
+    assert_eq!(hits.len(), 1);
+    assert_eq!(hits[0].reference.key(), "m1");
+    assert_eq!(delayed.frames_calls.get(), 0);
+
+    // 2. AmbiguousTarget fails immediately without waiting
+    let amb_backend = SelectorBackend {
+        id: id.clone(),
+        polls_before_appear: Cell::new(0),
+        targets_seq: RefCell::new(sample_targets.clone()),
+        frames_calls: Cell::new(0),
+    };
+    let amb_sel = TargetSelector {
+        title_contains: Some("Main".into()),
+        cardinality: MatchCardinality::ExactOne,
+        ..Default::default()
+    };
+    let started = std::time::Instant::now();
+    let amb_err = select_targets_wait(&amb_backend, &amb_sel, 2_000, 50).unwrap_err();
+    assert_eq!(
+        (amb_err.kind, amb_err.certainty),
+        (ErrorKind::AmbiguousTarget, Certainty::NotExecuted)
+    );
+    assert!(started.elapsed() < std::time::Duration::from_millis(500));
+
+    // 3. SubFrame selector routes through targets_with_frames
+    let sub_sel = TargetSelector {
+        url_prefix: Some("https://app.local/frame".into()),
+        context: ContextFilter::SubFrame,
+        ..Default::default()
+    };
+    let sub_hits = select_targets_wait(&amb_backend, &sub_sel, 0, 50).unwrap();
+    assert_eq!(sub_hits[0].reference.key(), "s1");
+    assert_eq!(amb_backend.frames_calls.get(), 1);
+
+    // 4. Timeout returns TargetNotFound / NotExecuted
+    let missing_sel = TargetSelector {
+        url_exact: Some("https://never.local/x".into()),
+        ..Default::default()
+    };
+    let timeout_err = select_targets_wait(&amb_backend, &missing_sel, 120, 50).unwrap_err();
+    assert_eq!(
+        (timeout_err.kind, timeout_err.certainty),
+        (ErrorKind::TargetNotFound, Certainty::NotExecuted)
+    );
+}

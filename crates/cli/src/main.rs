@@ -145,10 +145,34 @@ fn run(args: Args) -> Result<Value> {
             endpoint,
             include_frames,
             wait_ms,
+            url_glob,
+            title_contains,
+            title_glob,
         } => {
             let backend = backend::create(endpoint)?;
-            let targets =
-                injectra_application::targets_wait(backend.as_ref(), include_frames, wait_ms, 200)?;
+            let targets = if url_glob.is_some() || title_contains.is_some() || title_glob.is_some()
+            {
+                let selector = injectra_web::TargetSelector {
+                    url_glob,
+                    title_contains,
+                    title_glob,
+                    context: if include_frames {
+                        injectra_web::ContextFilter::Any
+                    } else {
+                        injectra_web::ContextFilter::MainFrame
+                    },
+                    cardinality: injectra_web::MatchCardinality::AllMatching,
+                    ..Default::default()
+                };
+                injectra_application::select_targets_wait(
+                    backend.as_ref(),
+                    &selector,
+                    wait_ms,
+                    200,
+                )?
+            } else {
+                injectra_application::targets_wait(backend.as_ref(), include_frames, wait_ms, 200)?
+            };
             if include_frames {
                 Ok(Value::Array(
                     targets

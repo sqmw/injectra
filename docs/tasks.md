@@ -16,9 +16,7 @@
 
 ## 当前任务
 
-[T-102 · 声明式目标选择器（TargetSelector）与歧义阻断 @v1](TODO.md#t-102)：进行中（M-006 阶段 2；落地声明式 `TargetSelector`、`select_targets_wait` 契约与 `targets` 可选过滤参数）。
-
-[T-103 · 两段式无状态配方协议（HostRecipe + PayloadBinding）与端到端验证 @v1](TODO.md#t-103)：待启动（M-006 阶段 3）。
+[T-103 · 两段式无状态配方协议（HostRecipe + PayloadBinding）与端到端验证 @v1](TODO.md#t-103)：进行中（M-006 阶段 3；落地两段式配方协议、`injectra recipe compile|verify|run` 与 Electron 45.2.1 实机端到端验证）。
 
 [T-072 · README 中英文状态段落全历史清理 @v2](TODO.md#t-072)：受控历史已清理并推送；GitHub旧SHA保留对象仍可读，见执行证据。
 
@@ -36,6 +34,7 @@
 
 | 任务 | 标准名称 | 定义版本 |
 | --- | --- | --- |
+| <a id="t-102"></a>[T-102](TODO.md#t-102) | 声明式目标选择器（TargetSelector）与歧义阻断 | v1 |
 | <a id="t-101"></a>[T-101](TODO.md#t-101) | 启动链解耦与双层宿主结构指纹 | v1 |
 | <a id="t-100"></a>[T-100](TODO.md#t-100) | Windows 免重启组件层通用桥接与 M-005 闭环复测 | v1 |
 | <a id="t-099"></a>[T-099](TODO.md#t-099) | 运行期动态生命周期与文档预载护航原语 | v1 |

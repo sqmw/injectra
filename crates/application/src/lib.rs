@@ -1,6 +1,8 @@
 //! Reusable Web injection use cases; concrete backends are supplied by the caller.
 use injectra_core::{Certainty, Error, ErrorKind, Phase, Result, TargetRef, require_capability};
-use injectra_web::{Bundle, LifecycleEvent, PAGE_EVALUATE, PAGE_PRELOAD, WebBackend, WebTarget};
+use injectra_web::{
+    Bundle, LifecycleEvent, PAGE_EVALUATE, PAGE_PRELOAD, TargetSelector, WebBackend, WebTarget,
+};
 use serde_json::{Value, json};
 use std::{
     fs,
@@ -74,6 +76,48 @@ pub fn targets_wait(
             ));
         }
         thread::sleep((deadline - now).min(interval));
+    }
+}
+
+pub fn select_targets_wait(
+    backend: &dyn WebBackend,
+    selector: &TargetSelector,
+    wait_ms: u64,
+    poll_ms: u64,
+) -> Result<Vec<WebTarget>> {
+    selector.validate()?;
+    let include_frames = selector.requires_frames();
+    let query = || {
+        if include_frames {
+            backend.targets_with_frames()
+        } else {
+            backend.targets()
+        }
+    };
+    let deadline = (wait_ms > 0).then(|| Instant::now() + Duration::from_millis(wait_ms));
+    let interval = Duration::from_millis(poll_ms.clamp(50, 2000));
+    loop {
+        let retry_error = match query() {
+            Ok(list) => match selector.select(&list) {
+                Ok(matched) => return Ok(matched.into_iter().cloned().collect()),
+                Err(err) if err.kind == ErrorKind::TargetNotFound => err,
+                Err(err) => return Err(err),
+            },
+            Err(err)
+                if err.kind == ErrorKind::Connection && err.certainty == Certainty::NotExecuted =>
+            {
+                err
+            }
+            Err(err) => return Err(err),
+        };
+        let Some(limit) = deadline else {
+            return Err(retry_error);
+        };
+        let now = Instant::now();
+        if now >= limit {
+            return Err(retry_error);
+        }
+        thread::sleep((limit - now).min(interval));
     }
 }
 

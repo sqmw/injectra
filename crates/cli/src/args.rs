@@ -187,6 +187,15 @@ pub enum Command {
         /// Optional bounded wait in milliseconds for at least one target to appear.
         #[arg(long, default_value_t = 0)]
         wait_ms: u64,
+        /// Optional declarative URL glob filter (compatible with existing JSON projection).
+        #[arg(long)]
+        url_glob: Option<String>,
+        /// Optional declarative title substring filter.
+        #[arg(long)]
+        title_contains: Option<String>,
+        /// Optional declarative title glob filter.
+        #[arg(long)]
+        title_glob: Option<String>,
     },
     /// Arm document-start preload across navigations and child targets until stopped or duration expires.
     Preload {
@@ -641,6 +650,21 @@ mod tests {
                 "App"
             ])
             .is_err()
+        );
+        assert!(
+            Args::try_parse_from([
+                "injectra",
+                "targets",
+                "--port",
+                "9222",
+                "--url-glob",
+                "https://*",
+                "--title-contains",
+                "Main",
+                "--title-glob",
+                "*App*"
+            ])
+            .is_ok()
         );
     }
 }
