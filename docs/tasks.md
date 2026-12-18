@@ -4,9 +4,9 @@
 
 ## 里程碑
 
-[M-007 · 核心工程加固、全工作区 CI 门禁与模块解耦](TODO.md#m-007)（**待启动**）：承接全仓综合审查 P2/P3 治理项，按三阶段推进双语 `README` 对齐＋Windows 全工作区 CI＋`D-010` 策略机检（`T-106`）、`webview2` 附着合并与 Frida 请求缓存有界清理（`T-107`）及 `hosts`/`gecko-bidi` 高体量模块内聚拆分（`T-108`），见[M-007 规划](plans/milestone-7-engineering-hardening.md)与[D-021](DECISIONS.md#d-021)。
+[M-007 · 核心工程加固、全工作区 CI 门禁与模块解耦](TODO.md#m-007) 的两项必做任务为 T-106 与 T-107。性能优化有条件触发，T-108 为独立候选。见 [M-007 规划](plans/milestone-7-engineering-hardening.md)与 [D-022](DECISIONS.md#d-022)。
 
-[M-006 · 启动链解耦、双层宿主指纹与确定性配方重放](TODO.md#m-006)（**进行中**）：按“冷发现 vs 暖重放”推进启动链与 `ExeDigest`+`HostFingerprint` 双层指纹解耦（`T-101`）、声明式 `TargetSelector`（`T-102`）、`HostRecipe`/`PayloadBinding` 两段式无状态配方执行（`T-103`）及审查 P1 契约补强与 Windows 实机闭环（`T-105`），见[M-006 规划](plans/milestone-6-deterministic-recipe-replay.md)、[D-020](DECISIONS.md#d-020)与[D-021](DECISIONS.md#d-021)。
+[M-006 · 启动链解耦、双层宿主指纹与确定性配方重放](TODO.md#m-006) 按 T-101、T-102、T-103、T-105 推进。执行进度、临时进程归属与指纹兼容分别验收。见 [M-006 规划](plans/milestone-6-deterministic-recipe-replay.md)、[D-020](DECISIONS.md#d-020) 与 [D-022](DECISIONS.md#d-022)。
 
 [M-005 · Windows 大规模实测普查与通用核心补全收口](TODO.md#m-005)（**已完成**）：三个阶段（`T-098`..`T-100`）均已验收关闭，见[M-005 规划](plans/milestone-5-windows-breadth-and-core-closure.md)、[M-005 收口归档](archive/T-100.md#m-005)、[D-018](DECISIONS.md#d-018)与[D-019](DECISIONS.md#d-019)。
 
@@ -18,15 +18,13 @@
 
 ## 当前任务
 
-[T-103 · 两段式无状态配方协议（HostRecipe + PayloadBinding）与端到端验证 @v1](TODO.md#t-103)：进行中（M-006 阶段 3；已完成 `HostRecipe`/`PayloadBinding`/`injectra recipe` 落地及 macOS 全量 + Electron `45.2.1` 实机 9 项端到端验收，与 `T-105` 一并在联想 Windows 实机闭环后收口）。
+[T-103 · 两段式无状态配方协议（HostRecipe + PayloadBinding）与端到端验证 @v1](TODO.md#t-103) 保留阶段 3 的 macOS 证据，与 T-105 共同复核 Windows 后分别验收。
 
-[T-105 · L1 附属包联合哨兵、多步配方聚合确定性与 Windows 实机闭环 @v1](TODO.md#t-105)：待启动（M-006 阶段 4；收敛薄启动器热更 L1 假命中与 `recipe run` 部分失败确定性/临时沙盒回收并完成 Windows 实机验收）。
+[T-105 · L1 附属包联合哨兵、多步配方聚合确定性与 Windows 实机闭环 @v2](TODO.md#t-105) · M-006 阶段 4，[执行、进程与指纹验收](plans/milestone-6-deterministic-recipe-replay.md#t-105)。
 
-[T-106 · 公开入口文档对齐、Windows 全工作区 CI 门禁与 D-010 策略清单机检 @v1](TODO.md#t-106)：待启动（M-007 阶段 1）。
+[T-106 · 公开入口文档对齐、Windows 全工作区 CI 门禁与 D-010 策略清单机检 @v2](TODO.md#t-106) · M-007 阶段 1，[干净 Windows 环境与策略反例](plans/milestone-7-engineering-hardening.md#t-106)。
 
-[T-107 · WebView2 单次会话附着合并与 Frida 请求缓存有界治理 @v1](TODO.md#t-107)：待启动（M-007 阶段 2）。
-
-[T-108 · 核心高体量模块（hosts / gecko-bidi）按单一职责内聚拆分 @v1](TODO.md#t-108)：待启动（M-007 阶段 3）。
+[T-107 · Frida 请求目录有界治理与 WebView2 按需性能优化 @v2](TODO.md#t-107) · M-007 阶段 2，[请求留存、动态目标与测量条件](plans/milestone-7-engineering-hardening.md#t-107)。
 
 [T-072 · README 中英文状态段落全历史清理 @v2](TODO.md#t-072)：受控历史已清理并推送；GitHub旧SHA保留对象仍可读，见执行证据。
 
@@ -38,12 +36,17 @@
 
 [T-034 · 阿里云盘 pre-runtime 入口核查 @v1](TODO.md#t-034)：原包不改动范围内的界面/CDP复核已记录，仍缺外部入口；测试副本资源补丁结果单列T-035，恢复条件见权威状态簿。
 
+## 按需候选
+
+[T-108 · 核心高体量模块（hosts / gecko-bidi）按单一职责内聚拆分 @v2](TODO.md#t-108) · P3，按[各模块触发条件](plans/milestone-7-engineering-hardening.md#t-108)分别评估，不阻塞 M-007。
+
 ## 已关闭任务索引
 
 完整定义、终态与证据保存在[状态簿](TODO.md)，仅按所需Task ID定位。此处只导航，不维护第二份状态。
 
 | 任务 | 标准名称 | 定义版本 |
 | --- | --- | --- |
+| <a id="t-110"></a>[T-110](TODO.md#t-110) | [M-006/M-007 工程加固方案与验收基线修订](archive/T-110.md#t-110) | v1 |
 | <a id="t-109"></a>[T-109](TODO.md#t-109) | [M-006/M-007 工程加固方案通用性评审](archive/T-109.md#t-109) | v1 |
 | <a id="t-104"></a>[T-104](TODO.md#t-104) | 综合架构审查缺口归属与 M-006/M-007 工程加固规划 | v1 |
 | <a id="t-102"></a>[T-102](TODO.md#t-102) | 声明式目标选择器（TargetSelector）与歧义阻断 | v1 |

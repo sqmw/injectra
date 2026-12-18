@@ -12,14 +12,14 @@
   "id": "M-007",
   "name": "核心工程加固、全工作区 CI 门禁与模块解耦",
   "status": "pending",
-  "goal": "在不改变 16 crate 顶层架构与对外 CLI/协议兼容性的前提下，系统收敛全仓审查暴露的公开入口文档滞后、Windows CI 编译盲区、D-010 策略手工计数、WebView2/Frida 生命周期开销及高体量单文件模块膨胀。",
-  "scope": "按 D-021 三阶段推进：公开入口文档对齐、Windows 全工作区 CI 门禁与 D-010 策略清单机检（T-106）→ crates/webview2 单次会话附着合并与 Frida 请求缓存有界治理（T-107）→ 核心高体量模块 hosts/gecko-bidi 按单一职责内部拆分（T-108）。不混入上层配方云共享库或后台守护进程。",
-  "acceptance": "中英文 README 与 docs/README 1:1 对齐已交付能力，ci.yml Windows 作业覆盖全 16 crate 编译测试且 check-architecture.mjs 自动核验 D-010 <= 32 阈值；webview2 消除冗余全堆重扫且 frida/requests 有界回收；hosts 与 gecko-bidi 完成高内聚子模块拆分并通过双端全量回归。",
+  "goal": "以可复现的 Windows 检查和正确的会话行为支撑常见场景，保持 16 crate 边界和既有公开契约。",
+  "scope": "按 D-022 在 M-006 收口后依次推进 T-106@v2 的公开入口、Windows 全工作区 CI 与 D-010 策略清单，以及 T-107@v2 的请求目录治理、动态选页与按需性能优化。T-108@v2 独立候选，不参与关闭。",
+  "acceptance": "公开能力与实测范围一致，干净 Windows 环境全工作区检查通过，已知正式策略漏登和第 33 项违规均能拦截。已结束现场有界、活跃请求受保护、动态目标和双端回归通过。留存性能测量结论，未触发优化须说明依据，不要求固定调用数或模块拆分。",
   "acceptance_evidence": []
 }
 ```
 
-[规划与加固规格](plans/milestone-7-engineering-hardening.md) · [D-021](DECISIONS.md#d-021)。
+[必做项与关闭条件](plans/milestone-7-engineering-hardening.md#m7-close) · [D-022](DECISIONS.md#d-022)。
 
 <a id="m-006"></a>
 ### M-006 · 启动链解耦、双层宿主指纹与确定性配方重放
@@ -30,13 +30,13 @@
   "name": "启动链解耦、双层宿主指纹与确定性配方重放",
   "status": "in_progress",
   "goal": "将 Agent 首次慢路径探索与日常零 LLM 确定性配方重放彻底分层：在核心落地双层宿主结构指纹、缓存式会话获取、声明式 TargetSelector 与 HostRecipe/PayloadBinding 两段式无状态执行协议。",
-  "scope": "按 D-020 与 D-021 四阶段推进：启动链解耦与双层宿主结构指纹（T-101）→ 声明式 TargetSelector 与 AmbiguousTarget 阻断（T-102）→ 两段式配方协议、injectra recipe compile|verify|run 与 macOS Electron 真机端到端验收（T-103）→ L1 附属包联合哨兵、复合命令聚合确定性与联想 Windows 实机闭环（T-105）。配方库、云端共享池与业务编排留在核心仓库外，配方严禁固化 pid/port/target_id。",
-  "acceptance": "四个阶段均实现并通过 Rust/Node/Frida/架构/文档全量校验、macOS Electron 45.2.1 配方重放验收（含薄启动器附属包变更检测与多步部分失败确定性单调升级/零孤儿沙盒回收）及联想 Windows（webview2/cdp）实机复核。",
+  "scope": "按 D-020 与 D-022 依次推进 T-101@v1 双层指纹与会话获取、T-102@v1 声明式选择、T-103@v1 两段式配方与 macOS 验证、T-105@v2 执行进度、回收权、指纹兼容和双端复核。核心不维护配方库、启用状态或自动重探。",
+  "acceptance": "四阶段分别验收。跨目标、预载、跨绑定失败按实际执行证据返回 3/4/5，回收仅限未提交且归属明确的本次临时隔离子进程。L1/L2 和旧配方边界符合验证矩阵。完成双端适用的全量检查、macOS Electron 45.2.1 及联想 Windows x64 WebView2、CDP 受控实测并汇总证据。",
   "acceptance_evidence": []
 }
 ```
 
-[规划与架构口径](plans/milestone-6-deterministic-recipe-replay.md) · [D-020](DECISIONS.md#d-020) · [D-021](DECISIONS.md#d-021)。
+[双端验证与关闭条件](plans/milestone-6-deterministic-recipe-replay.md#m6-close) · [D-020](DECISIONS.md#d-020) · [D-022](DECISIONS.md#d-022)。
 
 <a id="m-005"></a>
 ### M-005 · Windows 大规模实测普查与通用核心补全收口
@@ -128,6 +128,29 @@
 [规划与架构边界](plans/milestone-2-core-engine.md) · [D-015](DECISIONS.md#d-015) · [里程碑收口](archive/T-086.md#m-002)。
 
 ## 当前执行
+
+<a id="t-110"></a>
+### T-110 · M-006/M-007 工程加固方案与验收基线修订
+
+```tracking-task
+{
+  "id": "T-110",
+  "name": "M-006/M-007 工程加固方案与验收基线修订",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "done",
+  "unplanned_reason": "用户采纳 T-109 评审，要求在实施前同步修订两个里程碑的规划。",
+  "goal": "以常见场景复用和执行正确性为准，明确 M-006 收口条件与 M-007 必做项、条件项。",
+  "scope": "仅修订规划、决策、任务版本、验收和导航，保留 T-103 及历史证据，不改产品代码、测试或 CI 配置。",
+  "execution_ref": "archive/T-110.md#t-110",
+  "acceptance": "T-109 结论可追溯到有效决策与 T-105 至 T-108 的新定义。计划与状态一致，文档、任务追踪和差异检查通过。",
+  "acceptance_evidence": [
+    "按 D-022 修订两个里程碑与四项任务的 v2 验收条件。已核对任务成员、优先级、旧版映射、决策替代链和 T-103 执行证据，文档及追踪检查通过。"
+  ]
+}
+```
+
+[修订与验证记录](archive/T-110.md#t-110) · [D-022](DECISIONS.md#d-022)
 
 <a id="t-109"></a>
 ### T-109 · M-006/M-007 工程加固方案通用性评审
@@ -273,18 +296,23 @@
 {
   "id": "T-105",
   "name": "L1 附属包联合哨兵、多步配方聚合确定性与 Windows 实机闭环",
-  "version": "v1",
+  "version": "v2",
+  "previous_versions": [
+    "v1"
+  ],
   "mode": "lightweight",
   "status": "pending",
   "priority": "P0",
   "milestone": "M-006",
-  "goal": "补齐薄启动器宿主附属资源包 L1 stat 联合哨兵（CompanionSentinel）与 recipe run 多 Binding 部分失败聚合确定性单调升级/零孤儿沙盒回收，并在联想 Windows 完成 recipe 真机复核后收口 M-006。",
-  "scope": "扩展 crates/hosts/src/{fingerprint.rs,inspect.rs,recipe.rs} 轻量附属哨兵；更新 crates/cli/src/recipe.rs 聚合确定性水位与首步未执行时受控子进程回收；补充单测、macOS recipe-smoke 断言与联想 Windows（webview2 + cdp）实机验证后关闭 T-103、T-105 与 M-006。",
+  "goal": "使整条配方的执行反馈与目标实际进度一致，独立判定临时资源归属，按关键结构输入校验宿主并完成双端复核。",
+  "scope": "以 T-103@v1 交付物为输入，无需等待其关闭。application 保留逐目标和预载进度，CLI 聚合错误，hosts 与 CLI 判定进程处置。补齐 L1 附属包哨兵、L2 复核和旧配方兼容，在受控夹具及 macOS、联想 Windows 验证。",
+  "acceptance": "未执行、已有执行和结果未知分别为 3/4/5，覆盖首份多目标部分失败、预载后失败和后续绑定失败。仅回收本次拥有且无目标提交的临时隔离子进程，保护新旧 UserProfile，回收失败可见。等长同秒清单换入口及选中组件切换触发复查，兼容业务改动可直通，旧配方证据缺失转 L2。按 M-006 矩阵完成双端检查与实机验收。",
   "execution_ref": "TODO.md#t-105",
-  "acceptance": "外层 EXE 不变仅改 app.asar/.jsc 自动落入 L2 报 RecipeStale；多 Binding 第 2 步失败返回 Executed（退出码 4）而首步失败返回退出码 3 且零残留沙盒 PID；macOS 与联想 Windows 全量检查及实机 recipe 验证通过。",
   "acceptance_evidence": []
 }
 ```
+
+[T-105@v2 验收明细](plans/milestone-6-deterministic-recipe-replay.md#t-105) · [D-022](DECISIONS.md#d-022)。
 
 <a id="t-106"></a>
 ### T-106 · 公开入口文档对齐、Windows 全工作区 CI 门禁与 D-010 策略清单机检
@@ -293,38 +321,48 @@
 {
   "id": "T-106",
   "name": "公开入口文档对齐、Windows 全工作区 CI 门禁与 D-010 策略清单机检",
-  "version": "v1",
+  "version": "v2",
+  "previous_versions": [
+    "v1"
+  ],
   "mode": "lightweight",
   "status": "pending",
   "priority": "P1",
   "milestone": "M-007",
-  "goal": "同步中英文 README 与 docs/README 至 M-005/M-006 已交付能力口径，补齐 GitHub Actions Windows 全 16 crate 编译/Clippy/单测覆盖，并将 D-010 32 适配方案计数纳入 check-architecture.mjs 自动门禁。",
-  "scope": "更新 README.md、README.zh-CN.md、docs/README.md；扩展 .github/workflows/ci.yml windows-contracts 作业与工具链核对；在 scripts/check-architecture.mjs 增加结构化 D-010 策略登记表与 <= 32 阈值校验。",
+  "goal": "对齐公开能力和验证边界，在无项目缓存的 Windows 上验证整个工作区并检查 D-010 清单的完整性。",
+  "scope": "M-006 关闭后同步中英文 README、docs/README 和策略口径。保留 workflow_dispatch，按工具链声明和两份锁文件准备 Web 与 Windows 测试依赖。架构检查核对策略标识、路径、正式路线、准备入口和数量阈值。",
+  "acceptance": "公开文档与 CLI 和证据一致。干净 Windows 实跑全部 16 crate 的 Clippy、测试、架构检查与指定 Node/Python 集合，缺 jsdom 或 resedit 应显式失败。已知策略漏登、重复、失效路径与违规第 33 项均被拦截，同机制新增应用不增计数。云端作业另列实跑状态。",
   "execution_ref": "TODO.md#t-106",
-  "acceptance": "中英文 README 与 CLI 实装能力一致且无违禁自评文字；make check 输出 16 crate 角色与 D-010 策略阈值校验通过；Windows CI 工作流覆盖全 workspace 编译测试与 Windows Node/Python 单测。",
   "acceptance_evidence": []
 }
 ```
 
+[T-106@v2 验收明细](plans/milestone-7-engineering-hardening.md#t-106) · [D-022](DECISIONS.md#d-022)。
+
 <a id="t-107"></a>
-### T-107 · WebView2 单次会话附着合并与 Frida 请求缓存有界治理
+### T-107 · Frida 请求目录有界治理与 WebView2 按需性能优化
 
 ```tracking-task
 {
   "id": "T-107",
-  "name": "WebView2 单次会话附着合并与 Frida 请求缓存有界治理",
-  "version": "v1",
+  "name": "Frida 请求目录有界治理与 WebView2 按需性能优化",
+  "version": "v2",
+  "previous_versions": [
+    "v1"
+  ],
   "mode": "lightweight",
   "status": "pending",
   "priority": "P2",
   "milestone": "M-007",
-  "goal": "消除 crates/webview2 在单次注入与多 Binding 重放中的冗余 Frida 附着与全堆扫描，并为 crates/frida 的 frida/requests 临时目录建立成功即清、失败有界留存的生命周期治理。",
-  "scope": "优化 crates/webview2/src/lib.rs 与 helper/webview2_route.py 目标快照复用及单次 evaluate 身份核验；更新 crates/frida/src/controller.rs 请求临时目录回收与陈旧失败目录修剪；补充 Python/Rust 单测与联想 Windows WebView2 实机回归。",
+  "goal": "使已结束请求可控回收，保护仍在运行的请求，保持动态目标选择和执行反馈正确。",
+  "scope": "T-106@v2 验收后推进请求目录治理、动态目标合同与受控 Windows 回归。分开测量直接指定目标与配方重放，只有重复开销可复现且影响正常使用时才实施性能优化。",
+  "acceptance": "成功请求结束后清理临时目录，已结束的失败现场按明确上限留存，超时仍活跃或归属未明的目录受保护。复核失配、延迟出现、新增匹配页的歧义与多目标部分失败。记录测量结论及优化前后收益或暂缓原因，1+N 仅供固定样本比较，双端回归通过。",
   "execution_ref": "TODO.md#t-107",
-  "acceptance": "失配目标仍返回 TargetNotFound/NotExecuted（退出码 3），单步 apply 附着次数降至 1 次、recipe run N 份 Binding 降至 1+N 次；常规成功请求零缓存目录残留，超时现场保留且总量有界。",
   "acceptance_evidence": []
 }
 ```
+
+[T-107@v2 验收明细](plans/milestone-7-engineering-hardening.md#t-107) · [D-022](DECISIONS.md#d-022)。
 
 <a id="t-108"></a>
 ### T-108 · 核心高体量模块（hosts / gecko-bidi）按单一职责内聚拆分
@@ -333,18 +371,23 @@
 {
   "id": "T-108",
   "name": "核心高体量模块（hosts / gecko-bidi）按单一职责内聚拆分",
-  "version": "v1",
+  "version": "v2",
+  "previous_versions": [
+    "v1"
+  ],
   "mode": "lightweight",
   "status": "pending",
-  "priority": "P2",
-  "milestone": "M-007",
-  "goal": "在不新增顶层 crate、不改变公开 API 与错误契约的前提下，将 crates/hosts（inspect.rs / discover.rs）与 crates/gecko-bidi（lib.rs）拆分为单一职责的内部子模块。",
-  "scope": "拆分 crates/hosts/src/inspect/*、crates/hosts/src/discover/* 与 crates/gecko-bidi/src/{connection.rs,frames.rs,preload.rs,lib.rs}，同步 docs/architecture/code-map.md 并通过双端全量检查。",
+  "priority": "P3",
+  "unplanned_reason": "D-022 将原 M-007 第三阶段调整为独立候选。维护压力尚需按模块分别确认，未触发时不阻塞 M-007。",
+  "goal": "按实际维护问题拆分 hosts 或 gecko-bidi 的私有职责，减少跨职责修改与回归。",
+  "scope": "优先观察 hosts 的宿主判定与会话归属。gecko-bidi 按自身变更和耦合证据单独评估。仅触发模块进入实施，保持 16 crate 结构、公开 API、机器输出和错误语义，更新代码地图。",
+  "acceptance": "启动时记录触发证据、涉及模块和前置回归基线。对触发范围核对职责边界、公开行为、依赖方向、代码地图、双端全量测试及相关实机用例，列明未触发范围。文件行数不能单独触发或证明验收。",
   "execution_ref": "TODO.md#t-108",
-  "acceptance": "16 crate 架构依赖门禁、公开符号兼容、代码地图链接及 macOS/Windows 全量测试 100% 通过，拆分后各子模块职责边界清晰。",
   "acceptance_evidence": []
 }
 ```
+
+[T-108@v2 验收明细](plans/milestone-7-engineering-hardening.md#t-108) · [D-022](DECISIONS.md#d-022)。
 
 <a id="t-098"></a>
 ### T-098 · Windows 大规模 Web 桌面应用正式 CLI 实测普查

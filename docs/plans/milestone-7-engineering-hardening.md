@@ -1,81 +1,97 @@
 # 第七个里程碑规划：核心工程加固、全工作区 CI 门禁与模块解耦（M-007）
 
-权威状态与验收见 [M-007](../TODO.md#m-007)，长期边界决策见 [D-021](../DECISIONS.md#d-021)、[D-020](../DECISIONS.md#d-020) 与 [D-010](../DECISIONS.md#d-010)。本文件承接 2026-12-18 全仓综合架构审查中识别出的 P2/P3 工程治理项，规划在不扩张产品业务边界、不改变 `16 crate` 顶层拓扑的前提下完成文档对齐、Windows CI 门禁补盲、策略阈值机检、Frida/WebView2 生命周期减重与大模块内聚拆分。
+[里程碑状态与验收](../TODO.md#m-007) · [前置里程碑 M-006](milestone-6-deterministic-recipe-replay.md) · [决策 D-022](../DECISIONS.md#d-022) · [评审 T-109](../archive/T-109.md#t-109)
 
-## 背景与治理原则
+## 范围与顺序
 
-1. **只做底座工程健康度加固，不混入上层业务功能**：`M-006` 收口后，核心注入协议、多引擎后端与无状态配方重放原语已经齐备；`M-007` 专注于消除演进过程中积累的公开文档滞后、跨平台 CI 编译盲区、重复附着开销与单文件体量膨胀。
-2. **严守 `16 crate` 架构契约与对外兼容性**：所有内部文件拆分、缓存清理和附着合并均保持 CLI 参数、`--machine` JSON 信封、`manifest v1`、`HostRecipe` v1 / `PayloadBinding` v1 以及 `scripts/check-architecture.mjs` 的 crate 依赖方向 100% 向后兼容。
-3. **以自动化门禁替代散文约定**：能由脚本在 `make check` 或 CI 中确定性拦截的约束（Windows 专有 crate 编译与 lint、`D-010` 32 方案计数上限），不再仅靠人工记忆或散文描述维护。
+M-006 收口后依次推进两项必做任务。保持 16 crate 的职责和依赖方向、公开 API、CLI 参数、`--machine` 信封及 M-006 交付的配方兼容边界。公开说明只引用已验证能力。云端配方库、插件状态库、后台守护和逐应用业务逻辑留在范围外。
 
-## 三阶段演进路线
+| 优先级与归属 | 需要交付 | 可按条件取舍 |
+| --- | --- | --- |
+| 阶段 1 · [T-106@v2](../TODO.md#t-106) · P1 | 公开入口、干净 Windows 全工作区检查、D-010 正式策略核对 | 保持手动触发，不提前建设动态插件装配 |
+| 阶段 2 · [T-107@v2](../TODO.md#t-107) · P2 | 请求目录治理、动态选页与身份回归、性能测量结论 | 仅在有重复开销证据且能保持目标正确性时优化 |
+| 独立候选 · [T-108@v2](../TODO.md#t-108) · P3 | 不计入 M-007 成员或关闭条件 | `hosts` 和 `gecko-bidi` 分别按实际维护问题触发 |
 
-| 顺序 | 任务 | 核心产出 | 阶段验收边界 |
-| --- | --- | --- | --- |
-| 阶段 1 | [T-106](../TODO.md#t-106) | 公开入口文档对齐、Windows 全工作区 CI 门禁与 `D-010` 策略清单机检 | 中英文 `README` 与 `docs/README.md` 完整对齐 `M-005`/`M-006` 正式能力与边界；`.github/workflows/ci.yml` Windows 作业覆盖全 16 crate 编译/Clippy/单测与 `tests/windows/*.test.mjs`；`check-architecture.mjs` 落地 `D-010` 独立适配策略登记表与 `<= 32` 断言。 |
-| 阶段 2 | [T-107](../TODO.md#t-107) | `crates/webview2` 单次会话附着合并与 Frida 请求缓存有界治理 | 消除 `Webview2Backend::connect` 冗余全堆重扫，将单次 `apply` 的 Frida 附着次数从 3 次收敛至最多 2 次（`recipe run` 同会话多 Binding 复用目标快照）；`frida/requests` 成功目录即时回收、失败诊断目录有界修剪。 |
-| 阶段 3 | [T-108](../TODO.md#t-108) | 核心高体量模块（`hosts` / `gecko-bidi`）按单一职责内聚拆分 | `crates/hosts/src/{inspect.rs,discover.rs}` 与 `crates/gecko-bidi/src/lib.rs` 拆分为职责单一的内部子模块（单文件体量显著下降且逻辑边界清晰），对外公开 API、16 crate 依赖图与双端全量测试零退化。 |
+### 覆盖取舍
 
----
+新增应用先尝试复用已有机制与配置。跨应用重复出现的宿主、协议或生命周期问题优先进入通用层。仅涉及单款应用的业务页面或登录流程，记录限制并留在载荷或外围处理。
 
-## 各阶段详细实施方案与验收句柄
+若要量化覆盖，先固定常用场景清单，按平台、宿主、路线、目标状态分别记录完整成功、正确拒绝、执行失败、结果未知与未验证，同时标明是否需要专用代码。历史批次分列，正确拒绝不计入完整成功，不设全应用覆盖门槛。
 
-### 阶段 1（T-106）：公开文档同步、Windows CI 全量覆盖与 `D-010` 机检
+<a id="t-106"></a>
+## T-106@v2 · 公开入口文档对齐、Windows 全工作区 CI 门禁与 D-010 策略清单机检
 
-1. **顶层公开文档同步**：
-   - **目标文件**：`README.md`、`README.zh-CN.md`、`docs/README.md`。
-   - **具体修改**：
-     - 在架构图、能力矩阵与快速开始中补入 Windows 免重启 `--backend webview2 (--app|--pid)`、运行态阶段等待 `session wait`、显式会话级跨导航预载 `preload`（并精确区分“用户显式持有的有界会话级 `preload`”与“不在产品范围内的常驻后台守护自动重注入”），以及 `M-006` 的声明式过滤与无状态配方重放 `recipe compile|verify|run`；
-     - 保持客观可核验口径，不合并不同历史批次计数，不添加成熟度自评或状态徽章。
-2. **GitHub Actions Windows 门禁补盲与工具链对齐**：
-   - **目标文件**：`.github/workflows/ci.yml`、`mise.toml`（按需核对）。
-   - **具体修改**：
-     - 将 `windows-contracts` 从仅跑 5 个可移植 crate 升级为：安装 `rustfmt` + `clippy` 与 Node `24.6.0`，在 Windows runner 上执行 `cargo clippy --workspace --all-targets --locked -- -D warnings`、`cargo test --workspace --locked`、`node scripts/check-architecture.mjs`、`node --test tests/runtime.test.mjs tests/webkit/host-contract.test.mjs tests/gecko/parsed-html.test.mjs tests/windows/*.test.mjs` 以及 `python -B -m unittest tests.frida.test_webview2_route`；
-     - 核对声明工具链版本与实机 MSVC `rustc` lint 规则，消除跨版本 `clippy -D warnings` 漂移。
-3. **`D-010` 适配策略清单机检化**：
-   - **目标文件**：`scripts/check-architecture.mjs`、`docs/architecture/boundaries.md`。
-   - **具体修改**：按 [D-010](../DECISIONS.md#d-010) 方案计数口径（按具有独立代码路径的接入/执行机制与宿主 ABI 变体计数，而非按软件名或文件数），在 `scripts/check-architecture.mjs` 中显式维护结构化 `adaptationStrategies` 清单（关联对应实现模块路径并校验证明文件存在），强制断言总数 `<= 32` 且输出当前计数（如 `Strategies OK: 10/32 registered under D-010 threshold`）。
-- **成对验收句柄**：
-  - **做对了**：`make check` 同时输出 `16 crate roles` 与 `D-010` 策略计数断言；`ci.yml` 语法与本地全工作区命令一致；中英文 `README` 所有链接通过 `make doc-check`。
-  - **典型失败**：在 `README` 中把历史 Windows 普查与新增 `M-005` 普查拼成单一百分比，或把同一个协议后端按目标软件名称重复拆算进 `D-010` 计数。
+### 1. 公开入口对齐
 
-### 阶段 2（T-107）：`crates/webview2` 附着收敛与 Frida 临时请求目录治理
+[英文 README](../../README.md)、[中文 README](../../README.zh-CN.md) 与 [文档导航](../README.md) 对齐 Windows WebView2 的支持条件、`session wait`、显式会话级 `preload`、目标过滤及配方编译、校验和重放。标明平台与证据边界，区分显式预载与常驻自动重注入。验收时逐项核对 CLI 帮助、示例、支持条件及验证链接，运行 `make doc-check`。将规划写成已交付、合并历史普查比例或仅更新一种语言均不通过。
 
-1. **`Webview2Backend` 减少冗余 Frida 附着与全堆扫描**：
-   - **目标文件**：`crates/webview2/src/lib.rs`、`crates/webview2/helper/webview2_route.py`、`tests/frida/test_webview2_route.py`。
-   - **具体修改**：
-     - 在 `Webview2Backend` 内部用 `RefCell<Option<Vec<WebTarget>>>`（或轻量已发现缓存）承接同实例刚执行过的 `targets()` 结果：`connect(target)` 若已在当次 `Webview2Backend` 实例缓存中命中 `target` 则直接构造 `Webview2Session`（避免 `recipe run` / `apply` 在 `targets()` 后立刻在 `connect()` 触发第二次无意义的全堆扫描）；若未缓存（如单步 CLI `injectra apply --backend webview2 --target <ID>` 未先调 `targets()`），则延迟至 `evaluate_page` 的单次 `webview2_route.py` 调用中一次性完成“进程世代核验 + `core_ptr`/URL 匹配（不匹配仍返回 `TargetNotFound` / `NotExecuted`）+ UI 线程 `ExecuteScript`”；
-     - 确保错误语义不变：目标不存在仍在执行前以 `TargetNotFound` + `Certainty::NotExecuted`（退出码 `3`）精确返回。
-2. **Frida 请求工作目录有界清理**：
-   - **目标文件**：`crates/frida/src/controller.rs`。
-   - **具体修改**：
-     - 当 `invoke_with` 正常收到并成功解码辅助进程 JSON 响应（包括业务层结构化错误信封已提取完毕且非超时未决状态）时，自动删除当次 `frida/requests/<pid>-<nanos>/` 临时目录；
-     - 当发生 `Timeout`（原生回调可能仍在运行，如注释所述不得强杀且需留存 `diagnostic.log` 排障）或 `Protocol`/`Io` 解码崩溃时，保留该目录并在创建新请求时顺带按最近数量上限（如保留最新 32 个失败现场或超 24 小时过期目录）做惰性清理。
-- **成对验收句柄**：
-  - **做对了**：单步 `injectra apply --backend webview2` 仅启动 1 次 Python/Frida 会话即可完成目标核验与执行（失配目标仍返回 `TargetNotFound`/`NotExecuted`），`recipe run --route webview2` 挂载 $N$ 个 Binding 仅做 $1 + N$ 次附着而非 $1 + 2N$ 次；连续运行 `make test-frida` 与常规调用后 `frida/requests/` 零成功垃圾残留。
-  - **典型失败**：删除仍在超时运行中的请求目录导致辅助进程写文件报二次 I/O 错误，或跳过 `evaluate` 前的目标 ID 校验导致在错误视图上执行脚本并返回 `Executed`。
+### 2. 干净 Windows 环境的全工作区检查
 
-### 阶段 3（T-108）：高体量核心模块按单一职责拆分
+[Windows 作业](../../.github/workflows/ci.yml)沿用 [T-092](../TODO.md#t-092) 的 `workflow_dispatch`。以 [mise.toml](../../mise.toml) 为工具链版本来源，准备 Rust、rustfmt、Clippy、Node 和测试所需 Python。使用仓库外的独立构建与测试目录，从无预装项目依赖的 Windows 环境开始。
 
-1. **`crates/hosts`（`3,728` 行）内部子模块解耦**：
-   - **目标文件**：`crates/hosts/src/inspect.rs`（`1,322` 行）与 `crates/hosts/src/discover.rs`（`1,167` 行）。
-   - **拆分结构**：
-     - `inspect/`：`markers.rs`（BMH 流式字节特征扫描）、`routes.rs`（各宿主 `RouteAssessment` 与 `LaunchPlan` 构造）、`macos.rs`（`.app` Bundle 分类）、`windows.rs`（目录与 PE 宿主分类）、`mod.rs`（对外 `InspectionReport` 与 `inspect_app` 入口）；
-     - `discover/`：`process.rs`（跨平台进程枚举、主/辅进程判定与模块加载态探测）、`loopback.rs`（回环端口分配、日志端口解析、进程拉起与缓存会话获取）、`v8.rs`（Windows V8 目标解析）、`mod.rs`（对外公开符号重导出）。
-2. **`crates/gecko-bidi`（`1,259` 行）内部子模块解耦**：
-   - **目标文件**：`crates/gecko-bidi/src/lib.rs`。
-   - **拆分结构**：
-     - `connection.rs`（WebSocket 握手、JSON-RPC 请求关联、`open_with_timeout` 与 `Drop` `session.end` 兜底）；
-     - `frames.rs`（`browsingContext.getTree` 递归解析、`gecko-tab:` 稳定映射与 `SubFrame` 上下文构造）；
-     - `preload.rs`（`script.addPreloadScript`、事件订阅与 `PolicyBlocked` 系统页访问错误映射）；
-     - `lib.rs`（`GeckoBidiBackend` / `GeckoBidiSession` 顶层契约装配与单测入口）。
-3. **文档地图同步**：同步更新 [代码地图](../architecture/code-map.md) 指向拆分后的子模块路径。
-- **成对验收句柄**：
-  - **做对了**：`crates/hosts` 与 `crates/gecko-bidi` 的所有原有公开导出符号、CLI 行为、`16 crate` 依赖边及全部单测/实机 smoke 100% 保持不变，且拆分后各子模块职责单一、均控制在易读体量（单文件建议 `< 600` 行）。
-  - **典型失败**：为拆分文件而新建多余 workspace crate 破坏 `16 crate` 边界，或在移动代码时顺手更改公开错误分类/JSON 字段名。
+| 依赖 | 准备条件 | 缺失时的可观察结果 |
+| --- | --- | --- |
+| Web 测试工具 | [准备入口](../../scripts/setup-tests.mjs)按 [Web 锁文件](../../tests/package-lock.json) 在 `INJECTRA_CACHE_DIR` 下的 `test-tools` 安装。合同测试可跳过 Electron 二进制下载 | 缺 `jsdom` 时运行时和 Gecko HTML 两组测试无法加载 |
+| Windows 测试工具 | 将 `tests/windows/tools` 的清单和[锁文件](../../tests/windows/tools/package-lock.json)用于独立的 `npm ci`，`INJECTRA_WIN_TEST_TOOLS` 指向该工具目录 | 缺 `resedit` 时 [PE 测试](../../tests/windows/pe-integrity.test.mjs)无法加载。仅准备 Web 依赖不能覆盖此项 |
 
-## 明确非目标（Out of Scope）
+按同一提交记录工具版本、锁文件、实际测试集合和退出结果。Windows 检查至少覆盖以下内容。
 
-- 不将 `docs/TODO.md` 中的 `tracking-task` 块移出主文件（全局 `tracking_check.py` 要求所有 Task 权威状态块驻留于 `docs/TODO.md`，执行过程长文已按规范归档于 `docs/archive/`）。
-- 不在本里程碑内提前实现第 33 个方案之后的动态外部插件适配器协议（仅在 `T-106` 落地 `<= 32` 自动计数门禁）。
-- 不引入云端配方仓库、用户插件启停数据库或后台常驻自启守护进程。
+- `cargo clippy --workspace --all-targets --locked -- -D warnings` 和 `cargo test --workspace --locked`，覆盖全部 16 个 crate。
+- `node scripts/check-architecture.mjs`，核对依赖方向和策略登记。
+- Node 测试覆盖 `tests/runtime.test.mjs`、`tests/webkit/host-contract.test.mjs`、`tests/gecko/parsed-html.test.mjs` 和 `tests/windows/*.test.mjs`。核对实际发现的文件，不能以空匹配或少跑文件通过。
+- `python -B -m unittest tests.frida.test_webview2_route`，只跑受控合同，不依赖真实应用。
+
+验收要求在干净 Windows 环境完整跑通上述集合，作业定义与实跑命令一致。用独立空目录模拟缺少任一组依赖时，相关测试应显式失败。云端作业与本地等价检查分列，未触发的工作流不能记为已通过。[本机 26 项 Node 结果](../archive/T-109.md#t-109)仅用于说明依赖缺口，不作为 Windows 实测或固定用例数。
+
+### 3. 策略清单可发现漏登
+
+沿用 [D-010](../DECISIONS.md#d-010) 的独立接入、执行机制和 ABI 变体口径。以[已有登记](../architecture/boundaries.md)的九项和 [D-019](../DECISIONS.md#d-019) 的 WebView2 为首次核对起点。由[架构检查](../../scripts/check-architecture.mjs)验证唯一标识、实现路径、数量上限，并从正式接入路线和准备入口反查登记。独立 ABI 变体由变更评审补充核对。
+
+| 正例 | 反例 |
+| --- | --- |
+| `make check` 输出 16 个 crate 角色和已登记策略数。相同机制新增应用、配置或实例，计数不变 | 漏登已知正式路线或准备入口，即使总数低于 32 也要失败。重复标识、路径失效或第 33 项直接进入现有静态装配均应失败 |
+
+第 33 个正式独立方案引入前才触发既定插件化要求。清单与[架构边界](../architecture/boundaries.md)同步更新，避免从应用名、文件数或后端枚举数推断策略总量。
+
+<a id="t-107"></a>
+## T-107@v2 · Frida 请求目录有界治理与 WebView2 按需性能优化
+
+### 1. 必做的请求目录治理
+
+[请求控制器](../../crates/frida/src/controller.rs)按请求是否确已结束区分处置。保留原错误和执行确定性，单独报告清理故障。
+
+| 请求状态 | 验收条件 |
+| --- | --- |
+| 已确认结束，响应已解码且诊断已提取 | 正常成功请求及已处理的结构化业务错误不留下无用临时目录 |
+| 已确认结束，仍需保留失败现场 | 明确记录选定的数量或时间上限和清理时机。在隔离目录制造超限样本，检查应保留的诊断仍可读，过期或超额项按规则清理 |
+| 超时仍在运行、并发使用或归属未明 | 保护工作目录和诊断，不按年龄或数量删除，不强制终止。即使越过留存上限也要保留，确认结束后才进入可清理集合 |
+
+上限只约束已结束的失败现场。验收包括超时后仍有写入、活跃请求与过期现场并存、正常结束和清理失败，避免把未知状态误判为已结束。
+
+### 2. 必做的目标正确性与有条件的性能优化
+
+[目标选择](../../crates/application/src/lib.rs)和 [WebView2 后端](../../crates/webview2/src/lib.rs)按每份绑定当时的页面状态验收。保留执行前身份核验。后续绑定失败时，整条命令遵循 [M-006 聚合规则](milestone-6-deterministic-recipe-replay.md#m6-progress)。
+
+| 场景 | 预期结果 |
+| --- | --- |
+| 指定目标已经失效，尚无提交 | `TargetNotFound / NotExecuted`，退出 3，无错误页面执行 |
+| 两份绑定之间新增匹配页 | `ExactOne` 拒绝歧义，不沿用旧列表。前一份已执行时顶层为 `AmbiguousTarget / Executed`，退出 4 |
+| 目标延迟出现、页面重建或 `AllMatching` 命中多页 | 保留有界等待和实时选择。逐目标核对进度，禁止为达到固定次数忽略新增、消失或多匹配的页面 |
+
+### 3. 性能优化的触发条件
+
+分别测量直接指定目标的单步操作与配方重放，记录实际调用次数和端到端耗时。仅在页面稳定、每份绑定恰好匹配一个目标、无需等待或重试的固定样本中，将 `1+N` 作为 N 份绑定的比较基准。它不约束动态场景，也不作为里程碑关闭条件。
+
+仅在重复开销可复现且影响正常使用时实施优化。相同环境与负载下对照前后测量，确认实际收益并通过动态目标回归。证据不足时保留原路径并记录暂缓依据。验证采用 Rust 合同、[Python 测试](../../tests/frida/test_webview2_route.py)、`make test-frida` 及联想 Windows x64 受控 WebView2 实测，分开报告替身与实机结果。
+
+<a id="m7-close"></a>
+## M-007 关闭条件
+
+T-106、T-107 分别验收并归档，汇总公开能力核对、Windows 干净环境结果、策略漏登反例、请求留存边界、动态目标与性能测量结论。macOS 和 Windows 适用的全量回归通过，未发生公开契约或依赖方向退化。性能优化未触发时记录依据，未实施的优化不记为已交付。T-108 不参与本里程碑验收。
+
+<a id="t-108"></a>
+## 独立候选 T-108@v2 · 核心高体量模块（hosts / gecko-bidi）按单一职责内聚拆分
+
+- [hosts](../../crates/hosts/src/lib.rs) 优先观察宿主判定、指纹输入和会话归属。若多次修改需要同时牵动无关职责，或已出现边界耦合导致的回归，再拆对应私有模块。
+- [gecko-bidi](../../crates/gecko-bidi/src/lib.rs) 在连接、帧树或预载有实际变更需求且存在耦合成本时单独评估。另一模块触发不会自动带动本模块拆分。
+- 启动时记录实际问题、涉及模块和回归基线。验收只覆盖触发范围，保持公开导出、错误分类、机器输出和 16 crate 依赖方向，更新[代码地图](../architecture/code-map.md)，对照双端测试和相关实机用例。未触发部分注明原因。单文件行数仅供定位，不能单独触发或证明拆分完成。
