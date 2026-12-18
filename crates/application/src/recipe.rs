@@ -115,6 +115,32 @@ impl PayloadBinding {
     }
 }
 
+/// Stop at the first failed binding. A single binding can itself report
+/// partial progress, including when no complete binding preceded it.
+pub fn execute_bindings(
+    backend: &dyn WebBackend,
+    bindings: &[PayloadBinding],
+    stop: &AtomicBool,
+) -> Result<Vec<Value>> {
+    let mut results = Vec::with_capacity(bindings.len());
+    for binding in bindings {
+        let result = execute_binding(backend, binding, stop)
+            .map_err(|err| with_completed(err, "bindings", results.len(), bindings.len()))?;
+        results.push(result);
+    }
+    Ok(results)
+}
+
+fn with_completed(err: Error, unit: &str, completed: usize, total: usize) -> Error {
+    let progress = if completed > 0 {
+        Certainty::Executed
+    } else {
+        Certainty::NotExecuted
+    };
+    err.with_progress(progress)
+        .with_context(format_args!("completed_{unit}={completed}/{total}"))
+}
+
 pub fn execute_binding(
     backend: &dyn WebBackend,
     binding: &PayloadBinding,
@@ -127,7 +153,10 @@ pub fn execute_binding(
         DeliverySpec::Apply => {
             let mut executions = Vec::with_capacity(matched.len());
             for target in &matched {
-                let outcome = apply(backend, &target.reference, &binding.bundle_manifest)?;
+                let outcome =
+                    apply(backend, &target.reference, &binding.bundle_manifest).map_err(|err| {
+                        with_completed(err, "targets", executions.len(), matched.len())
+                    })?;
                 executions.push(json!({
                     "target": target.reference.key(),
                     "title": target.title,

@@ -1,5 +1,5 @@
 use crate::args::{DataModeArg, LauncherArg, RecipeCommand, RecipeRouteArg};
-use injectra_application::{DeliverySpec, PayloadBinding, execute_binding};
+use injectra_application::{DeliverySpec, PayloadBinding, execute_bindings};
 use injectra_core::{Error, ErrorKind, Result};
 use injectra_frida::{LaunchSessionRequest, LauncherMode, SessionRoute, launch_session};
 use injectra_hosts::{
@@ -216,17 +216,14 @@ fn acquire_once(
     }
 }
 
-fn execute_bindings(backend: &dyn WebBackend, bindings: &[PayloadBinding]) -> Result<Vec<Value>> {
+fn run_bindings(backend: &dyn WebBackend, bindings: &[PayloadBinding]) -> Result<Vec<Value>> {
     let needs_signal_runtime = bindings
         .iter()
         .any(|b| matches!(b.deliver, DeliverySpec::Preload { .. }));
 
     if !needs_signal_runtime {
         let stop = AtomicBool::new(false);
-        return bindings
-            .iter()
-            .map(|binding| execute_binding(backend, binding, &stop))
-            .collect();
+        return execute_bindings(backend, bindings, &stop);
     }
 
     let stop = Arc::new(AtomicBool::new(false));
@@ -239,10 +236,7 @@ fn execute_bindings(backend: &dyn WebBackend, bindings: &[PayloadBinding]) -> Re
         signal.store(true, Ordering::Relaxed);
     });
     let _guard = rt.enter();
-    let results = bindings
-        .iter()
-        .map(|binding| execute_binding(backend, binding, &stop))
-        .collect();
+    let results = execute_bindings(backend, bindings, &stop);
     rt.shutdown_timeout(Duration::from_millis(100));
     results
 }
@@ -414,7 +408,7 @@ pub(crate) fn run(action: RecipeCommand) -> Result<Value> {
                 &engine,
                 &host_recipe.acquire,
             )?;
-            let binding_results = execute_bindings(backend.as_ref(), &parsed_bindings)?;
+            let binding_results = run_bindings(backend.as_ref(), &parsed_bindings)?;
 
             Ok(json!({
                 "fingerprint": fingerprint_json,

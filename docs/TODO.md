@@ -301,7 +301,7 @@
     "v1"
   ],
   "mode": "lightweight",
-  "status": "pending",
+  "status": "in_progress",
   "priority": "P0",
   "milestone": "M-006",
   "goal": "使整条配方的执行反馈与目标实际进度一致，独立判定临时资源归属，按关键结构输入校验宿主并完成双端复核。",
@@ -313,6 +313,23 @@
 ```
 
 [T-105@v2 验收明细](plans/milestone-6-deterministic-recipe-replay.md#t-105) · [D-022](DECISIONS.md#d-022)。
+
+```tracking-execution
+{
+  "id": "T-105/E-001",
+  "name": "修正配方契约并核验双端结果",
+  "task_id": "T-105",
+  "task_version": "v2",
+  "status": "running",
+  "authorization": "2026-12-19 用户要求按修订后的方案推进 T-105，完成 macOS 与联想 Windows 实机验证，按验收条件收口 M-006。",
+  "scope": "基于 c1dbe81 按 D-022 验收逐目标进度、临时进程归属、指纹兼容和双端结果。只验证受控实例，保留此前证据。",
+  "steps": [],
+  "evidence": [
+    "执行进度按目标、预载注册和绑定汇总。受控后端 recipe_progress 3 项测试通过，覆盖部分执行、未知结果、就绪文件 I/O 失败和注销失败后保留原始错误。"
+  ],
+  "stop_reason": ""
+}
+```
 
 <a id="t-106"></a>
 ### T-106 · 公开入口文档对齐、Windows 全工作区 CI 门禁与 D-010 策略清单机检

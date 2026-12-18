@@ -64,6 +64,16 @@ pub enum Certainty {
     Unknown,
 }
 impl Certainty {
+    /// Combine attempts in one operation. Unknown outcomes cannot be cleared by
+    /// an earlier success, or by a later error before submission.
+    pub const fn combine(self, other: Self) -> Self {
+        match (self, other) {
+            (Self::Unknown, _) | (_, Self::Unknown) => Self::Unknown,
+            (Self::Executed, _) | (_, Self::Executed) => Self::Executed,
+            _ => Self::NotExecuted,
+        }
+    }
+
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::NotExecuted => "NotExecuted",
@@ -98,6 +108,14 @@ impl Error {
     }
     pub fn prepare(kind: ErrorKind, message: impl Into<String>) -> Self {
         Self::new(kind, Phase::Prepare, Certainty::NotExecuted, message)
+    }
+    pub fn with_progress(mut self, progress: Certainty) -> Self {
+        self.certainty = self.certainty.combine(progress);
+        self
+    }
+    pub fn with_context(mut self, detail: impl fmt::Display) -> Self {
+        self.message = format!("{} ({detail})", self.message);
+        self
     }
     pub fn caused_by<E: StdError + Send + Sync + 'static>(mut self, source: E) -> Self {
         self.source = Some(Box::new(source));
@@ -143,6 +161,24 @@ impl From<std::io::Error> for Error {
 mod tests {
     use super::*;
     use std::fmt;
+
+    #[test]
+    fn compound_errors_preserve_unknown_and_the_original_failure() {
+        use Certainty::*;
+        for (i, a) in [NotExecuted, Executed, Unknown].into_iter().enumerate() {
+            for (j, b) in [NotExecuted, Executed, Unknown].into_iter().enumerate() {
+                assert_eq!(a.combine(b), [NotExecuted, Executed, Unknown][i.max(j)]);
+            }
+        }
+        let err = Error::from(std::io::Error::other("marker"))
+            .with_progress(Executed)
+            .with_context("registered");
+        assert_eq!(
+            (err.kind, err.phase, err.certainty),
+            (ErrorKind::Io, Phase::Prepare, Executed)
+        );
+        assert_eq!(err.causes(), ["marker"]);
+    }
 
     #[derive(Debug)]
     struct NestedError {

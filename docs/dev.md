@@ -34,7 +34,9 @@
 
 - 成功：`{"ok":true,"data":...}`，退出码`0`。
 - 失败：`{"ok":false,"error":{"kind":"...","phase":"...","certainty":"NotExecuted|Executed|Unknown","message":"...","causes":[...]}}`。
-- 退出码映射：`2`为CLI参数无效（`NotExecuted`），`3`为执行前拒绝或目标缺失（`NotExecuted`，可在修正条件后重试），`4`为目标已执行但脚本/编码阶段失败（`Executed`），`5`为结果未知（`Unknown`，禁止自动重试）。`dev`子命令继续按JSONL流式输出事件，在启动前或异常终止错误时在`--machine`下返回同结构错误信封与退出码。
+- 退出码映射：`2`为CLI参数无效（`NotExecuted`），`3`为执行前拒绝或目标缺失（`NotExecuted`，可在修正条件后重试），`4`为已有执行证据但命令失败（`Executed`），`5`为结果未知（`Unknown`，禁止自动重试）。`dev`子命令继续按JSONL流式输出事件，在启动前或异常终止错误时在`--machine`下返回同结构错误信封与退出码。
+
+`recipe run` 顺序执行绑定，遇错停止。机器调用方读取 `error.certainty` 判定整条命令的目标执行进度，`kind` 和 `phase` 仍指向局部失败。首份绑定只成功执行一页、预载注册后写就绪文件失败、前一份完成而后一份选页失败均返回 `Executed`（4）。任一已提交操作结果未知则返回 `Unknown`（5）。两种情况都不能整条自动重试。已完成目标数和绑定数仅供诊断。
 
 可执行文件路径中存在空格时，使用`make build`产出的二进制并对路径正确加引号；Make的ARGS只适合自己编写的简单参数，不接收未经检查的第三方命令文本。二进制位置为外部缓存根下的`cargo-target/debug/injectra`，或显式`CARGO_TARGET_DIR`下的`debug/injectra`。
 
