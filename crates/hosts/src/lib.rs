@@ -1,14 +1,22 @@
 //! Host-specific identification and read-only launch recipes.
+pub mod acquire;
 mod asar_probe;
 pub mod discover;
 pub mod electron;
+pub mod fingerprint;
 pub mod inspect;
 
+pub use acquire::{AcquiredSessionDescriptor, AcquisitionSpec, DataDirPolicy};
 pub use asar_probe::PackageSummary;
 pub use discover::{
     DiscoveredProcess, ProcessDiscoveryReport, ResolvedWindowsV8Target, WaitDiscoveryReport,
-    WaitStage, discover_running, launch_loopback_session, resolve_windows_v8_target,
+    WaitStage, acquire_loopback_from_cached_host, discover_running,
+    discover_running_for_executable, launch_loopback_session, resolve_windows_v8_target,
     wait_for_host_stage,
+};
+pub use fingerprint::{
+    ExeDigest, FingerprintCheckResult, FingerprintStatus, HostFingerprint, compute_exe_digest,
+    resolve_fast_executable, verify_host_fingerprint,
 };
 use injectra_core::{Error, ErrorKind, Result};
 pub use inspect::{HostFamily, InspectionReport, RouteAssessment, inspect_app};

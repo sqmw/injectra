@@ -523,3 +523,30 @@ D-006参考归档边界补充：接入、桥接与验证工具可以保留，可
 ```
 
 [M-005规划](plans/milestone-5-windows-breadth-and-core-closure.md) · [M-005状态簿](TODO.md#m-005) · [T-100归档](archive/T-100.md#t-100) · [架构边界](architecture/boundaries.md)。
+
+<a id="d-020"></a>
+## D-020 · 启动链解耦、双层宿主指纹与两段式无状态配方重放
+
+```tracking-decision
+{
+  "id": "D-020",
+  "date": "2026-12-18",
+  "status": "accepted",
+  "conclusion": "第六个里程碑（M-006）确立‘冷发现（Agent 首探）vs 暖重放（零 LLM 无状态执行）’分层架构：在保持 16 crate 架构与 core/native 独立性的前提下，在 core 新增 ErrorKind::RecipeStale 与 ErrorKind::AmbiguousTarget；在 hosts 拆分 L1（ExeDigest SHA-256 快速路径，跳过 inspect_app 大二进制扫描）+ L2（HostFingerprint 结构指纹兼容续期）双层校验与去重扫描的会话获取原语；在 web/application 新增禁止瞬态 ID 的声明式 TargetSelector；并将固化配方拆为‘HostRecipe（1 App 1 份，含 DataDirPolicy 隔离/用户配置策略）’与‘PayloadBinding（1 App N 份）’两段式无状态协议，由 cli 装配 injectra recipe compile|verify|run。配方注册表、云端共享池与业务编排严格留在 Injectra 核心仓库之外。",
+  "trigger": "2026-12-18 对齐 Injectra‘一次探索固化配置、日常零 Agent 确定性复跑’演进讨论，识别出现有 launch_loopback_session 重扫耦合、瞬态 PID/port/target_id 不可固化、缺乏结构指纹以及测试隔离目录易误冲用户登录态四处底层阻塞。",
+  "context": "承接 M-005（4392d19）；既有原子命令、inspect-app、discover、preload 与 webview2 已验证可用，需要在底层拆出确定性配方原语以支撑多插件共宿主挂载与零 LLM 复跑。",
+  "affects": [
+    "M-006 三阶段演进范围（T-101..T-103）",
+    "core ErrorKind::RecipeStale / AmbiguousTarget 与 web TargetSelector 契约",
+    "hosts 双层宿主指纹、DataDirPolicy 与 HostRecipe/PayloadBinding 无状态协议边界"
+  ],
+  "alternatives": [
+    "直接用字面 app + version 映射到单条扁平注入链：同版本异构跨平台误配且常规小版本更新即断裂，亦无法支持单宿主多插件并发挂载",
+    "在 Injectra 核心仓库内置配方注册数据库与用户插件启停状态后台：违背 requirements.md 单一职责与无状态执行器边界"
+  ],
+  "commit": "本条所在提交",
+  "supersedes": []
+}
+```
+
+[M-006规划](plans/milestone-6-deterministic-recipe-replay.md) · [M-006状态簿](TODO.md#m-006) · [架构边界](architecture/boundaries.md)。

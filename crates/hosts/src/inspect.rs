@@ -2,10 +2,11 @@
 use crate::{
     LaunchPlan,
     asar_probe::{PackageSummary, probe_electron_package},
+    fingerprint::{ExeDigest, HostFingerprint, compute_exe_digest},
 };
 use injectra_core::{Error, ErrorKind, Result};
 use injectra_platform_macos::{ApplicationInfo, CodeSignSummary};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::{
     collections::BTreeMap,
     fs::File,
@@ -23,7 +24,7 @@ const CHROMIUM_PORT_FILE_MARKER_UTF16: &[u8] =
 const WEBVIEW2_STATIC_MARKER_UTF16: &[u8] =
     b"E\0m\0b\0e\0d\0d\0e\0d\0B\0r\0o\0w\0s\0e\0r\0W\0e\0b\0V\0i\0e\0w\0";
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum HostFamily {
     Electron,
@@ -56,9 +57,79 @@ pub struct InspectionReport {
     pub detected_components: Vec<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub package: Option<PackageSummary>,
+    pub host_fingerprint: HostFingerprint,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub exe_digest: Option<ExeDigest>,
     pub routes: Vec<RouteAssessment>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub launch_plan: Option<LaunchPlan>,
+}
+
+#[allow(clippy::too_many_arguments)]
+fn build_inspection_report(
+    target_path: PathBuf,
+    platform_format: &'static str,
+    executable: PathBuf,
+    host_family: HostFamily,
+    engine: &'static str,
+    detected_components: Vec<String>,
+    package: Option<PackageSummary>,
+    routes: Vec<RouteAssessment>,
+    launch_plan: Option<LaunchPlan>,
+) -> InspectionReport {
+    let host_fingerprint = HostFingerprint::from_parts(
+        platform_format,
+        host_family,
+        engine,
+        &routes,
+        package.as_ref(),
+    );
+    let exe_digest = compute_exe_digest(&executable).ok();
+    InspectionReport {
+        target_path,
+        platform_format,
+        executable,
+        host_family,
+        engine,
+        detected_components,
+        package,
+        host_fingerprint,
+        exe_digest,
+        routes,
+        launch_plan,
+    }
+}
+
+pub(crate) fn launch_plan_for_host(
+    executable: PathBuf,
+    host_family: HostFamily,
+    engine: &str,
+    port: u16,
+) -> Result<LaunchPlan> {
+    if port == 0 {
+        return Err(Error::prepare(
+            ErrorKind::InvalidInput,
+            "debugging port must be nonzero",
+        ));
+    }
+    match host_family {
+        HostFamily::Gecko => Ok(gecko_bidi_plan(executable, port)),
+        HostFamily::SystemWebview => {
+            if engine == "webview2" {
+                Ok(webview2_cdp_plan(executable, port))
+            } else {
+                Err(Error::prepare(
+                    ErrorKind::Unsupported,
+                    format!(
+                        "SystemWebview engine ({engine}) does not support a loopback CDP launch plan"
+                    ),
+                ))
+            }
+        }
+        HostFamily::Electron | HostFamily::Nwjs | HostFamily::Cef | HostFamily::CustomChromium => {
+            Ok(chromium_cdp_plan(executable, port))
+        }
+    }
 }
 
 pub(crate) fn chromium_cdp_plan(executable: PathBuf, port: u16) -> LaunchPlan {
@@ -323,17 +394,17 @@ pub(crate) fn classify_macos_bundle(
             },
             electron_prepare_route(&package, info.codesign.sandboxed, true),
         ];
-        return Ok(InspectionReport {
-            target_path: info.bundle_path.clone(),
-            platform_format: "macos-app",
-            executable: info.executable.clone(),
-            host_family: HostFamily::Electron,
-            engine: "chromium",
-            detected_components: detected,
-            package: Some(package),
+        return Ok(build_inspection_report(
+            info.bundle_path.clone(),
+            "macos-app",
+            info.executable.clone(),
+            HostFamily::Electron,
+            "chromium",
+            detected,
+            Some(package),
             routes,
-            launch_plan: port.map(|p| chromium_cdp_plan(info.executable.clone(), p)),
-        });
+            port.map(|p| chromium_cdp_plan(info.executable.clone(), p)),
+        ));
     }
 
     if let Some(fw) = info.framework_details.iter().find(|f| {
@@ -341,15 +412,15 @@ pub(crate) fn classify_macos_bundle(
             || f.dir_name == "nwjs Framework.framework"
     }) {
         detected.push(fw.dir_name.clone());
-        return Ok(InspectionReport {
-            target_path: info.bundle_path.clone(),
-            platform_format: "macos-app",
-            executable: info.executable.clone(),
-            host_family: HostFamily::Nwjs,
-            engine: "chromium",
-            detected_components: detected,
-            package: None,
-            routes: vec![RouteAssessment {
+        return Ok(build_inspection_report(
+            info.bundle_path.clone(),
+            "macos-app",
+            info.executable.clone(),
+            HostFamily::Nwjs,
+            "chromium",
+            detected,
+            None,
+            vec![RouteAssessment {
                 route: "cdp",
                 supported: true,
                 prerequisites: vec![
@@ -359,8 +430,8 @@ pub(crate) fn classify_macos_bundle(
                 reason_codes: Vec::new(),
                 suggested_routes: Vec::new(),
             }],
-            launch_plan: port.map(|p| chromium_cdp_plan(info.executable.clone(), p)),
-        });
+            port.map(|p| chromium_cdp_plan(info.executable.clone(), p)),
+        ));
     }
 
     if let Some(fw) = info.framework_details.iter().find(|f| {
@@ -368,15 +439,15 @@ pub(crate) fn classify_macos_bundle(
             || f.dir_name == "Chromium Embedded Framework.framework"
     }) {
         detected.push(fw.dir_name.clone());
-        return Ok(InspectionReport {
-            target_path: info.bundle_path.clone(),
-            platform_format: "macos-app",
-            executable: info.executable.clone(),
-            host_family: HostFamily::Cef,
-            engine: "chromium",
-            detected_components: detected,
-            package: None,
-            routes: vec![RouteAssessment {
+        return Ok(build_inspection_report(
+            info.bundle_path.clone(),
+            "macos-app",
+            info.executable.clone(),
+            HostFamily::Cef,
+            "chromium",
+            detected,
+            None,
+            vec![RouteAssessment {
                 route: "cdp",
                 supported: true,
                 prerequisites: vec![
@@ -386,8 +457,8 @@ pub(crate) fn classify_macos_bundle(
                 reason_codes: Vec::new(),
                 suggested_routes: Vec::new(),
             }],
-            launch_plan: port.map(|p| chromium_cdp_plan(info.executable.clone(), p)),
-        });
+            port.map(|p| chromium_cdp_plan(info.executable.clone(), p)),
+        ));
     }
 
     if info.bundle_path.join("Contents/MacOS/XUL").is_file()
@@ -397,15 +468,15 @@ pub(crate) fn classify_macos_bundle(
             .any(|lib| lib.ends_with("/XUL"))
     {
         detected.push("XUL".into());
-        return Ok(InspectionReport {
-            target_path: info.bundle_path.clone(),
-            platform_format: "macos-app",
-            executable: info.executable.clone(),
-            host_family: HostFamily::Gecko,
-            engine: "gecko",
-            detected_components: detected,
-            package: None,
-            routes: vec![RouteAssessment {
+        return Ok(build_inspection_report(
+            info.bundle_path.clone(),
+            "macos-app",
+            info.executable.clone(),
+            HostFamily::Gecko,
+            "gecko",
+            detected,
+            None,
+            vec![RouteAssessment {
                 route: "gecko-bidi",
                 supported: true,
                 prerequisites: vec![
@@ -415,22 +486,22 @@ pub(crate) fn classify_macos_bundle(
                 reason_codes: Vec::new(),
                 suggested_routes: Vec::new(),
             }],
-            launch_plan: port.map(|p| gecko_bidi_plan(info.executable.clone(), p)),
-        });
+            port.map(|p| gecko_bidi_plan(info.executable.clone(), p)),
+        ));
     }
 
     if let Some(comp) = custom_chromium_component {
         detected.push(comp);
         detected.push("chromium-devtools-markers".into());
-        return Ok(InspectionReport {
-            target_path: info.bundle_path.clone(),
-            platform_format: "macos-app",
-            executable: info.executable.clone(),
-            host_family: HostFamily::CustomChromium,
-            engine: "chromium",
-            detected_components: detected,
-            package: None,
-            routes: vec![RouteAssessment {
+        return Ok(build_inspection_report(
+            info.bundle_path.clone(),
+            "macos-app",
+            info.executable.clone(),
+            HostFamily::CustomChromium,
+            "chromium",
+            detected,
+            None,
+            vec![RouteAssessment {
                 route: "cdp",
                 supported: true,
                 prerequisites: vec![
@@ -440,8 +511,8 @@ pub(crate) fn classify_macos_bundle(
                 reason_codes: Vec::new(),
                 suggested_routes: Vec::new(),
             }],
-            launch_plan: port.map(|p| chromium_cdp_plan(info.executable.clone(), p)),
-        });
+            port.map(|p| chromium_cdp_plan(info.executable.clone(), p)),
+        ));
     }
 
     if info
@@ -458,15 +529,15 @@ pub(crate) fn classify_macos_bundle(
         } else {
             vec!["hardened_runtime_blocks_dyld"]
         };
-        return Ok(InspectionReport {
-            target_path: info.bundle_path.clone(),
-            platform_format: "macos-app",
-            executable: info.executable.clone(),
-            host_family: HostFamily::SystemWebview,
-            engine: "wkwebview",
-            detected_components: detected,
-            package: None,
-            routes: vec![
+        return Ok(build_inspection_report(
+            info.bundle_path.clone(),
+            "macos-app",
+            info.executable.clone(),
+            HostFamily::SystemWebview,
+            "wkwebview",
+            detected,
+            None,
+            vec![
                 RouteAssessment {
                     route: "webkit",
                     supported: blockers.is_empty(),
@@ -489,8 +560,8 @@ pub(crate) fn classify_macos_bundle(
                     suggested_routes: vec!["webkit"],
                 },
             ],
-            launch_plan: None,
-        });
+            None,
+        ));
     }
 
     Err(Error::prepare(
@@ -591,29 +662,29 @@ fn classify_directory_or_executable(path: &Path, port: Option<u16>) -> Result<In
             electron_prepare_route(&package, false, false),
             windows_v8_route(layout.pe_arch),
         ];
-        return Ok(InspectionReport {
-            target_path: path.to_path_buf(),
+        return Ok(build_inspection_report(
+            path.to_path_buf(),
             platform_format,
-            executable: executable.clone(),
-            host_family: HostFamily::Electron,
-            engine: "chromium",
-            detected_components: detected,
-            package: Some(package),
+            executable.clone(),
+            HostFamily::Electron,
+            "chromium",
+            detected,
+            Some(package),
             routes,
-            launch_plan: port.map(|p| chromium_cdp_plan(executable, p)),
-        });
+            port.map(|p| chromium_cdp_plan(executable, p)),
+        ));
     }
 
     if has_nw {
-        return Ok(InspectionReport {
-            target_path: path.to_path_buf(),
+        return Ok(build_inspection_report(
+            path.to_path_buf(),
             platform_format,
-            executable: executable.clone(),
-            host_family: HostFamily::Nwjs,
-            engine: "chromium",
-            detected_components: detected,
-            package: None,
-            routes: vec![RouteAssessment {
+            executable.clone(),
+            HostFamily::Nwjs,
+            "chromium",
+            detected,
+            None,
+            vec![RouteAssessment {
                 route: "cdp",
                 supported: true,
                 prerequisites: vec![
@@ -623,20 +694,20 @@ fn classify_directory_or_executable(path: &Path, port: Option<u16>) -> Result<In
                 reason_codes: Vec::new(),
                 suggested_routes: Vec::new(),
             }],
-            launch_plan: port.map(|p| chromium_cdp_plan(executable, p)),
-        });
+            port.map(|p| chromium_cdp_plan(executable, p)),
+        ));
     }
 
     if has_cef {
-        return Ok(InspectionReport {
-            target_path: path.to_path_buf(),
+        return Ok(build_inspection_report(
+            path.to_path_buf(),
             platform_format,
-            executable: executable.clone(),
-            host_family: HostFamily::Cef,
-            engine: "chromium",
-            detected_components: detected,
-            package: None,
-            routes: vec![RouteAssessment {
+            executable.clone(),
+            HostFamily::Cef,
+            "chromium",
+            detected,
+            None,
+            vec![RouteAssessment {
                 route: "cdp",
                 supported: true,
                 prerequisites: vec![
@@ -646,20 +717,20 @@ fn classify_directory_or_executable(path: &Path, port: Option<u16>) -> Result<In
                 reason_codes: Vec::new(),
                 suggested_routes: Vec::new(),
             }],
-            launch_plan: port.map(|p| chromium_cdp_plan(executable, p)),
-        });
+            port.map(|p| chromium_cdp_plan(executable, p)),
+        ));
     }
 
     if has_gecko {
-        return Ok(InspectionReport {
-            target_path: path.to_path_buf(),
+        return Ok(build_inspection_report(
+            path.to_path_buf(),
             platform_format,
-            executable: executable.clone(),
-            host_family: HostFamily::Gecko,
-            engine: "gecko",
-            detected_components: detected,
-            package: None,
-            routes: vec![RouteAssessment {
+            executable.clone(),
+            HostFamily::Gecko,
+            "gecko",
+            detected,
+            None,
+            vec![RouteAssessment {
                 route: "gecko-bidi",
                 supported: true,
                 prerequisites: vec![
@@ -669,8 +740,8 @@ fn classify_directory_or_executable(path: &Path, port: Option<u16>) -> Result<In
                 reason_codes: Vec::new(),
                 suggested_routes: Vec::new(),
             }],
-            launch_plan: port.map(|p| gecko_bidi_plan(executable, p)),
-        });
+            port.map(|p| gecko_bidi_plan(executable, p)),
+        ));
     }
 
     if !has_webview2 {
@@ -697,15 +768,15 @@ fn classify_directory_or_executable(path: &Path, port: Option<u16>) -> Result<In
     }
 
     if has_webview2 {
-        return Ok(InspectionReport {
-            target_path: path.to_path_buf(),
+        return Ok(build_inspection_report(
+            path.to_path_buf(),
             platform_format,
-            executable: executable.clone(),
-            host_family: HostFamily::SystemWebview,
-            engine: "webview2",
-            detected_components: detected,
-            package: None,
-            routes: vec![
+            executable.clone(),
+            HostFamily::SystemWebview,
+            "webview2",
+            detected,
+            None,
+            vec![
                 RouteAssessment {
                     route: "cdp",
                     supported: true,
@@ -749,8 +820,8 @@ fn classify_directory_or_executable(path: &Path, port: Option<u16>) -> Result<In
                     suggested_routes: vec!["cdp"],
                 },
             ],
-            launch_plan: port.map(|p| webview2_cdp_plan(executable, p)),
-        });
+            port.map(|p| webview2_cdp_plan(executable, p)),
+        ));
     }
 
     let mut dlls: Vec<(u64, &PathBuf)> = layout
@@ -796,17 +867,17 @@ fn classify_directory_or_executable(path: &Path, port: Option<u16>) -> Result<In
             if injectra_platform_windows::find_v8_modules(path).is_ok_and(|mods| !mods.is_empty()) {
                 routes.push(windows_v8_route(layout.pe_arch));
             }
-            return Ok(InspectionReport {
-                target_path: path.to_path_buf(),
+            return Ok(build_inspection_report(
+                path.to_path_buf(),
                 platform_format,
-                executable: executable.clone(),
-                host_family: HostFamily::CustomChromium,
-                engine: "chromium",
-                detected_components: detected,
-                package: None,
+                executable.clone(),
+                HostFamily::CustomChromium,
+                "chromium",
+                detected,
+                None,
                 routes,
-                launch_plan: port.map(|p| chromium_cdp_plan(executable, p)),
-            });
+                port.map(|p| chromium_cdp_plan(executable, p)),
+            ));
         }
     }
 

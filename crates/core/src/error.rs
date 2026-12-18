@@ -7,6 +7,8 @@ pub enum ErrorKind {
     InvalidInput,
     Unsupported,
     TargetNotFound,
+    AmbiguousTarget,
+    RecipeStale,
     Io,
     Connection,
     Protocol,
@@ -21,6 +23,8 @@ impl ErrorKind {
             Self::InvalidInput => "InvalidInput",
             Self::Unsupported => "Unsupported",
             Self::TargetNotFound => "TargetNotFound",
+            Self::AmbiguousTarget => "AmbiguousTarget",
+            Self::RecipeStale => "RecipeStale",
             Self::Io => "Io",
             Self::Connection => "Connection",
             Self::Protocol => "Protocol",
@@ -163,6 +167,8 @@ mod tests {
         assert_eq!(ErrorKind::InvalidInput.as_str(), "InvalidInput");
         assert_eq!(ErrorKind::Unsupported.as_str(), "Unsupported");
         assert_eq!(ErrorKind::TargetNotFound.as_str(), "TargetNotFound");
+        assert_eq!(ErrorKind::AmbiguousTarget.as_str(), "AmbiguousTarget");
+        assert_eq!(ErrorKind::RecipeStale.as_str(), "RecipeStale");
         assert_eq!(ErrorKind::Io.as_str(), "Io");
         assert_eq!(ErrorKind::Connection.as_str(), "Connection");
         assert_eq!(ErrorKind::Protocol.as_str(), "Protocol");
@@ -197,5 +203,15 @@ mod tests {
         )
         .caused_by(root);
         assert_eq!(err.causes(), vec!["socket reset", "broken pipe"]);
+
+        let stale = Error::prepare(ErrorKind::RecipeStale, "host changed");
+        assert_eq!(stale.kind, ErrorKind::RecipeStale);
+        assert_eq!(stale.phase, Phase::Prepare);
+        assert_eq!(stale.certainty, Certainty::NotExecuted);
+
+        let ambiguous = Error::prepare(ErrorKind::AmbiguousTarget, "two tabs matched");
+        assert_eq!(ambiguous.kind, ErrorKind::AmbiguousTarget);
+        assert_eq!(ambiguous.phase, Phase::Prepare);
+        assert_eq!(ambiguous.certainty, Certainty::NotExecuted);
     }
 }

@@ -4,6 +4,23 @@
 
 ## 里程碑
 
+<a id="m-006"></a>
+### M-006 · 启动链解耦、双层宿主指纹与确定性配方重放
+
+```tracking-milestone
+{
+  "id": "M-006",
+  "name": "启动链解耦、双层宿主指纹与确定性配方重放",
+  "status": "in_progress",
+  "goal": "将 Agent 首次慢路径探索与日常零 LLM 确定性配方重放彻底分层：在核心落地双层宿主结构指纹、缓存式会话获取、声明式 TargetSelector 与 HostRecipe/PayloadBinding 两段式无状态执行协议。",
+  "scope": "按 D-020 三阶段推进：启动链解耦与双层宿主结构指纹（T-101）→ 声明式 TargetSelector 与 AmbiguousTarget 阻断（T-102）→ 两段式配方协议、injectra recipe compile|verify|run 与双端/Electron 真机端到端验收（T-103）。配方库、云端共享池与业务编排留在核心仓库外，配方严禁固化 pid/port/target_id。",
+  "acceptance": "三个阶段均实现并通过 Rust/Node/Frida/架构/文档全量校验及真实 Electron 45.2.1 多目标与 UserProfile 配方重放验收；若未同步在联想 Windows 实机复核则诚实标注剩余 Windows 实机验证边界。",
+  "acceptance_evidence": []
+}
+```
+
+[规划与架构口径](plans/milestone-6-deterministic-recipe-replay.md) · [D-020](DECISIONS.md#d-020)。
+
 <a id="m-005"></a>
 ### M-005 · Windows 大规模实测普查与通用核心补全收口
 
@@ -94,6 +111,86 @@
 [规划与架构边界](plans/milestone-2-core-engine.md) · [D-015](DECISIONS.md#d-015) · [里程碑收口](archive/T-086.md#m-002)。
 
 ## 当前执行
+
+<a id="t-102"></a>
+### T-102 · 声明式目标选择器（TargetSelector）与歧义阻断
+
+```tracking-task
+{
+  "id": "T-102",
+  "name": "声明式目标选择器（TargetSelector）与歧义阻断",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "in_progress",
+  "priority": "P0",
+  "milestone": "M-006",
+  "goal": "在 web/application/cli 落地零新依赖声明式 TargetSelector（URL/Title/PageContext/基数），0 命中报 TargetNotFound、ExactOne 多命中立即报 AmbiguousTarget。",
+  "scope": "新建 crates/web/src/selector.rs（纯 Rust 迭代线性 glob、ContextFilter、MatchCardinality、deny_unknown_fields），新增 application::select_targets_wait 与 web_contract 契约测试，在 CLI targets 增加向后兼容可选过滤参数。",
+  "execution_ref": "TODO.md#t-102",
+  "acceptance": "TargetSelector 单测、application 契约测试与 targets 过滤回归及全量检查通过。",
+  "acceptance_evidence": []
+}
+```
+
+```tracking-execution
+{
+  "id": "T-102/E-001",
+  "name": "落地声明式 TargetSelector、select_targets_wait 契约与 targets 可选过滤",
+  "task_id": "T-102",
+  "task_version": "v1",
+  "status": "running",
+  "authorization": "2026-12-18 M-006 规划批准推进阶段 2（T-102）。",
+  "scope": "完成 crates/web/src/selector.rs、application::select_targets_wait 与 CLI targets 可选过滤参数并通过全量测试与本地提交。",
+  "steps": [],
+  "evidence": [],
+  "stop_reason": ""
+}
+```
+
+<a id="t-101"></a>
+### T-101 · 启动链解耦与双层宿主结构指纹
+
+```tracking-task
+{
+  "id": "T-101",
+  "name": "启动链解耦与双层宿主结构指纹",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "done",
+  "priority": "P0",
+  "milestone": "M-006",
+  "goal": "在 core/hosts 落地 ErrorKind::RecipeStale/AmbiguousTarget、L1(ExeDigest)+L2(HostFingerprint) 双层宿主结构指纹、DataDirPolicy 与不重扫 inspect_app 的缓存式会话获取原语。",
+  "scope": "扩展 crates/core 错误语义与 crates/hosts Cargo.toml 既有 sha2 边；新建 crates/hosts/src/{fingerprint.rs,acquire.rs}；更新 inspect.rs（host_fingerprint/exe_digest/launch_plan_for_host）与 discover.rs（discover_running_for_executable 与 acquire_loopback_from_cached_host），保持既有 CLI/API 100% 向后兼容。",
+  "execution_ref": "archive/T-101.md#t-101",
+  "acceptance": "L1 FastHit 跳过 inspect_app、L2 模拟小版本变更返回 Renewed、架构变更返回 RecipeStale(NotExecuted)、acquire 拒绝瞬态字段且 UserProfile 不注入隔离目录，全部单测与 make check 通过。",
+  "acceptance_evidence": [
+    "crates/core ErrorKind::RecipeStale/AmbiguousTarget（2/2）与 crates/hosts/src/{fingerprint.rs,acquire.rs,inspect.rs,discover.rs}（hosts 10/10）单测及 16 crate 架构门检通过。",
+    "make check（159 Markdown/1456 链接、clippy -D warnings、WKWebView 8/8、Gecko parsed-html 3/3、Rust workspace 全绿、runtime.test.mjs 8/8）、make test-frida（43/43）与 make test-windows-format（7/7）全部通过。"
+  ]
+}
+```
+
+[执行归档](archive/T-101.md#t-101)
+
+<a id="t-103"></a>
+### T-103 · 两段式无状态配方协议（HostRecipe + PayloadBinding）与端到端验证
+
+```tracking-task
+{
+  "id": "T-103",
+  "name": "两段式无状态配方协议（HostRecipe + PayloadBinding）与端到端验证",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "pending",
+  "priority": "P1",
+  "milestone": "M-006",
+  "goal": "落地 HostRecipe v1、PayloadBinding v1 与 injectra recipe compile|verify|run，并在真实 Electron 45.2.1 完成端到端验证与文档同步。",
+  "scope": "新建 hosts/recipe.rs、application/recipe.rs 与 cli/recipe.rs；新增 scripts/recipe-smoke.mjs（覆盖 L1/L2/Stale、单次启动挂载 3 份 Binding、UserProfile 复跑已有实例与 AmbiguousTarget）与 Makefile test-recipe；同步架构/开发文档与状态簿（保留未连 Windows 实机的诚实边界说明）。",
+  "execution_ref": "TODO.md#t-103",
+  "acceptance": "macOS 全量 check/test-frida/test-windows-format/test-electron/test-recipe 与 tracking_check/git diff --check 全部通过。",
+  "acceptance_evidence": []
+}
+```
 
 <a id="t-098"></a>
 ### T-098 · Windows 大规模 Web 桌面应用正式 CLI 实测普查

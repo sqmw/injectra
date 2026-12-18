@@ -764,6 +764,7 @@ dependencies = [
  "injectra-platform-windows",
  "serde",
  "serde_json",
+ "sha2",
 ]
 
 [[package]]

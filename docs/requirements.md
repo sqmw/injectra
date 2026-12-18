@@ -18,6 +18,8 @@
 
 2026-12-14 进入 [第五个里程碑 M-005](TODO.md#m-005)（见[D-018](DECISIONS.md#d-018)与[规划](plans/milestone-5-windows-breadth-and-core-closure.md)）：暂缓非核心上层业务与生态封装，优先在 Windows 端对大规模 Web 桌面应用（存量＋多引擎新装代表样本）使用正式 CLI 进行实测普查，并以真实暴露出的延迟 WebView / 跨导航失注与组件层免重启盲区驱动通用核心补全收口。
 
+随后在 [第六个里程碑 M-006](TODO.md#m-006)（见[D-020](DECISIONS.md#d-020)与[规划](plans/milestone-6-deterministic-recipe-replay.md)）中，将“Agent 首次探索（冷发现）”与“日常零 LLM 确定性复跑（暖重放）”分层：核心仓库仅保留双层宿主结构指纹（`ExeDigest` + `HostFingerprint`）、缓存式会话获取、声明式 `TargetSelector` 与两段式无状态执行器（`HostRecipe` + `PayloadBinding`），配方共享库与业务状态编排保持核心仓库外隔离。
+
 面向以JS、HTML、CSS渲染界面的桌面应用，提供代码注入能力：运行期直接连接执行；pre-runtime可在派生副本中准备引导入口，用户增量保持外置，长期覆盖Electron之外的Web宿主。Web界面是目标类别，不意味着任何应用都已可接入或已验证兼容。
 
 | 方向 | 当前边界 |

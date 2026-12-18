@@ -11,3 +11,4 @@ injectra-platform-macos.workspace = true
 injectra-platform-windows.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+sha2 = "0.10"
