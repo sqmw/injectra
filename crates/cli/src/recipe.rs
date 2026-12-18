@@ -317,7 +317,7 @@ pub(crate) fn run(action: RecipeCommand) -> Result<Value> {
             let recipe = HostRecipe::load(&host)?;
             let report = recipe.verify(app.as_deref())?;
             let wrote_renewed = if write_renewed && let Some(ref updated) = report.updated_recipe {
-                updated.save_atomic(&host)?;
+                recipe.write_renewal(&host, updated)?;
                 true
             } else {
                 false
@@ -377,7 +377,7 @@ pub(crate) fn run(action: RecipeCommand) -> Result<Value> {
                 let report = host_recipe.verify(app.as_deref())?;
                 let wrote_renewed =
                     if write_renewed && let Some(ref updated) = report.updated_recipe {
-                        updated.save_atomic(&host)?;
+                        host_recipe.write_renewal(&host, updated)?;
                         true
                     } else {
                         false

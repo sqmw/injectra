@@ -54,7 +54,7 @@ flowchart TD
 | native | NativeTarget、目标架构/地址、NativeSession及独立MemoryRead/MemoryWrite；受控测试与生产契约分开，无真实后端或Web依赖 |
 | platform-macos | inspect_app与只读进程/动态库映射枚举：.app可执行路径、Framework详情、otool动态库链接、codesign摘要与`list_running_processes`；不识别宿主或自动结束进程 |
 | platform-windows | inspect_layout、进程/模块枚举与纯Rust只读PE解析：Windows目录/版本子目录布局、PE架构（x86/x64/arm64）、`INTEGRITY`/`ELECTRONASAR`与`.edata` MSVC V8导出检测；无unsafe、不识别浏览器策略 |
-| hosts | 跨宿主只读识别（`inspect_app`，输出`host_fingerprint`/`exe_digest`）、L1/L2双层指纹校验（`verify_host_fingerprint`）、去重扫描会话获取（`acquire_loopback_from_cached_host`/`DataDirPolicy`）、纯Rust ASAR探测、`discover_running`与受控启动规划；依赖platform-macos与platform-windows，不强制终止既有用户进程 |
+| hosts | 跨宿主只读识别（`inspect_app`，输出`host_fingerprint`/`exe_digest`）、L1/L2双层指纹校验（`verify_host_fingerprint`、`CompanionSentinel`）、去重扫描会话获取（`acquire_managed_loopback`/`DataDirPolicy`）、纯Rust ASAR探测、`discover_running`与受控启动规划；依赖platform-macos与platform-windows，不强制终止既有用户进程 |
 | cli | 解析参数、装配CDP/Gecko BiDi/Gadget/WK/WebView2/Frida会话管理、无状态配方重放（`recipe compile|verify|run`）、`targets --include-frames`及可选过滤、跨平台`prepare`/`dev`与宿主诊断、投影兼容JSON或`--machine`信封；不承载注入用例流程 |
 
 公共基础与原生契约可独立构建，不依赖浏览器库、Frida或原生FFI。当前采用静态crate装配；动态插件ABI和调度器不是此架构的必要前提。

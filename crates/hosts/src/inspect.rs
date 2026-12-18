@@ -570,9 +570,12 @@ pub(crate) fn classify_macos_bundle(
     ))
 }
 
-fn classify_directory_or_executable(path: &Path, port: Option<u16>) -> Result<InspectionReport> {
-    let layout = injectra_platform_windows::inspect_layout(path)?;
-    let executable = layout.executable;
+fn classify_directory_or_executable(
+    path: &Path,
+    port: Option<u16>,
+    layout: &injectra_platform_windows::WindowsAppLayout,
+) -> Result<InspectionReport> {
+    let executable = layout.executable.clone();
 
     let mut detected = Vec::new();
     if let Some(arch) = layout.pe_arch {
@@ -824,22 +827,8 @@ fn classify_directory_or_executable(path: &Path, port: Option<u16>) -> Result<In
         ));
     }
 
-    let mut dlls: Vec<(u64, &PathBuf)> = layout
-        .component_files
-        .iter()
-        .filter(|p| {
-            p.extension()
-                .and_then(|s| s.to_str())
-                .is_some_and(|e| e.eq_ignore_ascii_case("dll"))
-        })
-        .filter_map(|p| {
-            let len = std::fs::metadata(p).ok()?.len();
-            (len >= 64 * 1024).then_some((len, p))
-        })
-        .collect();
-    dlls.sort_by_key(|b| std::cmp::Reverse(b.0));
     let mut scan_targets = vec![executable.clone()];
-    scan_targets.extend(dlls.into_iter().take(12).map(|(_, p)| p.clone()));
+    scan_targets.extend(crate::companions::component_candidates(layout));
     for candidate in scan_targets {
         let hits = scan_binary_markers(
             &candidate,
@@ -954,15 +943,24 @@ pub fn inspect_app(path: &Path, port: Option<u16>) -> Result<InspectionReport> {
                 }
             }
         }
-        return classify_macos_bundle(
+        let mut report = classify_macos_bundle(
             &info,
             port,
             has_handle_scope,
             has_fuse,
             custom_chromium_component,
-        );
+        )?;
+        if let Some(digest) = &mut report.exe_digest {
+            digest.companions = Some(crate::companions::macos(&info)?);
+        }
+        return Ok(report);
     }
-    classify_directory_or_executable(&canonical, port)
+    let layout = injectra_platform_windows::inspect_layout(&canonical)?;
+    let mut report = classify_directory_or_executable(&canonical, port, &layout)?;
+    if let Some(digest) = &mut report.exe_digest {
+        digest.companions = Some(crate::companions::directory(&layout)?);
+    }
+    Ok(report)
 }
 
 #[cfg(test)]

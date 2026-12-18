@@ -20,7 +20,7 @@
 2. 如已有目标进程，是否退出与如何保存工作由用户决定。使用规划参数自行启动目标，或使用`session launch --app <APP> --route cdp|gecko-bidi [--port <PORT>] [--user-data-dir <DIR>]`启动独立受控实例（自动清除`ELECTRON_RUN_AS_NODE`并在检测到同可执行文件冲突会话时保守拒绝）。部分应用不会开放或继承调试参数，不据此自动改包、重签名或绕过保护。
 3. 使用`electron-gadget`或`webkit`路由时，可通过`session launch --app <APP> --route <ROUTE> [--gadget <DYLIB>]`、`session register --state <STATE_JSON> --output <SESSION_JSON> --route <ROUTE>`与`session verify --session <SESSION_JSON> [--route <ROUTE>]`管理受控实例与v2会话（见[Frida说明](frida-backends.md)），不自动终止已运行的同可执行文件实例。在Windows x64/x86上可使用`session attach-v8 (--app <PATH> | --pid <PID>) [--exe <EXE>] [--module <PATH_OR_NAME>] (--bootstrap-output <DIR> | --source-file <JS>)`零胶水自动解析单主实例及V8模块路径并派发Bootstrap或受控脚本（多主实例冲突时拒绝并返回候选PID）。
 4. 核对监听为回环地址或确认会话就绪后，执行`targets --port <PORT> [--wait-ms <MS>] [--poll-ms <MS>] [--url-glob <GLOB>] [--title-contains <TEXT>] [--title-glob <GLOB>]`（支持`--backend gecko-bidi --port <PORT>`、`--backend electron-gadget|webkit --session <SESSION_JSON>`，以及Windows x64免重启/免调试口组件的`--backend webview2 (--app <PATH> | --pid <PID>)`）；需要包含同源iframe、跨源OOPIF或Electron `<webview>`子帧时追加`--include-frames`。检查title/url并使用精确ID。没有页面、页面消失或不支持时停止，不默选第一个窗口。关于`webview2`边界：（a）`--app`要求零歧义命中单一运行中主实例（无实例或多实例冲突返回`InvalidInput`/`NotExecuted`并给出候选PID）；（b）当前仅声明`PAGE_EVALUATE`，`apply`/`remove`/`list`/`eval`均支持，而`preload`或`--include-frames`返回能力缺失/不支持；（c）在Windows上，`injectra.exe`本身约1.4秒完成退出，但若调用方直接等待stdout/stderr管道EOF，Frida内部助手继承的管道句柄可能造成约30秒关闭延迟——脚本或自动化调用建议将stdout重定向到文件读取。
-5. 需要将首次探索固化为零LLM无状态重放配置时，可使用`recipe compile --app <PATH> --route <cdp|gecko-bidi|webview2|electron-gadget|webkit> --data-mode <isolated-sandbox|user-profile> --output <HOST_RECIPE>`编译`HostRecipe` v1（严格禁止写入`pid`/`port`/`target_id`），配合`recipe verify --host <HOST_RECIPE> [--write-renewed]`核对L1 `exe_digest`（跳过`inspect-app`大文件扫描）与L2 `host_fingerprint`（小升级续期、架构变化报`RecipeStale`），再用`recipe run --host <HOST_RECIPE> --binding <BINDING_1> [--binding <BINDING_N>]`获取一次宿主会话后按声明式`TargetSelector`顺序挂载多份`PayloadBinding` v1（`UserProfile`绝不注入空`--user-data-dir`，`ExactOne`多命中立即报`AmbiguousTarget`退出码`3`）。
+5. 需要将首次探索固化为零LLM无状态重放配置时，可使用`recipe compile --app <PATH> --route <cdp|gecko-bidi|webview2|electron-gadget|webkit> --data-mode <isolated-sandbox|user-profile> --output <HOST_RECIPE>`编译`HostRecipe` v1（严格禁止写入`pid`/`port`/`target_id`），配合`recipe verify --host <HOST_RECIPE> [--write-renewed]`核对L1 `exe_digest`（跳过`inspect-app`大文件扫描）与L2 `host_fingerprint`（小升级续期、架构变化报`RecipeStale`），再用`recipe run --host <HOST_RECIPE> --binding <BINDING_1> [--binding <BINDING_N>]`获取一次宿主会话后按声明式`TargetSelector`顺序挂载多份`PayloadBinding` v1（`UserProfile`绝不注入空`--user-data-dir`，`ExactOne`多命中立即报`AmbiguousTarget`，整条命令按已有进度判定退出码）。
 6. `apply --port <PORT> --target <ID> --bundle <MANIFEST>`单次应用（`web/runtime.js`在`document.readyState === 'loading'`时支持有界`waitMs`等待`DOMContentLoaded`），`remove --port <PORT> --target <ID> --id <BUNDLE_ID>`移除。
 7. 需要跨文档导航或子目标挂载护航时，执行`preload --port <PORT> --target <ID> --bundle <MANIFEST> [--apply-now] [--remove-on-exit] [--duration-ms <MS>] [--ready-file <PATH>]`（同样支持`--backend gecko-bidi`）：通过CDP `Page.addScriptToEvaluateOnNewDocument` + `Target.setAutoAttach`或BiDi `script.addPreloadScript` + `session.subscribe`注册文档初始化预载脚本。注意两点边界：（a）`Firefox`/`LibreWolf` WebDriver BiDi按实例限制最多1个活动`session.new`槽位，`preload`持有长连接期间不能并发调用短命令，退出时经`Drop`发送`session.end`释放；若初始CLI加载阻塞超过`session.new`连接超时或特权页如`about:home`阻断`location.href`外跳，应先让`targets --wait-ms`就绪并在非特权页触发导航。（b）若目标页在注入瞬间被宿主销毁（如启动闪屏切换为正式主窗口），协议层返回`Certainty::Unknown`（退出码`5`），调用方与核心均不自动盲目重放，需重新列举`targets`并显式绑定新目标ID。
 8. `list --port <PORT> --target <ID>`查询当前页面在共享runtime注册表中的受管Bundle（`id`、`nodes`、`cleanups`）；此操作只读注册表状态。
@@ -40,7 +40,15 @@
 
 进程处置与目标执行分开诊断。只有本次创建临时隔离配置、仍持有原始子进程句柄且未提交目标操作时，运行失败才回收该进程。用户配置、新旧用户实例、指定目录或归属未明时保留。等待就绪超时也遵循此规则。错误详情中的 `process=exited`、`retained`、`cleanup_failed` 表示已确认退出、保留、回收未确认，可用时附 PID 与端口。退出 3 不代表宿主从未启动，重试前需核对会话。
 
-`make test-recipe` 在 macOS 或 Windows 的外部缓存中复制独立的 Electron 测试实例。测试只使用自有配置与夹具，通过[生命周期断言](../tests/electron/recipe-lifecycle.mjs)核对进程去留，结束时由夹具读取专属停止文件并退出。每轮证据保存在 `runs/recipe-*/`。
+`make test-recipe` 在 macOS 或 Windows 的外部缓存中复制独立的 Electron 测试实例。测试只使用自有配置与夹具，通过[生命周期断言](../tests/electron/recipe-lifecycle.mjs)核对进程去留，结束时由夹具读取专属停止文件并退出。[指纹用例](../tests/electron/recipe-fingerprint.mjs)在实例退出后验证副本的附属包和旧配方。每轮证据保存在 `runs/recipe-*/`。
+
+Windows 上已观察到 Node `spawnSync` 默认管道在 CLI 退出后因长寿命宿主仍存活而等待超时。Windows 配方夹具用独立文件接收标准输出与错误输出，保留逐条 JSON、退出码及进程存活断言。文件重定向验证不覆盖默认管道。
+
+## 配方指纹与续期
+
+- 默认校验同时比较主程序摘要与 `exe_digest.companions`。L1 从当前安装布局重新收集输入，不使用配方中的路径打开文件。目录入口清单按内容比较，常规业务脚本改动不改变入口类别时允许 `fast-hit`。大包与组件采用路径、大小及修改时间提示，无法保证发现保留这些信息的任意内容变化。
+- 旧 v1 缺少哨兵或命中条件变化时转 L2。结构兼容返回 `renewed`，不兼容返回 `RecipeStale`，无法完成校验时保留实际错误。默认校验不写配方。`--skip-verify` 不提供上述验证。
+- `recipe verify` 或 `recipe run` 显式传入 `--write-renewed` 时，首次升级旧格式会在同目录保留 `<配方文件名>.legacy-<时间戳>.bak`，再原子替换。备份使用硬链接，文件系统不支持时保留原文件并报错。旧 CLI 不能读取新增字段，需并用时为旧 CLI 指定备份路径。
 
 可执行文件路径中存在空格时，使用`make build`产出的二进制并对路径正确加引号；Make的ARGS只适合自己编写的简单参数，不接收未经检查的第三方命令文本。二进制位置为外部缓存根下的`cargo-target/debug/injectra`，或显式`CARGO_TARGET_DIR`下的`debug/injectra`。
 

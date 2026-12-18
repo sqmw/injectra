@@ -19,12 +19,15 @@ export function control(run, label, baseEnv) {
     assert.ok(Number.isSafeInteger(value) && value > 0);
     return value;
   };
+  let finished = false;
   async function finish() {
+    if (finished) return;
     await writeFile(marker + ".stop", "");
     const child = await pid().catch(err => { if (err.code !== "ENOENT") throw err; });
     if (!child) return;
     for (let i = 0; i < 100 && alive(child); i++) await delay(100);
     assert.equal(alive(child), false, "fixture did not exit: " + child);
+    finished = true;
   }
   return { env, pid, finish };
 }

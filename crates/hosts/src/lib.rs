@@ -1,6 +1,8 @@
 //! Host-specific identification and read-only launch recipes.
 pub mod acquire;
 mod asar_probe;
+mod companions;
+pub use companions::CompanionSentinel;
 pub mod discover;
 pub mod electron;
 pub mod fingerprint;

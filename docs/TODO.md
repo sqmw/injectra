@@ -326,7 +326,9 @@
   "steps": [],
   "evidence": [
     "执行进度按目标、预载注册和绑定汇总。受控后端 recipe_progress 3 项测试通过，覆盖部分执行、未知结果、就绪文件 I/O 失败和注销失败后保留原始错误。",
-    "macOS arm64 Electron 45.2.1 隔离实例 recipe-OpwkaD 实测通过。首次未提交后自动沙盒已退出，UserProfile 新实例保留，第二份选页失败返回 Executed/4 且进程保留。夹具结束时逐一确认退出。"
+    "macOS arm64 Electron 45.2.1 隔离实例 recipe-OpwkaD 实测通过。首次未提交后自动沙盒已退出，UserProfile 新实例保留，第二份选页失败返回 Executed/4 且进程保留。夹具结束时逐一确认退出。",
+    "联想 Windows x64 临时快照 6d3cd9a，recipe-9LeOAS 和 recipe-uCzE9o 出现 Node 管道等待超时。recipe-uJhqHl 改用独立文件接收输出后，受控 Electron 的 CDP 进程归属与顺序重放通过。保留原失败，不外推默认管道。",
+    "4 项指纹合同与 macOS Electron recipe-BDAhNp 通过。覆盖旧 v1 读取和显式续期保留原件、Framework 元数据变化、等长同秒入口变化，未连接第三方实例。"
   ],
   "stop_reason": ""
 }

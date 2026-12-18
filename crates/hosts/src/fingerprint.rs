@@ -20,6 +20,8 @@ pub struct ExeDigest {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub modified_unix_secs: Option<u64>,
     pub sha256: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub companions: Option<crate::CompanionSentinel>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -199,6 +201,7 @@ pub fn compute_exe_digest(executable: &Path) -> Result<ExeDigest> {
         size_bytes,
         modified_unix_secs,
         sha256: hex_lower(&hasher.finalize()),
+        companions: None,
     })
 }
 
@@ -226,11 +229,34 @@ pub fn verify_host_fingerprint(
         ));
     }
 
-    let fast_executable = resolve_fast_executable(app)?;
-    let fast_digest = compute_exe_digest(&fast_executable)?;
+    let canonical = injectra_platform_windows::normalize_canonical_path(app)?;
+    let (fast_executable, snapshot, format) = if cfg!(target_os = "macos")
+        && canonical.extension().and_then(|s| s.to_str()) == Some("app")
+    {
+        let info = injectra_platform_macos::inspect_app(&canonical)?;
+        let snapshot = crate::companions::macos(&info);
+        (info.executable, snapshot, "macos-app")
+    } else {
+        let layout = injectra_platform_windows::inspect_layout(&canonical)?;
+        let snapshot = crate::companions::directory(&layout);
+        (
+            layout.executable,
+            snapshot,
+            if canonical.is_file() {
+                "executable"
+            } else {
+                "directory"
+            },
+        )
+    };
+    let mut fast_digest = compute_exe_digest(&fast_executable)?;
+    fast_digest.companions = snapshot.ok();
 
-    // L1 fast path: executable hash and length match, skip inspect_app large-binary scans.
+    // Old recipes or incomplete evidence must be reclassified once.
     if let Some(expected) = expected_exe_digest
+        && expected_fingerprint.platform_format == format
+        && expected.companions.is_some()
+        && expected.companions == fast_digest.companions
         && expected.size_bytes == fast_digest.size_bytes
         && expected.sha256 == fast_digest.sha256
     {
@@ -246,7 +272,9 @@ pub fn verify_host_fingerprint(
     // L2 structural fallback: full inspect_app checks whether injection architecture stayed compatible.
     let report = inspect_app(app, None)?;
     if report.host_fingerprint == *expected_fingerprint {
-        let exe_digest = report.exe_digest.unwrap_or(fast_digest);
+        let exe_digest = report.exe_digest.ok_or_else(|| {
+            Error::prepare(ErrorKind::Io, "Host digest unavailable during revalidation")
+        })?;
         return Ok(FingerprintCheckResult {
             status: FingerprintStatus::Renewed,
             executable: report.executable,

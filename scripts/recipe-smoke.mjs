@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { closeSync, openSync, readFileSync } from "node:fs";
 import { cp, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
+import { checkFingerprint } from "../tests/electron/recipe-fingerprint.mjs";
 import { checkFailures, control } from "../tests/electron/recipe-lifecycle.mjs";
 import { binary, cache, requireTool, root } from "./test-env.mjs";
 
@@ -20,15 +22,35 @@ const baseEnv = { ...process.env, INJECTRA_FIXTURE_PROFILE: resolve(run, "profil
 delete baseEnv.ELECTRON_RUN_AS_NODE;
 delete baseEnv.INJECTRA_FIXTURE_PORT;
 
+// A long-lived Windows child can keep the caller's pipe open past CLI
+// exit. Keep the exact stdout/stderr and wait for the CLI process itself.
+let invocation = 0;
+function invoke(args, env) {
+  const options = { encoding: "utf8", timeout: 30000, env };
+  if (mac || !args.includes("run")) return spawnSync(binary, args, options);
+  const prefix = resolve(run, "command-" + (++invocation));
+  const out = openSync(prefix + ".out", "wx");
+  const err = openSync(prefix + ".err", "wx");
+  try {
+    const result = spawnSync(binary, args, { ...options, stdio: ["ignore", out, err] });
+    result.stdout = readFileSync(prefix + ".out", "utf8");
+    result.stderr = readFileSync(prefix + ".err", "utf8");
+    return result;
+  } finally {
+    closeSync(out);
+    closeSync(err);
+  }
+}
+
 function cli(args, expected = 0, env = baseEnv) {
-  const result = spawnSync(binary, args, { encoding: "utf8", timeout: 30000, env });
+  const result = invoke(args, env);
   if (result.error) throw result.error;
   assert.equal(result.status, expected, `${result.stdout}\n${result.stderr}`);
   return expected === 0 ? JSON.parse(result.stdout) : result.stderr;
 }
 
 function cliMachine(args, expected = 0, env = baseEnv) {
-  const result = spawnSync(binary, ["--machine", ...args], { encoding: "utf8", timeout: 30000, env });
+  const result = invoke(["--machine", ...args], env);
   if (result.error) throw result.error;
   assert.equal(result.status, expected, `${result.stdout}\n${result.stderr}`);
   assert.equal(result.stderr, "", `expected empty stderr in --machine mode, got: ${result.stderr}`);
@@ -282,6 +304,8 @@ try {
   assert.equal(reuseRun.session.port, activePort);
   assert.equal(reuseRun.bindings[0].executions[0].result.status, "updated");
 
+  await owned.finish();
+  const fingerprints = await checkFingerprint({run,copy,recipe:rawRecipe,host:sandboxRecipePath,cli,cliMachine});
   const report = {
     passed: true,
     platform: process.platform,
@@ -299,6 +323,7 @@ try {
       "AmbiguousTarget fail-closed exit 3",
     ],
     failures,
+    fingerprints,
     evidenceDirectory: run,
   };
   await writeFile(resolve(run, "result.json"), JSON.stringify(report, null, 2));

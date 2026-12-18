@@ -155,6 +155,38 @@ impl HostRecipe {
         Ok(())
     }
 
+    /// Explicit renewal may add fields unknown to an older v1 reader. Keep
+    /// the original bytes under a new name before replacing that file.
+    pub fn write_renewal(&self, path: &Path, updated: &HostRecipe) -> Result<()> {
+        updated.validate()?;
+        if Self::load(path)? != *self {
+            return Err(Error::prepare(
+                ErrorKind::Io,
+                "Recipe changed during verification",
+            ));
+        }
+        if self
+            .exe_digest
+            .as_ref()
+            .and_then(|d| d.companions.as_ref())
+            .is_none()
+        {
+            let nonce = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_nanos();
+            let mut filename = path.as_os_str().to_owned();
+            filename.push(format!(".legacy-{nonce}.bak"));
+            // save_atomic replaces the original directory entry. A hard link
+            // preserves permissions and never overwrites another backup.
+            fs::hard_link(path, &filename).map_err(|e| {
+                Error::from(e)
+                    .with_context("could not keep the legacy recipe; original not replaced")
+            })?;
+        }
+        updated.save_atomic(path)
+    }
+
     pub fn verify(&self, app_override: Option<&Path>) -> Result<RecipeVerifyReport> {
         self.validate()?;
         let target_app = app_override.unwrap_or(&self.app_path);
