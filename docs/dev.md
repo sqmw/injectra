@@ -38,6 +38,10 @@
 
 `recipe run` 顺序执行绑定，遇错停止。机器调用方读取 `error.certainty` 判定整条命令的目标执行进度，`kind` 和 `phase` 仍指向局部失败。首份绑定只成功执行一页、预载注册后写就绪文件失败、前一份完成而后一份选页失败均返回 `Executed`（4）。任一已提交操作结果未知则返回 `Unknown`（5）。两种情况都不能整条自动重试。已完成目标数和绑定数仅供诊断。
 
+进程处置与目标执行分开诊断。只有本次创建临时隔离配置、仍持有原始子进程句柄且未提交目标操作时，运行失败才回收该进程。用户配置、新旧用户实例、指定目录或归属未明时保留。等待就绪超时也遵循此规则。错误详情中的 `process=exited`、`retained`、`cleanup_failed` 表示已确认退出、保留、回收未确认，可用时附 PID 与端口。退出 3 不代表宿主从未启动，重试前需核对会话。
+
+`make test-recipe` 在 macOS 或 Windows 的外部缓存中复制独立的 Electron 测试实例。测试只使用自有配置与夹具，通过[生命周期断言](../tests/electron/recipe-lifecycle.mjs)核对进程去留，结束时由夹具读取专属停止文件并退出。每轮证据保存在 `runs/recipe-*/`。
+
 可执行文件路径中存在空格时，使用`make build`产出的二进制并对路径正确加引号；Make的ARGS只适合自己编写的简单参数，不接收未经检查的第三方命令文本。二进制位置为外部缓存根下的`cargo-target/debug/injectra`，或显式`CARGO_TARGET_DIR`下的`debug/injectra`。
 
 Electron官方列出了[remote-debugging-port](https://www.electronjs.org/docs/latest/api/command-line-switches)；本适配仅使用[CDP Runtime协议](https://chromedevtools.github.io/devtools-protocol/)中的JS执行能力。调试入口提供页面控制能力，只为受信任的本地操作开放；客户端限制目标为127.0.0.1并不替目标应用证明其监听地址。

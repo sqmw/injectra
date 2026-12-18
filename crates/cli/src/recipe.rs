@@ -3,8 +3,8 @@ use injectra_application::{DeliverySpec, PayloadBinding, execute_bindings};
 use injectra_core::{Error, ErrorKind, Result};
 use injectra_frida::{LaunchSessionRequest, LauncherMode, SessionRoute, launch_session};
 use injectra_hosts::{
-    AcquiredSessionDescriptor, AcquisitionSpec, DataDirPolicy, HostFamily, HostRecipe,
-    acquire_loopback_from_cached_host, discover_running_for_executable, resolve_fast_executable,
+    AcquiredSession, AcquiredSessionDescriptor, AcquisitionSpec, DataDirPolicy, HostFamily,
+    HostRecipe, acquire_managed_loopback, discover_running_for_executable, resolve_fast_executable,
 };
 use injectra_web::WebBackend;
 use serde_json::{Value, json};
@@ -109,54 +109,49 @@ fn acquire_once(
     host_family: HostFamily,
     engine: &str,
     acquire: &AcquisitionSpec,
-) -> Result<(AcquiredSessionDescriptor, Box<dyn WebBackend>)> {
+) -> Result<(AcquiredSession, Box<dyn WebBackend>)> {
     match acquire {
         AcquisitionSpec::LoopbackCdp {
             data_policy,
             extra_args,
             wait_ms,
-        } => {
-            let desc = acquire_loopback_from_cached_host(
-                app,
-                executable,
-                host_family,
-                engine,
-                "cdp",
-                None,
-                data_policy,
-                extra_args,
-                *wait_ms,
-            )?;
-            let port = desc.port.ok_or_else(|| {
-                Error::prepare(ErrorKind::Connection, "Loopback CDP session missing port")
-            })?;
-            let backend = injectra_cdp::CdpBackend::new(port)?;
-            Ok((desc, Box::new(backend)))
         }
-        AcquisitionSpec::GeckoBidi {
+        | AcquisitionSpec::GeckoBidi {
             data_policy,
             extra_args,
             wait_ms,
         } => {
-            let desc = acquire_loopback_from_cached_host(
+            let route = acquire.route_name();
+            let mut session = acquire_managed_loopback(
                 app,
                 executable,
                 host_family,
                 engine,
-                "gecko-bidi",
+                route,
                 None,
                 data_policy,
                 extra_args,
                 *wait_ms,
             )?;
-            let port = desc.port.ok_or_else(|| {
-                Error::prepare(ErrorKind::Connection, "Gecko BiDi session missing port")
-            })?;
-            let backend = injectra_gecko_bidi::GeckoBidiBackend::new(port)?;
-            Ok((desc, Box::new(backend)))
+            let backend = session
+                .descriptor
+                .port
+                .ok_or_else(|| {
+                    Error::prepare(ErrorKind::Connection, "Loopback session missing port")
+                })
+                .and_then(|port| -> Result<Box<dyn WebBackend>> {
+                    if matches!(acquire, AcquisitionSpec::LoopbackCdp { .. }) {
+                        Ok(Box::new(injectra_cdp::CdpBackend::new(port)?))
+                    } else {
+                        Ok(Box::new(injectra_gecko_bidi::GeckoBidiBackend::new(port)?))
+                    }
+                })
+                .map_err(|err| session.on_failure(err))?;
+            Ok((session, backend))
         }
         AcquisitionSpec::AttachWebview2 { wait_ms } => {
             acquire_webview2_session(app, executable, *wait_ms)
+                .map(|(desc, backend)| (AcquiredSession::retained(desc), backend))
         }
         AcquisitionSpec::FridaSession {
             route,
@@ -211,7 +206,7 @@ fn acquire_once(
                 spawned_new_process: true,
                 ready: true,
             };
-            Ok((desc, backend))
+            Ok((AcquiredSession::retained(desc), backend))
         }
     }
 }
@@ -401,18 +396,19 @@ pub(crate) fn run(action: RecipeCommand) -> Result<Value> {
                 )
             };
 
-            let (session_desc, backend) = acquire_once(
+            let (mut session, backend) = acquire_once(
                 target_app,
                 &executable,
                 host_family,
                 &engine,
                 &host_recipe.acquire,
             )?;
-            let binding_results = run_bindings(backend.as_ref(), &parsed_bindings)?;
+            let binding_results = run_bindings(backend.as_ref(), &parsed_bindings)
+                .map_err(|err| session.on_failure(err))?;
 
             Ok(json!({
                 "fingerprint": fingerprint_json,
-                "session": session_desc,
+                "session": session.descriptor,
                 "bindings": binding_results,
             }))
         }

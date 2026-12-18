@@ -7,6 +7,18 @@ app.setPath("userData", process.env.INJECTRA_FIXTURE_PROFILE);
 if (process.env.INJECTRA_FIXTURE_PORT) app.commandLine.appendSwitch("remote-debugging-port", process.env.INJECTRA_FIXTURE_PORT);
 app.commandLine.appendSwitch("remote-debugging-address", "127.0.0.1");
 let crossOriginServer = null;
+const control = process.env.INJECTRA_FIXTURE_CONTROL;
+if (control) {
+  const fs = require("node:fs");
+  fs.writeFileSync(control + ".pid", String(process.pid), { flag: "wx" });
+  const timer = setInterval(() => {
+    if (!fs.existsSync(control + ".stop")) return;
+    clearInterval(timer);
+    crossOriginServer?.close();
+    app.quit();
+  }, 100);
+  timer.unref();
+}
 app.whenReady().then(async () => {
   crossOriginServer = http.createServer((_req, res) => {
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });

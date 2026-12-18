@@ -1,9 +1,10 @@
 //! Running process & engine auto-discovery, V8 target resolution, and controlled loopback launch.
 use crate::{
-    HostFamily, InspectionReport, LaunchPlan,
+    AcquiredSession, HostFamily, InspectionReport, LaunchPlan,
     acquire::{AcquiredSessionDescriptor, DataDirPolicy},
     inspect::launch_plan_for_host,
     inspect_app, launch_plan,
+    ownership::{launch_failure, owns_temporary},
 };
 use injectra_core::{Error, ErrorKind, Result};
 use injectra_platform_windows::pe::inspect_pe;
@@ -723,8 +724,9 @@ fn unique_sandbox_profile_dir() -> Result<PathBuf> {
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_nanos())
         .unwrap_or(0);
-    let dir = base.join(format!("profile-{nanos}"));
-    fs::create_dir_all(&dir)?;
+    fs::create_dir_all(&base)?;
+    let dir = base.join(format!("profile-{}-{nanos}", std::process::id()));
+    fs::create_dir(&dir)?;
     injectra_platform_windows::normalize_canonical_path(&dir)
 }
 
@@ -769,7 +771,8 @@ fn spawn_and_wait_loopback(
     port: u16,
     user_data_abs: Option<&Path>,
     wait_ms: u64,
-) -> Result<(u32, u16, PathBuf)> {
+    temporary: bool,
+) -> Result<(std::process::Child, u16, PathBuf)> {
     let log_path = session_log_path(route)?;
     let stdout_file = OpenOptions::new()
         .create(true)
@@ -792,12 +795,15 @@ fn spawn_and_wait_loopback(
     let deadline = Instant::now() + Duration::from_millis(wait_ms.max(1000));
     let mut confirmed_port = port;
     loop {
-        if let Some(status) = child.try_wait()? {
+        if let Some(status) = child
+            .try_wait()
+            .map_err(|err| launch_failure(err.into(), &mut child, confirmed_port, temporary))?
+        {
             let log_tail = fs::read_to_string(&log_path).unwrap_or_default();
             return Err(Error::prepare(
                 ErrorKind::Connection,
                 format!(
-                    "Launched process exited early with {status} before {route} became ready (log: {}): {}",
+                    "Launched process exited early with {status} before {route} became ready (pid={child_pid}, log: {}): {}",
                     log_path.display(),
                     log_tail
                         .lines()
@@ -828,19 +834,18 @@ fn spawn_and_wait_loopback(
             break;
         }
         if Instant::now() >= deadline {
-            let _ = child.kill();
-            let _ = child.wait();
-            return Err(Error::prepare(
+            let err = Error::prepare(
                 ErrorKind::Timeout,
                 format!(
-                    "Timed out after {wait_ms}ms waiting for {route} on 127.0.0.1:{confirmed_port}; spawned PID {child_pid} terminated (log: {})",
+                    "Timed out after {wait_ms}ms waiting for {route} on 127.0.0.1:{confirmed_port} (log: {})",
                     log_path.display()
                 ),
-            ));
+            );
+            return Err(launch_failure(err, &mut child, confirmed_port, temporary));
         }
         thread::sleep(Duration::from_millis(100));
     }
-    Ok((child_pid, confirmed_port, log_path))
+    Ok((child, confirmed_port, log_path))
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -855,6 +860,32 @@ pub fn acquire_loopback_from_cached_host(
     extra_args: &[String],
     wait_ms: u64,
 ) -> Result<AcquiredSessionDescriptor> {
+    acquire_managed_loopback(
+        app,
+        executable,
+        host_family,
+        engine,
+        route,
+        requested_port,
+        data_policy,
+        extra_args,
+        wait_ms,
+    )
+    .map(|session| session.descriptor)
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn acquire_managed_loopback(
+    app: &Path,
+    executable: &Path,
+    host_family: HostFamily,
+    engine: &str,
+    route: &str,
+    requested_port: Option<u16>,
+    data_policy: &DataDirPolicy,
+    extra_args: &[String],
+    wait_ms: u64,
+) -> Result<AcquiredSession> {
     if route != "cdp" && route != "gecko-bidi" {
         return Err(Error::prepare(
             ErrorKind::InvalidInput,
@@ -892,7 +923,7 @@ pub fn acquire_loopback_from_cached_host(
                         .iter()
                         .find(|c| c.remote_debugging_port == Some(active_port) || c.cdp_ready)
                         .map(|c| c.pid);
-                    return Ok(AcquiredSessionDescriptor {
+                    return Ok(AcquiredSession::retained(AcquiredSessionDescriptor {
                         route: route.to_owned(),
                         backend: route.to_owned(),
                         pid: matched_pid,
@@ -903,7 +934,7 @@ pub fn acquire_loopback_from_cached_host(
                         log_file: None,
                         spawned_new_process: false,
                         ready: true,
-                    });
+                    }));
                 }
             }
             if !main_candidates.is_empty() {
@@ -937,27 +968,32 @@ pub fn acquire_loopback_from_cached_host(
     let plan = launch_plan_for_host(canon_exe.clone(), host_family, engine, port)?;
     let (cmd, _final_args) =
         prepare_loopback_command(&plan, engine, route, user_data_abs.as_deref(), extra_args);
-    let (child_pid, confirmed_port, log_path) = spawn_and_wait_loopback(
+    let temporary = owns_temporary(data_policy, extra_args);
+    let (child, confirmed_port, log_path) = spawn_and_wait_loopback(
         cmd,
         &plan.executable,
         route,
         port,
         user_data_abs.as_deref(),
         wait_ms,
+        temporary,
     )?;
 
-    Ok(AcquiredSessionDescriptor {
-        route: route.to_owned(),
-        backend: route.to_owned(),
-        pid: Some(child_pid),
-        port: Some(confirmed_port),
-        session_file: None,
-        executable: plan.executable,
-        user_data_dir: user_data_abs,
-        log_file: Some(log_path),
-        spawned_new_process: true,
-        ready: true,
-    })
+    Ok(AcquiredSession::launched(
+        AcquiredSessionDescriptor {
+            route: route.to_owned(),
+            backend: route.to_owned(),
+            pid: Some(child.id()),
+            port: Some(confirmed_port),
+            session_file: None,
+            executable: plan.executable,
+            user_data_dir: user_data_abs,
+            log_file: Some(log_path),
+            spawned_new_process: true,
+            ready: true,
+        },
+        temporary.then_some(child),
+    ))
 }
 
 pub fn launch_loopback_session(
@@ -1039,17 +1075,18 @@ pub fn launch_loopback_session(
         user_data_abs.as_deref(),
         extra_args,
     );
-    let (child_pid, confirmed_port, log_path) = spawn_and_wait_loopback(
+    let (child, confirmed_port, log_path) = spawn_and_wait_loopback(
         cmd,
         &plan.executable,
         route,
         port,
         user_data_abs.as_deref(),
         wait_ms,
+        false,
     )?;
 
     Ok(json!({
-        "pid": child_pid,
+        "pid": child.id(),
         "route": route,
         "port": confirmed_port,
         "executable": plan.executable,

@@ -1,16 +1,20 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
-import { setTimeout as delay } from "node:timers/promises";
+import { cp, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { checkFailures, control } from "../tests/electron/recipe-lifecycle.mjs";
 import { binary, cache, requireTool, root } from "./test-env.mjs";
 
-if (process.platform !== "darwin") throw Error("This recipe smoke test certifies macOS only");
+if (!["darwin","win32"].includes(process.platform)) throw Error("Recipe smoke requires macOS or Windows");
 await mkdir(resolve(cache, "runs"), { recursive: true });
 const run = await mkdtemp(resolve(cache, "runs", "recipe-"));
 
 const electron = requireTool("electron");
-const appPath = resolve(electron, "../../..");
+const mac = process.platform === "darwin";
+const copy = resolve(run, mac ? "Electron.app" : "electron-dist");
+await cp(mac ? resolve(electron, "../../..") : dirname(electron), copy,
+  {recursive:true,verbatimSymlinks:true});
+const appPath = mac ? copy : resolve(copy, "electron.exe");
 const fixtureMain = resolve(root, "tests/electron/main.cjs");
 const baseEnv = { ...process.env, INJECTRA_FIXTURE_PROFILE: resolve(run, "profile") };
 delete baseEnv.ELECTRON_RUN_AS_NODE;
@@ -33,7 +37,7 @@ function cliMachine(args, expected = 0, env = baseEnv) {
   return JSON.parse(lines[0]);
 }
 
-let spawnedPid = null;
+const owned = control(run,"multi",baseEnv);
 
 try {
   // 1. inspect-app exposes host_fingerprint.summary_hash and exe_digest.sha256.
@@ -180,6 +184,8 @@ try {
   assert.equal(staleRun.error.kind, "RecipeStale");
   assert.equal(staleRun.error.certainty, "NotExecuted");
 
+  const failures = await checkFailures({run,baseEnv,recipe:rawRecipe,bindingMain,cliMachine});
+
   // 6. Single `recipe run` launches Electron 45.2.1 ONCE and mounts all 3 declarative bindings.
   const multiRun = cli([
     "recipe",
@@ -192,13 +198,13 @@ try {
     bindingTt,
     "--binding",
     bindingSub,
-  ]);
+  ], 0, owned.env);
   assert.equal(multiRun.fingerprint.status, "fast-hit");
   assert.equal(multiRun.fingerprint.scanned_full_host, false);
   assert.equal(multiRun.session.spawned_new_process, true);
   assert.ok(Number.isInteger(multiRun.session.pid) && multiRun.session.pid > 0);
   assert.ok(Number.isInteger(multiRun.session.port) && multiRun.session.port > 0);
-  spawnedPid = multiRun.session.pid;
+  assert.equal(multiRun.session.pid, await owned.pid());
   const activePort = multiRun.session.port;
 
   assert.equal(multiRun.bindings.length, 3);
@@ -268,6 +274,7 @@ try {
   assert.equal(ambResult.ok, false);
   assert.equal(ambResult.error.kind, "AmbiguousTarget");
   assert.equal(ambResult.error.certainty, "NotExecuted");
+  assert.match(ambResult.error.message, /process=retained/);
 
   // 7b. Unambiguous selector reuses the existing Electron process (spawned_new_process === false) and updates the bundle.
   const reuseRun = cli(["recipe", "run", "--host", userProfileRecipe, "--binding", bindingMain]);
@@ -286,30 +293,16 @@ try {
       "L1 fast-hit skips inspect_app",
       "L2 minor update renewed & write-renewed",
       "RecipeStale fail-closed exit 3",
-      "single launch with 3 concurrent PayloadBindings (main, Trusted Types dom, same-origin iframe)",
+      "single launch with 3 sequential PayloadBindings (main, Trusted Types dom, same-origin iframe)",
       "targets --title-contains filter",
       "UserProfile reuse existing CDP instance without respawn",
       "AmbiguousTarget fail-closed exit 3",
     ],
+    failures,
     evidenceDirectory: run,
   };
   await writeFile(resolve(run, "result.json"), JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report, null, 2));
 } finally {
-  if (spawnedPid) {
-    try {
-      process.kill(spawnedPid, "SIGTERM");
-    } catch {}
-    for (let i = 0; i < 25; i++) {
-      try {
-        process.kill(spawnedPid, 0);
-        await delay(100);
-      } catch {
-        break;
-      }
-    }
-    try {
-      process.kill(spawnedPid, "SIGKILL");
-    } catch {}
-  }
+  await owned.finish();
 }

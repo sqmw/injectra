@@ -2,7 +2,7 @@
 
 
 help:
-	@printf '%s\n' 'make setup-tests: install locked test tools outside the repository' 'make check: format, lint, Rust/Web tests and docs' 'make build: build CLI' 'make test-electron: isolated macOS Electron smoke test' 'make test-recipe: isolated macOS Electron deterministic recipe replay test' 'make run ARGS="--help": run CLI'
+	@printf '%s\n' 'make setup-tests: install locked test tools outside the repository' 'make check: format, lint, Rust/Web tests and docs' 'make build: build CLI' 'make test-electron: isolated macOS Electron smoke test' 'make test-recipe: isolated macOS/Windows Electron deterministic recipe replay test' 'make run ARGS="--help": run CLI'
 
 check: doc-check architecture-check
 	git diff --check

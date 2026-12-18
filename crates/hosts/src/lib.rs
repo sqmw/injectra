@@ -5,13 +5,15 @@ pub mod discover;
 pub mod electron;
 pub mod fingerprint;
 pub mod inspect;
+mod ownership;
+pub use ownership::AcquiredSession;
 pub mod recipe;
 
 pub use acquire::{AcquiredSessionDescriptor, AcquisitionSpec, DataDirPolicy};
 pub use asar_probe::PackageSummary;
 pub use discover::{
     DiscoveredProcess, ProcessDiscoveryReport, ResolvedWindowsV8Target, WaitDiscoveryReport,
-    WaitStage, acquire_loopback_from_cached_host, discover_running,
+    WaitStage, acquire_loopback_from_cached_host, acquire_managed_loopback, discover_running,
     discover_running_for_executable, launch_loopback_session, resolve_windows_v8_target,
     wait_for_host_stage,
 };
