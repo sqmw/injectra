@@ -4,7 +4,9 @@
 
 ## 里程碑
 
-[M-006 · 启动链解耦、双层宿主指纹与确定性配方重放](TODO.md#m-006)（**进行中**）：按“冷发现 vs 暖重放”推进启动链与 `ExeDigest`+`HostFingerprint` 双层指纹解耦（`T-101`）、声明式 `TargetSelector`（`T-102`）及 `HostRecipe`/`PayloadBinding` 两段式无状态配方执行与端到端验收（`T-103`），见[M-006 规划](plans/milestone-6-deterministic-recipe-replay.md)与[D-020](DECISIONS.md#d-020)。
+[M-007 · 核心工程加固、全工作区 CI 门禁与模块解耦](TODO.md#m-007)（**待启动**）：承接全仓综合审查 P2/P3 治理项，按三阶段推进双语 `README` 对齐＋Windows 全工作区 CI＋`D-010` 策略机检（`T-106`）、`webview2` 附着合并与 Frida 请求缓存有界清理（`T-107`）及 `hosts`/`gecko-bidi` 高体量模块内聚拆分（`T-108`），见[M-007 规划](plans/milestone-7-engineering-hardening.md)与[D-021](DECISIONS.md#d-021)。
+
+[M-006 · 启动链解耦、双层宿主指纹与确定性配方重放](TODO.md#m-006)（**进行中**）：按“冷发现 vs 暖重放”推进启动链与 `ExeDigest`+`HostFingerprint` 双层指纹解耦（`T-101`）、声明式 `TargetSelector`（`T-102`）、`HostRecipe`/`PayloadBinding` 两段式无状态配方执行（`T-103`）及审查 P1 契约补强与 Windows 实机闭环（`T-105`），见[M-006 规划](plans/milestone-6-deterministic-recipe-replay.md)、[D-020](DECISIONS.md#d-020)与[D-021](DECISIONS.md#d-021)。
 
 [M-005 · Windows 大规模实测普查与通用核心补全收口](TODO.md#m-005)（**已完成**）：三个阶段（`T-098`..`T-100`）均已验收关闭，见[M-005 规划](plans/milestone-5-windows-breadth-and-core-closure.md)、[M-005 收口归档](archive/T-100.md#m-005)、[D-018](DECISIONS.md#d-018)与[D-019](DECISIONS.md#d-019)。
 
@@ -16,7 +18,15 @@
 
 ## 当前任务
 
-[T-103 · 两段式无状态配方协议（HostRecipe + PayloadBinding）与端到端验证 @v1](TODO.md#t-103)：进行中（M-006 阶段 3；已完成 `HostRecipe`/`PayloadBinding`/`injectra recipe` 落地及 macOS 全量 + Electron `45.2.1` 实机 9 项端到端验收，剩余联想 Windows 实机 `webview2`/`cdp` `recipe run` 复核）。
+[T-103 · 两段式无状态配方协议（HostRecipe + PayloadBinding）与端到端验证 @v1](TODO.md#t-103)：进行中（M-006 阶段 3；已完成 `HostRecipe`/`PayloadBinding`/`injectra recipe` 落地及 macOS 全量 + Electron `45.2.1` 实机 9 项端到端验收，与 `T-105` 一并在联想 Windows 实机闭环后收口）。
+
+[T-105 · L1 附属包联合哨兵、多步配方聚合确定性与 Windows 实机闭环 @v1](TODO.md#t-105)：待启动（M-006 阶段 4；收敛薄启动器热更 L1 假命中与 `recipe run` 部分失败确定性/临时沙盒回收并完成 Windows 实机验收）。
+
+[T-106 · 公开入口文档对齐、Windows 全工作区 CI 门禁与 D-010 策略清单机检 @v1](TODO.md#t-106)：待启动（M-007 阶段 1）。
+
+[T-107 · WebView2 单次会话附着合并与 Frida 请求缓存有界治理 @v1](TODO.md#t-107)：待启动（M-007 阶段 2）。
+
+[T-108 · 核心高体量模块（hosts / gecko-bidi）按单一职责内聚拆分 @v1](TODO.md#t-108)：待启动（M-007 阶段 3）。
 
 [T-072 · README 中英文状态段落全历史清理 @v2](TODO.md#t-072)：受控历史已清理并推送；GitHub旧SHA保留对象仍可读，见执行证据。
 
@@ -34,6 +44,7 @@
 
 | 任务 | 标准名称 | 定义版本 |
 | --- | --- | --- |
+| <a id="t-104"></a>[T-104](TODO.md#t-104) | 综合架构审查缺口归属与 M-006/M-007 工程加固规划 | v1 |
 | <a id="t-102"></a>[T-102](TODO.md#t-102) | 声明式目标选择器（TargetSelector）与歧义阻断 | v1 |
 | <a id="t-101"></a>[T-101](TODO.md#t-101) | 启动链解耦与双层宿主结构指纹 | v1 |
 | <a id="t-100"></a>[T-100](TODO.md#t-100) | Windows 免重启组件层通用桥接与 M-005 闭环复测 | v1 |

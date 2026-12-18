@@ -550,3 +550,31 @@ D-006参考归档边界补充：接入、桥接与验证工具可以保留，可
 ```
 
 [M-006规划](plans/milestone-6-deterministic-recipe-replay.md) · [M-006状态簿](TODO.md#m-006) · [架构边界](architecture/boundaries.md)。
+
+<a id="d-021"></a>
+## D-021 · 综合审查契约补强与第七个里程碑工程加固路线
+
+```tracking-decision
+{
+  "id": "D-021",
+  "date": "2026-12-18",
+  "status": "accepted",
+  "conclusion": "依据 2026-12-18 全仓综合架构审查结论，按‘影响当前配方契约真理性的 P1 缺口并入 M-006 关闭前补强、不改变对外协议的 P2/P3 工程治理单列第七个里程碑（M-007）’切分后续路线：（1）在 M-006 增设阶段 4（T-105），要求 L1 快速校验联合附属资源包/版本子目录轻量 stat 哨兵（CompanionSentinel）消除薄启动器热更新假命中，要求 recipe run 多 Binding 失败遵循确定性单调升级且在零执行前失败时自动回收新拉起的受控沙盒子进程，并完成联想 Windows（webview2/cdp）实机复核后收口 M-006；（2）登记 M-007（T-106..T-108），按序推进双语 README 与 Windows 全工作区 CI 及 D-010 32 方案清单机检化、crates/webview2 附着合并与 Frida 请求目录有界清理、以及 crates/hosts 与 crates/gecko-bidi 高体量文件按单一职责内部拆分（维持 16 crate 顶层边界不变）。",
+  "trigger": "在完成 M-006 阶段 1–3 macOS 主体实现与验证（b945652）后执行全仓综合审查，识别出薄启动器 L1 假命中、复合命令部分失败 Certainty 降级与沙盒孤儿进程两项 P1 契约风险，以及公开入口滞后、Windows CI 仅覆盖 5 个 crate、webview2 重复附着和大文件膨胀四项 P2/P3 工程治理缺口。",
+  "context": "承接 D-020、D-019 与 D-010；当前工作区共 16 个 crate（17,905 行零 unsafe Rust）与 3,478 行辅助脚本，需要在冻结 M-006 协议前锁死机器重放语义并将工程减债透明排期。",
+  "affects": [
+    "M-006 收口门槛与阶段 4（T-105）契约补强范围",
+    "M-007 三阶段工程加固路线（T-106..T-108）",
+    "D-010 32 适配方案阈值的自动化脚本门禁演进"
+  ],
+  "alternatives": [
+    "不修补 L1 薄启动器盲区与多步确定性降级即直接关闭 M-006：会在 Electron 热更 .jsc 或多插件半途选页超时场景下向自动化调用方输出错误的直通/重放信号",
+    "将公开文档对齐、Windows CI 改造、Frida 缓存治理与 3,700 行模块拆分全部塞进 M-006：显著拉长 M-006 双端验收闭环半径且混淆契约修复与内部重构提交",
+    "为拆分大文件新增更多顶层 workspace crate：徒增 Cargo 编译图复杂度且无新增执行域隔离收益，应在既有 16 crate 内按私有子模块解耦"
+  ],
+  "commit": "本条所在提交",
+  "supersedes": []
+}
+```
+
+[M-006规划](plans/milestone-6-deterministic-recipe-replay.md) · [M-007规划](plans/milestone-7-engineering-hardening.md) · [M-006状态簿](TODO.md#m-006) · [M-007状态簿](TODO.md#m-007)。
