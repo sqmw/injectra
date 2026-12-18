@@ -263,3 +263,5 @@ pub fn execute(backend: &dyn WebBackend, target: &TargetRef, program: &str) -> R
 }
 
 pub mod dev;
+pub mod recipe;
+pub use recipe::{DeliverySpec, PAYLOAD_BINDING_SCHEMA_VERSION, PayloadBinding, execute_binding};

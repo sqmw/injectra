@@ -1,6 +1,7 @@
 mod args;
 mod backend;
 mod dev;
+mod recipe;
 use args::{Args, Command, LauncherArg, SessionCommand, SessionRouteArg, WaitStageArg};
 use clap::Parser;
 use injectra_core::{Certainty, Error, ErrorKind, Phase, Result, TargetRef};
@@ -410,6 +411,7 @@ fn run(args: Args) -> Result<Value> {
                 }
             }
         },
+        Command::Recipe { action } => recipe::run(action),
     }
 }
 

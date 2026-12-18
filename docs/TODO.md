@@ -192,7 +192,11 @@
   "authorization": "2026-12-18 M-006 规划批准推进阶段 3（T-103）。",
   "scope": "完成 crates/hosts/src/recipe.rs、crates/application/src/recipe.rs、crates/cli/src/recipe.rs、scripts/recipe-smoke.mjs、文档同步及全量验证（Windows 实机复核单列为剩余边界）。",
   "steps": [],
-  "evidence": [],
+  "evidence": [
+    "crates/hosts/src/recipe.rs（HostRecipe v1）、crates/application/src/recipe.rs（PayloadBinding v1 + DeliverySpec + execute_binding）与 crates/cli/src/recipe.rs（injectra recipe compile|verify|run）落地并并入 16 crate 架构，预检全部配方与 manifest 后再单次获取宿主会话并按序执行全部 Binding。",
+    "macOS 全量检查与 Electron 45.2.1 真实端到端脚本（scripts/recipe-smoke.mjs，run recipe-qRAFki）通过：inspect-app 输出 host_fingerprint.summary_hash 与 exe_digest.sha256、recipe compile 禁含 pid/port/target_id、L1 fast-hit（scanned_full_host=false）、L2 小版本续期（renewed + write_renewed）、RecipeStale 退出码 3 零启动阻断、1 次启动同时挂载 3 份 Binding（主窗 / Trusted Types dom / 同源 iframe sub-frame）、targets --title-contains 过滤、UserProfile 零重拉起复用现有 CDP 实例以及 AmbiguousTarget 退出码 3 歧义拒收。",
+    "未在本轮运行的剩余实测边界：联想 Windows 实机 `webview2` / `cdp` `recipe run` 复核（T-103 与 M-006 暂保持 in_progress，待 Windows 实机复测后收口）。"
+  ],
   "stop_reason": ""
 }
 ```

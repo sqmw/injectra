@@ -123,6 +123,67 @@ pub enum SessionCommand {
         source_file: Option<PathBuf>,
     },
 }
+#[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
+pub enum RecipeRouteArg {
+    Cdp,
+    GeckoBidi,
+    Webview2,
+    ElectronGadget,
+    Webkit,
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
+pub enum DataModeArg {
+    IsolatedSandbox,
+    UserProfile,
+}
+#[derive(Subcommand)]
+pub enum RecipeCommand {
+    /// Compile a stateless HostRecipe v1 (never stores transient PID/port/target_id).
+    Compile {
+        #[arg(long)]
+        app: PathBuf,
+        #[arg(long, value_enum)]
+        route: RecipeRouteArg,
+        #[arg(long, value_enum, default_value_t = DataModeArg::IsolatedSandbox)]
+        data_mode: DataModeArg,
+        #[arg(long)]
+        user_data_dir: Option<PathBuf>,
+        #[arg(long, default_value_t = true, action = clap::ArgAction::Set)]
+        allow_attach_running: bool,
+        #[arg(long)]
+        gadget: Option<PathBuf>,
+        #[arg(long, value_enum)]
+        launcher: Option<LauncherArg>,
+        #[arg(long, default_value_t = 15000)]
+        wait_ms: u64,
+        #[arg(long = "arg", allow_hyphen_values = true)]
+        args: Vec<String>,
+        #[arg(long)]
+        output: PathBuf,
+    },
+    /// Verify cached L1 exe_digest / L2 host_fingerprint against an installed app.
+    Verify {
+        #[arg(long)]
+        host: PathBuf,
+        #[arg(long)]
+        app: Option<PathBuf>,
+        #[arg(long)]
+        write_renewed: bool,
+    },
+    /// Execute one HostRecipe session once and apply/preload 1..N PayloadBindings deterministically.
+    Run {
+        #[arg(long)]
+        host: PathBuf,
+        #[arg(long = "binding", required = true)]
+        bindings: Vec<PathBuf>,
+        #[arg(long)]
+        app: Option<PathBuf>,
+        #[arg(long)]
+        skip_verify: bool,
+        #[arg(long)]
+        write_renewed: bool,
+    },
+}
 #[derive(ClapArgs)]
 pub struct Endpoint {
     /// Defaults to CDP when omitted.
@@ -272,6 +333,11 @@ pub enum Command {
     Session {
         #[command(subcommand)]
         action: SessionCommand,
+    },
+    /// Compile, verify, and execute stateless HostRecipe + PayloadBinding replays.
+    Recipe {
+        #[command(subcommand)]
+        action: RecipeCommand,
     },
 }
 #[cfg(test)]
@@ -665,6 +731,54 @@ mod tests {
                 "*App*"
             ])
             .is_ok()
+        );
+        assert!(
+            Args::try_parse_from([
+                "injectra",
+                "recipe",
+                "compile",
+                "--app",
+                "Demo.app",
+                "--route",
+                "cdp",
+                "--data-mode",
+                "user-profile",
+                "--allow-attach-running",
+                "false",
+                "--output",
+                "host.recipe.json"
+            ])
+            .is_ok()
+        );
+        assert!(
+            Args::try_parse_from([
+                "injectra",
+                "recipe",
+                "verify",
+                "--host",
+                "host.recipe.json",
+                "--write-renewed"
+            ])
+            .is_ok()
+        );
+        assert!(
+            Args::try_parse_from([
+                "injectra",
+                "recipe",
+                "run",
+                "--host",
+                "host.recipe.json",
+                "--binding",
+                "a.json",
+                "--binding",
+                "b.json",
+                "--write-renewed"
+            ])
+            .is_ok()
+        );
+        assert!(
+            Args::try_parse_from(["injectra", "recipe", "run", "--host", "host.recipe.json"])
+                .is_err()
         );
     }
 }

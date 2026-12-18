@@ -44,9 +44,9 @@ flowchart TD
 
 | 模块 | 职责与边界 |
 | --- | --- |
-| core | BackendId、TargetRef、Capability、错误类别（含`PolicyBlocked`策略拦截分离）/阶段/执行确定性；无项目crate依赖、无serde_json，无页面/进程操作方法 |
-| web | WebTarget、PageContext、WebBackend/WebSession；manifest v1（含`html_mode: inner-html|dom`）加载、纯Rust安全DOM编译与共享程序生成；JSON返回值只属于Web域 |
-| application | targets/apply/remove/execute库用例；后端参数注入，连接前检查实例身份，执行前核对会话目标与页面能力 |
+| core | BackendId、TargetRef、Capability、错误类别（含`PolicyBlocked`策略拦截、`AmbiguousTarget`多目标歧义与`RecipeStale`配方过期）/阶段/执行确定性；无项目crate依赖、无serde_json，无页面/进程操作方法 |
+| web | WebTarget、PageContext、声明式`TargetSelector`（含`ContextFilter`/`MatchCardinality`）、WebBackend/WebSession；manifest v1（含`html_mode: inner-html|dom`）加载、纯Rust安全DOM编译与共享程序生成；JSON返回值只属于Web域 |
+| application | targets/`select_targets_wait`/apply/remove/list/eval/`execute_binding`（`PayloadBinding` v1）库用例；后端参数注入，连接前检查实例身份，执行前核对会话目标与页面能力 |
 | cdp | 既有CDP Web后端；回环端口、顶层页与同源iframe/OOPIF/webview主世界上下文、CDP响应/异常映射；不包含应用名称、载荷加载或原生方法 |
 | gecko-bidi | 正式Firefox WebDriver BiDi Web后端（无状态CLI边界自动`session.new`/`session.end`、递归`SubFrame`与`gecko-tab:`跨会话映射）；只依赖core/web |
 | frida | 可选助手通信、身份核对、截止、macOS `session_ops`、Windows MSVC V8 `v8_attach`（支持唯一短模块名）与 Windows x64 Frida 助手调用入口；只依赖core，无Web/Node/应用业务假设 |
@@ -54,8 +54,8 @@ flowchart TD
 | native | NativeTarget、目标架构/地址、NativeSession及独立MemoryRead/MemoryWrite；受控测试与生产契约分开，无真实后端或Web依赖 |
 | platform-macos | inspect_app与只读进程/动态库映射枚举：.app可执行路径、Framework详情、otool动态库链接、codesign摘要与`list_running_processes`；不识别宿主或自动结束进程 |
 | platform-windows | inspect_layout、进程/模块枚举与纯Rust只读PE解析：Windows目录/版本子目录布局、PE架构（x86/x64/arm64）、`INTEGRITY`/`ELECTRONASAR`与`.edata` MSVC V8导出检测；无unsafe、不识别浏览器策略 |
-| hosts | 跨宿主只读识别（`inspect_app`，含`CustomChromium`/`Gecko`、`SystemWebview` 与`reason_codes`/`suggested_routes`）、纯Rust Electron ASAR/入口探测、运行态进程/端口发现（`discover_running`）与受控启动（`launch_loopback_session`/`launch_plan`）；依赖platform-macos与platform-windows，不强制终止既有用户进程 |
-| cli | 解析参数、装配CDP/Gecko BiDi/Gadget/WK/WebView2/Frida会话管理（含`session discover`、`attach-v8 --app|--pid`、`session launch --route cdp|gecko-bidi`）、`targets --include-frames`、跨平台`prepare`/`dev`与宿主诊断、投影兼容JSON或`--machine`信封；不承载注入用例流程 |
+| hosts | 跨宿主只读识别（`inspect_app`，输出`host_fingerprint`/`exe_digest`）、L1/L2双层指纹校验（`verify_host_fingerprint`）、去重扫描会话获取（`acquire_loopback_from_cached_host`/`DataDirPolicy`）、纯Rust ASAR探测、`discover_running`与受控启动规划；依赖platform-macos与platform-windows，不强制终止既有用户进程 |
+| cli | 解析参数、装配CDP/Gecko BiDi/Gadget/WK/WebView2/Frida会话管理、无状态配方重放（`recipe compile|verify|run`）、`targets --include-frames`及可选过滤、跨平台`prepare`/`dev`与宿主诊断、投影兼容JSON或`--machine`信封；不承载注入用例流程 |
 
 公共基础与原生契约可独立构建，不依赖浏览器库、Frida或原生FFI。当前采用静态crate装配；动态插件ABI和调度器不是此架构的必要前提。
 

@@ -16,7 +16,7 @@
 
 ## 当前任务
 
-[T-103 · 两段式无状态配方协议（HostRecipe + PayloadBinding）与端到端验证 @v1](TODO.md#t-103)：进行中（M-006 阶段 3；落地两段式配方协议、`injectra recipe compile|verify|run` 与 Electron 45.2.1 实机端到端验证）。
+[T-103 · 两段式无状态配方协议（HostRecipe + PayloadBinding）与端到端验证 @v1](TODO.md#t-103)：进行中（M-006 阶段 3；已完成 `HostRecipe`/`PayloadBinding`/`injectra recipe` 落地及 macOS 全量 + Electron `45.2.1` 实机 9 项端到端验收，剩余联想 Windows 实机 `webview2`/`cdp` `recipe run` 复核）。
 
 [T-072 · README 中英文状态段落全历史清理 @v2](TODO.md#t-072)：受控历史已清理并推送；GitHub旧SHA保留对象仍可读，见执行证据。
 

@@ -1,8 +1,8 @@
-.PHONY: help check build test test-web test-electron verify-live setup-tests run fmt doc-check architecture-check
+.PHONY: help check build test test-web test-electron test-recipe verify-live setup-tests run fmt doc-check architecture-check
 
 
 help:
-	@printf '%s\n' 'make setup-tests: install locked test tools outside the repository' 'make check: format, lint, Rust/Web tests and docs' 'make build: build CLI' 'make test-electron: isolated macOS Electron smoke test' 'make run ARGS="--help": run CLI'
+	@printf '%s\n' 'make setup-tests: install locked test tools outside the repository' 'make check: format, lint, Rust/Web tests and docs' 'make build: build CLI' 'make test-electron: isolated macOS Electron smoke test' 'make test-recipe: isolated macOS Electron deterministic recipe replay test' 'make run ARGS="--help": run CLI'
 
 check: doc-check architecture-check
 	git diff --check
@@ -27,6 +27,9 @@ setup-tests:
 
 test-electron: build
 	node scripts/electron-smoke.mjs
+
+test-recipe: build
+	node scripts/recipe-smoke.mjs
 
 verify-live: build
 	node scripts/verify-live.mjs $(ARGS)
