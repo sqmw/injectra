@@ -595,3 +595,29 @@ D-006参考归档边界补充：接入、桥接与验证工具可以保留，可
 | [T-108](TODO.md#t-108) | v1 的 M-007 必做阶段 3 → v2 的独立 P3 候选 | 两个模块各有触发条件，任一未触发均不阻塞 M-007 |
 
 [评审证据](archive/T-109.md#t-109) · [本轮修订](TODO.md#t-110) · [M-006 规划](plans/milestone-6-deterministic-recipe-replay.md) · [M-007 规划](plans/milestone-7-engineering-hardening.md)
+
+<a id="d-023"></a>
+## D-023 · 自有 WebView2 宿主独立路线验收
+
+```tracking-decision
+{
+  "id": "D-023",
+  "date": "2026-12-19",
+  "status": "accepted",
+  "conclusion": "保持 D-022 的两条独立路线和其余验收条件。T-105@v2 → v3 仅变更 Windows 独立 webview2 路线的样本，由 T-100 的第三方样本改为无 CDP 的自有 WebView2 测试宿主。验证通过后按各自契约关闭 T-103、T-105 和 M-006。",
+  "trigger": "T-105/E-001 的自有 WebView2 窗口使用 CDP，独立后端仅有静态与合同证据。用户要求以自有窗口单独补验该后端。",
+  "context": "2026-12-19 用户明确授权样本变更。保留 470f5ed 记录的 CDP 结果、管道限制和 Python 基线，独立路线另建运行记录。",
+  "affects": [
+    "M-006 阶段 4 的 Windows 验收样本与关闭判据，保留 T-103@v1 的原任务定义。",
+    "在自有实例验证未开启 CDP、命中原 PID、页面标记实际出现、清空与存活。结果只覆盖所测版本和路线。"
+  ],
+  "alternatives": [
+    "将已有 CDP 结果记为独立后端通过，无法证明接入路径。",
+    "沿用第三方应用作为本阶段必要样本，偏离本轮指定的自有测试范围。"
+  ],
+  "commit": "本条所在提交",
+  "supersedes": []
+}
+```
+
+[验收矩阵](plans/milestone-6-deterministic-recipe-replay.md#m6-close) · [T-105](TODO.md#t-105) · [前版执行](archive/T-105-v2.md#t-105)

@@ -20,7 +20,7 @@
 
 [T-103 · 两段式无状态配方协议（HostRecipe + PayloadBinding）与端到端验证 @v1](TODO.md#t-103) 保留阶段 3 的 macOS 证据，与 T-105 共同复核 Windows 后分别验收。
 
-[T-105 · L1 附属包联合哨兵、多步配方聚合确定性与 Windows 实机闭环 @v2](TODO.md#t-105) · M-006 阶段 4，[执行、进程与指纹验收](plans/milestone-6-deterministic-recipe-replay.md#t-105) · [双端实测、独立 WebView2 路线缺口与管道限制](validation/m6-recipe.md)。
+[T-105 · L1 附属包联合哨兵、多步配方聚合确定性与 Windows 实机闭环 @v3](TODO.md#t-105) · M-006 阶段 4，[执行、进程与指纹验收](plans/milestone-6-deterministic-recipe-replay.md#t-105) · [双端实测与已知限制](validation/m6-recipe.md)。
 
 [T-106 · 公开入口文档对齐、Windows 全工作区 CI 门禁与 D-010 策略清单机检 @v2](TODO.md#t-106) · M-007 阶段 1，[干净 Windows 环境与策略反例](plans/milestone-7-engineering-hardening.md#t-106)。
 
