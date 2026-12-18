@@ -21,6 +21,8 @@ M-006 收口后依次推进两项必做任务。保持 16 crate 的职责和依�
 <a id="t-106"></a>
 ## T-106@v2 · 公开入口文档对齐、Windows 全工作区 CI 门禁与 D-010 策略清单机检
 
+实跑结果见[阶段 1 双端验收](../archive/T-106.md#t-106)，检查入口见[开发说明](../dev.md#workspace-contracts)。
+
 ### 1. 公开入口对齐
 
 [英文 README](../../README.md)、[中文 README](../../README.zh-CN.md) 与 [文档导航](../README.md) 对齐 Windows WebView2 的支持条件、`session wait`、显式会话级 `preload`、目标过滤及配方编译、校验和重放。标明平台与证据边界，区分显式预载与常驻自动重注入。验收时逐项核对 CLI 帮助、示例、支持条件及验证链接，运行 `make doc-check`。将规划写成已交付、合并历史普查比例或仅更新一种语言均不通过。
@@ -36,7 +38,7 @@ M-006 收口后依次推进两项必做任务。保持 16 crate 的职责和依�
 
 按同一提交记录工具版本、锁文件、实际测试集合和退出结果。Windows 检查至少覆盖以下内容。
 
-- `cargo clippy --workspace --all-targets --locked -- -D warnings` 和 `cargo test --workspace --locked`，覆盖全部 16 个 crate。
+- `cargo build --workspace --locked`、`cargo clippy --workspace --all-targets --locked -- -D warnings` 和 `cargo test --workspace --locked`，覆盖全部 16 个 crate。
 - `node scripts/check-architecture.mjs`，核对依赖方向和策略登记。
 - Node 测试覆盖 `tests/runtime.test.mjs`、`tests/webkit/host-contract.test.mjs`、`tests/gecko/parsed-html.test.mjs` 和 `tests/windows/*.test.mjs`。核对实际发现的文件，不能以空匹配或少跑文件通过。
 - `python -B -m unittest tests.frida.test_webview2_route`，只跑受控合同，不依赖真实应用。
@@ -45,7 +47,7 @@ M-006 收口后依次推进两项必做任务。保持 16 crate 的职责和依�
 
 ### 3. 策略清单可发现漏登
 
-沿用 [D-010](../DECISIONS.md#d-010) 的独立接入、执行机制和 ABI 变体口径。以[已有登记](../architecture/boundaries.md)的九项和 [D-019](../DECISIONS.md#d-019) 的 WebView2 为首次核对起点。由[架构检查](../../scripts/check-architecture.mjs)验证唯一标识、实现路径、数量上限，并从正式接入路线和准备入口反查登记。独立 ABI 变体由变更评审补充核对。
+沿用 [D-010](../DECISIONS.md#d-010) 的独立接入、执行机制和 ABI 变体口径。[当前登记](../architecture/boundaries.md#d010-register)包含原有九项与 [D-019](../DECISIONS.md#d-019) 的 WebView2。由[架构检查](../../scripts/check-architecture.mjs)验证唯一标识、实现路径、数量上限，并从正式接入路线和准备入口反查登记。独立 ABI 变体由变更评审补充核对。
 
 | 正例 | 反例 |
 | --- | --- |

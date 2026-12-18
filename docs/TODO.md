@@ -320,35 +320,21 @@
     "v1"
   ],
   "mode": "lightweight",
-  "status": "in_progress",
+  "status": "done",
   "priority": "P1",
   "milestone": "M-007",
   "goal": "对齐公开能力和验证边界，在无项目缓存的 Windows 上验证整个工作区并检查 D-010 清单的完整性。",
   "scope": "M-006 关闭后同步中英文 README、docs/README 和策略口径。保留 workflow_dispatch，按工具链声明和两份锁文件准备 Web 与 Windows 测试依赖。架构检查核对策略标识、路径、正式路线、准备入口和数量阈值。",
   "acceptance": "公开文档与 CLI 和证据一致。干净 Windows 实跑全部 16 crate 的 Clippy、测试、架构检查与指定 Node/Python 集合，缺 jsdom 或 resedit 应显式失败。已知策略漏登、重复、失效路径与违规第 33 项均被拦截，同机制新增应用不增计数。云端作业另列实跑状态。",
-  "execution_ref": "TODO.md#t-106",
-  "acceptance_evidence": []
+  "execution_ref": "archive/T-106.md#t-106",
+  "acceptance_evidence": [
+    "380d587 在 macOS arm64、联想 Windows x64 的隔离检查均退出 0。各 93 项 Rust 测试通过，4 项显式实机测试按原规则忽略，7 个 Node 文件 26 项、WebView2 Python 合同 4 项、策略测试 6 项均通过。",
+    "已核对中英文 README 各 21 条 CLI 示例，验证缺 jsdom 和 resedit 的失败路径。D-010 登记 10/32，漏项、重复、无效路径和第 33 项均被拒绝。工作流静态检查通过，未触发 GitHub Actions。"
+  ]
 }
 ```
 
-[T-106@v2 验收明细](plans/milestone-7-engineering-hardening.md#t-106) · [D-022](DECISIONS.md#d-022)。
-
-```tracking-execution
-{
-  "id": "T-106/E-001",
-  "name": "落实第一阶段并完成 macOS 与联想 Windows 验证",
-  "task_id": "T-106",
-  "task_version": "v2",
-  "status": "running",
-  "authorization": "2026-12-19 用户要求按修订后的 M-007 规划先完成 T-106，做好双端验证和文档同步。",
-  "scope": "以 879b3e3 为基线，只推进第一阶段。保留 workflow_dispatch，执行策略登记反例、两组隔离依赖验证、双端工作区检查与文档核对。",
-  "steps": [],
-  "evidence": [
-    "make architecture-check 输出 16 crate roles 和 D-010 10/32。6 组测试覆盖每项漏登、新增路线与准备入口、重复、失效路径、来源变化以及 32/33 边界。"
-  ],
-  "stop_reason": ""
-}
-```
+[双端验收与执行归档](archive/T-106.md#t-106) · [验收标准](plans/milestone-7-engineering-hardening.md#t-106) · [D-022](DECISIONS.md#d-022)。
 
 <a id="t-107"></a>
 ### T-107 · Frida 请求目录有界治理与 WebView2 按需性能优化
