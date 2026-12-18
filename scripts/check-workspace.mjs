@@ -77,6 +77,7 @@ expectMissing("tests/windows/pe-integrity.test.mjs", "resedit", { INJECTRA_WIN_T
 run(node, ["--test", ...suite]);
 run("python", ["-B", "-m", "unittest", "tests.frida.test_webview2_route"]);
 run("cargo", ["fmt", "--all", "--", "--check"]);
+run("cargo", ["build", "--workspace", "--locked"]);
 run("cargo", ["clippy", "--workspace", "--all-targets", "--locked", "--", "-D", "warnings"]);
 run("cargo", ["test", "--workspace", "--locked"]);
 run(node, ["scripts/check-architecture.mjs"]);

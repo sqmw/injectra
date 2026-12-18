@@ -21,7 +21,8 @@ Qin Sun (2026). *Injectra: Retrofitting Extensibility into Web-Based Desktop App
 
 | 能力 | 用途 |
 | --- | --- |
-| runtime 运行期注入 | 通过 `session discover` 自动发现运行进程与活动端口，支持顶层页与 `targets --include-frames` 嵌套子帧选择并加载外部 Bundle。默认 CDP 与正式 `--backend gecko-bidi` 为协议主路线；可选 Electron Gadget、WKWebView 与 Windows MSVC V8 附加分别有明确前提。 |
+| runtime 运行期注入 | 发现运行中的应用，用 `session wait` 等待引擎或 CDP 就绪，再用 `targets` 筛选页面。CDP 和 Gecko BiDi 支持子帧选择。可选的 Windows WebView2、Electron Gadget、WKWebView 和 Windows MSVC V8 路线各有接入前提。 |
+| 会话与配方 | 在显式会话中使用 `preload`。通过 `recipe compile`、`recipe verify` 和 `recipe run` 跨启动复用目标选择规则，配方不保存瞬态进程、端口或页面 ID。 |
 | 轻量 pre-runtime 开发 | 对**派生应用副本**准备少量 Bootstrap 引导，通过 `prepare` / `dev` 监听外部页面增量；日常修改载荷无需重新准备应用，静态受限布局（如 `.jsc`/系统 WebView）给出结构化 `reason_codes` 与 `suggested_routes` 切层引导。 |
 | 单一共享 Web runtime | 加载 JS/HTML/CSS、按相同 ID 更新 Bundle，并提供自有节点移除和已登记的清理回调。 |
 | 明确的执行反馈 | 保留目标身份，区分 `NotExecuted`、`Executed`、`Unknown`；不自动重放不确定结果。 |
@@ -34,10 +35,18 @@ Qin Sun (2026). *Injectra: Retrofitting Extensibility into Web-Based Desktop App
 ```mermaid
 flowchart TD
     CLI["Rust CLI"] --> APP["应用用例 / dev 执行循环"]
+    CLI --> RECIPE["HostRecipe + PayloadBinding"]
+    RECIPE --> APP
+    CLI --> WAIT["session wait"]
+    WAIT --> HOST["宿主就绪状态"]
+    APP --> SELECT["目标筛选"]
+    SELECT --> WEB
     APP --> RT["Bundle + 共享 runtime 程序"]
     RT --> WEB["WebBackend / WebSession"]
+    WEB -.-> PRELOAD["会话预载（受支持的顶层页面）"]
     WEB --> CDP["CDP（顶层页与子帧）"]
     WEB --> GECKO["Gecko BiDi"]
+    WEB --> WV2["WebView2（Windows x64）"]
     WEB --> GADGET["Electron Gadget / V8 桥接"]
     WEB --> WK["WKWebView 桥接"]
     WEB --> BOOT["Bootstrap 通道"]
@@ -46,6 +55,7 @@ flowchart TD
     COPY --> BOOT
     CDP --> PAGE["选定的真实应用页面 / 子帧"]
     GECKO --> PAGE
+    WV2 --> PAGE
     GADGET --> PAGE
     WK --> PAGE
     BOOT --> PAGE
@@ -62,6 +72,7 @@ flowchart TD
 | Trusted Types / CSP | 声明式安全 DOM 挂载（`html_mode: "dom"`）与 `PolicyBlocked` 策略错误分离已在严格 Trusted Types 夹具（`trusted-types 'none'`）及真实商业宿主（macOS `Devin.app`、Windows `Devin`、Windows `Quark`）完成实机验收。 |
 | Windows | 既有历史批次（`T-043`/`T-044`）的 **38 款安装应用中，35 款取得页面注入证据**（包含本机 CLI/CDP、Gecko 测试客户端与早期实验 Bootstrap/V8，历史计数原样保留）。后续以正式 CLI 完成的代表商业宿主回测单列于 `T-088`。 |
 | Windows 缺口 | 优酷：启动/Widevine 依赖失败；百度网盘、企业微信：观测到原生欢迎/登录窗口时仍未取得 Web 入口。FlowUs、Manus 按用户要求另行跳过。 |
+| [配方重放](docs/validation/m6-recipe.md) | macOS 和 Windows 的自有 Electron 45.2.1 副本通过 CDP 重放。联想 Windows x64、WebView2 Runtime 159.0.4402.55 上，自有 Win32 窗口经独立 `webview2` 路线两次通过。WinForms 对照通过 CDP 验证，独立路线连接失败。报告保留 Windows 管道延迟记录。 |
 | Gecko | 正式 Firefox WebDriver BiDi CLI 后端（`--backend gecko-bidi`）已在 macOS Firefox 160.0 与 Windows x64 Firefox 160.0.1（无桌面 SSH 会话下 `--headless`；均含 `targets --include-frames`、`html_mode: "dom"` 与退出自动 `session.end` 释放）完成实机验证；Thunderbird Marionette 仍为独立测试客户端路线。 |
 | Linux 与原生内存 | 没有 Linux 真实应用兼容性声明；原生内存操作仅有自有缓冲区合同测试。 |
 
@@ -84,7 +95,7 @@ make run ARGS="--help"
 
 ### runtime：发现、选择、应用
 
-应用须先开放获授权的**回环调试入口**。工具不自动退出用户进程，也不保证为所有宿主开启入口。替换下列目标 ID 与外部 manifest 路径后运行：
+下列 CDP 示例要求应用已开放获授权的**回环调试入口**。启动规划为只读操作。可选 Gadget 与 WKWebView 会话有独立前提。
 
 ```sh
 make run ARGS="inspect-app --app PATH --port 9222"
@@ -110,7 +121,27 @@ $Injectra = "$env:LOCALAPPDATA\Injectra\build\debug\injectra.exe"
 & $Injectra apply --port 9222 --target '<PAGE_ID>' --bundle '<MANIFEST_PATH>'
 ```
 
-CDP 不等于应用框架。Electron、CEF 或定制 Chromium 必须实际提供可执行页面入口。详见[CLI 使用](docs/dev.md)、[可选 Frida 后端](docs/frida-backends.md)、[WKWebView 条件](docs/webkit-backend.md)。
+Electron、CEF 或定制 Chromium 应用需要提供可用的页面入口才能使用 CDP。详见[CLI 使用](docs/dev.md)、[可选 Frida 后端](docs/frida-backends.md)、[WKWebView 条件](docs/webkit-backend.md)。
+
+### 等待就绪、跨导航预载与配方重放
+
+以下检查使用已授权的测试应用。将应用路径、页面标题和回环端口替换为实际值，`injectra` 表示构建后的 CLI。
+
+```sh
+injectra session wait --app "$APP" --stage web-ready-cdp --wait-ms 15000
+injectra targets --port 9222 --title-contains "Fixture" --wait-ms 5000
+injectra preload --help
+injectra recipe compile --help
+injectra recipe verify --help
+injectra recipe run --help
+```
+
+- **等待就绪**时，即使已达到 `web-engine-loaded` 阶段，页面也可能尚未出现。可用 `--url-glob`、`--title-glob` 或 `--title-contains` 过滤 `targets`，再核对目标。过滤结果可能有多个。
+- **跨导航预载**由 `preload` 显式持有受支持的 CDP 或 Gecko BiDi 顶层会话。默认应用到当前页面，并在会话存续期间为后续文档注册预载。`--skip-initial-apply` 跳过当前页面，正值 `--duration-ms` 限定时长。结束会话不会撤销任意脚本副作用。
+- **配方重放**时，`recipe compile` 为应用和路线生成 `HostRecipe`，`recipe verify` 核对兼容性。`recipe run` 通过 `--host` 读取宿主配方，通过 `--binding` 读取一份或多份外部 `PayloadBinding`，每份绑定指定清单、选择器与投递方式。绑定按顺序执行，`ExactOne` 遇到歧义即拒绝。后续失败时可能已有操作执行，重试前先看[执行确定性](docs/dev.md#machine-output)。
+- **Windows WebView2** 的独立路线 `--backend webview2` 要求 Windows x64 宿主已运行并加载 WebView2，且已准备 [Frida 环境](docs/frida-backends.md)。用 `--app` 或 `--pid` 指定获授权的实例。该路线只声明页面求值能力，不提供子帧或预载支持，无需 CDP 端口或重启应用。
+
+详见 [CLI 选项](docs/dev.md#runtime-access)、[配方兼容性](docs/dev.md#recipe-compatibility)与[双端验证报告](docs/validation/m6-recipe.md)。
 
 ### pre-runtime：准备一次，修改外部增量
 
@@ -139,18 +170,20 @@ manifest v1 包含 `version: 1`、唯一 `id` 和相对 `js` / `html` / `css` �
 make setup-tests       # 锁定依赖安装到仓库外缓存
 make check             # Rust格式/lint/测试、Web测试、架构与文档
 make test-electron     # 独立Electron夹具，不操作用户应用
+make test-recipe       # 自有 Electron 配方夹具
+make check-workspace   # Windows CI 隔离检查，也可在 macOS 运行
 make setup-preparation
 make test-preparation  # 显式准备与dev验收
 ```
 
-真实应用测试须**显式选择执行**，提供获授权入口和精确目标。CI 运行源码检查及受控合同，不登录、重启或操作个人应用。可选原生后端分别具有额外依赖。
+[手动 CI 工作流](docs/github.md)运行源码检查与受控合同。[隔离工作区检查](docs/dev.md#workspace-contracts)需要 Python 3.11+，会在仓库外按两份锁文件安装 Node 测试环境。真实应用测试须明确授权并指定精确目标。
 
 ## 责任边界
 
 - 载荷是受信任的本地代码，不是沙箱扩展，权限受目标页面可用能力决定。
 - `remove` 与已登记清理只负责拥有的资源，不保证撤销任意外部或持久化副作用；替换失败不自动恢复旧 Bundle。
-- `Unknown` 不等于成功，也不自动重放；页面导航/重建后须重新发现并按需显式注入。
-- 自动导航重注入、插件市场、内置编辑器/工作台、任意 JS 回滚和应用业务适配不在当前产品范围。
+- `Unknown` 不会自动重放。没有活动的 `preload` 会话时，导航或页面重建后须重新发现并显式执行。
+- 常驻后台守护、会话结束后自动重注入、插件市场、内置编辑器/工作台、任意 JS 回滚和应用业务适配不在当前产品范围。
 
 ## 贡献、支持与许可
 

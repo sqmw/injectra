@@ -21,7 +21,8 @@ Use **Cite this repository** to copy the paper citation. When reporting results 
 
 | Capability | Purpose |
 | --- | --- |
-| Runtime injection | Discover running processes/ports (`session discover`), select a main page or nested subframe (`targets --include-frames`), and execute an external Bundle. CDP and Firefox WebDriver BiDi (`--backend gecko-bidi`) are first-class protocol routes; optional Electron Gadget, WKWebView, and Windows MSVC V8 attach have separate prerequisites. |
+| Runtime injection | Discover a running application, wait for its engine or CDP endpoint with `session wait`, then filter pages with `targets`. CDP and Gecko BiDi support frame selection. Optional routes include Windows WebView2, Electron Gadget, WKWebView and Windows MSVC V8, each with its own prerequisites. |
+| Session and recipe lifecycle | Use `preload` within an explicit session. Use `recipe compile`, `recipe verify` and `recipe run` to reuse target selection across launches without saving transient process, port or page IDs. |
 | Lightweight pre-runtime development | Prepare a **derived application copy** with a small Bootstrap entry, then watch external page increments through `prepare` / `dev`. Editing a payload does not require preparing the application again; blocked static paths return structured `reason_codes` and `suggested_routes`. |
 | One shared Web runtime | Load JS/HTML/CSS, replace an existing Bundle with the same ID, and expose owned-node removal and registered cleanup callbacks across Web backends. |
 | Explicit execution feedback | Preserve target identity and distinguish `NotExecuted`, `Executed`, and `Unknown`. Uncertain results are not automatically replayed. |
@@ -34,10 +35,18 @@ Use **Cite this repository** to copy the paper citation. When reporting results 
 ```mermaid
 flowchart TD
     CLI["Rust CLI"] --> APP["Application use cases / dev loop"]
+    CLI --> RECIPE["HostRecipe + PayloadBinding"]
+    RECIPE --> APP
+    CLI --> WAIT["session wait"]
+    WAIT --> HOST["Host readiness"]
+    APP --> SELECT["Target selection"]
+    SELECT --> WEB
     APP --> RT["Bundle + shared runtime program"]
     RT --> WEB["WebBackend / WebSession"]
+    WEB -.-> PRELOAD["Session preload (supported top-level pages)"]
     WEB --> CDP["CDP (main & subframes)"]
     WEB --> GECKO["Gecko BiDi"]
+    WEB --> WV2["WebView2 (Windows x64)"]
     WEB --> GADGET["Electron Gadget / V8 bridge"]
     WEB --> WK["WKWebView bridge"]
     WEB --> BOOT["Bootstrap channel"]
@@ -46,6 +55,7 @@ flowchart TD
     COPY --> BOOT
     CDP --> PAGE["Selected real application page / frame"]
     GECKO --> PAGE
+    WV2 --> PAGE
     GADGET --> PAGE
     WK --> PAGE
     BOOT --> PAGE
@@ -62,6 +72,7 @@ The common `core` contains identity, capabilities, errors, and execution certain
 | Trusted Types / CSP | Declarative DOM mounting (`html_mode: "dom"`) and `PolicyBlocked` error separation verified on Chromium strict Trusted Types fixtures (`trusted-types 'none'`) and commercial hosts (macOS `Devin.app`, Windows `Devin`, Windows `Quark`). |
 | Windows | **35 of 38 installed applications obtained page-injection evidence** in the recorded `T-043`/`T-044` campaign (combining native CLI/CDP, Gecko test clients, and experimental Bootstrap/V8 routes; preserved read-only without rewriting historical counts). Subsequent formal Windows CLI commercial proofs are recorded separately in `T-088`. |
 | Windows gaps | Youku: startup/Widevine dependency failure. Baidu Netdisk and WeCom: Web entry not obtained in the observed native welcome/login state. FlowUs and Manus were skipped separately by user request. |
+| [Recipe replay](docs/validation/m6-recipe.md) | CDP replay passed on owned Electron 45.2.1 copies on macOS and Windows. On Windows x64 with WebView2 Runtime 159.0.4402.55, the independent `webview2` route passed twice on a Win32 fixture. The WinForms control passed over CDP and failed to connect over `webview2`. Windows pipe delays remain documented. |
 | Gecko | Formal Firefox WebDriver BiDi CLI backend (`--backend gecko-bidi`) verified on macOS Firefox 160.0 and Windows x64 Firefox 160.0.1 (`--headless` in non-interactive SSH; including `targets --include-frames`, `html_mode: "dom"`, and automatic `session.end` cleanup); Thunderbird Marionette remains a separate test-client path. |
 | Linux and native memory | No real-application compatibility claim for Linux; native memory operations remain contract tests using owned buffers. |
 
@@ -84,7 +95,7 @@ Build products default to `${XDG_CACHE_HOME:-$HOME/.cache}/injectra/cargo-target
 
 ### Runtime: discover, select, apply
 
-The target application must already expose an authorized **loopback** debugging entry. Injectra does not automatically stop user processes or enable an entry on every host.
+The CDP examples below use an authorized **loopback** debugging endpoint. Startup plans are read-only. The optional Gadget and WKWebView sessions have separate prerequisites.
 
 ```sh
 make run ARGS="inspect-app --app PATH --port 9222"
@@ -111,7 +122,27 @@ $Injectra = "$env:LOCALAPPDATA\Injectra\build\debug\injectra.exe"
 & $Injectra apply --port 9222 --target '<PAGE_ID>' --bundle '<MANIFEST_PATH>'
 ```
 
-CDP is not the same as the application framework: an Electron/CEF/custom Chromium host must actually expose a usable page endpoint. See [CLI usage](docs/dev.md), [optional Frida backends](docs/frida-backends.md), and [WKWebView conditions](docs/webkit-backend.md).
+An Electron, CEF or custom Chromium application needs a usable page endpoint for CDP. See [CLI usage](docs/dev.md), [optional Frida backends](docs/frida-backends.md), and [WKWebView conditions](docs/webkit-backend.md).
+
+### Readiness, navigation and replay
+
+Use these checks with an authorized test application. Substitute its path, page title and loopback port. Here `injectra` is the built CLI.
+
+```sh
+injectra session wait --app "$APP" --stage web-ready-cdp --wait-ms 15000
+injectra targets --port 9222 --title-contains "Fixture" --wait-ms 5000
+injectra preload --help
+injectra recipe compile --help
+injectra recipe verify --help
+injectra recipe run --help
+```
+
+- **Readiness.** `web-engine-loaded` can succeed before a page is available. Filter `targets` by `--url-glob`, `--title-glob` or `--title-contains` and confirm the intended page. A filter can return multiple matches.
+- **Navigation.** `preload` holds a session on a supported top-level CDP or Gecko BiDi target. It applies to the current page by default and registers for new documents until the session ends. `--skip-initial-apply` skips the current page. A positive `--duration-ms` sets a time limit. Closing the session does not reverse arbitrary script effects.
+- **Replay.** `recipe compile` creates a `HostRecipe` for the application and route. `recipe verify` checks compatibility. `recipe run` takes the host file via `--host` and one or more external `PayloadBinding` files via `--binding`, each naming a manifest, selector and delivery mode. Bindings run in order. `ExactOne` rejects ambiguity. A later error may follow a completed operation, so check [execution certainty](docs/dev.md#machine-output) before retrying.
+- **Windows WebView2.** The optional `--backend webview2` requires a running Windows x64 host, a loaded WebView2 runtime and the [Frida environment](docs/frida-backends.md). Identify the authorized instance with `--app` or `--pid`. This route supports page evaluation only, with no subframe or preload capability. It does not require a CDP port or an application restart.
+
+See [CLI options](docs/dev.md#runtime-access), [recipe compatibility](docs/dev.md#recipe-compatibility) and the [two-platform test report](docs/validation/m6-recipe.md).
 
 ### Pre-runtime: prepare once, edit external increments
 
@@ -140,18 +171,20 @@ A manifest v1 specifies a unique `id`, `version: 1`, and relative `js` / `html` 
 make setup-tests       # locked test dependencies in the external cache
 make check             # Rust formatting/lint/tests, Web tests, architecture/docs
 make test-electron     # isolated Electron fixture, not a user application
+make test-recipe       # owned Electron replay fixture
+make check-workspace   # fresh Windows CI contracts, also runnable on macOS
 make setup-preparation
 make test-preparation  # explicit preparation/dev acceptance
 ```
 
-Real-application tests are **explicit opt-in operations**: they require an authorized entry and precise target. CI runs repository checks and controlled contracts; it does not log into, restart, or manipulate personal applications. Optional native backends have their own dependencies.
+The [manual CI workflow](docs/github.md) runs source checks and controlled contracts. The [isolated workspace check](docs/dev.md#workspace-contracts) requires Python 3.11+ and installs two locked Node test environments outside the repository. Real application tests require explicit authorization and a precise target.
 
 ## Boundaries
 
 - Payloads are trusted local code, not sandboxed extensions; they execute with the target page's available authority.
 - `remove` and registered cleanup cover owned resources, not arbitrary external or persistent side effects. A failed replacement does not automatically restore the previous Bundle.
-- `Unknown` is not success and is never automatically replayed. Page navigation/rebuilding requires rediscovery and, when appropriate, explicit reinjection.
-- Automatic navigation reinjection, a plugin marketplace, an embedded editor/workbench, arbitrary JS rollback, and application-business adapters are outside the current product scope.
+- `Unknown` is never automatically replayed. Outside an active `preload` session, navigation or page replacement requires rediscovery and explicit reapplication.
+- Background monitoring and automatic reinjection after the session ends, a plugin marketplace, an embedded editor/workbench, arbitrary JS rollback, and application-business adapters are outside the current product scope.
 
 ## Contributing, support, and license
 
