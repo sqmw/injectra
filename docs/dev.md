@@ -77,6 +77,20 @@ CSS/HTML以JSON数据嵌入共享程序，任意引号不应改变生成程序�
 
 `make setup-tests`把tests的锁文件复制到外部测试工具目录，再执行npm ci；`make architecture-check`检查 Cargo 依赖方向、插件归属及 [D-010 适配策略](architecture/boundaries.md)的登记、漏项与数量边界；`make check`运行静态检查、Rust/Web测试、文档检查；`make test-electron`创建独立隐藏Electron窗口并验证真实UI状态，结束时只退出自己启动的fixture。
 
+<a id="workspace-contracts"></a>
+### Windows CI 与本地同口径检查
+
+在仓库根目录运行 `node scripts/check-workspace.mjs`，有 Make 的环境也可用 `make check-workspace`。需要 [mise.toml](../mise.toml) 指定的 Rust、Cargo、Node，另需 rustfmt、Clippy、npm、可用的原生链接器和带 `tomllib` 的 `python`（3.11+，工作流使用 3.13）。
+
+1. [检查入口](../scripts/check-workspace.mjs)在系统临时目录新建 `injectra-contracts-*`，只对检查子进程设置环境。日志首行给出本次目录，记录版本与锁文件 SHA-256。Cargo 产物使用新的 `cargo-target`，包管理器可复用下载缓存。
+2. [依赖准备](../scripts/setup-tests.mjs)分别按 [Web 锁文件](../tests/package-lock.json) 和 [Windows 锁文件](../tests/windows/tools/package-lock.json) 执行 `npm ci`。`INJECTRA_CACHE_DIR` 下的 `test-tools` 提供 `jsdom`，`INJECTRA_WIN_TEST_TOOLS` 指向同级 `windows-test-tools`，提供 `resedit`。检查跳过 Electron 二进制下载，不启动应用。
+3. 每次只把一组工具路径指向空目录，要求运行时、Gecko HTML 或 Windows PE 测试明确报出对应的缺失模块。随后以正常目录逐文件运行 Node 测试，输出实际清单。Windows 目录中新增的 `*.test.mjs` 自动纳入，缺少既有四个入口会失败。
+4. 验证 WebView2 的 Python 合同、全工作区格式、Clippy、Rust 测试、依赖与 D-010 策略检查、文档链接。此处 Python 只运行 `tests.frida.test_webview2_route`。完整 macOS Frida 合同与应用实机验证仍由各自入口执行。
+
+检查不改现有测试安装。失败后可按日志路径保留现场，重新执行会使用新的目录。离线运行需要 Cargo 与 npm 下载缓存已预热。GitHub 作业仅[手动触发](github.md)，本地结果与云端运行分开记录。
+
+### 缓存与构建产物
+
 默认缓存根`${XDG_CACHE_HOME:-$HOME/.cache}/injectra`：`cargo-target/`构建产物，`test-tools/`锁定测试依赖，`runs/electron-*/`每次验证的profile、electron.log和result.json。`INJECTRA_CACHE_DIR`可整体覆盖；`CARGO_TARGET_DIR`可单独覆盖构建位置。覆盖路径仍应选仓库及同步目录之外。
 
 这些数据不是源码真相；恢复时使用Cargo/npm锁文件重建，历史测试证据保留在原run，项目[验证摘要](validation.md)记录相对run身份。不要把cache、profile、日志和调试输出提交Git。没有正式发布或远端服务。

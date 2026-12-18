@@ -13,7 +13,7 @@
 
 | 文件 | 验证范围 |
 | --- | --- |
-| [Repository checks](../.github/workflows/ci.yml) | Ubuntu与macOS Apple Silicon的Rust/Web/架构/文档检查；Windows独立执行域/CDP合同；GitHub YAML与CFF元数据（仅 `workflow_dispatch` 手动触发，不随 `push`/PR 自动运行） |
+| [Repository checks](../.github/workflows/ci.yml) | 仅 `workflow_dispatch` 手动触发。Ubuntu 和 Apple Silicon macOS 执行 `make check`，Windows 执行[隔离工作区检查](dev.md#workspace-contracts)。另验 GitHub YAML、表单、Action 固定提交和 CFF 元数据 |
 | [Dependabot](../.github/dependabot.yml) | 每月提出GitHub Actions/Cargo依赖更新PR，不自动合并 |
 
 工作流使用只读contents权限和不可变Action SHA，无发布/部署密钥，不启动个人App；日常验证以本机 `make check` 与 Windows 实机脚本为主，已通过 [T-092](TODO.md#t-092) 移除 `push` 与 `pull_request` 自动触发以避免账户账单锁定产生重复失败通知。`macos-15`按[GitHub官方runner表](https://github.com/actions/runner-images)选用arm64，并在job中检查架构；Linux核心检查不构成Linux应用兼容证明。

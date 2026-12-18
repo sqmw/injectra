@@ -1,8 +1,8 @@
-.PHONY: help check build test test-web test-electron test-recipe verify-live setup-tests run fmt doc-check architecture-check
+.PHONY: help check check-workspace build test test-web test-electron test-recipe verify-live setup-tests run fmt doc-check architecture-check
 
 
 help:
-	@printf '%s\n' 'make setup-tests: install locked test tools outside the repository' 'make check: format, lint, Rust/Web tests and docs' 'make build: build CLI' 'make test-electron: isolated macOS Electron smoke test' 'make test-recipe: isolated macOS/Windows Electron deterministic recipe replay test' 'make run ARGS="--help": run CLI'
+	@printf '%s\n' 'make setup-tests: install locked test tools outside the repository' 'make check: format, lint, Rust/Web tests and docs' 'make check-workspace: run isolated Windows CI contracts locally' 'make build: build CLI' 'make test-electron: isolated macOS Electron smoke test' 'make test-recipe: isolated macOS/Windows Electron deterministic recipe replay test' 'make run ARGS="--help": run CLI'
 
 check: doc-check architecture-check
 	git diff --check
@@ -10,6 +10,9 @@ check: doc-check architecture-check
 	sh scripts/cargo.sh fmt --all -- --check
 	sh scripts/cargo.sh clippy --workspace --all-targets --locked -- -D warnings
 	$(MAKE) test
+
+check-workspace:
+	node scripts/check-workspace.mjs
 
 build:
 	sh scripts/cargo.sh build --workspace --locked

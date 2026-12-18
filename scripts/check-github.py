@@ -22,6 +22,11 @@ for path in sorted((ROOT / ".github").rglob("*.yml")):
     if path.parent.name == "workflows":
         assert document.get("permissions", {}).get("contents") == "read", path
         assert "pull_request_target" not in document.get("on", {}), path
+        if path.name == "ci.yml":
+            assert set(document["on"]) == {"workflow_dispatch"}, "T-092: CI must remain manual"
+            windows = document["jobs"]["windows-contracts"]
+            assert windows["runs-on"].startswith("windows-")
+            assert any(s.get("run") == "node scripts/check-workspace.mjs" for s in windows["steps"])
         for job in document["jobs"].values():
             assert "timeout-minutes" in job, path
             assert all("runner." not in value for value in job.get("env", {}).values()), "runner context belongs in steps, not job env"

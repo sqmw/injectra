@@ -23,6 +23,7 @@
 | CLI装配 | [main.rs](../../crates/cli/src/main.rs)、[args.rs](../../crates/cli/src/args.rs)、[recipe.rs](../../crates/cli/src/recipe.rs) | 参数 → 诊断/`session wait`/`targets`过滤/`recipe compile|verify|run`/适配/载荷 → 默认JSON或`--machine`信封 | [Electron smoke](../../scripts/electron-smoke.mjs)、[Recipe smoke](../../scripts/recipe-smoke.mjs) |
 | 测试输入（非插件） | [临时夹具](../../tests/support/bundle.rs)、[Electron smoke](../../scripts/electron-smoke.mjs) | 仅在临时目录生成最小输入，结束后清理Rust夹具；不依赖插件库 | make check / make test-electron |
 | 工程入口 | [Makefile](../../Makefile)、[cargo.sh](../../scripts/cargo.sh)、[测试环境](../../scripts/test-env.mjs) | 外部缓存，不污染同步工作区 | make check；[开发](../dev.md) |
+| Windows CI 与本机对照 | [工作流](../../.github/workflows/ci.yml)、[工具版本](../../scripts/ci-versions.py)、[隔离检查](../../scripts/check-workspace.mjs)、[依赖准备](../../scripts/setup-tests.mjs) | 从 `mise.toml` 读取 Rust 和 Node 版本，分开安装 Web 与 Windows 锁定依赖 | `make check-workspace` · [运行范围](../dev.md#workspace-contracts) |
 | 软件参考源码（非产品模块） | [references](../../references/README.md)：apps按软件/路线归档，shared保留Electron/V8桥接及Web程序生成器 | 不加入根workspace；不参与默认构建/测试/发布；不复制Web runtime | make -C references check/stats；[抖音证据](../compatibility/douyin-gadget.md) |
 | 测试工具 | [setup-tests](../../scripts/setup-tests.mjs)、[锁文件](../../tests/package-lock.json)、[fixture](../../tests/electron/main.cjs) | 自有测试进程与profile | make test-electron；[验证](../validation.md) |
 | 真实应用验证 | [verify-live](../../scripts/verify-live.mjs)：精确目标上的CLI注入、断言、自有面板截图与清理 | 不管理用户进程，只接入显式端口/页面 | make verify-live；[豆包实测](../compatibility/doubao.md) |

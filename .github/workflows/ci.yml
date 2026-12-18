@@ -16,18 +16,29 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     env:
-      RUSTUP_TOOLCHAIN: 1.93.0
       CARGO_BUILD_JOBS: 2
       ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.0.1
+        with:
+          python-version: '3.13'
+      - name: Read exact versions from mise.toml
+        id: versions
+        shell: bash
+        run: python scripts/ci-versions.py >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: 24.6.0
+          node-version: ${{ steps.versions.outputs.node }}
       - name: Install declared Rust toolchain
-        run: rustup toolchain install 1.93.0 --profile minimal --component rustfmt --component clippy
+        shell: bash
+        env:
+          RUST_VERSION: ${{ steps.versions.outputs.rust }}
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal --component rustfmt --component clippy
+          echo "RUSTUP_TOOLCHAIN=$RUST_VERSION" >> "$GITHUB_ENV"
       - name: Check Apple Silicon runner
         if: runner.os == 'macOS'
         run: test "$(uname -m)" = arm64
@@ -36,22 +47,34 @@ jobs:
       - run: make setup-tests
       - run: make check
   windows-contracts:
-    name: Windows execution contracts
+    name: Windows workspace contracts
     runs-on: windows-2022
     timeout-minutes: 25
     env:
-      RUSTUP_TOOLCHAIN: 1.93.0
       CARGO_BUILD_JOBS: 2
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.0.1
+        with:
+          python-version: '3.13'
+      - name: Read exact versions from mise.toml
+        id: versions
+        shell: bash
+        run: python scripts/ci-versions.py >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ steps.versions.outputs.node }}
       - name: Install declared Rust toolchain
-        run: rustup toolchain install 1.93.0 --profile minimal
-      - name: Set external Cargo directory
-        run: '"CARGO_TARGET_DIR=$env:RUNNER_TEMP/injectra-cargo" >> $env:GITHUB_ENV'
-      - name: Test portable domain and CDP contracts
-        run: cargo test --locked -p injectra-core -p injectra-native -p injectra-web -p injectra-application -p injectra-cdp
+        shell: bash
+        env:
+          RUST_VERSION: ${{ steps.versions.outputs.rust }}
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal --component rustfmt --component clippy
+          echo "RUSTUP_TOOLCHAIN=$RUST_VERSION" >> "$GITHUB_ENV"
+      - name: Check the full workspace and isolated test tools
+        run: node scripts/check-workspace.mjs
   repository-metadata:
     name: GitHub metadata and citation
     runs-on: ubuntu-24.04
