@@ -5,6 +5,8 @@
 
 先读本页，按关键词进入对应模块；不要批量读取整个源码树。
 
+[验证方法](../validation/t121/README.md) · [离线页面身份、持续就绪与重启绑定判定](../../tests/validation/readiness.mjs) · [边界测试](../../tests/validation/readiness.test.mjs) · [实测重放](../../tests/validation/replay.test.mjs)。仅消费脱敏观察，不参与产品运行或 CLI 分派。
+
 | 能力 | 源码入口与职责 | 上下游边界 | 测试与专题 |
 | --- | --- | --- | --- |
 | 核心契约 | [core](../../crates/core/src/lib.rs)：BackendId/TargetRef/Capability/Error | 无执行域/JSON依赖；能力检查、确定性标识与错误原因链 | 身份/错误测试；[架构](boundaries.md) |

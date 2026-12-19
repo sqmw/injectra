@@ -5,6 +5,10 @@
 
 这里仅定位证据，不重复维护应用状态或历史测试计数。
 
+## T-121 · 原配置与持续就绪
+
+[实测报告](validation/t121/README.md) · [原配置规则](validation/t121/existing.md) · [逐项结果](validation/t121/results.csv) · [运行索引](validation/t121/runs.csv) · [行为观察](validation/t121/facts.csv) · [重放测试](../tests/validation/replay.test.mjs)
+
 ## T-120 · 主流桌面应用复验
 
 [预登记](validation/t120/plan.md) · [实测结论](validation/t120/README.md) · [逐项对照](validation/t120/results.csv) · [运行索引](validation/t120/runs.csv) · [页面观察](validation/t120/facts.csv) · [同名双页对照](validation/t120/controls.csv) · [校验记录](validation/t120/checks.csv)
