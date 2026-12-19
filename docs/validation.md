@@ -7,6 +7,8 @@
 
 ## T-122 · 联想 Windows 交互桌面
 
+[Logseq 原配置重启复验](validation/t122/logseq/README.md) · [预登记](validation/t122/logseq/plan.md) · [运行与摘要](validation/t122/logseq/receipts.csv) · [页面读回](validation/t122/logseq/facts.csv) · [离线验证](../tests/validation/logseq-restart.test.mjs)
+
 [复核条件](validation/t122/plan.md) · [实测边界](validation/t122/README.md) · [六项结果](validation/t122/results.csv) · [12 次运行](validation/t122/runs.csv) · [脱敏观察](validation/t122/observations.json) · [离线重放](../tests/validation/desktop.test.mjs)
 
 [业务页面复核](validation/t122/roles/README.md) · [条件](validation/t122/roles/plan.md) · [六项停止位置](validation/t122/roles/results.csv) · [16 次运行](validation/t122/roles/runs.csv) · [分区与连续性测试](../tests/validation/role-evidence.test.mjs)

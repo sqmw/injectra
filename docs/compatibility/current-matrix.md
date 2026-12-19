@@ -4,9 +4,11 @@
 
 ## T-122 · 联想 Windows 六款应用交互桌面复核
 
-[六款原配置应用](../validation/t122/results.csv)在同一账号的交互桌面均取得可见主窗口，前次 SSH 非交互会话为 0/6。[两轮观察](../validation/t122/README.md)均未独立确认所要求的空白测试主场景。正式写入 0 次，六项均保留未验证。原批次结论不变。
+**当前补充结论**。[联想 Windows Logseq 2.0.2.0](../validation/t122/logseq/README.md) 在原配置下连续两次重启后完成真实空图谱的正式 CLI 注入、交互、同 ID 更新、移除与退出核对。两轮均自动恢复同一图谱。另五项仍未验证，初始六项分母及判定保留。
 
-[后续 16 次业务页面复核](../validation/t122/roles/README.md)能重复识别 Logseq 图谱区、Folo 订阅区和 VS Code 欢迎区线索。六款均缺少足以确认独立空白目标的证据，均未执行写入。详见[逐项停止原因](../validation/t122/roles/results.csv)。
+[六款原配置应用](../validation/t122/results.csv)在同一账号的交互桌面均取得可见主窗口，前次 SSH 非交互会话为 0/6。[两轮观察](../validation/t122/README.md)均未独立确认所要求的空白测试主场景。该阶段写入 0 次，六项当时均未验证。原批次结论不变。
+
+[后续 16 次业务页面复核](../validation/t122/roles/README.md)能重复识别 Logseq 图谱区、Folo 订阅区和 VS Code 欢迎区线索。该阶段六款均缺少足以确认独立空白目标的证据，均未执行写入。详见[逐项停止原因](../validation/t122/roles/results.csv)。
 
 ## T-121 · 原配置复核
 

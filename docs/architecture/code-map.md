@@ -11,6 +11,8 @@
 
 [业务页面观察](../validation/t122/roles/README.md) · [角色与信号连续性判定](../../tests/validation/role-evidence.mjs) · [时序重放](../../tests/validation/role-evidence.test.mjs)。仅处理脱敏观察，原生信号稳定不代表页面可执行。
 
+[Logseq 资源与重启绑定](../validation/t122/logseq/README.md) · [证据重放与反例](../../tests/validation/logseq-restart.test.mjs)复用连续就绪判据，校验前序退出、同一资源、新实例和页面生命周期，不改产品分派。
+
 | 能力 | 源码入口与职责 | 上下游边界 | 测试与专题 |
 | --- | --- | --- | --- |
 | 核心契约 | [core](../../crates/core/src/lib.rs)：BackendId/TargetRef/Capability/Error | 无执行域/JSON依赖；能力检查、确定性标识与错误原因链 | 身份/错误测试；[架构](boundaries.md) |
