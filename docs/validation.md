@@ -9,6 +9,8 @@
 
 [复核条件](validation/t122/plan.md) · [实测边界](validation/t122/README.md) · [六项结果](validation/t122/results.csv) · [12 次运行](validation/t122/runs.csv) · [脱敏观察](validation/t122/observations.json) · [离线重放](../tests/validation/desktop.test.mjs)
 
+[业务页面复核](validation/t122/roles/README.md) · [条件](validation/t122/roles/plan.md) · [六项停止位置](validation/t122/roles/results.csv) · [16 次运行](validation/t122/roles/runs.csv) · [分区与连续性测试](../tests/validation/role-evidence.test.mjs)
+
 ## T-121 · 原配置与持续就绪
 
 [实测报告](validation/t121/README.md) · [原配置规则](validation/t121/existing.md) · [逐项结果](validation/t121/results.csv) · [运行索引](validation/t121/runs.csv) · [行为观察](validation/t121/facts.csv) · [重放测试](../tests/validation/replay.test.mjs)

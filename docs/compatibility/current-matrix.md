@@ -6,6 +6,8 @@
 
 [六款原配置应用](../validation/t122/results.csv)在同一账号的交互桌面均取得可见主窗口，前次 SSH 非交互会话为 0/6。[两轮观察](../validation/t122/README.md)均未独立确认所要求的空白测试主场景。正式写入 0 次，六项均保留未验证。原批次结论不变。
 
+[后续 16 次业务页面复核](../validation/t122/roles/README.md)能重复识别 Logseq 图谱区、Folo 订阅区和 VS Code 欢迎区线索。六款均缺少足以确认独立空白目标的证据，均未执行写入。详见[逐项停止原因](../validation/t122/roles/results.csv)。
+
 ## T-121 · 原配置复核
 
 [上轮 13 项复核](../validation/t121/README.md)中，Mac Super Productivity 16.5.3 在独立确认空任务区持续就绪后补测完整通过，首次受阻保留。其余 12 项仍缺完整证据。Windows SSH 非交互会话中有 6 项仅取得进程级证据。详见[逐项边界](../validation/t121/results.csv)和[运行条件变更](../DECISIONS.md#d-026)。

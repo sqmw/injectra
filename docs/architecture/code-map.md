@@ -9,6 +9,8 @@
 
 [交互桌面检查](../validation/t122/README.md) · [原生窗口证据重放](../../tests/validation/desktop.test.mjs)使用[脱敏时序](../validation/t122/observations.json)检查窗口归属、可见性和身份变化，不产生页面写入许可。
 
+[业务页面观察](../validation/t122/roles/README.md) · [角色与信号连续性判定](../../tests/validation/role-evidence.mjs) · [时序重放](../../tests/validation/role-evidence.test.mjs)。仅处理脱敏观察，原生信号稳定不代表页面可执行。
+
 | 能力 | 源码入口与职责 | 上下游边界 | 测试与专题 |
 | --- | --- | --- | --- |
 | 核心契约 | [core](../../crates/core/src/lib.rs)：BackendId/TargetRef/Capability/Error | 无执行域/JSON依赖；能力检查、确定性标识与错误原因链 | 身份/错误测试；[架构](boundaries.md) |
