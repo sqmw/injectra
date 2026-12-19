@@ -11,6 +11,10 @@
 - Chromium 内核列沿用协议报告或明确运行时读回；未连接的应用只列已识别引擎族，不从宿主版本推算内核版本。
 - 正式 CLI 已收口默认 CDP、可选 Electron Gadget / WKWebView、跨平台 `prepare`/`dev`（含 Electron ESM 与 Windows PE `INTEGRITY`）、Windows `session attach-v8`、`inspect-app`/`launch-plan`、`--machine`（`0/2/3/4/5` 确定性退出码）、`list`/`eval` 及 `html_mode="dom"` / `PolicyBlocked` 分离（`M-002` 标签 `milestone/core-engine-cli-foundation`，见[交付记录](../releases.md)）；早期探针、参考实现与实验脚本证据仍单独保留为历史记录。
 
+## M-007 Windows WebView2 复测（2026-12-19）
+
+联想 Windows x64 自有 Win32 宿主，WebView2 Runtime 159.0.4402.55，独立 `webview2` 后端。`4e280bb` 两轮均通过页面观察、移除、空列表与存活检查。退出到流关闭的额外等待由约 30 秒降为 0–1 ms，失效目标被拒绝，受控目录无成功请求残留。详见[计时及范围](../validation/m7-webview2-latency.md)。本轮未复测 WinForms，未合并历史样本。
+
 ## M-006 配方重放（2026-12-19）
 
 | 平台与受控宿主 | 路线 | 结果与边界 |

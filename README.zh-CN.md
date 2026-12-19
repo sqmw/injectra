@@ -72,7 +72,7 @@ flowchart TD
 | Trusted Types / CSP | 声明式安全 DOM 挂载（`html_mode: "dom"`）与 `PolicyBlocked` 策略错误分离已在严格 Trusted Types 夹具（`trusted-types 'none'`）及真实商业宿主（macOS `Devin.app`、Windows `Devin`、Windows `Quark`）完成实机验收。 |
 | Windows | 既有历史批次（`T-043`/`T-044`）的 **38 款安装应用中，35 款取得页面注入证据**（包含本机 CLI/CDP、Gecko 测试客户端与早期实验 Bootstrap/V8，历史计数原样保留）。后续以正式 CLI 完成的代表商业宿主回测单列于 `T-088`。 |
 | Windows 缺口 | 优酷：启动/Widevine 依赖失败；百度网盘、企业微信：观测到原生欢迎/登录窗口时仍未取得 Web 入口。FlowUs、Manus 按用户要求另行跳过。 |
-| [配方重放](docs/validation/m6-recipe.md) | macOS 和 Windows 的自有 Electron 45.2.1 副本通过 CDP 重放。联想 Windows x64、WebView2 Runtime 159.0.4402.55 上，自有 Win32 窗口经独立 `webview2` 路线两次通过。WinForms 对照通过 CDP 验证，独立路线连接失败。报告保留 Windows 管道延迟记录。 |
+| [配方重放](docs/validation/m6-recipe.md) | macOS 和 Windows 的自有 Electron 45.2.1 副本通过 CDP 重放。联想 Windows x64、WebView2 Runtime 159.0.4402.55 上，自有 Win32 窗口经独立 `webview2` 路线两次通过。WinForms 对照通过 CDP 验证，独立路线连接失败。详见 [WebView2 计时与清理](docs/validation/m7-webview2-latency.md)和单列的 [Electron 管道限制](docs/dev.md#machine-output)。 |
 | Gecko | 正式 Firefox WebDriver BiDi CLI 后端（`--backend gecko-bidi`）已在 macOS Firefox 160.0 与 Windows x64 Firefox 160.0.1（无桌面 SSH 会话下 `--headless`；均含 `targets --include-frames`、`html_mode: "dom"` 与退出自动 `session.end` 释放）完成实机验证；Thunderbird Marionette 仍为独立测试客户端路线。 |
 | Linux 与原生内存 | 没有 Linux 真实应用兼容性声明；原生内存操作仅有自有缓冲区合同测试。 |
 
@@ -176,7 +176,7 @@ make setup-preparation
 make test-preparation  # 显式准备与dev验收
 ```
 
-[手动 CI 工作流](docs/github.md)运行源码检查与受控合同。[隔离工作区检查](docs/dev.md#workspace-contracts)需要 Python 3.11+，会在仓库外按两份锁文件安装 Node 测试环境。真实应用测试须明确授权并指定精确目标。
+[手动 CI 工作流](docs/github.md)运行源码检查与受控合同。Rust 测试使用 Python 运行只读写本地文件的助手夹具。[隔离工作区检查](docs/dev.md#workspace-contracts)需要 Python 3.11+，会在仓库外按两份锁文件安装 Node 测试环境。真实应用测试须明确授权并指定精确目标。
 
 ## 责任边界
 

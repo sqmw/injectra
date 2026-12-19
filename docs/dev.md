@@ -20,7 +20,7 @@
    - `launch-plan --app <PATH> --port <PORT>`复用同一只读识别层输出回环CDP、`WebView2`环境变量或`gecko-bidi`启动参数规划（含`MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1`，供受限系统页如`about:home`启用BiDi脚本能力）；无调试协议参数路由如WKWebView则明确拒绝。
 2. 如已有目标进程，是否退出与如何保存工作由用户决定。使用规划参数自行启动目标，或使用`session launch --app <APP> --route cdp|gecko-bidi [--port <PORT>] [--user-data-dir <DIR>]`启动独立受控实例（自动清除`ELECTRON_RUN_AS_NODE`并在检测到同可执行文件冲突会话时保守拒绝）。部分应用不会开放或继承调试参数，不据此自动改包、重签名或绕过保护。
 3. 使用`electron-gadget`或`webkit`路由时，可通过`session launch --app <APP> --route <ROUTE> [--gadget <DYLIB>]`、`session register --state <STATE_JSON> --output <SESSION_JSON> --route <ROUTE>`与`session verify --session <SESSION_JSON> [--route <ROUTE>]`管理受控实例与v2会话（见[Frida说明](frida-backends.md)），不自动终止已运行的同可执行文件实例。在Windows x64/x86上可使用`session attach-v8 (--app <PATH> | --pid <PID>) [--exe <EXE>] [--module <PATH_OR_NAME>] (--bootstrap-output <DIR> | --source-file <JS>)`零胶水自动解析单主实例及V8模块路径并派发Bootstrap或受控脚本（多主实例冲突时拒绝并返回候选PID）。
-4. 核对监听为回环地址或确认会话就绪后，执行`targets --port <PORT> [--wait-ms <MS>] [--url-glob <GLOB>] [--title-contains <TEXT>] [--title-glob <GLOB>]`（支持`--backend gecko-bidi --port <PORT>`、`--backend electron-gadget|webkit --session <SESSION_JSON>`，以及Windows x64免重启/免调试口组件的`--backend webview2 (--app <PATH> | --pid <PID>)`）；需要包含同源iframe、跨源OOPIF或Electron `<webview>`子帧时追加`--include-frames`。检查title/url并使用精确ID。没有页面、页面消失或不支持时停止，不默选第一个窗口。关于`webview2`边界：（a）`--app`要求零歧义命中单一运行中主实例（无实例返回 `TargetNotFound`，多实例返回 `InvalidInput` 并列出候选 PID，两者均为 `NotExecuted`）；（b）当前仅声明`PAGE_EVALUATE`，`apply`/`remove`/`list`/`eval`均支持，而不支持 `preload`，`--include-frames` 不提供额外的子帧上下文；（c）Windows 实测中，页面变化与命令输出落盘相隔约 30–31 秒。详见[独立路线记录](validation/m6-recipe.md#webview2-independent)，该时间差不代表页面求值耗时。
+4. 核对监听为回环地址或确认会话就绪后，执行`targets --port <PORT> [--wait-ms <MS>] [--url-glob <GLOB>] [--title-contains <TEXT>] [--title-glob <GLOB>]`（支持`--backend gecko-bidi --port <PORT>`、`--backend electron-gadget|webkit --session <SESSION_JSON>`，以及Windows x64免重启/免调试口组件的`--backend webview2 (--app <PATH> | --pid <PID>)`）；需要包含同源iframe、跨源OOPIF或Electron `<webview>`子帧时追加`--include-frames`。检查title/url并使用精确ID。没有页面、页面消失或不支持时停止，不默选第一个窗口。关于`webview2`边界：（a）`--app`要求零歧义命中单一运行中主实例（无实例返回 `TargetNotFound`，多实例返回 `InvalidInput` 并列出候选 PID，两者均为 `NotExecuted`）；（b）当前仅声明`PAGE_EVALUATE`，`apply`/`remove`/`list`/`eval`均支持，而不支持 `preload`，`--include-frames` 不提供额外的子帧上下文；（c）自有 Win32 宿主的约 30 秒额外等待位于 CLI 退出与调用方收到流关闭通知之间，修复后实测为 0–1 ms，见[分段计时](validation/m7-webview2-latency.md)。
 5. 需要将首次探索固化为零LLM无状态重放配置时，可使用`recipe compile --app <PATH> --route <cdp|gecko-bidi|webview2|electron-gadget|webkit> --data-mode <isolated-sandbox|user-profile> --output <HOST_RECIPE>`编译`HostRecipe` v1（严格禁止写入`pid`/`port`/`target_id`），配合`recipe verify --host <HOST_RECIPE> [--write-renewed]`核对L1 `exe_digest`（跳过`inspect-app`大文件扫描）与L2 `host_fingerprint`（小升级续期、架构变化报`RecipeStale`），再用`recipe run --host <HOST_RECIPE> --binding <BINDING_1> [--binding <BINDING_N>]`获取一次宿主会话后按声明式`TargetSelector`顺序挂载多份`PayloadBinding` v1（`UserProfile`绝不注入空`--user-data-dir`，`ExactOne`多命中立即报`AmbiguousTarget`，整条命令按已有进度判定退出码）。
 6. `apply --port <PORT> --target <ID> --bundle <MANIFEST>`单次应用（`web/runtime.js`在`document.readyState === 'loading'`时支持有界`waitMs`等待`DOMContentLoaded`），`remove --port <PORT> --target <ID> --id <BUNDLE_ID>`移除。
 7. 显式持有受支持的 CDP 或 Gecko BiDi 顶层页面会话时，可使用`preload --port <PORT> --target <ID> --bundle <MANIFEST> [--skip-initial-apply] [--remove-on-exit] [--duration-ms <MS>] [--ready-file <PATH>]`。默认立即应用，`--skip-initial-apply` 仅注册后续文档。`--duration-ms 0` 默认持续至停止，正值限定时长。该功能依赖活动会话，不建立后台守护。通过CDP `Page.addScriptToEvaluateOnNewDocument` + `Target.setAutoAttach`或BiDi `script.addPreloadScript` + `session.subscribe`注册文档初始化预载脚本。注意两点边界：（a）`Firefox`/`LibreWolf` WebDriver BiDi按实例限制最多1个活动`session.new`槽位，`preload`持有长连接期间不能并发调用短命令，退出时经`Drop`发送`session.end`释放；若初始CLI加载阻塞超过`session.new`连接超时或特权页如`about:home`阻断`location.href`外跳，应先让`targets --wait-ms`就绪并在非特权页触发导航。（b）若目标页在注入瞬间被宿主销毁（如启动闪屏切换为正式主窗口），协议层返回`Certainty::Unknown`（退出码`5`），调用方与核心均不自动盲目重放，需重新列举`targets`并显式绑定新目标ID。
@@ -44,7 +44,7 @@
 
 `make test-recipe` 在 macOS 或 Windows 的外部缓存中复制独立的 Electron 测试实例。测试只使用自有配置与夹具，通过[生命周期断言](../tests/electron/recipe-lifecycle.mjs)核对进程去留，结束时由夹具读取专属停止文件并退出。[指纹用例](../tests/electron/recipe-fingerprint.mjs)在实例退出后验证副本的附属包和旧配方。每轮证据保存在 `runs/recipe-*/`。
 
-Windows 上已观察到 Node `spawnSync` 默认管道在 CLI 退出后因长寿命宿主仍存活而等待超时。Windows 配方夹具用独立文件接收标准输出与错误输出，保留逐条 JSON、退出码及进程存活断言。文件重定向验证不覆盖默认管道。
+Windows 上的 Electron CDP 启动路径曾观察到 Node `spawnSync` 默认管道在 CLI 退出后因长寿命宿主仍存活而等待超时。Windows 配方夹具用独立文件接收标准输出与错误输出，保留逐条 JSON、退出码及进程存活断言。文件重定向验证不覆盖默认管道。此路径不经过 [Frida 请求启动器](frida-backends.md#request-lifecycle)，独立 WebView2 路线的改进不能外推到它。
 
 <a id="recipe-compatibility"></a>
 ## 配方指纹与续期
@@ -78,7 +78,7 @@ CSS/HTML以JSON数据嵌入共享程序，任意引号不应改变生成程序�
 
 ## 测试与运行数据
 
-`make setup-tests`把tests的锁文件复制到外部测试工具目录，再执行npm ci；`make architecture-check`检查 Cargo 依赖方向、插件归属及 [D-010 适配策略](architecture/boundaries.md)的登记、漏项与数量边界；`make check`运行静态检查、Rust/Web测试、文档检查；`make test-electron`创建独立隐藏Electron窗口并验证真实UI状态，结束时只退出自己启动的fixture。
+Rust 的助手生命周期测试需可调用 Python（Windows 为 `python`，其他平台为 `python3`），不加载 Frida。`make setup-tests`把tests的锁文件复制到外部测试工具目录，再执行npm ci；`make architecture-check`检查 Cargo 依赖方向、插件归属及 [D-010 适配策略](architecture/boundaries.md)的登记、漏项与数量边界；`make check`运行静态检查、Rust/Web测试、文档检查；`make test-electron`创建独立隐藏Electron窗口并验证真实UI状态，结束时只退出自己启动的fixture。
 
 <a id="workspace-contracts"></a>
 ### Windows CI 与本地同口径检查

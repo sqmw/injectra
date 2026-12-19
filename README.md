@@ -72,7 +72,7 @@ The common `core` contains identity, capabilities, errors, and execution certain
 | Trusted Types / CSP | Declarative DOM mounting (`html_mode: "dom"`) and `PolicyBlocked` error separation verified on Chromium strict Trusted Types fixtures (`trusted-types 'none'`) and commercial hosts (macOS `Devin.app`, Windows `Devin`, Windows `Quark`). |
 | Windows | **35 of 38 installed applications obtained page-injection evidence** in the recorded `T-043`/`T-044` campaign (combining native CLI/CDP, Gecko test clients, and experimental Bootstrap/V8 routes; preserved read-only without rewriting historical counts). Subsequent formal Windows CLI commercial proofs are recorded separately in `T-088`. |
 | Windows gaps | Youku: startup/Widevine dependency failure. Baidu Netdisk and WeCom: Web entry not obtained in the observed native welcome/login state. FlowUs and Manus were skipped separately by user request. |
-| [Recipe replay](docs/validation/m6-recipe.md) | CDP replay passed on owned Electron 45.2.1 copies on macOS and Windows. On Windows x64 with WebView2 Runtime 159.0.4402.55, the independent `webview2` route passed twice on a Win32 fixture. The WinForms control passed over CDP and failed to connect over `webview2`. Windows pipe delays remain documented. |
+| [Recipe replay](docs/validation/m6-recipe.md) | CDP replay passed on owned Electron 45.2.1 copies on macOS and Windows. On Windows x64 with WebView2 Runtime 159.0.4402.55, the independent `webview2` route passed twice on a Win32 fixture. The WinForms control passed over CDP and failed to connect over `webview2`. See [WebView2 timing and cleanup](docs/validation/m7-webview2-latency.md) and the separate [Electron pipe limitation](docs/dev.md#machine-output). |
 | Gecko | Formal Firefox WebDriver BiDi CLI backend (`--backend gecko-bidi`) verified on macOS Firefox 160.0 and Windows x64 Firefox 160.0.1 (`--headless` in non-interactive SSH; including `targets --include-frames`, `html_mode: "dom"`, and automatic `session.end` cleanup); Thunderbird Marionette remains a separate test-client path. |
 | Linux and native memory | No real-application compatibility claim for Linux; native memory operations remain contract tests using owned buffers. |
 
@@ -177,7 +177,7 @@ make setup-preparation
 make test-preparation  # explicit preparation/dev acceptance
 ```
 
-The [manual CI workflow](docs/github.md) runs source checks and controlled contracts. The [isolated workspace check](docs/dev.md#workspace-contracts) requires Python 3.11+ and installs two locked Node test environments outside the repository. Real application tests require explicit authorization and a precise target.
+The [manual CI workflow](docs/github.md) runs source checks and controlled contracts. The Rust tests use Python for a local file-only worker fixture. The [isolated workspace check](docs/dev.md#workspace-contracts) requires Python 3.11+ and installs two locked Node test environments outside the repository. Real application tests require explicit authorization and a precise target.
 
 ## Boundaries
 

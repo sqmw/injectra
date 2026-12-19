@@ -16,6 +16,7 @@ T-034继续：[启动观察器与自测](validation/startup-observer.md) · [阿
 | 要核对什么 | 权威入口 |
 | --- | --- |
 | 当前各应用、平台、内核及路线结果 | [兼容性总表](compatibility/current-matrix.md) |
+| M-007 第二阶段的 WebView2 计时、请求留存、动态目标与双端结果 | [T-107 验收](validation/m7-webview2-latency.md) |
 | M-007 第一阶段的双端工作区检查、依赖与策略反例 | [T-106 双端验收](archive/T-106.md#t-106) |
 | M-006 双端配方验证、无 CDP 的自有 WebView2 宿主、进程归属、指纹、Windows 输出限制 | [T-105 双端验证记录](validation/m6-recipe.md) |
 | M-005 Windows 大规模 Web 桌面应用正式 CLI 普查（T-098） | [Windows 大规模普查报告](validation/m5-windows-census.md) |

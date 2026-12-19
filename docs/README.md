@@ -12,6 +12,7 @@
 | 模块、测试、符号检索 | [代码地图](architecture/code-map.md) |
 | `session wait`、`targets` 过滤、顶层 `preload`、Windows x64 `--backend webview2` 的条件 | [运行期接入](dev.md#runtime-access) · [实测矩阵](compatibility/current-matrix.md) |
 | `recipe compile` / `verify` / `run`、HostRecipe、PayloadBinding、失败与续期 | [配方指纹](dev.md#recipe-compatibility) · [执行确定性](dev.md#machine-output) · [双端验收及 WinForms 限制](validation/m6-recipe.md) |
+| WebView2 输出延迟、管道结束、助手目录留存、超时保护 | [T-107 双端计时与验证](validation/m7-webview2-latency.md) · [目录规则](frida-backends.md#request-lifecycle) · [M-007 收口](archive/T-107.md#m-007) |
 | Windows 全工作区检查、两套测试依赖、D-010 策略清单 | [隔离检查](dev.md#workspace-contracts) · [适配边界](architecture/boundaries.md#d010-register) · [CI 触发方式](github.md) · [T-106 双端验收](archive/T-106.md#t-106) |
 | 构建、使用、Bundle、运行数据、恢复 | [开发说明](dev.md) |
 | 应用、平台、版本、宿主/内核、CDP/非CDP、当前兼容性 | [兼容性总表（统一入口）](compatibility/current-matrix.md) |

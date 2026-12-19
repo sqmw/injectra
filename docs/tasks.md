@@ -4,7 +4,7 @@
 
 ## 里程碑
 
-[M-007 · 核心工程加固、全工作区 CI 门禁与模块解耦](TODO.md#m-007)（**进行中**）。[阶段 1 双端验收](archive/T-106.md#t-106)已完成，阶段 2 [T-107](TODO.md#t-107) 待启动。T-108 为独立候选。见 [M-007 规划](plans/milestone-7-engineering-hardening.md)与 [D-022](DECISIONS.md#d-022)。
+[M-007 · 核心工程加固、全工作区 CI 门禁与模块解耦](TODO.md#m-007)（**已完成**）。[收口归档](archive/T-107.md#m-007) · [工作区检查](archive/T-106.md#t-106) · [WebView2 计时](validation/m7-webview2-latency.md) · [规划](plans/milestone-7-engineering-hardening.md) · [D-022](DECISIONS.md#d-022)。
 
 [M-006 · 启动链解耦、双层宿主指纹与确定性配方重放](TODO.md#m-006)（**已完成**）。[收口归档](archive/T-105.md#m-006) · [双端实测与限制](validation/m6-recipe.md) · [规划](plans/milestone-6-deterministic-recipe-replay.md) · [D-020](DECISIONS.md#d-020) · [D-022](DECISIONS.md#d-022) · [D-023](DECISIONS.md#d-023)。
 
@@ -17,8 +17,6 @@
 [M-002 · 通用底层注入引擎与 CLI 底座夯实](TODO.md#m-002)（**已完成**）：四个阶段（`T-083`..`T-086`）均已验收关闭，见[M-002 规划](plans/milestone-2-core-engine.md)与[D-015](DECISIONS.md#d-015)。
 
 ## 当前任务
-
-[T-107 · Frida 请求目录有界治理与 WebView2 按需性能优化 @v2](TODO.md#t-107) · M-007 阶段 2，[请求留存、动态目标与测量条件](plans/milestone-7-engineering-hardening.md#t-107)。
 
 [T-072 · README 中英文状态段落全历史清理 @v2](TODO.md#t-072)：受控历史已清理并推送；GitHub旧SHA保留对象仍可读，见执行证据。
 
@@ -42,6 +40,7 @@
 | --- | --- | --- |
 | <a id="t-110"></a>[T-110](TODO.md#t-110) | [M-006/M-007 工程加固方案与验收基线修订](archive/T-110.md#t-110) | v1 |
 | <a id="t-109"></a>[T-109](TODO.md#t-109) | [M-006/M-007 工程加固方案通用性评审](archive/T-109.md#t-109) | v1 |
+| <a id="t-107"></a>[T-107](TODO.md#t-107) | [Frida 请求目录有界治理与 WebView2 按需性能优化](archive/T-107.md#t-107) | v2 |
 | <a id="t-106"></a>[T-106](TODO.md#t-106) | [公开入口文档对齐、Windows 全工作区 CI 门禁与 D-010 策略清单机检](archive/T-106.md#t-106) | v2 |
 | <a id="t-105"></a>[T-105](TODO.md#t-105) | [L1 附属包联合哨兵、多步配方聚合确定性与 Windows 实机闭环](archive/T-105.md#t-105) | v3 |
 | <a id="t-104"></a>[T-104](TODO.md#t-104) | 综合架构审查缺口归属与 M-006/M-007 工程加固规划 | v1 |

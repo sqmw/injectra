@@ -11,15 +11,19 @@
 {
   "id": "M-007",
   "name": "核心工程加固、全工作区 CI 门禁与模块解耦",
-  "status": "in_progress",
+  "status": "done",
   "goal": "以可复现的 Windows 检查和正确的会话行为支撑常见场景，保持 16 crate 边界和既有公开契约。",
   "scope": "按 D-022 在 M-006 收口后依次推进 T-106@v2 的公开入口、Windows 全工作区 CI 与 D-010 策略清单，以及 T-107@v2 的请求目录治理、动态选页与按需性能优化。T-108@v2 独立候选，不参与关闭。",
   "acceptance": "公开能力与实测范围一致，干净 Windows 环境全工作区检查通过，已知正式策略漏登和第 33 项违规均能拦截。已结束现场有界、活跃请求受保护、动态目标和双端回归通过。留存性能测量结论，未触发优化须说明依据，不要求固定调用数或模块拆分。",
-  "acceptance_evidence": []
+  "acceptance_evidence": [
+    "T-106 的双语入口、Windows 干净安装、16 crate 检查和 D-010 10/32 反例均已验收。T-107 的 Windows 隔离工作区回归再次通过，原有测试边界保留。",
+    "WebView2 管道等待的基线、隔离对照和两次最终复测均已留证。用户实例与动态目标核验不变，保留已完成现场的数量上限，未确认结束的请求不清理。T-108 不参与关闭。"
+  ],
+  "closure_ref": "archive/T-107.md#m-007"
 }
 ```
 
-[必做项与关闭条件](plans/milestone-7-engineering-hardening.md#m7-close) · [D-022](DECISIONS.md#d-022)。
+[规划与验收条件](plans/milestone-7-engineering-hardening.md#m7-close) · [收口归档](archive/T-107.md#m-007) · [D-022](DECISIONS.md#d-022)。
 
 <a id="m-006"></a>
 ### M-006 · 启动链解耦、双层宿主指纹与确定性配方重放
@@ -348,36 +352,21 @@
     "v1"
   ],
   "mode": "lightweight",
-  "status": "in_progress",
+  "status": "done",
   "priority": "P2",
   "milestone": "M-007",
   "goal": "使已结束请求可控回收，保护仍在运行的请求，保持动态目标选择和执行反馈正确。",
   "scope": "T-106@v2 验收后推进请求目录治理、动态目标合同与受控 Windows 回归。分开测量直接指定目标与配方重放，只有重复开销可复现且影响正常使用时才实施性能优化。",
   "acceptance": "成功请求结束后清理临时目录，已结束的失败现场按明确上限留存，超时仍活跃或归属未明的目录受保护。复核失配、延迟出现、新增匹配页的歧义与多目标部分失败。记录测量结论及优化前后收益或暂缓原因，1+N 仅供固定样本比较，双端回归通过。",
-  "execution_ref": "TODO.md#t-107",
-  "acceptance_evidence": []
+  "execution_ref": "archive/T-107.md#t-107",
+  "acceptance_evidence": [
+    "同宿主基线和隔离对照确认额外等待发生在 CLI 退出后。4e280bb 双端合同与 Windows 两轮最终实测通过，成功目录无残留，失败现场按完成证据修剪。",
+    "保留逐次目标复核。未引入快照复用或固定调用次数要求。适用范围、完整日志摘要和未覆盖场景见 validation/m7-webview2-latency.md。"
+  ]
 }
 ```
 
-[T-107@v2 验收明细](plans/milestone-7-engineering-hardening.md#t-107) · [D-022](DECISIONS.md#d-022)。
-
-```tracking-execution
-{
-  "id": "T-107/E-001",
-  "name": "定位延迟、治理请求目录并完成双端验收",
-  "task_id": "T-107",
-  "task_version": "v2",
-  "status": "running",
-  "authorization": "2026-12-19 用户要求按修订后的方案推进 T-107，重点排查 WebView2 的 30 秒延迟，双端实测及文档同步后按条件收口 M-007。",
-  "scope": "以 32316e2 为基线，区分页面变化、进程退出和输出流关闭，核对请求目录生命周期、动态选择及双端回归。仅使用自有测试实例，保留历史证据。",
-  "steps": [],
-  "evidence": [
-    "联想 Windows x64 复测 534f22c 自有 Win32 宿主。重放标记 5703 ms、JSON 5788 ms、CLI 退出 5792 ms、输出流关闭 35598 ms。直接查询与移除同样有约 30 秒的退出后等待。",
-    "a8a7320 仅隔离工作进程的标准流并记录退出，未变更选页或超时。重放用时 5469 ms，退出至管道关闭为 0 ms，单步 0–1 ms。macOS 请求合同与配方动态选择合同通过。"
-  ],
-  "stop_reason": ""
-}
-```
+[执行归档](archive/T-107.md#t-107) · [双端验证](validation/m7-webview2-latency.md)。
 
 <a id="t-108"></a>
 ### T-108 · 核心高体量模块（hosts / gecko-bidi）按单一职责内聚拆分
