@@ -158,6 +158,43 @@
 
 ## 当前执行
 
+<a id="t-124"></a>
+### T-124 · 剩余十项双端原配置实机复验
+
+```tracking-task
+{
+  "id": "T-124",
+  "name": "剩余十项双端原配置实机复验",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "in_progress",
+  "priority": "P0",
+  "unplanned_reason": "T-123 核对原 13 项后仍有 10 项没有完整行为，用户要求连续实测并集中归因。",
+  "goal": "逐项实机复核 Mac 四项、联想 Windows 六项，在符合空白角色和执行范围的真实窗口验证完整行为。",
+  "scope": "仅原配置和明确属于测试的空白目标。保留在用实例和同一批后台，不改核心，不选协议、操作账号或用户文件。单项受阻就转下一项。",
+  "execution_ref": "TODO.md#t-124",
+  "acceptance": "十个 ID 都有本轮证据、停点或行为结果，明确版本、重启与复显差别。实测按原合同核对负对照、读回及移除，受阻项集中归因。复核文件与进程并同步文档。",
+  "acceptance_evidence": []
+}
+```
+
+[条件与样本](validation/t124/plan.md)
+
+```tracking-execution
+{
+  "id": "T-124/E-001",
+  "name": "十项业务页面复核与实际注入",
+  "task_id": "T-124",
+  "task_version": "v1",
+  "status": "running",
+  "authorization": "2026-12-20 用户要求实测剩余十项，Mac 可先行，能直接操作的直接操作，受阻先跳过，最后汇总记录。只用原配置，不改核心。",
+  "scope": "从 ff86cc9 开始，沿用 D-026 及原构建与测试内容，保留 Anytype、墨刀、ZCode 后台和个人资料。",
+  "steps": [],
+  "evidence": [],
+  "stop_reason": ""
+}
+```
+
 <a id="t-122"></a>
 ### T-122 · 联想 Windows 交互桌面与六款应用复验
 
