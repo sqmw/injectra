@@ -3,7 +3,7 @@
 > 本页保留单项/批次证据；当前跨版本、平台与路线的状态统一查看[兼容性总表](current-matrix.md)。
 
 
-下一轮按 [M-008 豆包专项](../plans/milestone-8-cross-app-validation.md#doubao)分别验证 macOS 与联想 Windows 当前版本，保留以下历史结果的版本和页面边界。
+2026-12-19，[m8-v1](../validation/m8-v1/README.md#samples) 盘点确认 macOS 2.41.12（P01-MAC）与联想 Windows 2.40.18（P01-WIN）。两端按 [M-008 豆包专项](../plans/milestone-8-cross-app-validation.md#doubao)各预排两轮空白主聊天页复验。当前只有安装记录，以下为历史结果。
 
 ## 结论与身份
 

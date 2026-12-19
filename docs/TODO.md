@@ -11,7 +11,7 @@
 {
   "id": "M-008",
   "name": "跨应用通用性复验与兼容性基线建设",
-  "status": "pending",
+  "status": "in_progress",
   "goal": "以 macOS Apple Silicon 和联想 Windows x64 当前真实桌面应用为样本，验证常见场景的覆盖、跨产品配置复用与同款双端一致性，提供下次版本可复算的基线。",
   "scope": "按 D-024 分四阶段推进。T-114 锁定样本与口径，T-115 与 T-116 分端实测且各自必测豆包主页面，T-117 归因并评估通用复用，T-118 固化回归基线。历史、浏览器自有页、夹具与实验路线分列，不含产品改造和逐应用定制。",
   "acceptance": "五项任务按各自定义完成。双端豆包各有主页面首测及独立复验，跨产品对照有实际页面结果。逐项核对首轮分母、排除、覆盖率、实测完成率、配置复用率和双端同款通过率。保留失败、未知和不可比项，未处置的错误目标、数据影响或清理风险阻止收口。归档可追溯并给出复跑规则。",
@@ -163,18 +163,21 @@
   "name": "双端真实应用样本清单与验收口径锁定",
   "version": "v1",
   "mode": "lightweight",
-  "status": "pending",
+  "status": "done",
   "priority": "P0",
   "milestone": "M-008",
   "goal": "建立 macOS Apple Silicon 与联想 Windows x64 的可复核候选、正式样本和同款配对清单。",
   "scope": "承接 T-112，核对安装版本、应用身份、页面、授权和隔离条件。预先登记主场景、执行版本、分母、排除与重试规则。不做正式页面测试。",
-  "execution_ref": "",
+  "execution_ref": "archive/T-114.md#t-114",
   "acceptance": "历史来源逐项可对账，两端豆包各有不可替换的主场景。确定双端同款和跨产品复用对照、单端补充集及独立对照。首个正式结果前锁定版本化清单和判据，留存摘要与变更规则。",
-  "acceptance_evidence": []
+  "acceptance_evidence": [
+    "2026-12-19，m8-v1 对账 69 个候选、138 条平台记录。macOS 确认单一版本 45 项，联想 Windows 56 项。入组 20 对同款与 11 个 Windows 补充项。",
+    "豆包主聊天页为 P01-MAC 2.41.12、P01-WIN 2.40.18，各预排两轮。P02、P03 为复用对照。D-025 锁定输入摘要、准入条件、判据与分母，正式复验 0 次。"
+  ]
 }
 ```
 
-[验收明细](plans/milestone-8-cross-app-validation.md#t-114) · [D-024](DECISIONS.md#d-024)。
+[验收明细](plans/milestone-8-cross-app-validation.md#t-114) · [清单与判据](validation/m8-v1/README.md) · [锁定摘要](validation/m8-v1/lock.md) · [D-025](DECISIONS.md#d-025) · [执行记录](archive/T-114.md#t-114)。
 
 <a id="t-115"></a>
 ### T-115 · macOS 真实应用复验与豆包主页面验收

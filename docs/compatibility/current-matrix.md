@@ -2,7 +2,7 @@
 
 更新时间：2026-12-19。历史应用矩阵来自[T-014](../TODO.md#t-014)（ee5640c）；后续 T-017、T-021、T-022、T-032、T-043/T-044、`M-002`、`T-088`、`M-004`、`M-005`（`T-098`）与 `M-006`（`T-105`）证据分别列在独立分节，不重算或回填历史普查。**以后查看兼容性以本表为入口；旧普查和单项报告仅承担证据职责，不再各自表示全项目最新状态。**
 
-[M-008 双端复验规划](../plans/milestone-8-cross-app-validation.md) · [豆包双端主页面验收](../plans/milestone-8-cross-app-validation.md#doubao)。以下各节保留原批次结果，规划不计入实测。
+[M-008 双端复验规划](../plans/milestone-8-cross-app-validation.md) · [豆包双端主页面验收](../plans/milestone-8-cross-app-validation.md#doubao)。[m8-v1](../validation/m8-v1/README.md) 已完成双端安装盘点，尚无本批次正式复验结果。以下各节保留原批次结果。
 
 ## 阅读口径
 
