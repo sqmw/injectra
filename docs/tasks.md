@@ -20,8 +20,6 @@
 
 ## 当前任务
 
-[T-123 · 双端真实应用原配置连续复验 @v1](TODO.md#t-123) · [实测队列与跳过规则](validation/t123/plan.md)。
-
 [T-122 · 联想 Windows 交互桌面与六款应用复验 @v1](TODO.md#t-122) · [VS Code 欢迎窗口与写入边界](validation/t122/vscode/README.md) · [Logseq 重启复验已通过](validation/t122/logseq/README.md) · [其余五款页面身份复核与停点](validation/t122/five/README.md)。
 
 [T-072 · README 中英文状态段落全历史清理 @v2](TODO.md#t-072)：受控历史已清理并推送；GitHub旧SHA保留对象仍可读，见执行证据。
@@ -44,6 +42,7 @@
 
 | 任务 | 标准名称 | 定义版本 |
 | --- | --- | --- |
+| <a id="t-123"></a>[T-123](TODO.md#t-123) | [双端真实应用原配置连续复验](archive/T-123.md#t-123) | v1 |
 | <a id="t-121"></a>[T-121](TODO.md#t-121) | [十三项未验证场景双端复验与验证方法改进](archive/T-121.md#t-121) | v1 |
 | <a id="t-120"></a>[T-120](TODO.md#t-120) | [主流桌面应用隔离复验与验证方法校验](archive/T-120.md#t-120) | v1 |
 | <a id="t-118"></a>[T-118](TODO.md#t-118) | [兼容性基线归档与后续版本回归规则](archive/T-118.md#t-118) | v1 |

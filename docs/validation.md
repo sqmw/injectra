@@ -5,6 +5,10 @@
 
 这里仅定位证据，不重复维护应用状态或历史测试计数。
 
+## T-123 · 双端真实应用原配置连续复验
+
+[实机结果](validation/t123/README.md) · [条件](validation/t123/plan.md) · [逐项处置](validation/t123/results.csv) · [运行与摘要](validation/t123/runs.csv) · [读回](validation/t123/facts.csv) · [原生观察](validation/t123/native.json) · [页面身份及回执](validation/t123/proof.json)
+
 ## T-122 · 联想 Windows 交互桌面
 
 [VS Code 欢迎窗口实测与自有宿主对照](validation/t122/vscode/README.md) · [复核条件](validation/t122/vscode/plan.md) · [六次运行](validation/t122/vscode/runs.csv) · [原生窗口时序](validation/t122/vscode/observations.json) · [自有宿主页面读回](validation/t122/vscode/nested-control.json)
