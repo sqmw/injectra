@@ -158,6 +158,43 @@
 
 ## 当前执行
 
+<a id="t-123"></a>
+### T-123 · 双端真实应用原配置连续复验
+
+```tracking-task
+{
+  "id": "T-123",
+  "name": "双端真实应用原配置连续复验",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "in_progress",
+  "priority": "P0",
+  "unplanned_reason": "用户要求优先推进可直接实测的真实应用，Mac 可先行，单项阻塞留待批末统一处理。T-122 的范围固定为联想机六款。",
+  "goal": "复核两端当前安装情况，按可测性连续验证原配置下的真实空白业务页面，集中记录尚未验证项。",
+  "scope": "继承 D-026，使用原安装与原配置，限空白测试窗口和自有测试资料。不改核心、不以测试宿主替代真实应用，不改变旧批次结论。",
+  "execution_ref": "TODO.md#t-123",
+  "acceptance": "按原样本 ID 登记安装、在用、版本差异及分批处置。真实应用运行逐次保留身份、行为与恢复证据，跳过原因明确。复核摘要及双端记录，原有后台不受影响。",
+  "acceptance_evidence": []
+}
+```
+
+[预登记与验收](validation/t123/plan.md) · [D-026](DECISIONS.md#d-026)
+
+```tracking-execution
+{
+  "id": "T-123/E-001",
+  "name": "空白业务页面实测与跳过项归集",
+  "task_id": "T-123",
+  "task_version": "v1",
+  "status": "running",
+  "authorization": "2026-12-19 用户要求持续在实际应用上实测，优先可测项，问题项先跳过、批末汇总，可从 macOS 开始。沿用此前原配置、独立空白窗口、用户资料与后台保护要求。",
+  "scope": "从 338cfb4 启动，实际安装版本与既有 CLI 核对，先 Mac 再联想机，准备和正式运行分开记录。仅更新验证与文档。",
+  "steps": [],
+  "evidence": [],
+  "stop_reason": ""
+}
+```
+
 <a id="t-122"></a>
 ### T-122 · 联想 Windows 交互桌面与六款应用复验
 
