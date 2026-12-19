@@ -3,6 +3,8 @@
 > 本页保留单项/批次证据；当前跨版本、平台与路线的状态统一查看[兼容性总表](current-matrix.md)。
 
 
+下一轮按 [M-008 豆包专项](../plans/milestone-8-cross-app-validation.md#doubao)分别验证 macOS 与联想 Windows 当前版本，保留以下历史结果的版本和页面边界。
+
 ## 结论与身份
 
 2026-10-31，macOS arm64，本机安装的豆包 **2.33.5**（bundle id `com.bot.pc.doubao`）。

@@ -4,6 +4,23 @@
 
 ## 里程碑
 
+<a id="m-008"></a>
+### M-008 · 跨应用通用性复验与兼容性基线建设
+
+```tracking-milestone
+{
+  "id": "M-008",
+  "name": "跨应用通用性复验与兼容性基线建设",
+  "status": "pending",
+  "goal": "以 macOS Apple Silicon 和联想 Windows x64 当前真实桌面应用为样本，验证常见场景的覆盖、跨产品配置复用与同款双端一致性，提供下次版本可复算的基线。",
+  "scope": "按 D-024 分四阶段推进。T-114 锁定样本与口径，T-115 与 T-116 分端实测且各自必测豆包主页面，T-117 归因并评估通用复用，T-118 固化回归基线。历史、浏览器自有页、夹具与实验路线分列，不含产品改造和逐应用定制。",
+  "acceptance": "五项任务按各自定义完成。双端豆包各有主页面首测及独立复验，跨产品对照有实际页面结果。逐项核对首轮分母、排除、覆盖率、实测完成率、配置复用率和双端同款通过率。保留失败、未知和不可比项，未处置的错误目标、数据影响或清理风险阻止收口。归档可追溯并给出复跑规则。",
+  "acceptance_evidence": []
+}
+```
+
+[四阶段规划](plans/milestone-8-cross-app-validation.md) · [豆包双端验收](plans/milestone-8-cross-app-validation.md#doubao) · [关闭条件](plans/milestone-8-cross-app-validation.md#m8-close) · [D-024](DECISIONS.md#d-024)。
+
 <a id="m-007"></a>
 ### M-007 · 核心工程加固、全工作区 CI 门禁与模块解耦
 
@@ -136,6 +153,140 @@
 [规划与架构边界](plans/milestone-2-core-engine.md) · [D-015](DECISIONS.md#d-015) · [里程碑收口](archive/T-086.md#m-002)。
 
 ## 当前执行
+
+<a id="t-114"></a>
+### T-114 · 双端真实应用样本清单与验收口径锁定
+
+```tracking-task
+{
+  "id": "T-114",
+  "name": "双端真实应用样本清单与验收口径锁定",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "pending",
+  "priority": "P0",
+  "milestone": "M-008",
+  "goal": "建立 macOS Apple Silicon 与联想 Windows x64 的可复核候选、正式样本和同款配对清单。",
+  "scope": "承接 T-112，核对安装版本、应用身份、页面、授权和隔离条件。预先登记主场景、执行版本、分母、排除与重试规则。不做正式页面测试。",
+  "execution_ref": "",
+  "acceptance": "历史来源逐项可对账，两端豆包各有不可替换的主场景。确定双端同款和跨产品复用对照、单端补充集及独立对照。首个正式结果前锁定版本化清单和判据，留存摘要与变更规则。",
+  "acceptance_evidence": []
+}
+```
+
+[验收明细](plans/milestone-8-cross-app-validation.md#t-114) · [D-024](DECISIONS.md#d-024)。
+
+<a id="t-115"></a>
+### T-115 · macOS 真实应用复验与豆包主页面验收
+
+```tracking-task
+{
+  "id": "T-115",
+  "name": "macOS 真实应用复验与豆包主页面验收",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "pending",
+  "priority": "P0",
+  "milestone": "M-008",
+  "goal": "验证 macOS 当前安装版本在应用自身页面上的通用执行与清理。",
+  "scope": "依赖 T-114，先验豆包，再按同款配对集及 macOS 补充集推进。按应用逐项留证，浏览器自有页和测试宿主分列。",
+  "execution_ref": "",
+  "acceptance": "满足规划中 macOS 真实应用最低证据要求。豆包新建两次独立主页面记录，逐项核对绑定、页面、更新、清理与用户状态。全表有结论或明确缺口，保留首轮与复验。",
+  "acceptance_evidence": []
+}
+```
+
+[验收明细](plans/milestone-8-cross-app-validation.md#t-115) · [D-024](DECISIONS.md#d-024)。
+
+<a id="t-116"></a>
+### T-116 · 联想 Windows 真实应用复验与豆包主页面验收
+
+```tracking-task
+{
+  "id": "T-116",
+  "name": "联想 Windows 真实应用复验与豆包主页面验收",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "pending",
+  "priority": "P0",
+  "milestone": "M-008",
+  "goal": "在联想 Windows x64 独立验证同款应用及 Windows 特有宿主的真实页面行为。",
+  "scope": "依赖 T-114，使用同源 Windows 本机构建，先验豆包，再按同款配对集及 Windows 补充集推进。保护既有会话与基础设施，单列执行路线。",
+  "execution_ref": "",
+  "acceptance": "满足规划中联想 Windows 真实应用最低证据要求。豆包新建两次独立主页面记录，核对本机二进制、实际后端、页面更新清理与实例状态。全表可与 macOS 配对，未测、失败和复验分列。",
+  "acceptance_evidence": []
+}
+```
+
+[验收明细](plans/milestone-8-cross-app-validation.md#t-116) · [D-024](DECISIONS.md#d-024)。
+
+<a id="t-117"></a>
+### T-117 · 双端差异归因与通用机制复用评估
+
+```tracking-task
+{
+  "id": "T-117",
+  "name": "双端差异归因与通用机制复用评估",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "pending",
+  "priority": "P1",
+  "milestone": "M-008",
+  "goal": "区分共性缺口、平台或版本差异、应用限制及验证工具问题。",
+  "scope": "依赖 T-115 与 T-116 的双端证据。逐对解释差异，核对是否改动执行器或引入专用逻辑，对照 D-010 登记策略。只形成归因与处置建议。",
+  "execution_ref": "",
+  "acceptance": "豆包有双端对照。每项未通过、未知或不可比记录均可回指证据、影响范围与复核条件。确认回归需可比对照；证据不足明确标注。共性建议列出受益产品与回归判据。",
+  "acceptance_evidence": []
+}
+```
+
+[验收明细](plans/milestone-8-cross-app-validation.md#t-117) · [D-024](DECISIONS.md#d-024)。
+
+<a id="t-118"></a>
+### T-118 · 兼容性基线归档与后续版本回归规则
+
+```tracking-task
+{
+  "id": "T-118",
+  "name": "兼容性基线归档与后续版本回归规则",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "pending",
+  "priority": "P1",
+  "milestone": "M-008",
+  "goal": "固化可从逐项证据重新计算、可与后续版本比较的双端基线。",
+  "scope": "依赖 T-117，核对双端分母、同款配对结果、覆盖率与复用率。更新兼容性总表、验证入口和交付映射，保留历史批次。",
+  "execution_ref": "",
+  "acceptance": "按规划独立复算逐端与配对统计，抽核两端豆包和跨产品对照，列明未验证及不可比范围。定义下一版本复跑、漂移和基线变更规则，满足 M-008 关闭条件后归档。",
+  "acceptance_evidence": []
+}
+```
+
+[验收明细](plans/milestone-8-cross-app-validation.md#t-118) · [D-024](DECISIONS.md#d-024)。
+
+<a id="t-113"></a>
+### T-113 · M-008 跨应用通用性复验与兼容性基线规划
+
+```tracking-task
+{
+  "id": "T-113",
+  "name": "M-008 跨应用通用性复验与兼容性基线规划",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "done",
+  "unplanned_reason": "用户在 T-112 复核后要求先规划 M-008，规划交付独立于后续实测。",
+  "goal": "明确四阶段依赖、双端真实应用复验与豆包必测条件、覆盖和复用指标以及收口证据。",
+  "scope": "仅更新 docs 内规划、任务、决策与导航。不改代码，不采集新样本，不执行实测。",
+  "acceptance": "规划、权威任务定义和验收标准一致。两端豆包分别可追溯，后续里程碑和任务均未启动，文档与追踪检查通过。",
+  "execution_ref": "archive/T-113.md#t-113",
+  "acceptance_evidence": [
+    "M-008 按四阶段五项任务登记，豆包在 macOS 与联想 Windows 各自要求主页面首测和独立复验。计划已记录对照范围、计数反例、风险边界和关闭条件。",
+    "核对 T-114 至 T-118 与 D-024 的版本、依赖、锚点和状态。无实测记录迁移，文档、任务追踪与差异校验通过。"
+  ]
+}
+```
+
+[规划执行归档](archive/T-113.md#t-113) · [M-008 规划](plans/milestone-8-cross-app-validation.md) · [D-024](DECISIONS.md#d-024)。
 
 <a id="t-112"></a>
 ### T-112 · 跨应用通用性证据核对与当前版本复验

@@ -5,6 +5,8 @@
 
 这里仅定位证据，不重复维护应用状态或历史测试计数。
 
+[M-008 复验计划](plans/milestone-8-cross-app-validation.md)规定[双端真实应用合同](plans/milestone-8-cross-app-validation.md#real-apps)、[豆包专项](plans/milestone-8-cross-app-validation.md#doubao)及[基线指标](plans/milestone-8-cross-app-validation.md#t-118)。实测证据按新批次另行登记。
+
 [T-112 跨应用通用性复核](validation/cross-app-recheck.md)覆盖提交历史、逐项回执与当前版本受控页面。
 
 历史批次：[T-032十款macOS应用顺序验证](validation/macos-ten-apps.md)，五款已取得页面合同成功证据，五款接入未完成；含获授权后阿里6.9.3补测，未将批次完成误报为全部应用支持。

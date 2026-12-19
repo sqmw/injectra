@@ -4,6 +4,8 @@
 
 ## 里程碑
 
+[M-008 · 跨应用通用性复验与兼容性基线建设](TODO.md#m-008)（**待启动**）。[四阶段规划](plans/milestone-8-cross-app-validation.md) · [豆包双端验收](plans/milestone-8-cross-app-validation.md#doubao) · [基线指标](plans/milestone-8-cross-app-validation.md#t-118) · [D-024](DECISIONS.md#d-024)。
+
 [M-007 · 核心工程加固、全工作区 CI 门禁与模块解耦](TODO.md#m-007)（**已完成**）。[收口归档](archive/T-107.md#m-007) · [工作区检查](archive/T-106.md#t-106) · [WebView2 计时](validation/m7-webview2-latency.md) · [规划](plans/milestone-7-engineering-hardening.md) · [D-022](DECISIONS.md#d-022)。
 
 [M-006 · 启动链解耦、双层宿主指纹与确定性配方重放](TODO.md#m-006)（**已完成**）。[收口归档](archive/T-105.md#m-006) · [双端实测与限制](validation/m6-recipe.md) · [规划](plans/milestone-6-deterministic-recipe-replay.md) · [D-020](DECISIONS.md#d-020) · [D-022](DECISIONS.md#d-022) · [D-023](DECISIONS.md#d-023)。
@@ -17,6 +19,16 @@
 [M-002 · 通用底层注入引擎与 CLI 底座夯实](TODO.md#m-002)（**已完成**）：四个阶段（`T-083`..`T-086`）均已验收关闭，见[M-002 规划](plans/milestone-2-core-engine.md)与[D-015](DECISIONS.md#d-015)。
 
 ## 当前任务
+
+[T-114 · 双端真实应用样本清单与验收口径锁定 @v1](TODO.md#t-114) · M-008 阶段 1，[样本与口径](plans/milestone-8-cross-app-validation.md#t-114)。
+
+[T-115 · macOS 真实应用复验与豆包主页面验收 @v1](TODO.md#t-115) · M-008 阶段 2，[macOS 与豆包](plans/milestone-8-cross-app-validation.md#t-115)。
+
+[T-116 · 联想 Windows 真实应用复验与豆包主页面验收 @v1](TODO.md#t-116) · M-008 阶段 2，[联想 Windows 与豆包](plans/milestone-8-cross-app-validation.md#t-116)。
+
+[T-117 · 双端差异归因与通用机制复用评估 @v1](TODO.md#t-117) · M-008 阶段 3，[差异与归因](plans/milestone-8-cross-app-validation.md#t-117)。
+
+[T-118 · 兼容性基线归档与后续版本回归规则 @v1](TODO.md#t-118) · M-008 阶段 4，[基线与回归](plans/milestone-8-cross-app-validation.md#t-118)。
 
 [T-072 · README 中英文状态段落全历史清理 @v2](TODO.md#t-072)：受控历史已清理并推送；GitHub旧SHA保留对象仍可读，见执行证据。
 
@@ -38,6 +50,7 @@
 
 | 任务 | 标准名称 | 定义版本 |
 | --- | --- | --- |
+| <a id="t-113"></a>[T-113](TODO.md#t-113) | [M-008 跨应用通用性复验与兼容性基线规划](archive/T-113.md#t-113) | v1 |
 | <a id="t-112"></a>[T-112](TODO.md#t-112) | [跨应用通用性证据核对与当前版本复验](validation/cross-app-recheck.md) | v1 |
 | <a id="t-111"></a>[T-111](TODO.md#t-111) | [M-007 收口文档同步与远端推送](archive/T-111.md#t-111) | v1 |
 | <a id="t-110"></a>[T-110](TODO.md#t-110) | [M-006/M-007 工程加固方案与验收基线修订](archive/T-110.md#t-110) | v1 |
