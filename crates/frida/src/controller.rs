@@ -1,14 +1,14 @@
 //! Controller-side helper execution. This host OS is independent of the target device.
-use crate::{resources, response};
+use crate::{requests::Request, resources, response};
 use injectra_core::{Certainty, Error, ErrorKind, Phase, Result};
 use serde_json::Value;
 use std::{
     fs::{self, OpenOptions},
     io::Write,
-    path::PathBuf,
+    path::{Path, PathBuf},
     process::{Command, Stdio},
     thread,
-    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
+    time::{Duration, Instant},
 };
 pub(crate) fn ensure_supported() -> Result<()> {
     if !cfg!(target_os = "macos") {
@@ -71,21 +71,27 @@ pub(crate) fn invoke_with(
             "Optional Frida environment missing; run make setup-frida or set INJECTRA_FRIDA_PYTHON",
         ));
     }
-    let run = cache.join("frida/requests").join(format!(
-        "{}-{}",
-        std::process::id(),
-        SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .expect("clock")
-            .as_nanos()
-    ));
-    fs::create_dir_all(&run)?;
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        fs::set_permissions(&run, fs::Permissions::from_mode(0o700))?;
-    }
-    let input = run.join("request.json");
+    let mut run = Request::create(&cache.join("frida/requests"))?;
+    let result = execute(
+        &mut run,
+        &python,
+        &root.join(entry),
+        request,
+        timeout,
+        timeout_certainty,
+    );
+    run.finish(result)
+}
+
+fn execute(
+    run: &mut Request,
+    python: &Path,
+    entry: &Path,
+    request: Value,
+    timeout: Duration,
+    timeout_certainty: Certainty,
+) -> Result<Value> {
+    let input = run.path().join("request.json");
     let mut file = OpenOptions::new()
         .write(true)
         .create_new(true)
@@ -96,15 +102,15 @@ pub(crate) fn invoke_with(
             .as_bytes(),
     )?;
     drop(file);
-    let output = run.join("response.json");
+    let output = run.path().join("response.json");
     let mut child = Command::new(python)
         .arg("-B")
-        .arg(root.join("request_runner.py"))
-        .arg(root.join(entry))
+        .arg(entry.with_file_name("request_runner.py"))
+        .arg(entry)
         .arg(&input)
         .stdin(Stdio::null())
         .stdout(fs::File::create(&output)?)
-        .stderr(fs::File::create(run.join("diagnostic.log"))?)
+        .stderr(fs::File::create(run.path().join("diagnostic.log"))?)
         .spawn()
         .map_err(|e| {
             Error::prepare(
@@ -112,28 +118,38 @@ pub(crate) fn invoke_with(
                 format!("Cannot start Frida helper: {e}"),
             )
         })?;
+    run.started();
     let deadline = Instant::now() + timeout;
     loop {
-        if child
-            .try_wait()
-            .map_err(|e| uncertain_io(e, timeout_certainty))?
-            .is_some()
-        {
-            break;
-        }
-        if Instant::now() >= deadline {
-            // Do not kill an agent owner while a native callback may still be live.
-            return Err(Error::new(
+        let error = match child.try_wait() {
+            Ok(Some(status)) => {
+                run.exited(status.success());
+                break;
+            }
+            Ok(None) if Instant::now() < deadline => {
+                thread::sleep(Duration::from_millis(20));
+                continue;
+            }
+            Ok(None) => Error::new(
                 ErrorKind::Timeout,
                 Phase::Execute,
                 timeout_certainty,
-                format!(
-                    "Frida helper deadline; no replay or forced unload. Inspect {}",
-                    run.display()
-                ),
-            ));
+                "Frida helper deadline; no replay or forced unload",
+            ),
+            Err(e) => uncertain_io(e, timeout_certainty),
+        };
+        // Library clients may outlive a deadline. Reap a late exit without
+        // terminating a worker or blocking the caller. The runner, not this
+        // thread, records completion even if the caller exits first.
+        if let Err(e) = thread::Builder::new()
+            .name("helper-wait".into())
+            .spawn(move || {
+                let _ = child.wait();
+            })
+        {
+            return Err(error.with_context(format_args!("could not wait in background: {e}")));
         }
-        thread::sleep(Duration::from_millis(20));
+        return Err(error);
     }
     let length = fs::metadata(&output)
         .map_err(|e| uncertain_io(e, timeout_certainty))?
@@ -162,3 +178,6 @@ pub(crate) fn invoke_with(
 fn uncertain_io(error: std::io::Error, certainty: Certainty) -> Error {
     Error::new(ErrorKind::Io, Phase::Decode, certainty, error.to_string()).caused_by(error)
 }
+
+#[cfg(test)]
+mod tests;

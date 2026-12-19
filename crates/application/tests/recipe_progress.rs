@@ -12,7 +12,12 @@ use injectra_web::{
     TargetSelector, WebBackend, WebSession, WebTarget,
 };
 use serde_json::Value;
-use std::{cell::Cell, rc::Rc, sync::atomic::AtomicBool};
+use std::{
+    cell::{Cell, RefCell},
+    collections::VecDeque,
+    rc::Rc,
+    sync::atomic::AtomicBool,
+};
 
 #[derive(Default)]
 struct Calls {
@@ -23,6 +28,7 @@ struct Calls {
 struct Backend {
     id: BackendId,
     pages: usize,
+    snapshots: RefCell<VecDeque<Vec<usize>>>,
     calls: Rc<Calls>,
     eval_failure: Option<(usize, Certainty)>,
     fail_cleanup: bool,
@@ -32,9 +38,16 @@ impl Backend {
         Self {
             id: BackendId::fresh(),
             pages,
+            snapshots: RefCell::default(),
             calls: Rc::default(),
             eval_failure: None,
             fail_cleanup: false,
+        }
+    }
+    fn changing(snapshots: impl IntoIterator<Item = Vec<usize>>) -> Self {
+        Self {
+            snapshots: RefCell::new(snapshots.into_iter().collect()),
+            ..Self::new(0)
         }
     }
     fn failure(&self, bindings: &[PayloadBinding]) -> Error {
@@ -46,7 +59,13 @@ impl WebBackend for Backend {
         &self.id
     }
     fn targets(&self) -> Result<Vec<WebTarget>> {
-        Ok((0..self.pages)
+        let ids = self
+            .snapshots
+            .borrow_mut()
+            .pop_front()
+            .unwrap_or_else(|| (0..self.pages).collect());
+        Ok(ids
+            .into_iter()
             .map(|i| WebTarget {
                 reference: TargetRef::new(&self.id, i.to_string()),
                 title: "fixture".into(),
@@ -133,6 +152,45 @@ fn binding(f: &fixture::BundleFixture) -> PayloadBinding {
         selector: TargetSelector::default(),
         deliver: DeliverySpec::Apply,
     }
+}
+
+#[test]
+fn exact_one_rechecks_ambiguity_after_the_first_binding() {
+    let f = fixture::BundleFixture::new();
+    let b = binding(&f);
+    let backend = Backend::changing([vec![0], vec![0, 2]]);
+    let err = backend.failure(&[b.clone(), b]);
+    assert_eq!(
+        (err.kind, err.certainty),
+        (ErrorKind::AmbiguousTarget, Certainty::Executed)
+    );
+    assert_eq!(backend.calls.evaluations.get(), 1);
+}
+
+#[test]
+fn delayed_and_rebuilt_pages_use_the_current_identity() {
+    let f = fixture::BundleFixture::new();
+    let mut b = binding(&f);
+    b.wait_ms = 2_000;
+    let backend = Backend::changing([vec![], vec![0], vec![2]]);
+    let results = execute_bindings(&backend, &[b.clone(), b], &AtomicBool::new(false)).unwrap();
+    assert_eq!(results[0]["executions"][0]["target"], "0");
+    assert_eq!(results[1]["executions"][0]["target"], "2");
+    assert_eq!(backend.calls.evaluations.get(), 2);
+    assert!(backend.snapshots.borrow().is_empty());
+}
+
+#[test]
+fn target_gone_before_first_submission_never_evaluates_a_replacement() {
+    let f = fixture::BundleFixture::new();
+    let backend = Backend::changing([vec![1], vec![2]]);
+    let err = backend.failure(&[binding(&f)]);
+    assert_eq!(
+        (err.kind, err.certainty),
+        (ErrorKind::TargetNotFound, Certainty::NotExecuted)
+    );
+    assert_eq!(backend.calls.evaluations.get(), 0);
+    assert_eq!(backend.snapshots.borrow().len(), 1);
 }
 
 #[test]

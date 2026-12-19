@@ -1,5 +1,6 @@
 //! Controller-to-helper boundary; target devices are owned by explicit target providers.
 mod controller;
+mod requests;
 mod resources;
 mod response;
 use injectra_core::{Certainty, Error, ErrorKind, Result};

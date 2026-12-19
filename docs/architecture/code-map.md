@@ -28,6 +28,7 @@
 | 测试工具 | [setup-tests](../../scripts/setup-tests.mjs)、[锁文件](../../tests/package-lock.json)、[fixture](../../tests/electron/main.cjs) | 自有测试进程与profile | make test-electron；[验证](../validation.md) |
 | 真实应用验证 | [verify-live](../../scripts/verify-live.mjs)：精确目标上的CLI注入、断言、自有面板截图与清理 | 不管理用户进程，只接入显式端口/页面 | make verify-live；[豆包实测](../compatibility/doubao.md) |
 | 架构依赖门 | [check-architecture](../../scripts/check-architecture.mjs)、[适配策略清单](../../scripts/adaptation-strategies.mjs) | Cargo 依赖方向、插件归属与 D-010 独立策略登记反查 | `make architecture-check` · [反例](../../tests/architecture/strategies.test.mjs) · [契约](boundaries.md) |
+| 助手进程与请求目录 | [控制端](../../crates/frida/src/controller.rs)、[请求启动器](../../crates/frida/helper/request_runner.py)、[目录治理](../../crates/frida/src/requests.rs) | 标准流隔离、等待退出、已完成诊断留存与并发保护 | [管道](../../tests/frida/test_request_runner.py) · [超时](../../crates/frida/src/controller/tests.rs) · [修剪](../../crates/frida/src/requests/tests.rs) · [目录边界](../frida-backends.md#request-lifecycle) |
 | 文档检查 | [check-docs](../../scripts/check-docs.mjs) | 相对链接/显式锚点/可达性，覆盖README与仓库文档 | make doc-check，不证明业务正确性 |
 
 新增并列后端与会话收敛（`16 crate` 架构）：共享[Frida通信与会话管理](../../crates/frida/src/lib.rs)（[session_ops.py](../../crates/frida/helper/session_ops.py)）、[Electron Gadget](../../crates/electron-gadget/src/lib.rs)、[WebView2后端](../../crates/webview2/src/lib.rs)、[CLI装配](../../crates/cli/src/backend.rs)；[使用/边界](../frida-backends.md)。
