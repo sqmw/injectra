@@ -2,7 +2,7 @@
 
 更新时间：2026-12-19。历史应用矩阵来自[T-014](../TODO.md#t-014)（ee5640c）；后续 T-017、T-021、T-022、T-032、T-043/T-044、`M-002`、`T-088`、`M-004`、`M-005`（`T-098`）与 `M-006`（`T-105`）证据分别列在独立分节，不重算或回填历史普查。**以后查看兼容性以本表为入口；旧普查和单项报告仅承担证据职责，不再各自表示全项目最新状态。**
 
-[M-008 双端复验规划](../plans/milestone-8-cross-app-validation.md) · [豆包双端主页面验收](../plans/milestone-8-cross-app-validation.md#doubao)。[m8-v1](../validation/m8-v1/README.md) [第二阶段实测](../validation/m8-stage2/README.md)已完成。豆包 Mac 两轮通过、Windows 首轮部分通过后复验通过。draw.io 双端首轮通过，Logseq 双端空图谱补测通过。[51 项首轮结果](../validation/m8-stage2/results.csv)中 45 项未验证。以下各节保留原批次结果。
+[M-008 双端复验规划](../plans/milestone-8-cross-app-validation.md) · [豆包双端主页面验收](../plans/milestone-8-cross-app-validation.md#doubao)。[m8-v1](../validation/m8-v1/README.md) [第二阶段实测](../validation/m8-stage2/README.md)已完成。豆包 Mac 两轮通过、Windows 首轮部分通过后复验通过。draw.io 双端首轮通过，Logseq 双端空图谱补测通过。[51 项首轮结果](../validation/m8-stage2/results.csv)中 45 项未验证。[第三阶段分析](../validation/m8-stage3/README.md)核对了[双端差异](../validation/m8-stage3/README.md#pairs)及[各项复核条件](../validation/m8-stage3/attribution.csv)。以下各节保留原批次结果。
 
 ## 阅读口径
 

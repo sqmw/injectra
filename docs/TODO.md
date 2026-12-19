@@ -238,18 +238,21 @@
   "name": "双端差异归因与通用机制复用评估",
   "version": "v1",
   "mode": "lightweight",
-  "status": "pending",
+  "status": "done",
   "priority": "P1",
   "milestone": "M-008",
   "goal": "区分共性缺口、平台或版本差异、应用限制及验证工具问题。",
   "scope": "依赖 T-115 与 T-116 的双端证据。逐对解释差异，核对是否改动执行器或引入专用逻辑，对照 D-010 登记策略。只形成归因与处置建议。",
-  "execution_ref": "",
+  "execution_ref": "archive/T-117.md#t-117",
   "acceptance": "豆包有双端对照。每项未通过、未知或不可比记录均可回指证据、影响范围与复核条件。确认回归需可比对照；证据不足明确标注。共性建议列出受益产品与回归判据。",
-  "acceptance_evidence": []
+  "acceptance_evidence": [
+    "对照豆包四轮、20 对同款及 11 个单端补充项，逐项回指 51 条首轮结论、37 份运行记录和 66 次观察。未启动项保留准入依据及空运行 ID。",
+    "45 项未验证中，22 项优先核对环境与场景、14 项优先核对验证工具、9 项待分辨。无一提交测试内容，不能确认核心回归。已按 D-010 区分机制复用和应用准备，登记改进范围、成本与回归条件。"
+  ]
 }
 ```
 
-[验收明细](plans/milestone-8-cross-app-validation.md#t-117) · [D-024](DECISIONS.md#d-024)。
+[验收明细](plans/milestone-8-cross-app-validation.md#t-117) · [归因报告](validation/m8-stage3/README.md) · [逐项归因](validation/m8-stage3/attribution.csv) · [执行记录](archive/T-117.md#t-117)。
 
 <a id="t-118"></a>
 ### T-118 · 兼容性基线归档与后续版本回归规则
