@@ -1,0 +1,621 @@
+{
+  "cli": "897da4c4650a0be1bb9e7cf0214a0103830f93699add29f047d8da22c1108a08",
+  "content": "5b2eab849266ccb89218a2d735cc4eff580f4d93692c0223b815852a73149116",
+  "variant": [
+    {
+      "file": "A/counter.js",
+      "sha": "197e4b3653c059ced9162802cd35869a916152228136cc4247a213d2db060a27"
+    },
+    {
+      "file": "A/manifest.json",
+      "sha": "6d1fd4ac117d192a322c6f0fa298b0076c83d485a5ac279eca0a78ab2f0d6da6"
+    },
+    {
+      "file": "A/panel.html",
+      "sha": "e1ce3c8f28702192672afc30db72b43aad6a5b1ca0626ba5f2975e9cb8a0e2ad"
+    },
+    {
+      "file": "A/style.css",
+      "sha": "8c8af2c03b1bebf8a87c20673d94cf5cbf8cdfeb9c0e2ed1048f8a2b5f3e2e09"
+    },
+    {
+      "file": "B/counter.js",
+      "sha": "197e4b3653c059ced9162802cd35869a916152228136cc4247a213d2db060a27"
+    },
+    {
+      "file": "B/manifest.json",
+      "sha": "6d1fd4ac117d192a322c6f0fa298b0076c83d485a5ac279eca0a78ab2f0d6da6"
+    },
+    {
+      "file": "B/panel.html",
+      "sha": "e1ce3c8f28702192672afc30db72b43aad6a5b1ca0626ba5f2975e9cb8a0e2ad"
+    },
+    {
+      "file": "B/style.css",
+      "sha": "e9eb30388df757478339d356694be15e93d1b5350d430ef2a043ee907914fbab"
+    }
+  ],
+  "history": [
+    {
+      "at": "2026-12-20T00:30:59.9048718+08:00",
+      "seed": "W04-WIN-ui-141401d7",
+      "firstDigest": "e7337dad8f43ad397ab5605eefb5c21830f89b814e8dcaaec864eb2b8d1b0426",
+      "deltaMs": 442,
+      "priorLaunches": 21,
+      "logDirectories": 11,
+      "matches": [
+        {
+          "count": 1,
+          "run": "W04-WIN-boundcheck-762cee3f",
+          "offset": 24607
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-boundary-ba11747e",
+          "offset": 249
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-boundary-ba11747e",
+          "offset": 24915
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-cleantab-fe4dd30f",
+          "offset": 262
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-cleantab-fe4dd30f",
+          "offset": 24401
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-layoutproof-b8b9fc52",
+          "offset": 245
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-layoutproof-b8b9fc52",
+          "offset": 15095
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-welcome124-686effd0",
+          "offset": 329
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-welcome124-686effd0",
+          "offset": 24539
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-layout124-76cfcb43",
+          "offset": 253
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-layout124-76cfcb43",
+          "offset": 14935
+        }
+      ],
+      "unmatched": 0,
+      "backupOccupied": false,
+      "workspaceRefs": false,
+      "linked": false,
+      "preferences": false,
+      "alternate": false,
+      "keybindings": false,
+      "addons": 0,
+      "active": 0,
+      "file": "win/origin.json",
+      "sha": "51ce1641c886a6f279d82fc42fb63b391c8c7a942b747d2a31fae6fec0978ec0"
+    },
+    {
+      "at": "2026-12-20T00:34:13.4118013+08:00",
+      "seed": "W04-WIN-ui-141401d7",
+      "firstDigest": "e7337dad8f43ad397ab5605eefb5c21830f89b814e8dcaaec864eb2b8d1b0426",
+      "deltaMs": 442,
+      "priorLaunches": 21,
+      "logDirectories": 10,
+      "matches": [
+        {
+          "count": 1,
+          "run": "W04-WIN-boundary-ba11747e",
+          "offset": 24915
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-cleantab-fe4dd30f",
+          "offset": 262
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-cleantab-fe4dd30f",
+          "offset": 24401
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-layoutproof-b8b9fc52",
+          "offset": 245
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-layoutproof-b8b9fc52",
+          "offset": 15095
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-welcome124-686effd0",
+          "offset": 329
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-welcome124-686effd0",
+          "offset": 24539
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-layout124-76cfcb43",
+          "offset": 253
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-layout124-76cfcb43",
+          "offset": 14935
+        },
+        {
+          "count": 0,
+          "run": "other",
+          "offset": null
+        }
+      ],
+      "unmatched": 1,
+      "backupOccupied": false,
+      "workspaceRefs": false,
+      "linked": false,
+      "preferences": false,
+      "alternate": false,
+      "keybindings": false,
+      "addons": 0,
+      "active": 0,
+      "file": "win/origin2.json",
+      "sha": "8d609feaf5795a871dad536a4964b09d031f92a8c1640adc04e295abddab8df8"
+    },
+    {
+      "at": "2026-12-20T00:34:20.6504425+08:00",
+      "seed": "W04-WIN-ui-141401d7",
+      "firstDigest": "e7337dad8f43ad397ab5605eefb5c21830f89b814e8dcaaec864eb2b8d1b0426",
+      "deltaMs": 442,
+      "priorLaunches": 22,
+      "logDirectories": 10,
+      "matches": [
+        {
+          "count": 1,
+          "run": "W04-WIN-boundary-ba11747e",
+          "offset": 24915
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-cleantab-fe4dd30f",
+          "offset": 262
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-cleantab-fe4dd30f",
+          "offset": 24401
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-layoutproof-b8b9fc52",
+          "offset": 245
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-layoutproof-b8b9fc52",
+          "offset": 15095
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-welcome124-686effd0",
+          "offset": 329
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-welcome124-686effd0",
+          "offset": 24539
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-layout124-76cfcb43",
+          "offset": 253
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-layout124-76cfcb43",
+          "offset": 14935
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-9b69ee44-7ba8c7fe",
+          "offset": 173
+        }
+      ],
+      "unmatched": 0,
+      "backupOccupied": false,
+      "workspaceRefs": false,
+      "linked": false,
+      "preferences": false,
+      "alternate": false,
+      "keybindings": false,
+      "addons": 0,
+      "active": 0,
+      "file": "win/origin3.json",
+      "sha": "21d30208fa8ce3219666c57b7c1f0c146e3ba053d5add1178ccfd6cb18a2d849"
+    },
+    {
+      "at": "2026-12-20T00:35:29.6890743+08:00",
+      "seed": "W04-WIN-ui-141401d7",
+      "firstDigest": "e7337dad8f43ad397ab5605eefb5c21830f89b814e8dcaaec864eb2b8d1b0426",
+      "deltaMs": 442,
+      "priorLaunches": 23,
+      "logDirectories": 10,
+      "matches": [
+        {
+          "count": 1,
+          "run": "W04-WIN-cleantab-fe4dd30f",
+          "offset": 262
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-cleantab-fe4dd30f",
+          "offset": 24401
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-layoutproof-b8b9fc52",
+          "offset": 245
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-layoutproof-b8b9fc52",
+          "offset": 15095
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-welcome124-686effd0",
+          "offset": 329
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-welcome124-686effd0",
+          "offset": 24539
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-layout124-76cfcb43",
+          "offset": 253
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-layout124-76cfcb43",
+          "offset": 14935
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-9b69ee44-7ba8c7fe",
+          "offset": 173
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-23806875-d21ccb93",
+          "offset": 177
+        }
+      ],
+      "unmatched": 0,
+      "backupOccupied": false,
+      "workspaceRefs": false,
+      "linked": false,
+      "preferences": false,
+      "alternate": false,
+      "keybindings": false,
+      "addons": 0,
+      "active": 0,
+      "file": "win/origin4.json",
+      "sha": "b02e51079e90a978aa4ccbc3fdf601c97cbd67d7bf7433d243cfdc87ae7532b1"
+    },
+    {
+      "at": "2026-12-20T00:37:50.0279972+08:00",
+      "seed": "W04-WIN-ui-141401d7",
+      "firstDigest": "e7337dad8f43ad397ab5605eefb5c21830f89b814e8dcaaec864eb2b8d1b0426",
+      "deltaMs": 442,
+      "priorLaunches": 24,
+      "logDirectories": 10,
+      "matches": [
+        {
+          "count": 1,
+          "run": "W04-WIN-cleantab-fe4dd30f",
+          "offset": 24401
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-layoutproof-b8b9fc52",
+          "offset": 245
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-layoutproof-b8b9fc52",
+          "offset": 15095
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-welcome124-686effd0",
+          "offset": 329
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-welcome124-686effd0",
+          "offset": 24539
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-layout124-76cfcb43",
+          "offset": 253
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-layout124-76cfcb43",
+          "offset": 14935
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-9b69ee44-7ba8c7fe",
+          "offset": 173
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-23806875-d21ccb93",
+          "offset": 177
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-2238241e-145fb12e",
+          "offset": 183
+        }
+      ],
+      "unmatched": 0,
+      "backupOccupied": false,
+      "workspaceRefs": false,
+      "linked": false,
+      "preferences": false,
+      "alternate": false,
+      "keybindings": false,
+      "addons": 0,
+      "active": 0,
+      "file": "win/origin5.json",
+      "sha": "a3bf4528764eeccbc1e1be496b55099bc2e72801f2657faff82f6fc84afd1dc7"
+    },
+    {
+      "at": "2026-12-20T00:38:36.2201105+08:00",
+      "seed": "W04-WIN-ui-141401d7",
+      "firstDigest": "e7337dad8f43ad397ab5605eefb5c21830f89b814e8dcaaec864eb2b8d1b0426",
+      "deltaMs": 442,
+      "priorLaunches": 25,
+      "logDirectories": 10,
+      "matches": [
+        {
+          "count": 1,
+          "run": "W04-WIN-layoutproof-b8b9fc52",
+          "offset": 245
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-layoutproof-b8b9fc52",
+          "offset": 15095
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-welcome124-686effd0",
+          "offset": 329
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-welcome124-686effd0",
+          "offset": 24539
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-layout124-76cfcb43",
+          "offset": 253
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-layout124-76cfcb43",
+          "offset": 14935
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-9b69ee44-7ba8c7fe",
+          "offset": 173
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-23806875-d21ccb93",
+          "offset": 177
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-2238241e-145fb12e",
+          "offset": 183
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-0e7ccf6b-d5039e15",
+          "offset": 177
+        }
+      ],
+      "unmatched": 0,
+      "backupOccupied": false,
+      "workspaceRefs": false,
+      "linked": false,
+      "preferences": false,
+      "alternate": false,
+      "keybindings": false,
+      "addons": 0,
+      "active": 0,
+      "file": "win/origin6.json",
+      "sha": "f0f8e503ad69597a656f0b870dde00c4e7c2b1c1e20382b7495ddd9824f53038"
+    },
+    {
+      "at": "2026-12-20T00:39:36.2759067+08:00",
+      "seed": "W04-WIN-ui-141401d7",
+      "firstDigest": "e7337dad8f43ad397ab5605eefb5c21830f89b814e8dcaaec864eb2b8d1b0426",
+      "deltaMs": 442,
+      "priorLaunches": 26,
+      "logDirectories": 10,
+      "matches": [
+        {
+          "count": 1,
+          "run": "W04-WIN-layoutproof-b8b9fc52",
+          "offset": 15095
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-welcome124-686effd0",
+          "offset": 329
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-welcome124-686effd0",
+          "offset": 24539
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-layout124-76cfcb43",
+          "offset": 253
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-layout124-76cfcb43",
+          "offset": 14935
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-9b69ee44-7ba8c7fe",
+          "offset": 173
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-23806875-d21ccb93",
+          "offset": 177
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-2238241e-145fb12e",
+          "offset": 183
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-0e7ccf6b-d5039e15",
+          "offset": 177
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-36d9b4b4-4b740ab9",
+          "offset": 183
+        }
+      ],
+      "unmatched": 0,
+      "backupOccupied": false,
+      "workspaceRefs": false,
+      "linked": false,
+      "preferences": false,
+      "alternate": false,
+      "keybindings": false,
+      "addons": 0,
+      "active": 0,
+      "file": "win/origin7.json",
+      "sha": "65195706dba154606f86fe6c25d9ab05080501d030e4fec16081037accdcb6ee"
+    },
+    {
+      "at": "2026-12-20T00:41:36.3342423+08:00",
+      "seed": "W04-WIN-ui-141401d7",
+      "firstDigest": "e7337dad8f43ad397ab5605eefb5c21830f89b814e8dcaaec864eb2b8d1b0426",
+      "deltaMs": 442,
+      "priorLaunches": 27,
+      "logDirectories": 10,
+      "matches": [
+        {
+          "count": 1,
+          "run": "W04-WIN-welcome124-686effd0",
+          "offset": 329
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-welcome124-686effd0",
+          "offset": 24539
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-layout124-76cfcb43",
+          "offset": 253
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-layout124-76cfcb43",
+          "offset": 14935
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-9b69ee44-7ba8c7fe",
+          "offset": 173
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-23806875-d21ccb93",
+          "offset": 177
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-2238241e-145fb12e",
+          "offset": 183
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-0e7ccf6b-d5039e15",
+          "offset": 177
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-36d9b4b4-4b740ab9",
+          "offset": 183
+        },
+        {
+          "count": 1,
+          "run": "W04-WIN-81a7ab53-74abd282",
+          "offset": 175
+        }
+      ],
+      "unmatched": 0,
+      "backupOccupied": false,
+      "workspaceRefs": false,
+      "linked": false,
+      "preferences": false,
+      "alternate": false,
+      "keybindings": false,
+      "addons": 0,
+      "active": 0,
+      "file": "win/origin8.json",
+      "sha": "827558c242d8630f68b2da328ec797c66f45543794eb20745f8c54f94911df92"
+    }
+  ],
+  "runs": [
+    {"id":"W04-WIN","run":"W04-WIN-9b69ee44-7ba8c7fe","batch":"t124-v1","native":"W04-WIN-welcome124-686effd0","layout":"W04-WIN-layout124-76cfcb43","actual":"1.149.1","session":1,"profile":"existing","cli":"897da4c4650a0be1bb9e7cf0214a0103830f93699add29f047d8da22c1108a08","browser":"Chrome/150.0.7871.250","started":"2026-12-19T16:33:32.111Z","finished":"2026-12-19T16:33:56.758Z","proof":{"ownStderr":true,"localOwner":true},"readyMs":211,"passed":false,"error":"preparation not confirmed","unknown":false,"remains":false,"exitRequested":true,"remaining":0,"closed":true,"origin":"origin","calls":54,"maxMs":38,"actions":[],"preparation":{"samples":[[79,0],[947,0],[1821,1],[2678,1],[3553,1],[4421,1],[5289,1],[6162,1],[7028,1],[7904,1],[8760,1],[9637,1],[10506,1],[11388,1],[12249,1],[13115,1],[13990,1],[14856,1],[15717,1],[16588,1],[17461,1],[18335,1],[19214,1],[20080,1],[20957,1],[21828,1],[22698,1]],"states":[{"total":1,"views":[{"id":"d7cabfb6ff49a63f","role":"main","isolated":true,"blocked":false,"ready":true,"resource":"welcome","f":{"belongs":true,"complete":true,"dialogs":0,"emptyRecent":true,"files":0,"focus":true,"forms":0,"groups":1,"modal":0,"selected":true,"start":true,"tabs":1,"visible":true,"visibleFrames":0,"welcome":1,"workbench":true}}]},{"total":1,"views":[{"id":"d7cabfb6ff49a63f","role":"main","isolated":true,"blocked":true,"ready":true,"resource":"welcome","f":{"belongs":true,"complete":true,"dialogs":1,"emptyRecent":true,"files":0,"focus":true,"forms":0,"groups":1,"modal":0,"selected":true,"start":true,"tabs":1,"visible":true,"visibleFrames":0,"welcome":1,"workbench":true}}]}]},"selection":{"samples":[],"states":[]},"checks":{"samples":[],"states":[]}},
+    {"id":"W04-WIN","run":"W04-WIN-23806875-d21ccb93","batch":"t124-banner","markerReview":"no-write","native":"W04-WIN-welcome124-686effd0","layout":"W04-WIN-layout124-76cfcb43","actual":"1.149.1","session":1,"profile":"existing","cli":"897da4c4650a0be1bb9e7cf0214a0103830f93699add29f047d8da22c1108a08","browser":"Chrome/150.0.7871.250","started":"2026-12-19T16:34:53.371Z","finished":"2026-12-19T16:35:08.318Z","proof":{"ownStderr":true,"localOwner":true},"readyMs":216,"passed":false,"error":"preparation not confirmed","unknown":false,"remains":false,"exitRequested":true,"remaining":0,"closed":true,"origin":"origin3","calls":32,"maxMs":39,"actions":[],"preparation":{"samples":[[76,0],[939,0],[1818,1],[2694,1],[3562,1],[4430,1],[5302,1],[6170,1],[7047,1],[7914,1],[8782,1],[9659,1],[10530,1],[11399,1],[12259,1],[13125,1]],"states":[{"total":1,"views":[{"id":"85fa57f0c9f422bb","role":"main","isolated":true,"blocked":false,"ready":true,"resource":"welcome","f":{"banner":{"area":0,"authHint":false,"buttons":0,"consent":false,"dismiss":false,"editorCenter":true,"focus":false,"inEditor":false,"inputs":0,"insideWorkbench":false,"overlap":false,"overlayHidden":false,"tabCenter":true,"type":[]},"belongs":true,"complete":true,"dialogs":0,"emptyRecent":true,"files":0,"focus":true,"forms":0,"groups":1,"modal":0,"selected":true,"start":true,"tabs":1,"visible":true,"visibleFrames":0,"welcome":1,"workbench":true}}]},{"total":1,"views":[{"id":"85fa57f0c9f422bb","role":"main","isolated":true,"blocked":true,"ready":true,"resource":"welcome","f":{"banner":{"area":2.96,"authHint":false,"buttons":2,"consent":false,"dismiss":false,"editorCenter":true,"focus":false,"inEditor":false,"inputs":0,"insideWorkbench":true,"overlap":true,"overlayHidden":false,"tabCenter":true,"type":[]},"belongs":true,"complete":true,"dialogs":1,"emptyRecent":true,"files":0,"focus":true,"forms":0,"groups":1,"modal":0,"selected":true,"start":true,"tabs":1,"visible":true,"visibleFrames":0,"welcome":1,"workbench":true}}]}]},"selection":{"samples":[],"states":[]},"checks":{"samples":[],"states":[]}},
+    {"id":"W04-WIN","run":"W04-WIN-2238241e-145fb12e","batch":"t124-banner","markerReview":"coverage","native":"W04-WIN-welcome124-686effd0","layout":"W04-WIN-layout124-76cfcb43","actual":"1.149.1","session":1,"profile":"existing","cli":"897da4c4650a0be1bb9e7cf0214a0103830f93699add29f047d8da22c1108a08","browser":"Chrome/150.0.7871.250","started":"2026-12-19T16:36:23.741Z","finished":"2026-12-19T16:36:39.695Z","proof":{"ownStderr":true,"localOwner":true},"readyMs":216,"setupMs":11229,"selectionMs":4189,"decision":{"qualified":true,"reason":"stable","count":6,"span":4128},"target":"c6313856b5b82b97","passed":false,"error":"receipt 4","unknown":false,"remains":false,"exitRequested":true,"remaining":0,"closed":true,"origin":"origin4","calls":51,"maxMs":51,"actions":[{"verb":"apply","ms":32,"code":3,"error":"TargetNotFound","certainty":"NotExecuted"},{"verb":"apply","ms":35,"code":4,"error":"PolicyBlocked","certainty":"Executed"}],"preparation":{"samples":[[78,0],[985,1],[1874,2],[2741,2],[3625,2],[4501,2],[5368,2],[6250,2],[7115,2],[7992,2],[8855,2]],"states":[{"total":1,"views":[{"id":"c6313856b5b82b97","role":"main","isolated":true,"blocked":false,"ready":true,"resource":"welcome-0","f":{"banner":{"actions":9,"alert":false,"area":0,"authHint":false,"buttons":0,"consent":false,"coversAction":false,"coversTab":false,"coversText":false,"coversWelcomeCenter":false,"dismiss":false,"editorCenter":true,"focus":false,"geometry":[],"hasFrame":false,"inEditor":false,"inputs":0,"insideWorkbench":false,"isModal":false,"overlap":false,"overlayHidden":false,"permission":false,"tabCenter":true,"textBoxes":18,"type":[]},"belongs":true,"complete":true,"dialogs":0,"emptyRecent":true,"files":0,"focus":true,"forms":0,"groups":1,"modal":0,"selected":true,"start":true,"tabs":1,"visible":true,"visibleFrames":0,"welcome":1,"workbench":true}}]},{"total":1,"views":[{"id":"c6313856b5b82b97","role":"main","isolated":true,"blocked":false,"ready":true,"resource":"welcome-1","f":{"banner":{"actions":9,"alert":false,"area":2.95,"authHint":false,"buttons":2,"consent":false,"coversAction":false,"coversTab":false,"coversText":false,"coversWelcomeCenter":false,"dismiss":false,"editorCenter":true,"focus":false,"geometry":[831,739,450,68],"hasFrame":false,"inEditor":false,"inputs":0,"insideWorkbench":true,"isModal":false,"overlap":true,"overlayHidden":false,"permission":false,"tabCenter":true,"textBoxes":18,"type":[]},"belongs":true,"complete":true,"dialogs":1,"emptyRecent":true,"files":0,"focus":true,"forms":0,"groups":1,"modal":0,"selected":true,"start":true,"tabs":1,"visible":true,"visibleFrames":0,"welcome":1,"workbench":true}}]},{"total":1,"views":[{"id":"c6313856b5b82b97","role":"main","isolated":true,"blocked":false,"ready":true,"resource":"welcome-2","f":{"banner":{"actions":9,"alert":false,"area":2.95,"authHint":false,"buttons":2,"consent":false,"coversAction":false,"coversTab":false,"coversText":false,"coversWelcomeCenter":false,"dismiss":false,"editorCenter":true,"focus":false,"geometry":[831,698,450,68],"hasFrame":false,"inEditor":false,"inputs":0,"insideWorkbench":true,"isModal":false,"overlap":true,"overlayHidden":false,"permission":false,"tabCenter":true,"textBoxes":18,"type":[]},"belongs":true,"complete":true,"dialogs":1,"emptyRecent":true,"files":0,"focus":true,"forms":0,"groups":1,"modal":0,"selected":true,"start":true,"tabs":1,"visible":true,"visibleFrames":0,"welcome":1,"workbench":true}}]}]},"selection":{"samples":[[60,0],[891,0],[1720,0],[2544,0],[3363,0],[4188,0]],"states":[{"total":1,"views":[{"id":"c6313856b5b82b97","role":"main","isolated":true,"blocked":false,"ready":true,"resource":"welcome-2","f":{"banner":{"actions":9,"alert":false,"area":2.95,"authHint":false,"buttons":2,"consent":false,"coversAction":false,"coversTab":false,"coversText":false,"coversWelcomeCenter":false,"dismiss":false,"editorCenter":true,"focus":false,"geometry":[831,698,450,68],"hasFrame":false,"inEditor":false,"inputs":0,"insideWorkbench":true,"isModal":false,"overlap":true,"overlayHidden":false,"permission":false,"tabCenter":true,"textBoxes":18,"type":[]},"belongs":true,"complete":true,"dialogs":1,"emptyRecent":true,"files":0,"focus":true,"forms":0,"groups":1,"modal":0,"selected":true,"start":true,"tabs":1,"visible":true,"visibleFrames":0,"welcome":1,"workbench":true}}]}]},"checks":{"samples":[[4366,0],[4431,0],[4586,0],[4649,0]],"states":[{"total":1,"views":[{"id":"c6313856b5b82b97","role":"main","isolated":true,"blocked":false,"ready":true,"resource":"welcome-2","f":{"banner":{"actions":9,"alert":false,"area":2.95,"authHint":false,"buttons":2,"consent":false,"coversAction":false,"coversTab":false,"coversText":false,"coversWelcomeCenter":false,"dismiss":false,"editorCenter":true,"focus":false,"geometry":[831,698,450,68],"hasFrame":false,"inEditor":false,"inputs":0,"insideWorkbench":true,"isModal":false,"overlap":true,"overlayHidden":false,"permission":false,"tabCenter":true,"textBoxes":18,"type":[]},"belongs":true,"complete":true,"dialogs":1,"emptyRecent":true,"files":0,"focus":true,"forms":0,"groups":1,"modal":0,"selected":true,"start":true,"tabs":1,"visible":true,"visibleFrames":0,"welcome":1,"workbench":true}}]}]}},
+    {"id":"W04-WIN","run":"W04-WIN-0e7ccf6b-d5039e15","batch":"t124-banner","markerReview":"post-failure","native":"W04-WIN-welcome124-686effd0","layout":"W04-WIN-layout124-76cfcb43","actual":"1.149.1","session":1,"profile":"existing","cli":"897da4c4650a0be1bb9e7cf0214a0103830f93699add29f047d8da22c1108a08","browser":"Chrome/150.0.7871.250","started":"2026-12-19T16:38:06.537Z","finished":"2026-12-19T16:38:22.798Z","proof":{"ownStderr":true,"localOwner":true},"readyMs":220,"setupMs":11323,"selectionMs":4152,"decision":{"qualified":true,"reason":"stable","count":6,"span":4091},"target":"f0ecb62841460e67","previous":"W04-WIN-2238241e-145fb12e","passed":false,"error":"receipt 4","original":true,"host":true,"unknown":false,"remains":false,"exitRequested":true,"remaining":0,"closed":true,"origin":"origin5","calls":59,"maxMs":37,"actions":[{"verb":"apply","ms":31,"code":3,"error":"TargetNotFound","certainty":"NotExecuted"},{"verb":"apply","ms":34,"code":4,"error":"PolicyBlocked","certainty":"Executed"}],"preparation":{"samples":[[67,0],[938,1],[1804,2],[2674,2],[3551,2],[4421,2],[5281,2],[6155,2],[7027,2],[7902,2],[8768,2]],"states":[{"total":1,"views":[{"id":"f0ecb62841460e67","role":"main","isolated":true,"blocked":false,"ready":true,"resource":"welcome-0","f":{"banner":{"actions":9,"alert":false,"area":0,"authHint":false,"buttons":0,"consent":false,"coversAction":false,"coversTab":false,"coversText":false,"coversWelcomeCenter":false,"dismiss":false,"editorCenter":true,"focus":false,"geometry":[],"hasFrame":false,"inEditor":false,"inputs":0,"insideWorkbench":false,"isModal":false,"overlap":false,"overlayHidden":false,"permission":false,"tabCenter":true,"textBoxes":18,"type":[]},"belongs":true,"complete":true,"dialogs":0,"emptyRecent":true,"files":0,"focus":true,"forms":0,"groups":1,"modal":0,"selected":true,"start":true,"tabs":1,"visible":true,"visibleFrames":0,"welcome":1,"workbench":true}}]},{"total":1,"views":[{"id":"f0ecb62841460e67","role":"main","isolated":true,"blocked":false,"ready":true,"resource":"welcome-1","f":{"banner":{"actions":9,"alert":false,"area":2.94,"authHint":false,"buttons":2,"consent":false,"coversAction":false,"coversTab":false,"coversText":false,"coversWelcomeCenter":false,"dismiss":false,"editorCenter":true,"focus":false,"geometry":[835,706,450,68],"hasFrame":false,"inEditor":false,"inputs":0,"insideWorkbench":true,"isModal":false,"overlap":true,"overlayHidden":false,"permission":false,"tabCenter":true,"textBoxes":18,"type":[]},"belongs":true,"complete":true,"dialogs":1,"emptyRecent":true,"files":0,"focus":true,"forms":0,"groups":1,"modal":0,"selected":true,"start":true,"tabs":1,"visible":true,"visibleFrames":0,"welcome":1,"workbench":true}}]},{"total":1,"views":[{"id":"f0ecb62841460e67","role":"main","isolated":true,"blocked":false,"ready":true,"resource":"welcome-2","f":{"banner":{"actions":9,"alert":false,"area":2.94,"authHint":false,"buttons":2,"consent":false,"coversAction":false,"coversTab":false,"coversText":false,"coversWelcomeCenter":false,"dismiss":false,"editorCenter":true,"focus":false,"geometry":[835,698,450,68],"hasFrame":false,"inEditor":false,"inputs":0,"insideWorkbench":true,"isModal":false,"overlap":true,"overlayHidden":false,"permission":false,"tabCenter":true,"textBoxes":18,"type":[]},"belongs":true,"complete":true,"dialogs":1,"emptyRecent":true,"files":0,"focus":true,"forms":0,"groups":1,"modal":0,"selected":true,"start":true,"tabs":1,"visible":true,"visibleFrames":0,"welcome":1,"workbench":true}}]}]},"selection":{"samples":[[60,0],[881,0],[1693,0],[2506,0],[3328,0],[4151,0]],"states":[{"total":1,"views":[{"id":"f0ecb62841460e67","role":"main","isolated":true,"blocked":false,"ready":true,"resource":"welcome-2","f":{"banner":{"actions":9,"alert":false,"area":2.94,"authHint":false,"buttons":2,"consent":false,"coversAction":false,"coversTab":false,"coversText":false,"coversWelcomeCenter":false,"dismiss":false,"editorCenter":true,"focus":false,"geometry":[835,698,450,68],"hasFrame":false,"inEditor":false,"inputs":0,"insideWorkbench":true,"isModal":false,"overlap":true,"overlayHidden":false,"permission":false,"tabCenter":true,"textBoxes":18,"type":[]},"belongs":true,"complete":true,"dialogs":1,"emptyRecent":true,"files":0,"focus":true,"forms":0,"groups":1,"modal":0,"selected":true,"start":true,"tabs":1,"visible":true,"visibleFrames":0,"welcome":1,"workbench":true}}]}]},"checks":{"samples":[[4338,0],[4399,0],[4557,0],[4621,0],[4748,0],[4871,0],[4930,0]],"states":[{"total":1,"views":[{"id":"f0ecb62841460e67","role":"main","isolated":true,"blocked":false,"ready":true,"resource":"welcome-2","f":{"banner":{"actions":9,"alert":false,"area":2.94,"authHint":false,"buttons":2,"consent":false,"coversAction":false,"coversTab":false,"coversText":false,"coversWelcomeCenter":false,"dismiss":false,"editorCenter":true,"focus":false,"geometry":[835,698,450,68],"hasFrame":false,"inEditor":false,"inputs":0,"insideWorkbench":true,"isModal":false,"overlap":true,"overlayHidden":false,"permission":false,"tabCenter":true,"textBoxes":18,"type":[]},"belongs":true,"complete":true,"dialogs":1,"emptyRecent":true,"files":0,"focus":true,"forms":0,"groups":1,"modal":0,"selected":true,"start":true,"tabs":1,"visible":true,"visibleFrames":0,"welcome":1,"workbench":true}}]}]}},
+    {"id":"W04-WIN","run":"W04-WIN-36d9b4b4-4b740ab9","batch":"t124-dom","markerReview":"declarative","variant":"6d1fd4ac117d192a322c6f0fa298b0076c83d485a5ac279eca0a78ab2f0d6da6","native":"W04-WIN-welcome124-686effd0","layout":"W04-WIN-layout124-76cfcb43","actual":"1.149.1","session":1,"profile":"existing","cli":"897da4c4650a0be1bb9e7cf0214a0103830f93699add29f047d8da22c1108a08","browser":"Chrome/150.0.7871.250","started":"2026-12-19T16:39:00.083Z","finished":"2026-12-19T16:39:17.560Z","proof":{"ownStderr":true,"localOwner":true},"readyMs":222,"setupMs":11807,"selectionMs":4167,"decision":{"qualified":true,"reason":"stable","count":6,"span":4099},"target":"017147f17628cac6","previous":"W04-WIN-0e7ccf6b-d5039e15","passed":true,"original":true,"host":true,"unknown":false,"remains":false,"exitRequested":true,"remaining":0,"closed":true,"origin":"origin6","calls":85,"maxMs":74,"actions":[{"verb":"apply","ms":29,"code":3,"error":"TargetNotFound","certainty":"NotExecuted"},{"verb":"apply","ms":74,"code":0,"status":"applied"},{"verb":"apply","ms":34,"code":0,"status":"updated"},{"verb":"remove","ms":29,"code":0,"status":"removed"}],"preparation":{"samples":[[72,0],[946,0],[1825,1],[2699,1],[3575,1],[4444,1],[5312,1],[6182,1],[7050,1],[7933,1],[8796,1],[9672,1]],"states":[{"total":1,"views":[{"id":"017147f17628cac6","role":"main","isolated":true,"blocked":false,"ready":true,"resource":"welcome-0","f":{"banner":{"actions":9,"alert":false,"area":0,"authHint":false,"buttons":0,"consent":false,"coversAction":false,"coversTab":false,"coversText":false,"coversWelcomeCenter":false,"dismiss":false,"editorCenter":true,"focus":false,"geometry":[],"hasFrame":false,"inEditor":false,"inputs":0,"insideWorkbench":false,"isModal":false,"overlap":false,"overlayHidden":false,"permission":false,"tabCenter":true,"textBoxes":18,"type":[]},"belongs":true,"complete":true,"dialogs":0,"emptyRecent":true,"files":0,"focus":true,"forms":0,"groups":1,"modal":0,"selected":true,"start":true,"tabs":1,"visible":true,"visibleFrames":0,"welcome":1,"workbench":true}}]},{"total":1,"views":[{"id":"017147f17628cac6","role":"main","isolated":true,"blocked":false,"ready":true,"resource":"welcome-1","f":{"banner":{"actions":9,"alert":false,"area":2.94,"authHint":false,"buttons":2,"consent":false,"coversAction":false,"coversTab":false,"coversText":false,"coversWelcomeCenter":false,"dismiss":false,"editorCenter":true,"focus":false,"geometry":[839,698,450,68],"hasFrame":false,"inEditor":false,"inputs":0,"insideWorkbench":true,"isModal":false,"overlap":true,"overlayHidden":false,"permission":false,"tabCenter":true,"textBoxes":18,"type":[]},"belongs":true,"complete":true,"dialogs":1,"emptyRecent":true,"files":0,"focus":true,"forms":0,"groups":1,"modal":0,"selected":true,"start":true,"tabs":1,"visible":true,"visibleFrames":0,"welcome":1,"workbench":true}}]}]},"selection":{"samples":[[67,0],[886,0],[1697,0],[2513,0],[3331,0],[4166,0]],"states":[{"total":1,"views":[{"id":"017147f17628cac6","role":"main","isolated":true,"blocked":false,"ready":true,"resource":"welcome-1","f":{"banner":{"actions":9,"alert":false,"area":2.94,"authHint":false,"buttons":2,"consent":false,"coversAction":false,"coversTab":false,"coversText":false,"coversWelcomeCenter":false,"dismiss":false,"editorCenter":true,"focus":false,"geometry":[839,698,450,68],"hasFrame":false,"inEditor":false,"inputs":0,"insideWorkbench":true,"isModal":false,"overlap":true,"overlayHidden":false,"permission":false,"tabCenter":true,"textBoxes":18,"type":[]},"belongs":true,"complete":true,"dialogs":1,"emptyRecent":true,"files":0,"focus":true,"forms":0,"groups":1,"modal":0,"selected":true,"start":true,"tabs":1,"visible":true,"visibleFrames":0,"welcome":1,"workbench":true}}]}]},"checks":{"samples":[[4363,0],[4423,0],[4569,0],[4624,0],[4844,0],[4939,0],[5082,0],[5168,0],[5313,0],[5428,0],[5569,0],[5631,0]],"states":[{"total":1,"views":[{"id":"017147f17628cac6","role":"main","isolated":true,"blocked":false,"ready":true,"resource":"welcome-1","f":{"banner":{"actions":9,"alert":false,"area":2.94,"authHint":false,"buttons":2,"consent":false,"coversAction":false,"coversTab":false,"coversText":false,"coversWelcomeCenter":false,"dismiss":false,"editorCenter":true,"focus":false,"geometry":[839,698,450,68],"hasFrame":false,"inEditor":false,"inputs":0,"insideWorkbench":true,"isModal":false,"overlap":true,"overlayHidden":false,"permission":false,"tabCenter":true,"textBoxes":18,"type":[]},"belongs":true,"complete":true,"dialogs":1,"emptyRecent":true,"files":0,"focus":true,"forms":0,"groups":1,"modal":0,"selected":true,"start":true,"tabs":1,"visible":true,"visibleFrames":0,"welcome":1,"workbench":true}}]}]}},
+    {"id":"W04-WIN","run":"W04-WIN-81a7ab53-74abd282","batch":"t124-dom","markerReview":"declarative","variant":"6d1fd4ac117d192a322c6f0fa298b0076c83d485a5ac279eca0a78ab2f0d6da6","native":"W04-WIN-welcome124-686effd0","layout":"W04-WIN-layout124-76cfcb43","actual":"1.149.1","session":1,"profile":"existing","cli":"897da4c4650a0be1bb9e7cf0214a0103830f93699add29f047d8da22c1108a08","browser":"Chrome/150.0.7871.250","started":"2026-12-19T16:39:42.352Z","finished":"2026-12-19T16:39:59.693Z","proof":{"ownStderr":true,"localOwner":true},"readyMs":221,"setupMs":11715,"selectionMs":4143,"decision":{"qualified":true,"reason":"stable","count":6,"span":4083},"target":"0d558a37bfe0a225","previous":"W04-WIN-0e7ccf6b-d5039e15","restartOf":"W04-WIN-36d9b4b4-4b740ab9","passed":true,"original":true,"host":true,"unknown":false,"remains":false,"exitRequested":true,"remaining":0,"closed":true,"origin":"origin7","calls":85,"maxMs":67,"actions":[{"verb":"apply","ms":67,"code":3,"error":"TargetNotFound","certainty":"NotExecuted"},{"verb":"apply","ms":32,"code":0,"status":"applied"},{"verb":"apply","ms":35,"code":0,"status":"updated"},{"verb":"remove","ms":32,"code":0,"status":"removed"}],"preparation":{"samples":[[68,0],[933,0],[1832,1],[2699,1],[3572,1],[4442,1],[5316,1],[6188,1],[7058,1],[7934,1],[8802,1],[9678,1]],"states":[{"total":1,"views":[{"id":"0d558a37bfe0a225","role":"main","isolated":true,"blocked":false,"ready":true,"resource":"welcome-0","f":{"banner":{"actions":9,"alert":false,"area":0,"authHint":false,"buttons":0,"consent":false,"coversAction":false,"coversTab":false,"coversText":false,"coversWelcomeCenter":false,"dismiss":false,"editorCenter":true,"focus":false,"geometry":[],"hasFrame":false,"inEditor":false,"inputs":0,"insideWorkbench":false,"isModal":false,"overlap":false,"overlayHidden":false,"permission":false,"tabCenter":true,"textBoxes":18,"type":[]},"belongs":true,"complete":true,"dialogs":0,"emptyRecent":true,"files":0,"focus":true,"forms":0,"groups":1,"modal":0,"selected":true,"start":true,"tabs":1,"visible":true,"visibleFrames":0,"welcome":1,"workbench":true}}]},{"total":1,"views":[{"id":"0d558a37bfe0a225","role":"main","isolated":true,"blocked":false,"ready":true,"resource":"welcome-1","f":{"banner":{"actions":9,"alert":false,"area":2.93,"authHint":false,"buttons":2,"consent":false,"coversAction":false,"coversTab":false,"coversText":false,"coversWelcomeCenter":false,"dismiss":false,"editorCenter":true,"focus":false,"geometry":[843,698,450,68],"hasFrame":false,"inEditor":false,"inputs":0,"insideWorkbench":true,"isModal":false,"overlap":true,"overlayHidden":false,"permission":false,"tabCenter":true,"textBoxes":18,"type":[]},"belongs":true,"complete":true,"dialogs":1,"emptyRecent":true,"files":0,"focus":true,"forms":0,"groups":1,"modal":0,"selected":true,"start":true,"tabs":1,"visible":true,"visibleFrames":0,"welcome":1,"workbench":true}}]}]},"selection":{"samples":[[60,0],[873,0],[1693,0],[2507,0],[3327,0],[4143,0]],"states":[{"total":1,"views":[{"id":"0d558a37bfe0a225","role":"main","isolated":true,"blocked":false,"ready":true,"resource":"welcome-1","f":{"banner":{"actions":9,"alert":false,"area":2.93,"authHint":false,"buttons":2,"consent":false,"coversAction":false,"coversTab":false,"coversText":false,"coversWelcomeCenter":false,"dismiss":false,"editorCenter":true,"focus":false,"geometry":[843,698,450,68],"hasFrame":false,"inEditor":false,"inputs":0,"insideWorkbench":true,"isModal":false,"overlap":true,"overlayHidden":false,"permission":false,"tabCenter":true,"textBoxes":18,"type":[]},"belongs":true,"complete":true,"dialogs":1,"emptyRecent":true,"files":0,"focus":true,"forms":0,"groups":1,"modal":0,"selected":true,"start":true,"tabs":1,"visible":true,"visibleFrames":0,"welcome":1,"workbench":true}}]}]},"checks":{"samples":[[4316,0],[4373,0],[4550,0],[4608,0],[4778,0],[4861,0],[5009,0],[5101,0],[5259,0],[5377,0],[5531,0],[5591,0]],"states":[{"total":1,"views":[{"id":"0d558a37bfe0a225","role":"main","isolated":true,"blocked":false,"ready":true,"resource":"welcome-1","f":{"banner":{"actions":9,"alert":false,"area":2.93,"authHint":false,"buttons":2,"consent":false,"coversAction":false,"coversTab":false,"coversText":false,"coversWelcomeCenter":false,"dismiss":false,"editorCenter":true,"focus":false,"geometry":[843,698,450,68],"hasFrame":false,"inEditor":false,"inputs":0,"insideWorkbench":true,"isModal":false,"overlap":true,"overlayHidden":false,"permission":false,"tabCenter":true,"textBoxes":18,"type":[]},"belongs":true,"complete":true,"dialogs":1,"emptyRecent":true,"files":0,"focus":true,"forms":0,"groups":1,"modal":0,"selected":true,"start":true,"tabs":1,"visible":true,"visibleFrames":0,"welcome":1,"workbench":true}}]}]}}
+  ]
+}

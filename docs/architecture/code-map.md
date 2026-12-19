@@ -17,6 +17,8 @@
 
 [双端真实应用原配置复验](../validation/t123/README.md) · [逐项处置、连续区间、CLI 回执与页面读回](../../tests/validation/live-batch.test.mjs) · [Xmind 三页焦点、Readest 空书架及重启身份](../../tests/validation/live-roles.test.mjs)。仅离线重放，不改变产品选页或执行逻辑。
 
+[十项复验](../validation/t124/README.md) · [原生停点、复显和空列表反例](../../tests/validation/ten-applications.test.mjs) · [空白欢迎工作台、非模态遮挡与两种渲染结果](../../tests/validation/welcome-results.test.mjs)。只消费脱敏证据。
+
 [Logseq 资源与重启绑定](../validation/t122/logseq/README.md) · [证据重放与反例](../../tests/validation/logseq-restart.test.mjs)复用连续就绪判据，校验前序退出、同一资源、新实例和页面生命周期，不改产品分派。
 
 | 能力 | 源码入口与职责 | 上下游边界 | 测试与专题 |

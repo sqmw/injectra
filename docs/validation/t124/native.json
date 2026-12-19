@@ -1,0 +1,190 @@
+{
+  "date": "2026-12-20",
+  "zone": "+08:00",
+  "initial": [
+    {
+      "id": "P06-MAC",
+      "version": "0.55.4",
+      "identified": true,
+      "app": "Anytype",
+      "live": 0
+    },
+    {
+      "id": "P08-MAC",
+      "version": "1.3.6",
+      "identified": true,
+      "app": "Mockitt",
+      "live": 0
+    },
+    {
+      "id": "P14-MAC",
+      "version": "3.1.0",
+      "identified": true,
+      "app": "ZCode",
+      "live": 0
+    },
+    {
+      "id": "P16-MAC",
+      "version": "0.3.3-beta.0",
+      "identified": true,
+      "app": "Folo",
+      "live": 0
+    },
+    {
+      "id": "P04-WIN",
+      "version": "27.1.5088.202611110744",
+      "live": 0,
+      "retained": 0,
+      "identified": true
+    },
+    {
+      "id": "P06-WIN",
+      "version": "0.57.7.0",
+      "live": 5,
+      "retained": 5,
+      "identified": true
+    },
+    {
+      "id": "P08-WIN",
+      "version": "1.6.6",
+      "live": 3,
+      "retained": 3,
+      "identified": true
+    },
+    {
+      "id": "P14-WIN",
+      "version": "3.17.2.9661",
+      "live": 7,
+      "retained": 7,
+      "identified": true
+    },
+    {
+      "id": "P16-WIN",
+      "version": "1.17.0",
+      "live": 0,
+      "retained": 0,
+      "identified": true
+    },
+    {
+      "id": "W04-WIN",
+      "version": "1.149.1",
+      "live": 0,
+      "retained": 0,
+      "identified": true
+    }
+  ],
+  "final": [
+    {
+      "id": "P06-MAC",
+      "installed": true,
+      "version": "0.55.4",
+      "bundle": "com.anytype.anytype",
+      "live": 0,
+      "since": []
+    },
+    {
+      "id": "P08-MAC",
+      "installed": true,
+      "version": "1.3.6",
+      "bundle": "com.MockingBot.MockingBotMAC",
+      "live": 0,
+      "since": []
+    },
+    {
+      "id": "P14-MAC",
+      "installed": true,
+      "version": "3.1.0",
+      "bundle": "dev.zcode.app",
+      "live": 0,
+      "since": []
+    },
+    {
+      "id": "P16-MAC",
+      "installed": true,
+      "version": "0.3.3-beta.0",
+      "bundle": "is.follow",
+      "live": 0,
+      "since": []
+    },
+    {
+      "id": "P16-MAC-next",
+      "installed": true,
+      "version": "1.19.0",
+      "bundle": "is.follow",
+      "live": 1,
+      "since": [
+        "Sun Dec 20 00:19:26 2026"
+      ]
+    },
+    {
+      "id": "P04-WIN",
+      "version": "27.1.5088.202611110744",
+      "live": 0,
+      "retained": 0,
+      "identified": true
+    },
+    {
+      "id": "P06-WIN",
+      "version": "0.57.7.0",
+      "live": 5,
+      "retained": 5,
+      "identified": true
+    },
+    {
+      "id": "P08-WIN",
+      "version": "1.6.6",
+      "live": 3,
+      "retained": 3,
+      "identified": true
+    },
+    {
+      "id": "P14-WIN",
+      "version": "3.17.2.9661",
+      "live": 7,
+      "retained": 7,
+      "identified": true
+    },
+    {
+      "id": "P16-WIN",
+      "version": "1.17.0",
+      "live": 0,
+      "retained": 0,
+      "identified": true
+    },
+    {
+      "id": "W04-WIN",
+      "version": "1.149.1",
+      "live": 0,
+      "retained": 0,
+      "identified": true
+    }
+  ],
+  "sourceMac": {
+    "mac-observations.json": "f108af37cfc00dd30991956e35465e516027cde3035c02df3b057d5baee4fcf1",
+    "mac-start.json": "6f4ec4ba77c7a4cab5cb36fba18e3c32ebfbf23d7ac82362b0683b76c8b7806c",
+    "mac-middle.json": "ea2ad40b1baec91929cb2c177f54f4c921e4e2c9c6540d75735753cfb7dedaf2",
+    "mac-end.json": "2452761af996b2b9987a75f4e81a5e2b190d1fa05a0193b3a1a74bea3762639b"
+  },
+  "sourceWindows": "5137ebc76fe46d219cb4639d291d01d6633031634fc7c524575b9656b5ef2645",
+  "initialWindows": "9bc53a57536daa2d441aaf95576d0873841bc9055ba909528ef8d894e5ebbc62",
+  "checked": "2026-12-20T00:42:05.4322878+08:00",
+  "ops": 0,
+  "diagram": "65726696c190f1152dbff082f448482275ff195fe68a390bc216c959e4ecb651",
+  "runs": [
+    {"id":"P16-MAC","run":"P16-MAC-follow-01","version":"0.3.3-beta.0","points":[["00:17:32",{"windows":1,"areas":1,"feedRoute":true,"explicitEmpty":false}],["00:17:32/00:18:16",{"loginRegion":true,"providerChoices":2,"escapeUnconfirmed":true}],["00:18:39",{"feedRoute":true,"closeButton":true,"explicitEmpty":false}],["00:19:10/00:19:27",{"noWindow":true,"inactive":true}]],"exit":"originalGone","write":false},
+    {"id":"P06-MAC","run":"P06-MAC-space-01","version":"0.55.4","points":[["00:19:39",{"windows":1,"areas":3,"tabBar":true,"content":true,"intro":true,"empty":false,"dialog":false}],["00:19:51",{"areas":3,"intro":true,"testLabel":false,"pendingChange":false}]],"exit":"quit","write":false},
+    {"id":"P08-MAC","run":"P08-MAC-design-01","version":"1.3.6","points":[["00:21:15",{"areas":3,"login":true,"blank":false,"local":false}],["00:21:30",{"afterNewWindow":true,"areas":3,"login":true,"blank":false,"local":false}],["00:21:46",{"areas":3,"qrLogin":true,"register":true,"terms":true,"editorRoute":false}]],"exit":"quit","write":false},
+    {"id":"P16-MAC","run":"P16-MAC-folo-02","version":"1.19.0","additional":true,"points":[["00:22:12",{"section":"articles","windows":1,"areas":1,"loginButton":true,"sampleFeed":true,"sort":true,"zeroItems":true,"explicitEmpty":false}],["00:22:30",{"section":"pictures","windows":1,"areas":1,"loginButton":true,"sampleFeed":true,"sort":true,"zeroItems":true,"explicitEmpty":false}],["00:22:37",{"section":"articles","windows":1,"areas":1,"loginButton":true,"sampleFeed":true,"sort":true,"zeroItems":true,"explicitEmpty":false}]],"exit":"restoredViewKept","write":false},
+    {"id":"P14-MAC","run":"P14-MAC-workspaces-01","version":"3.1.0","points":[["00:23:21",{"windows":1,"restoreRequested":true,"workspaceLabel":true,"signIn":false,"unsavedHint":false}],["00:23:42",{"chooseWorkspace":true,"newTaskButtons":2,"selectedTabCount":0}],["00:24:00/00:24:32",{"workspaceGroups":2,"groupNewTaskButtons":2,"groupEmptyTaskHints":1,"menuNewTask":true,"menuNewWindowConfirmed":false}]],"exit":"quit","write":false},
+    {"id":"P16-WIN","run":"P16-WIN-business-64237ceb","round":"business","version":"1.17.0","start":"2026-12-20T00:25:47.6583213+08:00","end":"2026-12-20T00:26:06.6255518+08:00","status":"observed","session":1,"elevated":false,"interactive":true,"profile":"existing","attemptedClose":1,"remaining":0,"windowsAfter":0,"sameInstance":false,"readyMs":1207,"write":false,"samples":[[325,0],[1051,1],[1746,1],[2428,1],[3127,1],[3801,1],[4477,1],[5160,1],[5843,1],[6536,1],[7223,1],[7909,1],[8612,1],[9314,1],[10013,1],[10709,1],[11408,1],[12089,1],[12836,1],[13507,1]],"states":[{"windows":1,"surfaces":1,"views":[{"key":"w0","owned":true,"visible":true,"enabled":true,"root":{"key":"r0","kind":"window","visible":true,"enabled":true,"modal":false,"direct":["auth","feeds","listControl","sampleFeed","zeroItems"],"inText":[],"matches":{"feeds":6,"listControl":4,"sampleFeed":2,"zeroItems":1,"auth":1},"offscreen":[]},"parts":[]}]},{"windows":1,"surfaces":1,"views":[{"key":"w0","owned":true,"visible":true,"enabled":true,"root":{"key":"r0","kind":"window","visible":true,"enabled":true,"modal":false,"direct":["auth","feeds","listControl","sampleFeed","zeroItems"],"inText":[],"matches":{"feeds":6,"listControl":4,"sampleFeed":2,"zeroItems":1,"auth":1},"offscreen":[]},"parts":[{"key":"r1","kind":"document","visible":true,"enabled":true,"modal":false,"direct":["auth","feeds","listControl","sampleFeed","zeroItems"],"inText":[],"matches":{"feeds":4,"listControl":4,"sampleFeed":2,"zeroItems":1,"auth":1},"offscreen":[]}]}]}]},
+    {"id":"P04-WIN","run":"P04-WIN-business-66b92df3","round":"business","version":"27.1.5088.202611110744","start":"2026-12-20T00:26:24.7062910+08:00","end":"2026-12-20T00:26:44.8203984+08:00","status":"observed","session":1,"elevated":false,"interactive":true,"profile":"existing","attemptedClose":1,"remaining":0,"windowsAfter":0,"sameInstance":false,"readyMs":2265,"original":"65726696C190F1152DBFF082F448482275FF195FE68A390BC216C959E4ECB651","same":true,"write":false,"samples":[[362,0],[1199,1],[2014,1],[2824,1],[3650,1],[4445,1],[5268,1],[6267,1],[7177,1],[7986,1],[8777,1],[9619,1],[10436,1],[11224,1],[12004,1],[12804,1],[13654,1]],"states":[{"windows":1,"surfaces":1,"views":[{"key":"w0","owned":true,"visible":true,"enabled":true,"root":{"key":"r0","kind":"window","visible":true,"enabled":true,"modal":false,"direct":["consent","decline"],"inText":[],"matches":{"consent":1,"decline":1},"offscreen":[]},"parts":[]}]},{"windows":1,"surfaces":1,"views":[{"key":"w0","owned":true,"visible":true,"enabled":true,"root":{"key":"r0","kind":"window","visible":true,"enabled":true,"modal":false,"direct":["consent","decline"],"inText":[],"matches":{"consent":1,"decline":1},"offscreen":[]},"parts":[{"key":"r1","kind":"document","visible":true,"enabled":true,"modal":false,"direct":["consent","decline"],"inText":["legal"],"matches":{"consent":1,"decline":1},"offscreen":["auth","legal"]}]}]}]},
+    {"id":"P06-WIN","run":"P06-WIN-business-189f0fe9","round":"business","version":"0.57.7.0","start":"2026-12-20T00:26:52.5834216+08:00","end":"2026-12-20T00:27:10.5002728+08:00","status":"observed","prior":"P06-WIN-first-68972a97","session":1,"elevated":false,"interactive":true,"profile":"existing","beforeCount":5,"attemptedClose":1,"remaining":5,"windowsAfter":0,"sameInstance":true,"readyMs":375,"write":false,"samples":[[334,0],[1008,0],[1679,0],[2375,0],[3045,0],[3723,0],[4401,0],[5085,0],[5778,0],[6456,0],[7136,0],[7807,0],[8501,0],[9175,0],[9851,0],[10558,0],[11246,0],[11924,0],[12606,0],[13319,0]],"states":[{"windows":1,"surfaces":1,"views":[{"key":"w0","owned":true,"visible":true,"enabled":true,"root":{"key":"r2","kind":"window","visible":true,"enabled":true,"modal":false,"direct":["agreement"],"inText":[],"matches":{"agreement":2},"offscreen":[]},"parts":[{"key":"r0","kind":"document","visible":true,"enabled":true,"modal":false,"direct":[],"inText":[],"matches":{},"offscreen":[]},{"key":"r1","kind":"document","visible":true,"enabled":true,"modal":false,"direct":["agreement"],"inText":["vault"],"matches":{"agreement":2},"offscreen":[]}]}]}]},
+    {"id":"P08-WIN","run":"P08-WIN-business-3bb3b48e","round":"business","version":"1.6.6","start":"2026-12-20T00:27:16.5453358+08:00","end":"2026-12-20T00:27:34.4621242+08:00","status":"observed","prior":"P08-WIN-first-7829ee9c","session":1,"elevated":false,"interactive":true,"profile":"existing","beforeCount":3,"attemptedClose":1,"remaining":3,"windowsAfter":0,"sameInstance":true,"readyMs":386,"write":false,"samples":[[259,0],[980,0],[1697,0],[2370,0],[3050,0],[3732,0],[4399,0],[5084,0],[5775,0],[6456,0],[7136,0],[7800,0],[8486,0],[9198,0],[9891,0],[10576,0],[11267,0],[11943,0],[12624,0],[13309,0]],"states":[{"windows":1,"surfaces":1,"views":[{"key":"w0","owned":true,"visible":true,"enabled":true,"root":{"key":"r0","kind":"window","visible":true,"enabled":true,"modal":false,"direct":[],"inText":[],"matches":{},"offscreen":[]},"parts":[]}]}]},
+    {"id":"P14-WIN","run":"P14-WIN-business-af0ca510","round":"business","version":"3.17.2.9661","start":"2026-12-20T00:27:41.7883506+08:00","end":"2026-12-20T00:28:00.3073906+08:00","status":"observed","prior":"P14-WIN-first-41ad933f","session":1,"elevated":false,"interactive":true,"profile":"existing","beforeCount":7,"attemptedClose":1,"remaining":7,"windowsAfter":0,"sameInstance":true,"readyMs":753,"write":false,"samples":[[352,0],[1099,0],[1788,0],[2469,0],[3158,0],[3920,0],[4599,0],[5283,0],[6017,0],[6696,0],[7370,0],[8072,0],[8754,0],[9445,0],[10126,0],[10807,0],[11496,0],[12188,0],[12867,0],[13548,0]],"states":[{"windows":1,"surfaces":1,"views":[{"key":"w0","owned":true,"visible":true,"enabled":true,"root":{"key":"r1","kind":"window","visible":true,"enabled":true,"modal":false,"direct":[],"inText":[],"matches":{},"offscreen":[]},"parts":[{"key":"r0","kind":"document","visible":true,"enabled":true,"modal":false,"direct":[],"inText":["welcome"],"matches":{},"offscreen":[]}]}]}]},
+    {"id":"W04-WIN","run":"W04-WIN-welcome124-686effd0","round":"welcome124","version":"1.149.1","start":"2026-12-20T00:28:06.3864804+08:00","end":"2026-12-20T00:28:36.0310374+08:00","status":"observed","session":1,"elevated":false,"interactive":true,"profile":"existing","attemptedClose":1,"remaining":0,"windowsAfter":0,"readyMs":413,"write":false,"mode":"explorer-invoked","restore":"unconfirmed","statusEvidence":{"code":0,"welcome":1,"emptyTitle":1,"workspaceStats":0,"folders":0},"fresh":true,"samples":[[558,0],[1292,0],[2037,0],[2850,0],[3620,0],[4354,0],[5099,0],[5841,0],[6568,0],[7286,0],[8018,0],[8763,0],[9516,0],[10229,0],[10991,0],[11818,0],[12666,0],[13434,0]],"states":[{"windows":1,"surfaces":1,"views":[{"key":"w0","owned":true,"visible":true,"enabled":true,"tree":[{"menus":0,"explicitBlank":true,"key":"r1","hints":["empty","guide","recent","start","status"],"welcome":["r4"],"tabCount":[1],"documents":["r2"],"dialogs":["r0"],"items":5,"links":0,"emptyRecent":true},{"menus":0,"explicitBlank":false,"key":"r2","hints":["guide","recent"],"welcome":[],"tabCount":[],"documents":[],"dialogs":[],"items":5,"links":0,"emptyRecent":false}],"editor":{"exactTitle":true,"welcomeTabs":1,"welcomeSelected":true,"welcomeClickable":true,"welcomeOption":true,"explicitNoFolder":true,"visibleNoFolder":false,"textCheckError":false,"trustLabel":false,"explorerTab":true,"explorerSelected":true},"root":{"key":"r3","kind":"window","visible":true,"enabled":true,"modal":false,"direct":["auth","newFile","noFolder","recent","welcome"],"inText":[],"offscreen":[]},"parts":[{"key":"r1","kind":"document","visible":true,"enabled":true,"modal":false,"direct":["auth","newFile","noFolder","recent","welcome"],"inText":[],"offscreen":[]},{"key":"r2","kind":"document","visible":true,"enabled":true,"modal":false,"direct":["recent"],"inText":[],"offscreen":[]},{"key":"r0","kind":"dialog","visible":true,"enabled":true,"modal":false,"direct":[],"inText":[],"offscreen":[]}],"overlaps":[{"key":"r0","percent":2.96,"modal":"False","hasFocus":false,"children":1,"touches":["auth"],"coversCenters":[]}],"menu":0}]}]},
+    {"id":"W04-WIN","run":"W04-WIN-layout124-76cfcb43","round":"layout124","version":"1.149.1","start":"2026-12-20T00:28:42.4684368+08:00","end":"2026-12-20T00:29:02.4992412+08:00","status":"observed","session":1,"elevated":false,"interactive":true,"profile":"existing","attemptedClose":1,"remaining":0,"windowsAfter":0,"readyMs":400,"write":false,"restore":{"selectedAtStart":false,"explicitNoFolder":false,"status":"already original"},"statusEvidence":{"code":0,"welcome":1,"emptyTitle":1,"workspaceStats":0,"folders":0},"samples":[[759,0],[1801,1],[2783,2],[3791,2],[4721,2],[5711,2],[6630,2],[7524,2],[8447,2],[9365,2],[10280,2],[11190,2],[12096,2],[13033,2]],"states":[{"windows":1,"surfaces":1,"views":[{"key":"w0","owned":true,"visible":true,"enabled":true,"editor":{"exactTitle":true,"welcomeTabs":1,"welcomeSelected":true,"welcomeClickable":true,"welcomeOption":true,"explicitNoFolder":false,"trustLabel":false,"explorerTab":true,"explorerSelected":false},"root":{"key":"r0","kind":"window","visible":true,"enabled":true,"modal":false,"direct":["auth","recent","welcome"],"inText":[],"offscreen":[]},"parts":[],"overlaps":[],"menu":0}]},{"windows":1,"surfaces":1,"views":[{"key":"w0","owned":true,"visible":true,"enabled":true,"editor":{"exactTitle":true,"welcomeTabs":1,"welcomeSelected":true,"welcomeClickable":true,"welcomeOption":true,"explicitNoFolder":false,"trustLabel":false,"explorerTab":true,"explorerSelected":false},"root":{"key":"r0","kind":"window","visible":true,"enabled":true,"modal":false,"direct":["auth","recent","welcome"],"inText":[],"offscreen":[]},"parts":[{"key":"r1","kind":"document","visible":true,"enabled":true,"modal":false,"direct":["auth","recent","welcome"],"inText":["newFile"],"offscreen":[]},{"key":"r2","kind":"document","visible":true,"enabled":true,"modal":false,"direct":["recent"],"inText":[],"offscreen":[]}],"overlaps":[],"menu":0}]},{"windows":1,"surfaces":1,"views":[{"key":"w0","owned":true,"visible":true,"enabled":true,"editor":{"exactTitle":true,"welcomeTabs":1,"welcomeSelected":true,"welcomeClickable":true,"welcomeOption":true,"explicitNoFolder":false,"trustLabel":false,"explorerTab":true,"explorerSelected":false},"root":{"key":"r0","kind":"window","visible":true,"enabled":true,"modal":false,"direct":["auth","recent","welcome"],"inText":[],"offscreen":[]},"parts":[{"key":"r1","kind":"document","visible":true,"enabled":true,"modal":false,"direct":["auth","recent","welcome"],"inText":["newFile"],"offscreen":[]},{"key":"r2","kind":"document","visible":true,"enabled":true,"modal":false,"direct":["recent"],"inText":[],"offscreen":[]},{"key":"r3","kind":"dialog","visible":true,"enabled":true,"modal":false,"direct":[],"inText":[],"offscreen":[]}],"overlaps":[{"key":"r3","percent":2.951,"modal":"False","hasFocus":false,"children":1,"touches":[],"coversCenters":[]}],"menu":0}]}]},
+    {"id":"P14-WIN","run":"P14-WIN-extra124-c40d9ae5","round":"extra124","version":"3.17.2.9661","start":"2026-12-20T00:40:42.7061411+08:00","end":"2026-12-20T00:41:00.9799446+08:00","status":"observed","prior":"P14-WIN-first-41ad933f","session":1,"elevated":false,"interactive":true,"profile":"existing","beforeCount":7,"attemptedClose":1,"remaining":7,"windowsAfter":0,"sameInstance":true,"readyMs":764,"write":false,"samples":[[481,0],[1222,0],[1918,0],[2619,0],[3321,0],[4086,0],[4818,0],[5551,0],[6266,0],[6957,0],[7663,0],[8375,0],[9117,0],[9825,0],[10520,0],[11233,0],[11943,0],[12643,0],[13342,0]],"states":[{"windows":1,"surfaces":1,"views":[{"key":"w0","owned":true,"visible":true,"enabled":true,"shape":{"Image":1,"Document":1,"Text":2,"Button":6,"Group":3,"Pane":9},"root":{"key":"r1","kind":"window","visible":true,"enabled":true,"modal":false,"direct":[],"inText":[],"matches":{},"offscreen":[]},"parts":[{"key":"r0","kind":"document","visible":true,"enabled":true,"modal":false,"direct":[],"inText":["credentialOption","welcome"],"matches":{},"offscreen":[]}]}]}]},
+    {"id":"P16-WIN","run":"P16-WIN-extra124-3a70793c","round":"extra124","version":"1.17.0","start":"2026-12-20T00:41:07.5978849+08:00","end":"2026-12-20T00:41:26.7826906+08:00","status":"observed","session":1,"elevated":false,"interactive":true,"profile":"existing","attemptedClose":1,"remaining":0,"windowsAfter":0,"sameInstance":false,"readyMs":1521,"write":false,"samples":[[387,0],[1145,1],[1896,1],[2656,1],[3384,1],[4116,1],[4820,1],[5556,1],[6299,1],[7011,1],[7733,1],[8473,1],[9180,1],[9892,1],[10591,1],[11306,1],[12059,1],[12773,1],[13501,1]],"states":[{"windows":1,"surfaces":1,"views":[{"key":"w0","owned":true,"visible":true,"enabled":true,"shape":{"Pane":9},"root":{"key":"r0","kind":"window","visible":true,"enabled":true,"modal":false,"direct":["auth","feeds","listControl","noContent","sampleFeed"],"inText":[],"matches":{"feeds":6,"listControl":4,"sampleFeed":2,"noContent":1,"auth":1},"offscreen":[]},"parts":[]}]},{"windows":1,"surfaces":1,"views":[{"key":"w0","owned":true,"visible":true,"enabled":true,"shape":{"Image":5,"Document":1,"Text":17,"Button":24,"Thumb":2,"Group":29,"Pane":9},"root":{"key":"r0","kind":"window","visible":true,"enabled":true,"modal":false,"direct":["auth","feeds","listControl","noContent","sampleFeed"],"inText":[],"matches":{"feeds":6,"listControl":4,"sampleFeed":2,"noContent":1,"auth":1},"offscreen":[]},"parts":[{"key":"r1","kind":"document","visible":true,"enabled":true,"modal":false,"direct":["auth","feeds","listControl","noContent","sampleFeed"],"inText":["onboarding"],"matches":{"feeds":4,"listControl":4,"sampleFeed":2,"noContent":1,"auth":1},"offscreen":["zeroItems"]}]}]}]},
+    {"id":"P08-WIN","run":"P08-WIN-extra124-bb25b63e","round":"extra124","version":"1.6.6","start":"2026-12-20T00:41:32.4649218+08:00","end":"2026-12-20T00:41:50.5175035+08:00","status":"observed","prior":"P08-WIN-first-7829ee9c","session":1,"elevated":false,"interactive":true,"profile":"existing","beforeCount":3,"attemptedClose":1,"remaining":3,"windowsAfter":0,"sameInstance":true,"readyMs":379,"write":false,"samples":[[286,0],[987,0],[1758,0],[2456,0],[3151,0],[3839,0],[4540,0],[5236,0],[5916,0],[6598,0],[7280,0],[7969,0],[8687,0],[9369,0],[10054,0],[10761,0],[11457,0],[12137,0],[12817,0],[13496,0]],"states":[{"windows":1,"surfaces":1,"views":[{"key":"w0","owned":true,"visible":true,"enabled":true,"shape":{"Pane":3},"root":{"key":"r0","kind":"window","visible":true,"enabled":true,"modal":false,"direct":[],"inText":[],"matches":{},"offscreen":[]},"parts":[]}]}]}
+  ]
+}

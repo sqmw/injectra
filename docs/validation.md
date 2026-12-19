@@ -5,6 +5,10 @@
 
 这里仅定位证据，不重复维护应用状态或历史测试计数。
 
+## T-124 · 剩余十项双端原配置实机复验
+
+[实机结果](validation/t124/README.md) · [条件](validation/t124/plan.md) · [十项结论](validation/t124/results.csv) · [运行索引](validation/t124/runs.csv) · [原生观察](validation/t124/native.json) · [工作台证据](validation/t124/welcome.json) · [页面读回](validation/t124/facts.csv)
+
 ## T-123 · 双端真实应用原配置连续复验
 
 [实机结果](validation/t123/README.md) · [条件](validation/t123/plan.md) · [逐项处置](validation/t123/results.csv) · [运行与摘要](validation/t123/runs.csv) · [读回](validation/t123/facts.csv) · [原生观察](validation/t123/native.json) · [页面身份及回执](validation/t123/proof.json)

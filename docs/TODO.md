@@ -158,43 +158,6 @@
 
 ## 当前执行
 
-<a id="t-124"></a>
-### T-124 · 剩余十项双端原配置实机复验
-
-```tracking-task
-{
-  "id": "T-124",
-  "name": "剩余十项双端原配置实机复验",
-  "version": "v1",
-  "mode": "lightweight",
-  "status": "in_progress",
-  "priority": "P0",
-  "unplanned_reason": "T-123 核对原 13 项后仍有 10 项没有完整行为，用户要求连续实测并集中归因。",
-  "goal": "逐项实机复核 Mac 四项、联想 Windows 六项，在符合空白角色和执行范围的真实窗口验证完整行为。",
-  "scope": "仅原配置和明确属于测试的空白目标。保留在用实例和同一批后台，不改核心，不选协议、操作账号或用户文件。单项受阻就转下一项。",
-  "execution_ref": "TODO.md#t-124",
-  "acceptance": "十个 ID 都有本轮证据、停点或行为结果，明确版本、重启与复显差别。实测按原合同核对负对照、读回及移除，受阻项集中归因。复核文件与进程并同步文档。",
-  "acceptance_evidence": []
-}
-```
-
-[条件与样本](validation/t124/plan.md)
-
-```tracking-execution
-{
-  "id": "T-124/E-001",
-  "name": "十项业务页面复核与实际注入",
-  "task_id": "T-124",
-  "task_version": "v1",
-  "status": "running",
-  "authorization": "2026-12-20 用户要求实测剩余十项，Mac 可先行，能直接操作的直接操作，受阻先跳过，最后汇总记录。只用原配置，不改核心。",
-  "scope": "从 ff86cc9 开始，沿用 D-026 及原构建与测试内容，保留 Anytype、墨刀、ZCode 后台和个人资料。",
-  "steps": [],
-  "evidence": [],
-  "stop_reason": ""
-}
-```
-
 <a id="t-122"></a>
 ### T-122 · 联想 Windows 交互桌面与六款应用复验
 
@@ -222,7 +185,7 @@
 }
 ```
 
-[VS Code 专项](validation/t122/vscode/README.md) · [预登记](validation/t122/vscode/plan.md) · [剩余五项实测](validation/t122/five/README.md) · [Logseq 重启复验](validation/t122/logseq/README.md) · [D-026](DECISIONS.md#d-026)
+[后续十项实测](validation/t124/README.md) · [VS Code 专项](validation/t122/vscode/README.md) · [预登记](validation/t122/vscode/plan.md) · [剩余五项实测](validation/t122/five/README.md) · [Logseq 重启复验](validation/t122/logseq/README.md) · [D-026](DECISIONS.md#d-026)
 
 ```tracking-execution
 {
@@ -246,9 +209,34 @@
     "W04-WIN 共 64 个窗口观察点。菜单干扰单列，3504 ms 出现第二个可见区域时中断计时。最后一次只读启动确认侧栏恢复。VS Code 已退出，三款后台保留，临时作业零残留。",
     "联想机自有 Electron 测试宿主沿用既有配置，分别写入主文档和同源子文档。两轮共 164 次 CLI 调用，48 组非目标读回无测试内容残留。另用正式 CLI 只读识别 VS Code 为 Electron 与 Chromium，修正摘要字段比较后核验一致。6 份运行原件与两份识别记录双端摘要一致，双端各 41 项离线测试通过。"
   ],
-  "stop_reason": "Logseq 已单独通过。VS Code 可确认空窗口的原生层级，尚不能将欢迎标签唯一绑定到可限定范围的执行目标，瞬时第二个顶层区域的角色也未确认。能核实边界后再按原合同复测。Anytype、墨刀、ZCode、Folo 仍缺空白空间、设计区、无项目窗口或空订阅证据。"
+  "stop_reason": "Logseq 已单独通过。VS Code 在 T-124 取得独立证据，默认模式执行失败，声明式模式通过，不回填本批。Anytype、墨刀、ZCode、Folo 仍缺空白空间、设计区、无项目窗口或空订阅证据。"
 }
 ```
+
+<a id="t-124"></a>
+### T-124 · 剩余十项双端原配置实机复验
+
+```tracking-task
+{
+  "id": "T-124",
+  "name": "剩余十项双端原配置实机复验",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "done",
+  "priority": "P0",
+  "unplanned_reason": "T-123 核对原 13 项后仍有 10 项没有完整行为，用户要求连续实测并集中归因。",
+  "goal": "逐项实机复核 Mac 四项、联想 Windows 六项，在符合空白角色和执行范围的真实窗口验证完整行为。",
+  "scope": "仅原配置和明确属于测试的空白目标。保留在用实例和同一批后台，不改核心，不选协议、操作账号或用户文件。单项受阻就转下一项。",
+  "execution_ref": "archive/T-124.md#t-124",
+  "acceptance": "十个 ID 都有本轮证据、停点或行为结果，明确版本、重启与复显差别。实测按原合同核对负对照、读回及移除，受阻项集中归因。复核文件与进程并同步文档。",
+  "acceptance_evidence": [
+    "原十项各有当次实机证据。Mac 4 项、联想 Windows 6 项。9 项未满足真实空白页面条件，未提交载荷。联想 VS Code 默认模式两次 PolicyBlocked，原清单记执行失败。",
+    "独立声明式 DOM 对照沿用相同测试内容，在 VS Code 1.149.1 的空白欢迎工作台两轮通过，退出后重新绑定。联想机 25 份记录和 8 个对照文件摘要一致，三款后台保留，临时作业为零。双端各 62 项离线测试通过。"
+  ]
+}
+```
+
+[实机报告](validation/t124/README.md) · [十项结论](validation/t124/results.csv) · [执行记录](archive/T-124.md#t-124)
 
 <a id="t-123"></a>
 ### T-123 · 双端真实应用原配置连续复验

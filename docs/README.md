@@ -5,6 +5,7 @@
 | 关键词 | 权威文档 |
 | --- | --- |
 | 产品定位、runtime/pre-runtime、责任边界、需求来源、非目标 | [需求](requirements.md) |
+| 剩余十项、VS Code 空白工作台模式对照 | [T-124 实机复验](validation/t124/README.md) · [十项结论与复查条件](validation/t124/results.csv) · [默认及声明式读回](validation/t124/facts.csv) |
 | 双端真实应用、原配置、Xmind 画布、Readest 空书架 | [T-123 报告](validation/t123/README.md) · [51 项处置](validation/t123/results.csv) · [实际运行](validation/t123/runs.csv) · [页面读回](validation/t123/facts.csv) |
 | 联想 Windows 交互桌面、窗口归属与六款应用复核 | [VS Code 欢迎窗口与多页面对照](validation/t122/vscode/README.md) · [剩余五项](validation/t122/five/README.md) · [Logseq 重启复验](validation/t122/logseq/README.md) · [窗口观测](validation/t122/README.md) · [业务角色与持续就绪](validation/t122/roles/README.md) · [前轮结论](validation/t122/roles/results.csv) · [运行索引](validation/t122/roles/runs.csv) |
 | 原配置复验、页面身份、连续就绪、重启绑定 | [T-121 报告](validation/t121/README.md) · [13 项复核](validation/t121/results.csv) · [D-026](DECISIONS.md#d-026) · [离线重放](../tests/validation/replay.test.mjs) |
