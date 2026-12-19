@@ -4,7 +4,7 @@
 
 ## 里程碑
 
-[M-008 · 跨应用通用性复验与兼容性基线建设](TODO.md#m-008)（**进行中**）。[第三阶段归因](validation/m8-stage3/README.md) · [第二阶段实测](validation/m8-stage2/README.md) · [m8-v1 清单与判据](validation/m8-v1/README.md) · [四阶段规划](plans/milestone-8-cross-app-validation.md) · [豆包双端验收](plans/milestone-8-cross-app-validation.md#doubao) · [基线指标](plans/milestone-8-cross-app-validation.md#t-118) · [D-024](DECISIONS.md#d-024)。
+[M-008 · 跨应用通用性复验与兼容性基线建设](TODO.md#m-008)（**已完成**）。[收口归档](archive/T-118.md#m-008) · [双端基线](validation/m8-baseline/README.md) · [回归规则](validation/m8-baseline/regression.md) · [四阶段规划](plans/milestone-8-cross-app-validation.md) · [交付映射](releases.md#m-008)。
 
 [M-007 · 核心工程加固、全工作区 CI 门禁与模块解耦](TODO.md#m-007)（**已完成**）。[收口归档](archive/T-107.md#m-007) · [工作区检查](archive/T-106.md#t-106) · [WebView2 计时](validation/m7-webview2-latency.md) · [规划](plans/milestone-7-engineering-hardening.md) · [D-022](DECISIONS.md#d-022)。
 
@@ -19,8 +19,6 @@
 [M-002 · 通用底层注入引擎与 CLI 底座夯实](TODO.md#m-002)（**已完成**）：四个阶段（`T-083`..`T-086`）均已验收关闭，见[M-002 规划](plans/milestone-2-core-engine.md)与[D-015](DECISIONS.md#d-015)。
 
 ## 当前任务
-
-[T-118 · 兼容性基线归档与后续版本回归规则 @v1](TODO.md#t-118) · M-008 阶段 4，[基线与回归](plans/milestone-8-cross-app-validation.md#t-118)。
 
 [T-072 · README 中英文状态段落全历史清理 @v2](TODO.md#t-072)：受控历史已清理并推送；GitHub旧SHA保留对象仍可读，见执行证据。
 
@@ -42,6 +40,7 @@
 
 | 任务 | 标准名称 | 定义版本 |
 | --- | --- | --- |
+| <a id="t-118"></a>[T-118](TODO.md#t-118) | [兼容性基线归档与后续版本回归规则](archive/T-118.md#t-118) | v1 |
 | <a id="t-117"></a>[T-117](TODO.md#t-117) | [双端差异归因与通用机制复用评估](archive/T-117.md#t-117) | v1 |
 | <a id="t-116"></a>[T-116](TODO.md#t-116) | [联想 Windows 真实应用复验与豆包主页面验收](archive/T-116.md#t-116) | v1 |
 | <a id="t-115"></a>[T-115](TODO.md#t-115) | [macOS 真实应用复验与豆包主页面验收](archive/T-115.md#t-115) | v1 |

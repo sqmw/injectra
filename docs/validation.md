@@ -5,7 +5,13 @@
 
 这里仅定位证据，不重复维护应用状态或历史测试计数。
 
-[M-008 复验计划](plans/milestone-8-cross-app-validation.md)规定[双端真实应用合同](plans/milestone-8-cross-app-validation.md#real-apps)、[豆包专项](plans/milestone-8-cross-app-validation.md#doubao)及[基线指标](plans/milestone-8-cross-app-validation.md#t-118)。第一阶段已锁定 [m8-v1 清单与判据](validation/m8-v1/README.md)及[输入摘要](validation/m8-v1/lock.md)。[第二阶段实测](validation/m8-stage2/README.md)分列[首轮结果](validation/m8-stage2/results.csv)、[逐次运行](validation/m8-stage2/runs.csv)和[页面观察](validation/m8-stage2/facts.csv)。[第三阶段归因](validation/m8-stage3/README.md)汇总[逐项缺口](validation/m8-stage3/attribution.csv)和[改进验收条件](validation/m8-stage3/README.md#priorities)。
+## M-008 · 双端兼容性基线
+
+[基线与统计口径](validation/m8-baseline/README.md) · [指标表](validation/m8-baseline/metrics.csv) · [20 对同款](validation/m8-baseline/pairs.csv) · [后续版本回归规则](validation/m8-baseline/regression.md) · [收口归档](archive/T-118.md#m-008)
+
+[复验规划](plans/milestone-8-cross-app-validation.md) · [锁定清单](validation/m8-v1/README.md) · [输入摘要](validation/m8-v1/lock.md) · [双端实测](validation/m8-stage2/README.md) · [逐项结果](validation/m8-stage2/results.csv) · [运行记录](validation/m8-stage2/runs.csv) · [页面观察](validation/m8-stage2/facts.csv) · [差异归因](validation/m8-stage3/README.md) · [逐项复核条件](validation/m8-stage3/attribution.csv)
+
+## 历史验证
 
 [T-112 跨应用通用性复核](validation/cross-app-recheck.md)覆盖提交历史、逐项回执与当前版本受控页面。
 

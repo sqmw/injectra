@@ -11,15 +11,19 @@
 {
   "id": "M-008",
   "name": "跨应用通用性复验与兼容性基线建设",
-  "status": "in_progress",
+  "status": "done",
   "goal": "以 macOS Apple Silicon 和联想 Windows x64 当前真实桌面应用为样本，验证常见场景的覆盖、跨产品配置复用与同款双端一致性，提供下次版本可复算的基线。",
   "scope": "按 D-024 分四阶段推进。T-114 锁定样本与口径，T-115 与 T-116 分端实测且各自必测豆包主页面，T-117 归因并评估通用复用，T-118 固化回归基线。历史、浏览器自有页、夹具与实验路线分列，不含产品改造和逐应用定制。",
   "acceptance": "五项任务按各自定义完成。双端豆包各有主页面首测及独立复验，跨产品对照有实际页面结果。逐项核对首轮分母、排除、覆盖率、实测完成率、配置复用率和双端同款通过率。保留失败、未知和不可比项，未处置的错误目标、数据影响或清理风险阻止收口。归档可追溯并给出复跑规则。",
-  "acceptance_evidence": []
+  "acceptance_evidence": [
+    "99596d2 的双端 138 条候选记录与 51 项入组、87 项未入组闭合。197c523 的两端豆包四轮、draw.io 和 Logseq 对照覆盖定制 Chromium 与 Electron。Windows 豆包首轮隔离证据缺口保留。",
+    "3ea93af 明确 45 项未验证的停止位置和复核条件。T-118 核实六类首轮状态与四项指标，20 对中仅 draw.io 双端首轮完整通过。未发现未处置的错误目标、用户数据影响或清理风险。新版本按独立规则分批比较。"
+  ],
+  "closure_ref": "archive/T-118.md#m-008"
 }
 ```
 
-[四阶段规划](plans/milestone-8-cross-app-validation.md) · [豆包双端验收](plans/milestone-8-cross-app-validation.md#doubao) · [关闭条件](plans/milestone-8-cross-app-validation.md#m8-close) · [D-024](DECISIONS.md#d-024)。
+[四阶段规划](plans/milestone-8-cross-app-validation.md) · [双端基线](validation/m8-baseline/README.md) · [回归规则](validation/m8-baseline/regression.md) · [关闭条件](plans/milestone-8-cross-app-validation.md#m8-close) · [收口归档](archive/T-118.md#m-008) · [D-024](DECISIONS.md#d-024) · [D-025](DECISIONS.md#d-025)。
 
 <a id="m-007"></a>
 ### M-007 · 核心工程加固、全工作区 CI 门禁与模块解耦
@@ -263,18 +267,21 @@
   "name": "兼容性基线归档与后续版本回归规则",
   "version": "v1",
   "mode": "lightweight",
-  "status": "pending",
+  "status": "done",
   "priority": "P1",
   "milestone": "M-008",
   "goal": "固化可从逐项证据重新计算、可与后续版本比较的双端基线。",
   "scope": "依赖 T-117，核对双端分母、同款配对结果、覆盖率与复用率。更新兼容性总表、验证入口和交付映射，保留历史批次。",
-  "execution_ref": "",
+  "execution_ref": "archive/T-118.md#t-118",
   "acceptance": "按规划独立复算逐端与配对统计，抽核两端豆包和跨产品对照，列明未验证及不可比范围。定义下一版本复跑、漂移和基线变更规则，满足 M-008 关闭条件后归档。",
-  "acceptance_evidence": []
+  "acceptance_evidence": [
+    "按样本与首轮结果、按样本与实际运行两条路径复算一致。Mac 覆盖率 2/20、完成率 3/20、配置复用率 N/A，Windows 分别为 2/31、3/31、0/8。同款通过 1/20 对。",
+    "核对 37 份原记录、66 条观察、四个计数边界及退出证据。已归档配对表、指标、下版可比范围与漂移规则，明确风险归属。"
+  ]
 }
 ```
 
-[验收明细](plans/milestone-8-cross-app-validation.md#t-118) · [D-024](DECISIONS.md#d-024)。
+[验收明细](plans/milestone-8-cross-app-validation.md#t-118) · [双端基线](validation/m8-baseline/README.md) · [回归规则](validation/m8-baseline/regression.md) · [执行记录](archive/T-118.md#t-118)。
 
 <a id="t-113"></a>
 ### T-113 · M-008 跨应用通用性复验与兼容性基线规划

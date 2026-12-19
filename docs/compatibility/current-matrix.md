@@ -2,7 +2,18 @@
 
 更新时间：2026-12-19。历史应用矩阵来自[T-014](../TODO.md#t-014)（ee5640c）；后续 T-017、T-021、T-022、T-032、T-043/T-044、`M-002`、`T-088`、`M-004`、`M-005`（`T-098`）与 `M-006`（`T-105`）证据分别列在独立分节，不重算或回填历史普查。**以后查看兼容性以本表为入口；旧普查和单项报告仅承担证据职责，不再各自表示全项目最新状态。**
 
-[M-008 双端复验规划](../plans/milestone-8-cross-app-validation.md) · [豆包双端主页面验收](../plans/milestone-8-cross-app-validation.md#doubao)。[m8-v1](../validation/m8-v1/README.md) [第二阶段实测](../validation/m8-stage2/README.md)已完成。豆包 Mac 两轮通过、Windows 首轮部分通过后复验通过。draw.io 双端首轮通过，Logseq 双端空图谱补测通过。[51 项首轮结果](../validation/m8-stage2/results.csv)中 45 项未验证。[第三阶段分析](../validation/m8-stage3/README.md)核对了[双端差异](../validation/m8-stage3/README.md#pairs)及[各项复核条件](../validation/m8-stage3/attribution.csv)。以下各节保留原批次结果。
+## M-008 · macOS 与联想 Windows 真实应用基线
+
+[基线与分母](../validation/m8-baseline/README.md) · [指标表](../validation/m8-baseline/metrics.csv) · [20 对同款](../validation/m8-baseline/pairs.csv) · [下版回归规则](../validation/m8-baseline/regression.md) · [收口归档](../archive/T-118.md#m-008)
+
+| m8-v1 首轮 | 完整通过 | 部分通过 | 未验证 |
+| --- | --- | --- | ---: |
+| macOS（20） | 豆包、draw.io | Logseq | 17 |
+| 联想 Windows（31） | draw.io、Super Productivity | 豆包 | 28 |
+
+双端同款首轮完整通过 1/20 对（draw.io）。[豆包](doubao.md)两端独立复验均完整通过，Windows 首轮隔离观察不完整。Logseq 双端独立空图谱补测通过。复验与补测均未回填首轮。
+
+[锁定清单](../validation/m8-v1/README.md) · [双端实测](../validation/m8-stage2/README.md) · [逐项结果](../validation/m8-stage2/results.csv) · [差异归因](../validation/m8-stage3/README.md) · [逐项缺口](../validation/m8-stage3/attribution.csv) · [交付映射](../releases.md#m-008)。下方保留其他批次的原始口径。
 
 ## 阅读口径
 

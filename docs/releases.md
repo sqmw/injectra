@@ -1,5 +1,11 @@
 # 版本与交付映射
 
+<a id="m-008"></a>
+## M-008 · 跨应用通用性复验与兼容性基线建设（2026-12-19）
+
+- [M-008 收口归档](archive/T-118.md#m-008)对应产品源码 `4e280bb`、CLI `0.1.0`。本次交付为 [m8-v1 双端基线](validation/m8-baseline/README.md)与[后续版本回归规则](validation/m8-baseline/regression.md)，未发布新二进制、安装包或标签。
+- `b7502ba` 规划，`99596d2` 锁定清单，`197c523` 记录双端首轮与补测，`3ea93af` 完成逐项归因。[指标表](validation/m8-baseline/metrics.csv)与[同款配对表](validation/m8-baseline/pairs.csv)只汇总本批记录，45 项未验证保留在原分母。
+
 ## M-007 · 核心工程加固、全工作区 CI 门禁与模块解耦（2026-12-19）
 
 - [M-007 验收归档](archive/T-107.md#m-007)对应代码基线 `4e280bb`，收口提交 `4cec2b2`。CLI 包版本 `0.1.0`，本次交付范围为 `main` 源码与文档，未创建标签或发布安装包。远端核对见 [T-111](TODO.md#t-111)。

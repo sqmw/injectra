@@ -78,7 +78,7 @@ The common `core` contains identity, capabilities, errors, and execution certain
 
 These are **version × platform × route × page × validation-contract** results. A DLL, an open port, successful attachment, or a test double is not proof of page execution. Different historical batches are not merged into one experiment; this page does not assert a consolidated macOS success rate.
 
-Start with the [current matrix](docs/compatibility/current-matrix.md), [M-003 commercial CLI validation](docs/validation/m3-commercial-cli.md), [Windows follow-up](docs/validation/windows-retries.md), and [CLI dev acceptance](docs/validation/cli-dev.md).
+Start with the [current matrix](docs/compatibility/current-matrix.md), [M-008 desktop application baseline](docs/validation/m8-baseline/README.md), [M-003 commercial CLI validation](docs/validation/m3-commercial-cli.md), [Windows follow-up](docs/validation/windows-retries.md), and [CLI dev acceptance](docs/validation/cli-dev.md).
 
 ## Getting started
 

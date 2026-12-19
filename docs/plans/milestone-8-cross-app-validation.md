@@ -12,6 +12,8 @@
 
 2026-12-19，T-114 已按 [D-025](../DECISIONS.md#d-025) 锁定 [m8-v1 清单与判据](../validation/m8-v1/README.md)和[输入摘要](../validation/m8-v1/lock.md)。[第二阶段实测](../validation/m8-stage2/README.md)已逐项登记，原始输入保持不变。第三阶段交付[双端归因与改进评估](../validation/m8-stage3/README.md)和[逐项归因表](../validation/m8-stage3/attribution.csv)。
 
+第四阶段已交付[双端兼容性基线](../validation/m8-baseline/README.md)及[后续版本回归规则](../validation/m8-baseline/regression.md)。[M-008 收口记录](../archive/T-118.md#m-008)逐项对应下方验收条件。
+
 ## 四阶段与依赖
 
 | 阶段 | 任务 | 入口条件 | 退出产物 |

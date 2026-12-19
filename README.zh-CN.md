@@ -78,7 +78,7 @@ flowchart TD
 
 验证单位是**版本 × 平台 × 路线 × 页面 × 验证合同**。存在 DLL、开放端口、附加成功或测试替身通过，都不等于页面执行成功。不同历史批次不合并成一次实验；本页不宣称一个统一的 macOS 成功率。
 
-证据入口：[当前矩阵](docs/compatibility/current-matrix.md)、[M-003 商业宿主正式 CLI 回测](docs/validation/m3-commercial-cli.md)、[Windows 复验](docs/validation/windows-retries.md)、[CLI dev 验收](docs/validation/cli-dev.md)。
+证据入口：[当前矩阵](docs/compatibility/current-matrix.md)、[M-008 双端应用基线](docs/validation/m8-baseline/README.md)、[M-003 商业宿主正式 CLI 回测](docs/validation/m3-commercial-cli.md)、[Windows 复验](docs/validation/windows-retries.md)、[CLI dev 验收](docs/validation/cli-dev.md)。
 
 ## 快速开始
 
