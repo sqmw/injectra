@@ -2,7 +2,7 @@
 
 2026-12-19 · [任务状态](../../TODO.md#t-122) · [预登记](plan.md) · [逐项结论](results.csv) · [12 次运行](runs.csv) · [兼容性总表](../../compatibility/current-matrix.md) · [验收入口](../../validation.md)
 
-**后续进展**。[Logseq 重启复验已通过](logseq/README.md)。此前的[六项业务角色复核](roles/README.md)及本页窗口观察均按原批次保留。
+**后续进展**。[Logseq 重启复验已通过](logseq/README.md)。[其余五款](five/README.md)已完成页面状态复核，实际执行仍受阻。此前的[六项业务角色复核](roles/README.md)及本页窗口观察均按原批次保留。
 
 **六款应用均已取得可确认归属的交互桌面窗口。尚无一款能确认符合原定空白主场景。** 本批实际完成的是交互桌面与注入前检查，未提交载荷，六项执行结论均为未验证。没有新的产品失败或通过证据。
 

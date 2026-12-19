@@ -11,6 +11,8 @@
 
 [业务页面观察](../validation/t122/roles/README.md) · [角色与信号连续性判定](../../tests/validation/role-evidence.mjs) · [时序重放](../../tests/validation/role-evidence.test.mjs)。仅处理脱敏观察，原生信号稳定不代表页面可执行。
 
+[原生页面身份复核](../validation/t122/five/README.md) · [按区域核对可见信号和连续区间](../../tests/validation/page-identity.mjs) · [换序、跨区域误配及工具中断重放](../../tests/validation/page-identity.test.mjs)。只用于离线核对，不参与运行时选择。
+
 [Logseq 资源与重启绑定](../validation/t122/logseq/README.md) · [证据重放与反例](../../tests/validation/logseq-restart.test.mjs)复用连续就绪判据，校验前序退出、同一资源、新实例和页面生命周期，不改产品分派。
 
 | 能力 | 源码入口与职责 | 上下游边界 | 测试与专题 |

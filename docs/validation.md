@@ -7,6 +7,8 @@
 
 ## T-122 · 联想 Windows 交互桌面
 
+[五款页面身份复核](validation/t122/five/README.md) · [逐项判定](validation/t122/five/results.csv) · [运行索引](validation/t122/five/runs.csv) · [离线重放](../tests/validation/page-identity.test.mjs)
+
 [Logseq 原配置重启复验](validation/t122/logseq/README.md) · [预登记](validation/t122/logseq/plan.md) · [运行与摘要](validation/t122/logseq/receipts.csv) · [页面读回](validation/t122/logseq/facts.csv) · [离线验证](../tests/validation/logseq-restart.test.mjs)
 
 [复核条件](validation/t122/plan.md) · [实测边界](validation/t122/README.md) · [六项结果](validation/t122/results.csv) · [12 次运行](validation/t122/runs.csv) · [脱敏观察](validation/t122/observations.json) · [离线重放](../tests/validation/desktop.test.mjs)
