@@ -2,6 +2,12 @@
 
 更新时间：2026-12-19。历史应用矩阵来自[T-014](../TODO.md#t-014)（ee5640c）；后续 T-017、T-021、T-022、T-032、T-043/T-044、`M-002`、`T-088`、`M-004`、`M-005`（`T-098`）与 `M-006`（`T-105`）证据分别列在独立分节，不重算或回填历史普查。**以后查看兼容性以本表为入口；旧普查和单项报告仅承担证据职责，不再各自表示全项目最新状态。**
 
+## T-120 · 主流桌面应用独立复验
+
+[预登记子集](../validation/t120/plan.md) · [完整报告](../validation/t120/README.md) · [逐项对照](../validation/t120/results.csv) · [运行证据](../validation/t120/runs.csv)
+
+Mac 3/9、联想 Windows 3/10 首轮完整通过。豆包和 draw.io 双端首轮通过，另有 Mac Logseq、Windows Super Productivity 首轮通过。与原同一子集相比，两条部分通过转为完整通过，13 个原未验证项仍未取得有效首轮测量。Windows Logseq 同会话补充通过，重启后仍未确认图谱。浏览器自有双页单独计数。下方 M-008 保留原始结论。
+
 ## M-008 · macOS 与联想 Windows 真实应用基线
 
 [基线与分母](../validation/m8-baseline/README.md) · [指标表](../validation/m8-baseline/metrics.csv) · [20 对同款](../validation/m8-baseline/pairs.csv) · [下版回归规则](../validation/m8-baseline/regression.md) · [收口归档](../archive/T-118.md#m-008)

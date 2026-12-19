@@ -168,32 +168,20 @@
   "version": "v1",
   "mode": "lightweight",
   "priority": "P0",
-  "status": "in_progress",
+  "status": "done",
   "unplanned_reason": "M-008 已关闭。用户要求继续深入验证主流软件，先解决实测与判定质量问题，另立独立批次。",
   "goal": "用可隔离的真实桌面应用复核已有正例及多候选、角色未确认等缺口，区分页面已就绪、执行通过和受阻。",
   "scope": "在 2e9ac95 上复用原构建和测试内容。先登记 t120-v1 子集与规则，再在 macOS 和联想 Windows 逐项复核，保存负对照和清理证据。保留 m8-v1，不改产品代码。",
-  "execution_ref": "TODO.md#t-120",
+  "execution_ref": "archive/T-120.md#t-120",
   "acceptance": "双端真实应用有独立运行记录，逐项核对角色与隔离。比较同款、首轮、复验和未验证原因，核验歧义及失效目标、同 ID 更新和移除。结果能从脱敏证据复算，未确认恢复不能收口。",
-  "acceptance_evidence": []
+  "acceptance_evidence": [
+    "72e2968 先登记 9 对同款及 Windows 版 VS Code。Mac 首轮完整通过 3/9，联想 Windows 3/10。豆包和 draw.io 双端首轮通过，豆包两端各两轮均通过。13 项未验证保留。",
+    "31 份应用记录、51 次行为观察、213 条候选观察与 10 份浏览器对照已归档。六次失效目标均正确拒绝，测试实例退出已复核。Mac 离线同名双页对照 4/4，联想机该对照未具备就绪条件。"
+  ]
 }
 ```
 
-[批次与判据](validation/t120/plan.md) · [对照基线](validation/m8-baseline/README.md)。
-
-```tracking-execution
-{
-  "id": "T-120/E-001",
-  "name": "双端主流应用复验与证据核对",
-  "task_id": "T-120",
-  "task_version": "v1",
-  "status": "running",
-  "authorization": "2026-12-19 用户要求优先深入开展主流软件注入验证。沿用已获准的豆包正常退出与重启、独立测试图谱和空白测试上下文。",
-  "scope": "仅测试隔离实例及自有空内容。原在用应用除已获准豆包正常退出外均保留，不登录、不读业务数据、不放宽授权和权限。",
-  "steps": [],
-  "evidence": [],
-  "stop_reason": ""
-}
-```
+[批次与判据](validation/t120/plan.md) · [实测与对照](validation/t120/README.md) · [执行记录](archive/T-120.md#t-120)。
 
 <a id="t-114"></a>
 ### T-114 · 双端真实应用样本清单与验收口径锁定

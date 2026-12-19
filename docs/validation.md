@@ -5,6 +5,10 @@
 
 这里仅定位证据，不重复维护应用状态或历史测试计数。
 
+## T-120 · 主流桌面应用复验
+
+[预登记](validation/t120/plan.md) · [实测结论](validation/t120/README.md) · [逐项对照](validation/t120/results.csv) · [运行索引](validation/t120/runs.csv) · [页面观察](validation/t120/facts.csv) · [同名双页对照](validation/t120/controls.csv) · [校验记录](validation/t120/checks.csv)
+
 ## M-008 · 双端兼容性基线
 
 [基线与统计口径](validation/m8-baseline/README.md) · [指标表](validation/m8-baseline/metrics.csv) · [20 对同款](validation/m8-baseline/pairs.csv) · [后续版本回归规则](validation/m8-baseline/regression.md) · [收口归档](archive/T-118.md#m-008)
