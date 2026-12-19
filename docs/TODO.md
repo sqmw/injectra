@@ -158,6 +158,43 @@
 
 ## 当前执行
 
+<a id="t-120"></a>
+### T-120 · 主流桌面应用隔离复验与验证方法校验
+
+```tracking-task
+{
+  "id": "T-120",
+  "name": "主流桌面应用隔离复验与验证方法校验",
+  "version": "v1",
+  "mode": "lightweight",
+  "priority": "P0",
+  "status": "in_progress",
+  "unplanned_reason": "M-008 已关闭。用户要求继续深入验证主流软件，先解决实测与判定质量问题，另立独立批次。",
+  "goal": "用可隔离的真实桌面应用复核已有正例及多候选、角色未确认等缺口，区分页面已就绪、执行通过和受阻。",
+  "scope": "在 2e9ac95 上复用原构建和测试内容。先登记 t120-v1 子集与规则，再在 macOS 和联想 Windows 逐项复核，保存负对照和清理证据。保留 m8-v1，不改产品代码。",
+  "execution_ref": "TODO.md#t-120",
+  "acceptance": "双端真实应用有独立运行记录，逐项核对角色与隔离。比较同款、首轮、复验和未验证原因，核验歧义及失效目标、同 ID 更新和移除。结果能从脱敏证据复算，未确认恢复不能收口。",
+  "acceptance_evidence": []
+}
+```
+
+[批次与判据](validation/t120/plan.md) · [对照基线](validation/m8-baseline/README.md)。
+
+```tracking-execution
+{
+  "id": "T-120/E-001",
+  "name": "双端主流应用复验与证据核对",
+  "task_id": "T-120",
+  "task_version": "v1",
+  "status": "running",
+  "authorization": "2026-12-19 用户要求优先深入开展主流软件注入验证。沿用已获准的豆包正常退出与重启、独立测试图谱和空白测试上下文。",
+  "scope": "仅测试隔离实例及自有空内容。原在用应用除已获准豆包正常退出外均保留，不登录、不读业务数据、不放宽授权和权限。",
+  "steps": [],
+  "evidence": [],
+  "stop_reason": ""
+}
+```
+
 <a id="t-114"></a>
 ### T-114 · 双端真实应用样本清单与验收口径锁定
 
