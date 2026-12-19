@@ -213,6 +213,31 @@
 }
 ```
 
+<a id="t-125"></a>
+### T-125 · Folo 双端原配置专项复验
+
+```tracking-task
+{
+  "id": "T-125",
+  "name": "Folo 双端原配置专项复验",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "done",
+  "priority": "P0",
+  "unplanned_reason": "用户要求单独重试 T-124 中的 Folo。",
+  "goal": "核实双端当前实际订阅列表是否为空，符合条件才执行原行为合同。",
+  "scope": "仅 P16，沿用原配置，不改订阅或账号，不在个人内容上写入。",
+  "execution_ref": "archive/T-125.md#t-125",
+  "acceptance": "两端各记录当前状态、空列表证据或具体停点和恢复结果。",
+  "acceptance_evidence": [
+    "P16-MAC 复用 Folo 1.19.0 的在用窗口，订阅管理页显示 4 项。P16-WIN 1.17.0 重新启动后，末段 17 点同时出现空内容和引导订阅。两端均未写入。",
+    "Mac 已返回文章页。Windows 测试窗口、进程与临时作业均为零，回传摘要一致。"
+  ]
+}
+```
+
+[双端记录](archive/T-125.md#t-125)
+
 <a id="t-124"></a>
 ### T-124 · 剩余十项双端原配置实机复验
 

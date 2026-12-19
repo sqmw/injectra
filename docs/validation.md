@@ -5,6 +5,10 @@
 
 这里仅定位证据，不重复维护应用状态或历史测试计数。
 
+## T-125 · Folo 专项复验
+
+[订阅管理页与时间线交叉核对](archive/T-125.md#t-125)
+
 ## T-124 · 剩余十项双端原配置实机复验
 
 [实机结果](validation/t124/README.md) · [条件](validation/t124/plan.md) · [十项结论](validation/t124/results.csv) · [运行索引](validation/t124/runs.csv) · [原生观察](validation/t124/native.json) · [工作台证据](validation/t124/welcome.json) · [页面读回](validation/t124/facts.csv)
