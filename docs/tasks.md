@@ -20,7 +20,7 @@
 
 ## 当前任务
 
-[T-122 · 联想 Windows 交互桌面与六款应用复验 @v1](TODO.md#t-122) · [六项复核](validation/t122/plan.md)。
+[T-122 · 联想 Windows 交互桌面与六款应用复验 @v1](TODO.md#t-122) · [交互窗口已核实，空白场景待确认](validation/t122/README.md) · [逐项状态](validation/t122/results.csv)。
 
 [T-072 · README 中英文状态段落全历史清理 @v2](TODO.md#t-072)：受控历史已清理并推送；GitHub旧SHA保留对象仍可读，见执行证据。
 

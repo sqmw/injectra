@@ -5,6 +5,10 @@
 
 这里仅定位证据，不重复维护应用状态或历史测试计数。
 
+## T-122 · 联想 Windows 交互桌面
+
+[复核条件](validation/t122/plan.md) · [实测边界](validation/t122/README.md) · [六项结果](validation/t122/results.csv) · [12 次运行](validation/t122/runs.csv) · [脱敏观察](validation/t122/observations.json) · [离线重放](../tests/validation/desktop.test.mjs)
+
 ## T-121 · 原配置与持续就绪
 
 [实测报告](validation/t121/README.md) · [原配置规则](validation/t121/existing.md) · [逐项结果](validation/t121/results.csv) · [运行索引](validation/t121/runs.csv) · [行为观察](validation/t121/facts.csv) · [重放测试](../tests/validation/replay.test.mjs)
