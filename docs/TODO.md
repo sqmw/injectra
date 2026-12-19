@@ -167,7 +167,7 @@
   "name": "联想 Windows 交互桌面与六款应用复验",
   "version": "v1",
   "mode": "lightweight",
-  "status": "blocked",
+  "status": "in_progress",
   "priority": "P0",
   "unplanned_reason": "T-121 在联想机 SSH 非交互会话未取得六款应用的可核对窗口，用户要求优先解决。",
   "goal": "验证交互桌面观测能力，逐项确认 6 个既有主场景的真实身份与可测范围。",
@@ -181,7 +181,7 @@
 }
 ```
 
-[交互桌面实测](validation/t122/README.md) · [六项状态](validation/t122/results.csv) · [原验收条件](validation/t122/plan.md) · [D-026](DECISIONS.md#d-026)
+[窗口首轮](validation/t122/README.md) · [页面复核条件](validation/t122/roles/plan.md) · [D-026](DECISIONS.md#d-026)
 
 ```tracking-execution
 {
@@ -189,8 +189,8 @@
   "name": "交互会话核验与原配置复测",
   "task_id": "T-122",
   "task_version": "v1",
-  "status": "paused",
-  "authorization": "2026-12-19 用户要求优先解决联想 Windows 交互桌面验证问题，直接操作 6 款软件，沿用原配置，不创建新环境，记录结果并同步文档，暂不改核心。 关闭窗口后用户明确保留 Anytype、墨刀、ZCode 后台，避免打断同步。",
+  "status": "running",
+  "authorization": "2026-12-19 用户要求优先解决联想 Windows 交互桌面验证问题，直接操作 6 款软件，沿用原配置，不创建新环境，记录结果并同步文档，暂不改核心。 关闭窗口后用户明确保留 Anytype、墨刀、ZCode 后台，避免打断同步。 用户继续授权在原有配置下核对六款业务页面身份与持续就绪，争取在满足条件后实测，不改核心。",
   "scope": "遵循 D-026。同账号、非提权、临时交互验证，保护 Codex、账号、用户文件和其他应用。",
   "steps": [],
   "evidence": [
@@ -198,7 +198,7 @@
     "尚无样本独立确认空白主场景及所需执行条件。正式写入 0 次，6 项未验证。按用户选择保留三款后台，临时任务复查为零。",
     "两次校准与全部应用回执已核对，离线验证测试在 macOS 与联想 Windows 各通过 15 项，未修改核心。"
   ],
-  "stop_reason": "窗口观测已完成，仍缺可独立确认的自有空图谱、空工作区、空订阅列表或无遮挡空窗口。再次取得相应角色、非目标归属和应用支持的独立测试条件时按样本单独续测，保留本轮记录。"
+  "stop_reason": ""
 }
 ```
 
