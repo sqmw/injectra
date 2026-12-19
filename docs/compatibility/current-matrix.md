@@ -6,7 +6,9 @@
 
 **当前补充结论**。[联想 Windows Logseq 2.0.2.0](../validation/t122/logseq/README.md) 在原配置下连续两次重启后完成真实空图谱的正式 CLI 注入、交互、同 ID 更新、移除与退出核对。两轮均自动恢复同一图谱。另五项仍未验证，初始六项分母及判定保留。
 
-[其余五款独立复核](../validation/t122/five/README.md)确认 VS Code 欢迎标签与无文件夹状态，尚未确认个人会话隔离和全部非目标边界。其余四款也未确认完整空白测试场景。[五项均未提交载荷](../validation/t122/five/results.csv)，不据此判定产品不兼容。
+[VS Code 1.149.1 专项](../validation/t122/vscode/README.md)在两次独立启动中核实选中欢迎标签、空目录及无最近文件夹提示，连续区间分别为 12877、9056 ms。第 2 个区间在瞬时第二个顶层区域消失后重新计时。未确认仅限本次测试的执行范围，未提交载荷。自有 Electron 宿主两次多页面写入对照通过，单列在六项分母外。
+
+[其余五款独立复核](../validation/t122/five/README.md)中，Anytype、墨刀、ZCode、Folo 仍未确认完整空白测试场景。[五项均未提交载荷](../validation/t122/five/results.csv)，不据此判定产品不兼容。
 
 [六款原配置应用](../validation/t122/results.csv)在同一账号的交互桌面均取得可见主窗口，前次 SSH 非交互会话为 0/6。[两轮观察](../validation/t122/README.md)均未独立确认所要求的空白测试主场景。该阶段写入 0 次，六项当时均未验证。原批次结论不变。
 

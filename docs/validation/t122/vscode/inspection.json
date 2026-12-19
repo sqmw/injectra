@@ -1,0 +1,37 @@
+[
+  {
+    "file": "W04-WIN-inspection.json",
+    "sha256": "0df69bbb9810514a3ce0aa9daf5445b839820bcb055ea81844d88edf9276bb47",
+    "compared": "exe_digest",
+    "sample": "W04-WIN",
+    "run": "inspection-a1b80398",
+    "at": "2026-12-19T23:22:51.7773582+08:00",
+    "version": "1.149.1",
+    "cli": "897DA4C4650A0BE1BB9E7CF0214A0103830F93699ADD29F047D8DA22C1108A08",
+    "ok": true,
+    "exit": 0,
+    "host": "electron",
+    "engine": "chromium",
+    "format": "executable",
+    "digestMatches": false,
+    "codeCount": 0
+  },
+  {
+    "file": "W04-WIN-inspection2.json",
+    "sha256": "698219834e779dbf73bef0f97091f4627a04b3e61e2ee99a81c6179331e4ce04",
+    "compared": "exe_digest.sha256",
+    "sample": "W04-WIN",
+    "run": "inspection-c00f3d8f",
+    "at": "2026-12-19T23:23:05.8277071+08:00",
+    "version": "1.149.1",
+    "cli": "897DA4C4650A0BE1BB9E7CF0214A0103830F93699ADD29F047D8DA22C1108A08",
+    "ok": true,
+    "exit": 0,
+    "host": "electron",
+    "engine": "chromium",
+    "format": "executable",
+    "digest": "ebe5bb2f4b9e0df218919be2b3617c52e71aaf10026250a8ab8ad191bf5f86e8",
+    "digestMatches": true,
+    "codeCount": 0
+  }
+]

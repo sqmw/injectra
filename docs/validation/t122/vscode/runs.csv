@@ -1,0 +1,7 @@
+"subject","run_id","start","end","ready_ms","samples","cli_calls","outcome","record","sha256"
+"W04-WIN","W04-WIN-boundcheck-762cee3f","2026-12-19T23:07:13.7157198+08:00","2026-12-19T23:07:43.4479638+08:00","401","15","0","原生绑定有嵌套区域","W04-WIN-boundcheck.json","4892101f55174bc619dfbf44792c2a16ddc64d382c6bb4610a537c0ab8e591c9"
+"W04-WIN","W04-WIN-boundary-ba11747e","2026-12-19T23:08:51.6549350+08:00","2026-12-19T23:09:21.6882965+08:00","389","17","0","菜单仍可见","W04-WIN-boundary.json","580e374db2e4df4710e6886c53babd2209f5f45230f12a7e4846bc7911bae78e"
+"W04-WIN","W04-WIN-cleantab-fe4dd30f","2026-12-19T23:10:17.6918139+08:00","2026-12-19T23:10:47.2508396+08:00","419","18","0","窗口变化后重计","W04-WIN-cleantab.json","4d1d175422a54eae87cdcc86d872a4c40f0f6734a1536e639642f9b378f1a2ba"
+"W04-WIN","W04-WIN-layoutproof-b8b9fc52","2026-12-19T23:14:10.8839206+08:00","2026-12-19T23:14:31.0990058+08:00","402","14","0","原侧栏状态已恢复","W04-WIN-layoutproof.json","cc9513d0db7db8faba408a461b8501ed2e1aa59d23d5d78811cb72f067c24bb7"
+"Electron fixture","nested-c767b07587","2026-12-19T15:17:50.140Z","2026-12-19T15:17:57.979Z","395","6","82","主页面通过","nested-c767b07587.json","f971e55c67f1e297e1f46b22695be84272d90ce0b393682ff40950c0de12bea1"
+"Electron fixture","nested-678c457334","2026-12-19T15:18:14.581Z","2026-12-19T15:18:22.002Z","385","6","82","同源子帧通过","nested-678c457334.json","e31274d5052526ac7347030d04a0dae01a8ef776fd8d6a3b7bbbe902df9342d7"

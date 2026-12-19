@@ -1,0 +1,82 @@
+[
+{
+  "run": "nested-c767b07587",
+  "start": "2026-12-19T15:17:50.140Z",
+  "steps": [
+    {"name":"initial","targets":[[true,0,0,null,null,0],[true,0,0,null,null,0],[true,0,0,null,null,0],[true,0,0,null,null,0],[true,0,0,null,null,0]]},
+    {"name":"refused","targets":[[true,0,0,null,null,0],[true,0,0,null,null,0],[true,0,0,null,null,0],[true,0,0,null,null,0],[true,0,0,null,null,0]]},
+    {"name":"A","targets":[[true,2,1,"0","rgb(17, 24, 39)",1],[true,0,0,null,null,0],[true,0,0,null,null,0],[true,0,0,null,null,0],[true,0,0,null,null,0]]},
+    {"name":"click","targets":[[true,2,1,"1","rgb(17, 24, 39)",1],[true,0,0,null,null,0],[true,0,0,null,null,0],[true,0,0,null,null,0],[true,0,0,null,null,0]]},
+    {"name":"B","targets":[[true,2,1,"0","rgb(76, 85, 213)",1],[true,0,0,null,null,0],[true,0,0,null,null,0],[true,0,0,null,null,0],[true,0,0,null,null,0]]},
+    {"name":"remove","targets":[[true,0,0,null,null,0],[true,0,0,null,null,0],[true,0,0,null,null,0],[true,0,0,null,null,0],[true,0,0,null,null,0]]}
+  ],
+  "calls": 82,
+  "track": [911,1773,2644,3512,4379,5234],
+  "verified": 15,
+  "own": true,
+  "readyMs": 395,
+  "roles": ["workbenchControl","neighbor","restricted","embedded","crossOrigin"],
+  "keys": ["09450ed15dea50fa","95e845ca8bb146c0","44f34362cdcbc707","b6045999837ef6cf","741ce3533ec55b3b"],
+  "negative": ["TargetNotFound","NotExecuted",3],
+  "apply": "applied",
+  "update": "updated",
+  "remove": "removed",
+  "ok": true,
+  "exited": [0,null],
+  "end": "2026-12-19T15:17:57.979Z",
+  "selected": 0,
+  "lastIncomplete": {
+    "total": 1,
+    "hits": [
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "kinds": [
+      "main-frame"
+    ]
+  }
+},
+{
+  "run": "nested-678c457334",
+  "start": "2026-12-19T15:18:14.581Z",
+  "steps": [
+    {"name":"initial","targets":[[true,0,0,null,null,0],[true,0,0,null,null,0],[true,0,0,null,null,0],[true,0,0,null,null,0],[true,0,0,null,null,0]]},
+    {"name":"refused","targets":[[true,0,0,null,null,0],[true,0,0,null,null,0],[true,0,0,null,null,0],[true,0,0,null,null,0],[true,0,0,null,null,0]]},
+    {"name":"A","targets":[[true,0,0,null,null,0],[true,0,0,null,null,0],[true,0,0,null,null,0],[true,2,1,"0","rgb(17, 24, 39)",1],[true,0,0,null,null,0]]},
+    {"name":"click","targets":[[true,0,0,null,null,0],[true,0,0,null,null,0],[true,0,0,null,null,0],[true,2,1,"1","rgb(17, 24, 39)",1],[true,0,0,null,null,0]]},
+    {"name":"B","targets":[[true,0,0,null,null,0],[true,0,0,null,null,0],[true,0,0,null,null,0],[true,2,1,"0","rgb(76, 85, 213)",1],[true,0,0,null,null,0]]},
+    {"name":"remove","targets":[[true,0,0,null,null,0],[true,0,0,null,null,0],[true,0,0,null,null,0],[true,0,0,null,null,0],[true,0,0,null,null,0]]}
+  ],
+  "calls": 82,
+  "track": [913,1767,2624,3491,4345,5213],
+  "verified": 15,
+  "own": true,
+  "readyMs": 385,
+  "selected": 3,
+  "roles": ["workbenchControl","neighbor","restricted","embedded","crossOrigin"],
+  "keys": ["c738725a268836fd","552e867d123e6497","d6e67ecbd225ccce","5a3e8b47079c95d0","6465ac0b48ccf2a6"],
+  "negative": ["TargetNotFound","NotExecuted",3],
+  "apply": "applied",
+  "update": "updated",
+  "remove": "removed",
+  "ok": true,
+  "exited": [0,null],
+  "end": "2026-12-19T15:18:22.002Z",
+  "lastIncomplete": {
+    "total": 1,
+    "hits": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "kinds": [
+      "main-frame"
+    ]
+  }
+}
+]

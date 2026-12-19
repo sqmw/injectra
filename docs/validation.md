@@ -7,6 +7,8 @@
 
 ## T-122 · 联想 Windows 交互桌面
 
+[VS Code 欢迎窗口实测与自有宿主对照](validation/t122/vscode/README.md) · [复核条件](validation/t122/vscode/plan.md) · [六次运行](validation/t122/vscode/runs.csv) · [原生窗口时序](validation/t122/vscode/observations.json) · [自有宿主页面读回](validation/t122/vscode/nested-control.json)
+
 [五款页面身份复核](validation/t122/five/README.md) · [逐项判定](validation/t122/five/results.csv) · [运行索引](validation/t122/five/runs.csv) · [离线重放](../tests/validation/page-identity.test.mjs)
 
 [Logseq 原配置重启复验](validation/t122/logseq/README.md) · [预登记](validation/t122/logseq/plan.md) · [运行与摘要](validation/t122/logseq/receipts.csv) · [页面读回](validation/t122/logseq/facts.csv) · [离线验证](../tests/validation/logseq-restart.test.mjs)

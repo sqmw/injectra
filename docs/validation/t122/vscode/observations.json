@@ -1,0 +1,157 @@
+[
+{
+  "sample": "W04-WIN",
+  "round": "boundcheck",
+  "run": "W04-WIN-boundcheck-762cee3f",
+  "start": "2026-12-19T23:07:13.7157198+08:00",
+  "session": 1,
+  "interactive": true,
+  "elevated": false,
+  "version": "1.149.1",
+  "attemptedClose": 1,
+  "ownStarted": true,
+  "status": "observed",
+  "profile": "existing",
+  "write": false,
+  "readyMs": 401,
+  "fresh": true,
+  "previousEmpty": true,
+  "mode": "explorer-invoked",
+  "restore": "unconfirmed",
+  "statusEvidence": {
+    "code": 0,
+    "welcome": 1,
+    "emptyTitle": 1,
+    "workspaceStats": 0,
+    "folders": 0
+  },
+  "remaining": 0,
+  "windowsAfter": 0,
+  "end": "2026-12-19T23:07:43.4479638+08:00",
+  "afterExplorer": true,
+  "beforeTab": [[221,false],[1251,true],[2159,true],[3055,true],[3963,true],[4888,true],[5823,true]],
+  "states": [
+    {"windows":1,"surfaces":1,"views":[{"key":"w0","owned":true,"visible":true,"enabled":true,"root":{"key":"r3","kind":"window","visible":true,"enabled":true,"modal":false,"direct":["auth","newFile","noFolder","recent","welcome"]},"areas":[{"key":"r1","kind":"document","visible":true,"enabled":true,"modal":false,"direct":["auth","newFile","noFolder","recent","welcome"]},{"key":"r2","kind":"document","visible":true,"enabled":true,"modal":false,"direct":["recent"]},{"key":"r0","kind":"dialog","visible":true,"enabled":true,"modal":false,"direct":[]}],"tree":[{"key":"r1","welcome":["r4"],"tabCount":[1],"documents":["r2"],"dialogs":["r0"],"items":5,"links":0,"emptyRecent":true},{"key":"r2","welcome":[],"tabCount":[],"documents":[],"dialogs":[],"items":5,"links":0,"emptyRecent":false}],"editor":{"exactTitle":true,"welcomeTabs":1,"welcomeSelected":true,"welcomeClickable":false,"welcomeOption":true,"explicitNoFolder":true,"visibleNoFolder":false,"textCheckError":false,"trustLabel":false,"explorerTab":true,"explorerSelected":true},"menus":0,"overlaps":[{"key":"r0","percent":2.997,"modal":"False","hasFocus":false,"children":1,"touches":["auth"],"coversCenters":[]}]}]}
+  ],
+  "samples": [[549,0],[1473,0],[2390,0],[3302,0],[4266,0],[5218,0],[6131,0],[7062,0],[7973,0],[8894,0],[9806,0],[10699,0],[11603,0],[12522,0],[13426,0]]
+},
+{
+  "sample": "W04-WIN",
+  "round": "boundary",
+  "run": "W04-WIN-boundary-ba11747e",
+  "start": "2026-12-19T23:08:51.6549350+08:00",
+  "session": 1,
+  "interactive": true,
+  "elevated": false,
+  "version": "1.149.1",
+  "attemptedClose": 1,
+  "ownStarted": true,
+  "status": "observed",
+  "profile": "existing",
+  "write": false,
+  "readyMs": 389,
+  "fresh": true,
+  "previousEmpty": true,
+  "mode": "explorer-invoked",
+  "accountLabel": {
+    "status": "inspected",
+    "expanded": false,
+    "loggedOut": false,
+    "restored": true
+  },
+  "restore": "unconfirmed",
+  "statusEvidence": {
+    "code": 0,
+    "welcome": 1,
+    "emptyTitle": 1,
+    "workspaceStats": 0,
+    "folders": 0
+  },
+  "remaining": 0,
+  "windowsAfter": 0,
+  "end": "2026-12-19T23:09:21.6882965+08:00",
+  "afterExplorer": true,
+  "beforeTab": [[206,false],[1133,true],[2054,true],[2994,true],[3960,true],[4871,true],[5774,true]],
+  "states": [
+    {"windows":1,"surfaces":1,"views":[{"key":"w0","owned":true,"visible":true,"enabled":true,"root":{"key":"r3","kind":"window","visible":true,"enabled":true,"modal":false,"direct":["auth","newFile","noFolder","recent","welcome"]},"areas":[{"key":"r1","kind":"document","visible":true,"enabled":true,"modal":false,"direct":["auth","newFile","noFolder","recent","welcome"]},{"key":"r2","kind":"document","visible":true,"enabled":true,"modal":false,"direct":["recent"]},{"key":"r0","kind":"dialog","visible":true,"enabled":true,"modal":false,"direct":[]}],"tree":[{"key":"r1","hints":["empty","guide","recent","start","status"],"welcome":["r4"],"tabCount":[1],"documents":["r2"],"dialogs":["r0"],"items":5,"links":0,"emptyRecent":true},{"key":"r2","hints":["guide","recent"],"welcome":[],"tabCount":[],"documents":[],"dialogs":[],"items":5,"links":0,"emptyRecent":false}],"editor":{"exactTitle":true,"welcomeTabs":1,"welcomeSelected":true,"welcomeClickable":false,"welcomeOption":true,"explicitNoFolder":true,"visibleNoFolder":false,"textCheckError":false,"trustLabel":false,"explorerTab":true,"explorerSelected":true},"menus":1,"overlaps":[{"key":"r0","percent":2.988,"modal":"False","hasFocus":false,"children":1,"touches":["auth"],"coversCenters":[]}]}]}
+  ],
+  "samples": [[577,0],[1416,0],[2219,0],[3100,0],[3858,0],[4624,0],[5409,0],[6191,0],[6940,0],[7714,0],[8451,0],[9219,0],[9975,0],[10738,0],[11539,0],[12319,0],[13128,0]]
+},
+{
+  "sample": "W04-WIN",
+  "round": "cleantab",
+  "run": "W04-WIN-cleantab-fe4dd30f",
+  "start": "2026-12-19T23:10:17.6918139+08:00",
+  "session": 1,
+  "interactive": true,
+  "elevated": false,
+  "version": "1.149.1",
+  "attemptedClose": 1,
+  "ownStarted": true,
+  "status": "observed",
+  "profile": "existing",
+  "write": false,
+  "readyMs": 419,
+  "fresh": true,
+  "previousEmpty": true,
+  "mode": "explorer-invoked",
+  "restore": "unconfirmed",
+  "appAlive": true,
+  "testWindowCount": 1,
+  "statusEvidence": {
+    "code": 0,
+    "welcome": 1,
+    "emptyTitle": 1,
+    "workspaceStats": 0,
+    "folders": 0
+  },
+  "remaining": 0,
+  "windowsAfter": 0,
+  "end": "2026-12-19T23:10:47.2508396+08:00",
+  "initialExplorer": false,
+  "afterExplorer": true,
+  "beforeTab": [[242,false],[1285,true],[2235,true],[3152,true],[4080,true],[4995,true],[5913,true]],
+  "states": [
+    {"windows":1,"surfaces":1,"views":[{"key":"w0","owned":true,"visible":true,"enabled":true,"root":{"key":"r2","kind":"window","visible":true,"enabled":true,"modal":false,"direct":["auth","newFile","noFolder","recent","welcome"]},"areas":[{"key":"r0","kind":"document","visible":true,"enabled":true,"modal":false,"direct":["auth","newFile","noFolder","recent","welcome"]},{"key":"r1","kind":"document","visible":true,"enabled":true,"modal":false,"direct":["recent"]}],"tree":[{"menus":0,"explicitBlank":true,"key":"r0","hints":["empty","guide","recent","start","status"],"welcome":["r3"],"tabCount":[1],"documents":["r1"],"dialogs":[],"items":5,"links":0,"emptyRecent":true},{"menus":0,"explicitBlank":false,"key":"r1","hints":["guide","recent"],"welcome":[],"tabCount":[],"documents":[],"dialogs":[],"items":5,"links":0,"emptyRecent":false}],"editor":{"exactTitle":true,"welcomeTabs":1,"welcomeSelected":true,"welcomeClickable":false,"welcomeOption":true,"explicitNoFolder":true,"visibleNoFolder":false,"textCheckError":false,"trustLabel":false,"explorerTab":true,"explorerSelected":true},"menus":0,"overlaps":[]}]},
+    {"windows":1,"surfaces":2,"views":[{"key":"w1","owned":true,"visible":true,"enabled":true,"root":{"key":"r4","kind":"window","visible":true,"enabled":true,"modal":false,"direct":[]},"areas":[],"tree":[],"editor":{"exactTitle":false,"welcomeTabs":0,"welcomeSelected":false,"welcomeClickable":false,"welcomeOption":false,"explicitNoFolder":false,"visibleNoFolder":false,"textCheckError":false,"trustLabel":false,"explorerTab":false,"explorerSelected":false},"menus":0,"overlaps":[]}]}
+  ],
+  "samples": [[665,0],[1454,0],[2254,0],[3020,0],[3504,1],[4261,0],[5011,0],[5774,0],[6514,0],[7277,0],[8051,0],[8817,0],[9567,0],[10331,0],[11072,0],[11828,0],[12558,0],[13317,0]]
+},
+{
+  "sample": "W04-WIN",
+  "round": "layoutproof",
+  "run": "W04-WIN-layoutproof-b8b9fc52",
+  "start": "2026-12-19T23:14:10.8839206+08:00",
+  "session": 1,
+  "interactive": true,
+  "elevated": false,
+  "version": "1.149.1",
+  "attemptedClose": 1,
+  "ownStarted": true,
+  "status": "observed",
+  "profile": "existing",
+  "write": false,
+  "readyMs": 402,
+  "restore": {
+    "selectedAtStart": false,
+    "explicitNoFolder": false,
+    "status": "already original"
+  },
+  "statusEvidence": {
+    "code": 0,
+    "welcome": 1,
+    "emptyTitle": 1,
+    "workspaceStats": 0,
+    "folders": 0
+  },
+  "remaining": 0,
+  "windowsAfter": 0,
+  "end": "2026-12-19T23:14:31.0990058+08:00",
+  "states": [
+    {"windows":1,"surfaces":1,"views":[{"key":"w0","owned":true,"visible":true,"enabled":true,"root":{"key":"r0","kind":"window","visible":true,"enabled":true,"modal":false,"direct":[]},"areas":[],"editor":{"exactTitle":true,"welcomeTabs":1,"welcomeSelected":true,"welcomeClickable":false,"welcomeOption":true,"explicitNoFolder":false,"trustLabel":false,"explorerTab":true,"explorerSelected":false},"menus":0,"overlaps":[]}]},
+    {"windows":1,"surfaces":1,"views":[{"key":"w0","owned":true,"visible":true,"enabled":true,"root":{"key":"r0","kind":"window","visible":true,"enabled":true,"modal":false,"direct":["auth","recent","welcome"]},"areas":[{"key":"r1","kind":"document","visible":true,"enabled":true,"modal":false,"direct":["auth","recent","welcome"]},{"key":"r2","kind":"document","visible":true,"enabled":true,"modal":false,"direct":["recent"]}],"editor":{"exactTitle":true,"welcomeTabs":1,"welcomeSelected":true,"welcomeClickable":false,"welcomeOption":true,"explicitNoFolder":false,"trustLabel":false,"explorerTab":true,"explorerSelected":false},"menus":0,"overlaps":[]}]},
+    {"windows":1,"surfaces":1,"views":[{"key":"w0","owned":true,"visible":true,"enabled":true,"root":{"key":"r0","kind":"window","visible":true,"enabled":true,"modal":false,"direct":["auth","recent","welcome"]},"areas":[{"key":"r1","kind":"document","visible":true,"enabled":true,"modal":false,"direct":["auth","recent","welcome"]},{"key":"r2","kind":"document","visible":true,"enabled":true,"modal":false,"direct":["recent"]},{"key":"r3","kind":"dialog","visible":true,"enabled":true,"modal":false,"direct":[]}],"editor":{"exactTitle":true,"welcomeTabs":1,"welcomeSelected":true,"welcomeClickable":false,"welcomeOption":true,"explicitNoFolder":false,"trustLabel":false,"explorerTab":true,"explorerSelected":false},"menus":0,"overlaps":[{"key":"r3","percent":2.969,"modal":"False","hasFocus":false,"children":1,"touches":[],"coversCenters":[]}]}]}
+  ],
+  "samples": [[760,0],[1967,1],[2936,2],[3917,2],[4819,2],[5765,2],[6691,2],[7618,2],[8566,2],[9534,2],[10438,2],[11344,2],[12253,2],[13179,2]]
+}
+]
