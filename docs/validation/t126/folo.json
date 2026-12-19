@@ -1,0 +1,290 @@
+[
+  {
+    "file": "P16-WIN-1321d754.json",
+    "sha256": "0648a87166cae9f1f3b5f4fd676654e88a063f52b82c4a2ecde02558599aa713",
+    "run": "P16-WIN-1321d754-4f73cb67",
+    "started": "2026-12-19T17:15:30.769Z",
+    "finished": "2026-12-19T17:15:47.104Z",
+    "actual": "1.17.0",
+    "browser": "Chrome/152.0.7977.130",
+    "cli": "897da4c4650a0be1bb9e7cf0214a0103830f93699add29f047d8da22c1108a08",
+    "profile": "existing",
+    "session": 1,
+    "target": "1006d93f4df8c1af",
+    "decision": {
+      "qualified": true,
+      "reason": "stable",
+      "count": 6,
+      "span": 4081
+    },
+    "proof": {
+      "ownStderr": true,
+      "localOwner": true
+    },
+    "obs": {
+      "before": {
+        "page": {
+          "buttons": 0,
+          "color": "",
+          "count": "",
+          "live": true,
+          "nodes": 0
+        },
+        "items": []
+      },
+      "negative": {
+        "page": {
+          "buttons": 0,
+          "color": "",
+          "count": "",
+          "live": true,
+          "nodes": 0
+        },
+        "items": []
+      },
+      "A": {
+        "page": {
+          "buttons": 1,
+          "color": "rgb(17, 24, 39)",
+          "count": "0",
+          "live": true,
+          "nodes": 2
+        },
+        "items": [
+          "owned.t112"
+        ]
+      },
+      "click": {
+        "page": {
+          "buttons": 1,
+          "color": "rgb(17, 24, 39)",
+          "count": "1",
+          "live": true,
+          "nodes": 2
+        },
+        "items": [
+          "owned.t112"
+        ]
+      },
+      "B": {
+        "page": {
+          "buttons": 1,
+          "color": "rgb(76, 85, 213)",
+          "count": "0",
+          "live": true,
+          "nodes": 2
+        },
+        "items": [
+          "owned.t112"
+        ]
+      },
+      "removed": {
+        "page": {
+          "buttons": 0,
+          "color": "",
+          "count": "",
+          "live": true,
+          "nodes": 0
+        },
+        "items": []
+      }
+    },
+    "passed": true,
+    "original": true,
+    "host": true,
+    "closed": true,
+    "remaining": 0,
+    "unknown": false,
+    "remains": false,
+    "calls": 71,
+    "replies": [
+      {
+        "verb": "apply",
+        "ms": 32,
+        "code": 3,
+        "error": "TargetNotFound",
+        "certainty": "NotExecuted"
+      },
+      {
+        "verb": "apply",
+        "ms": 33,
+        "code": 0,
+        "status": "applied"
+      },
+      {
+        "verb": "apply",
+        "ms": 34,
+        "code": 0,
+        "status": "updated"
+      },
+      {
+        "verb": "remove",
+        "ms": 31,
+        "code": 0,
+        "status": "removed"
+      }
+    ],
+    "points": [
+      65,
+      892,
+      1701,
+      2526,
+      3334,
+      4146
+    ],
+    "checks": 6,
+    "role": {
+      "blocked": false,
+      "complete": true,
+      "loginEntry": true,
+      "sample": true,
+      "sort": true,
+      "timeline": true,
+      "visible": true
+    }
+  },
+  {
+    "file": "P16-WIN-11de8ec3.json",
+    "sha256": "dcd3e427fb123133712d02a39ca04ef7c8f5c992ce72a29ce656360ec6a94986",
+    "run": "P16-WIN-11de8ec3-c09cb786",
+    "started": "2026-12-19T17:16:04.126Z",
+    "finished": "2026-12-19T17:16:21.146Z",
+    "actual": "1.17.0",
+    "browser": "Chrome/152.0.7977.130",
+    "cli": "897da4c4650a0be1bb9e7cf0214a0103830f93699add29f047d8da22c1108a08",
+    "profile": "existing",
+    "session": 1,
+    "target": "c55f2cbdb2614fc6",
+    "decision": {
+      "qualified": true,
+      "reason": "stable",
+      "count": 6,
+      "span": 4124
+    },
+    "proof": {
+      "ownStderr": true,
+      "localOwner": true
+    },
+    "obs": {
+      "before": {
+        "page": {
+          "buttons": 0,
+          "color": "",
+          "count": "",
+          "live": true,
+          "nodes": 0
+        },
+        "items": []
+      },
+      "negative": {
+        "page": {
+          "buttons": 0,
+          "color": "",
+          "count": "",
+          "live": true,
+          "nodes": 0
+        },
+        "items": []
+      },
+      "A": {
+        "page": {
+          "buttons": 1,
+          "color": "rgb(17, 24, 39)",
+          "count": "0",
+          "live": true,
+          "nodes": 2
+        },
+        "items": [
+          "owned.t112"
+        ]
+      },
+      "click": {
+        "page": {
+          "buttons": 1,
+          "color": "rgb(17, 24, 39)",
+          "count": "1",
+          "live": true,
+          "nodes": 2
+        },
+        "items": [
+          "owned.t112"
+        ]
+      },
+      "B": {
+        "page": {
+          "buttons": 1,
+          "color": "rgb(76, 85, 213)",
+          "count": "0",
+          "live": true,
+          "nodes": 2
+        },
+        "items": [
+          "owned.t112"
+        ]
+      },
+      "removed": {
+        "page": {
+          "buttons": 0,
+          "color": "",
+          "count": "",
+          "live": true,
+          "nodes": 0
+        },
+        "items": []
+      }
+    },
+    "passed": true,
+    "original": true,
+    "host": true,
+    "closed": true,
+    "remaining": 0,
+    "unknown": false,
+    "remains": false,
+    "calls": 73,
+    "replies": [
+      {
+        "verb": "apply",
+        "ms": 30,
+        "code": 3,
+        "error": "TargetNotFound",
+        "certainty": "NotExecuted"
+      },
+      {
+        "verb": "apply",
+        "ms": 33,
+        "code": 0,
+        "status": "applied"
+      },
+      {
+        "verb": "apply",
+        "ms": 35,
+        "code": 0,
+        "status": "updated"
+      },
+      {
+        "verb": "remove",
+        "ms": 36,
+        "code": 0,
+        "status": "removed"
+      }
+    ],
+    "points": [
+      73,
+      896,
+      1720,
+      2540,
+      3359,
+      4197
+    ],
+    "checks": 6,
+    "role": {
+      "blocked": false,
+      "complete": true,
+      "loginEntry": true,
+      "sample": true,
+      "sort": true,
+      "timeline": true,
+      "visible": true
+    }
+  }
+]

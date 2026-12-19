@@ -213,6 +213,31 @@
 }
 ```
 
+<a id="t-126"></a>
+### T-126 · Folo 真实页面注入能力验证
+
+```tracking-task
+{
+  "id": "T-126",
+  "name": "Folo 真实页面注入能力验证",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "done",
+  "priority": "P0",
+  "unplanned_reason": "用户澄清目标是验证 Injectra 注入能力，原空订阅场景不能代表全部业务页。",
+  "goal": "在真实 Folo 页面上验证完整的注入与恢复行为。",
+  "scope": "原配置、固定测试按钮、独立记录平台和页面，不改变订阅或核心。",
+  "execution_ref": "archive/T-126.md#t-126",
+  "acceptance": "实际宿主可核对，独立验证拒绝、挂载、交互、更新、移除及重启，未执行平台给出边界。",
+  "acceptance_evidence": [
+    "联想 Windows 上 Folo 1.17.0 的访客文章页两次独立启动均完成正式 CLI 挂载、点击、更新、移除，12 组独立读回。两份原件摘要匹配，退出后进程和临时作业为零。",
+    "Mac 1.19.0 在用实例无已启用的测试入口，未写入。原空订阅场景单独保留。"
+  ]
+}
+```
+
+[实测记录](archive/T-126.md#t-126)
+
 <a id="t-125"></a>
 ### T-125 · Folo 双端原配置专项复验
 
