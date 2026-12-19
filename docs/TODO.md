@@ -213,6 +213,31 @@
 }
 ```
 
+<a id="t-127"></a>
+### T-127 · 双端真实应用注入能力复验
+
+```tracking-task
+{
+  "id": "T-127",
+  "name": "双端真实应用注入能力复验",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "done",
+  "priority": "P0",
+  "unplanned_reason": "用户明确以 Injectra 实际注入能力为目标，不要求空白业务页。",
+  "goal": "在可安全使用的原配置页面验证测试面板，不改动业务数据。",
+  "scope": "Mac Folo 重启，继续 P06、P08、P14 双端及 P04-WIN。只操作测试面板，保留原后台与既有场景记录。",
+  "execution_ref": "archive/T-127.md#t-127",
+  "acceptance": "按实际命中页面记录挂载、样式、交互、更新、移除、恢复和未测原因。",
+  "acceptance_evidence": [
+    "Mac Folo 1.19.0 重启两轮通过。Anytype 分别在标签栏及主内容页通过，墨刀在本地标签栏通过，ZCode 在工作台通过。六轮挂载、点击、更新和移除均有独立页面状态。",
+    "联想 Windows Folo 沿用 T-126 两轮回执。其余三款保留后台，Windows Xmind 上次停在协议页，本轮未写入。Mac Folo 已恢复常规启动。"
+  ]
+}
+```
+
+[实机报告](archive/T-127.md#t-127)
+
 <a id="t-126"></a>
 ### T-126 · Folo 真实页面注入能力验证
 

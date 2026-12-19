@@ -5,6 +5,10 @@
 
 这里仅定位证据，不重复维护应用状态或历史测试计数。
 
+## T-127 · 原配置真实页面注入
+
+[双端实测及未测边界](archive/T-127.md#t-127) · [Mac 逐轮回执](validation/t127/mac.json)
+
 ## T-126 · Folo 实际注入
 
 [访客文章页两轮通过](archive/T-126.md#t-126) · [回执及页面读回](validation/t126/folo.json)
