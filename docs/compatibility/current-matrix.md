@@ -11,6 +11,10 @@
 - Chromium 内核列沿用协议报告或明确运行时读回；未连接的应用只列已识别引擎族，不从宿主版本推算内核版本。
 - 正式 CLI 已收口默认 CDP、可选 Electron Gadget / WKWebView、跨平台 `prepare`/`dev`（含 Electron ESM 与 Windows PE `INTEGRITY`）、Windows `session attach-v8`、`inspect-app`/`launch-plan`、`--machine`（`0/2/3/4/5` 确定性退出码）、`list`/`eval` 及 `html_mode="dom"` / `PolicyBlocked` 分离（`M-002` 标签 `milestone/core-engine-cli-foundation`，见[交付记录](../releases.md)）；早期探针、参考实现与实验脚本证据仍单独保留为历史记录。
 
+## T-112 跨应用证据与受控页面复验（2026-12-19）
+
+[逐项核对与实测](../validation/cross-app-recheck.md)列出历史批次、安装样本和验收边界。`7329cfd` 在 macOS arm64 上使用正式 CLI、独立配置和自有回环页面。Chrome 159.0.8154.110 与 Edge 159.0.4402.55 使用 CDP，Firefox 160.0 使用 Gecko BiDi。三者按 URL 选页、页内核对标题后，样式、点击、更新和移除两轮均通过。Firefox 列表的 `title` 字段使用 URL，按真实文档标题匹配的尝试未通过。独立 Electron、CEF、NW.js 结果另列，未重测豆包当前版本或其他商业软件页面。
+
 ## M-007 Windows WebView2 复测（2026-12-19）
 
 联想 Windows x64 自有 Win32 宿主，WebView2 Runtime 159.0.4402.55，独立 `webview2` 后端。`4e280bb` 两轮均通过页面观察、移除、空列表与存活检查。退出到流关闭的额外等待由约 30 秒降为 0–1 ms，失效目标被拒绝，受控目录无成功请求残留。详见[计时及范围](../validation/m7-webview2-latency.md)。本轮未复测 WinForms，未合并历史样本。
