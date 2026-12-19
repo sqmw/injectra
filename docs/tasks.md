@@ -20,6 +20,8 @@
 
 ## 当前任务
 
+[T-122 · 联想 Windows 交互桌面与六款应用复验 @v1](TODO.md#t-122) · [六项复核](validation/t122/plan.md)。
+
 [T-072 · README 中英文状态段落全历史清理 @v2](TODO.md#t-072)：受控历史已清理并推送；GitHub旧SHA保留对象仍可读，见执行证据。
 
 [T-070 · GitHub 研究仓库展示与协作完善 @v1](TODO.md#t-070)：已整合至main，仓库配置完成；云端Actions仍受账户级限制。

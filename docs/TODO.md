@@ -158,6 +158,43 @@
 
 ## 当前执行
 
+<a id="t-122"></a>
+### T-122 · 联想 Windows 交互桌面与六款应用复验
+
+```tracking-task
+{
+  "id": "T-122",
+  "name": "联想 Windows 交互桌面与六款应用复验",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "in_progress",
+  "priority": "P0",
+  "unplanned_reason": "T-121 在联想机 SSH 非交互会话未取得六款应用的可核对窗口，用户要求优先解决。",
+  "goal": "验证交互桌面观测能力，逐项确认 6 个既有主场景的真实身份与可测范围。",
+  "scope": "在 e73242a 上使用联想 Windows 原配置、同账号交互桌面和既有构建。只对可独立确认的空白测试目标执行，保留未验证原因。仅改验证和文档。",
+  "execution_ref": "TODO.md#t-122",
+  "acceptance": "核对会话、应用版本、可见窗口及其归属，按 6 项固定分母分别记录准入、行为和清理。可实测项核对独立页面回执，否则给出停止阶段及复核条件。确认临时任务注销、不影响既有实例和文件。",
+  "acceptance_evidence": []
+}
+```
+
+[六项复核条件](validation/t122/plan.md) · [D-026](DECISIONS.md#d-026)
+
+```tracking-execution
+{
+  "id": "T-122/E-001",
+  "name": "交互会话核验与原配置复测",
+  "task_id": "T-122",
+  "task_version": "v1",
+  "status": "running",
+  "authorization": "2026-12-19 用户要求优先解决联想 Windows 交互桌面验证问题，直接操作 6 款软件，沿用原配置，不创建新环境，记录结果并同步文档，暂不改核心。",
+  "scope": "遵循 D-026。同账号、非提权、临时交互验证，保护 Codex、账号、用户文件和其他应用。",
+  "steps": [],
+  "evidence": [],
+  "stop_reason": ""
+}
+```
+
 <a id="t-121"></a>
 ### T-121 · 十三项未验证场景双端复验与验证方法改进
 
