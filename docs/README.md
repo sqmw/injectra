@@ -5,7 +5,7 @@
 | 关键词 | 权威文档 |
 | --- | --- |
 | 产品定位、runtime/pre-runtime、责任边界、需求来源、非目标 | [需求](requirements.md) |
-| M-008 跨应用通用性、macOS 与联想 Windows 真实应用、豆包、覆盖与复用 | [规划](plans/milestone-8-cross-app-validation.md) · [复验清单与判据](validation/m8-v1/README.md) · [任务](TODO.md#m-008) · [豆包专项](plans/milestone-8-cross-app-validation.md#doubao) · [口径决策](DECISIONS.md#d-024) · [历史核对](validation/cross-app-recheck.md) |
+| M-008 跨应用通用性、macOS 与联想 Windows 真实应用、豆包、覆盖与复用 | [规划](plans/milestone-8-cross-app-validation.md) · [复验清单与判据](validation/m8-v1/README.md) · [第二阶段实测](validation/m8-stage2/README.md) · [任务](TODO.md#m-008) · [豆包专项](plans/milestone-8-cross-app-validation.md#doubao) · [口径决策](DECISIONS.md#d-024) · [历史核对](validation/cross-app-recheck.md) |
 | M-007 工程加固、工作区检查与按需拆分 | [规划](plans/milestone-7-engineering-hardening.md) · [收口](archive/T-107.md#m-007) · [按需拆分](plans/milestone-7-engineering-hardening.md#t-108) · [D-022](DECISIONS.md#d-022) · [评审依据](archive/T-109.md#t-109) |
 | M-006 配方重放与双端验证 | [规划](plans/milestone-6-deterministic-recipe-replay.md) · [收口](archive/T-105.md#m-006) · [无 CDP 配方实测](validation/m6-recipe.md#webview2-independent) · [D-023](DECISIONS.md#d-023) |
 | 既往里程碑与演进路线 | [M-005规划](plans/milestone-5-windows-breadth-and-core-closure.md) · [M-005状态](TODO.md#m-005) · [M-004规划](plans/milestone-4-general-agent-engine.md) · [M-004状态](TODO.md#m-004) · [M-003规划](plans/milestone-3-empirical-closure.md) · [M-003状态](TODO.md#m-003) · [M-002规划](plans/milestone-2-core-engine.md) · [M-002状态](TODO.md#m-002) |

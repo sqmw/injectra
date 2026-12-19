@@ -188,18 +188,21 @@
   "name": "macOS 真实应用复验与豆包主页面验收",
   "version": "v1",
   "mode": "lightweight",
-  "status": "pending",
+  "status": "done",
   "priority": "P0",
   "milestone": "M-008",
   "goal": "验证 macOS 当前安装版本在应用自身页面上的通用执行与清理。",
   "scope": "依赖 T-114，先验豆包，再按同款配对集及 macOS 补充集推进。按应用逐项留证，浏览器自有页和测试宿主分列。",
-  "execution_ref": "",
+  "execution_ref": "archive/T-115.md#t-115",
   "acceptance": "满足规划中 macOS 真实应用最低证据要求。豆包新建两次独立主页面记录，逐项核对绑定、页面、更新、清理与用户状态。全表有结论或明确缺口，保留首轮与复验。",
-  "acceptance_evidence": []
+  "acceptance_evidence": [
+    "m8-v1 的 20 项均有首轮结论。11 项启动，2 项完整通过、1 项部分通过、17 项未验证。豆包 2.41.12 两轮主聊天页完整通过。",
+    "draw.io 首轮及 Logseq 绑定独立空图谱后补测通过。定制 Chromium、Electron 均有真实页面证据，失效目标被正确拒绝，测试实例退出已复核。"
+  ]
 }
 ```
 
-[验收明细](plans/milestone-8-cross-app-validation.md#t-115) · [D-024](DECISIONS.md#d-024)。
+[验收明细](plans/milestone-8-cross-app-validation.md#t-115) · [双端实测](validation/m8-stage2/README.md) · [逐项结论](validation/m8-stage2/results.csv) · [执行记录](archive/T-115.md#t-115)。
 
 <a id="t-116"></a>
 ### T-116 · 联想 Windows 真实应用复验与豆包主页面验收
@@ -210,18 +213,21 @@
   "name": "联想 Windows 真实应用复验与豆包主页面验收",
   "version": "v1",
   "mode": "lightweight",
-  "status": "pending",
+  "status": "done",
   "priority": "P0",
   "milestone": "M-008",
   "goal": "在联想 Windows x64 独立验证同款应用及 Windows 特有宿主的真实页面行为。",
   "scope": "依赖 T-114，使用同源 Windows 本机构建，先验豆包，再按同款配对集及 Windows 补充集推进。保护既有会话与基础设施，单列执行路线。",
-  "execution_ref": "",
+  "execution_ref": "archive/T-116.md#t-116",
   "acceptance": "满足规划中联想 Windows 真实应用最低证据要求。豆包新建两次独立主页面记录，核对本机二进制、实际后端、页面更新清理与实例状态。全表可与 macOS 配对，未测、失败和复验分列。",
-  "acceptance_evidence": []
+  "acceptance_evidence": [
+    "m8-v1 的 31 项均有首轮结论。19 项启动，2 项完整通过、1 项部分通过、28 项未验证。豆包 2.40.18 首轮非目标集合变化，部分通过，第二轮完整通过。",
+    "联想机本地构建和 22 份运行记录摘要核对一致。draw.io 首轮及 Logseq 空图谱补测通过。定制 Chromium、Electron 均有真实页面证据，失效目标正确拒绝，临时任务与测试实例无残留。"
+  ]
 }
 ```
 
-[验收明细](plans/milestone-8-cross-app-validation.md#t-116) · [D-024](DECISIONS.md#d-024)。
+[验收明细](plans/milestone-8-cross-app-validation.md#t-116) · [双端实测](validation/m8-stage2/README.md) · [逐项结论](validation/m8-stage2/results.csv) · [执行记录](archive/T-116.md#t-116)。
 
 <a id="t-117"></a>
 ### T-117 · 双端差异归因与通用机制复用评估
