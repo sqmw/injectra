@@ -158,6 +158,43 @@
 
 ## 当前执行
 
+<a id="t-121"></a>
+### T-121 · 十三项未验证场景双端复验与验证方法改进
+
+```tracking-task
+{
+  "id": "T-121",
+  "name": "十三项未验证场景双端复验与验证方法改进",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "in_progress",
+  "priority": "P0",
+  "unplanned_reason": "承接已完成的 T-120，独立复核其全部 13 项未验证场景。",
+  "goal": "用主角色、持续就绪和独立重启证据判断 13 项是否可测，避免以临时可见或默认示例代替目标。",
+  "scope": "macOS 6 项、联想 Windows 7 项。仅在自有空白、独立可恢复的测试实例上复验；增加只处理脱敏观测的离线判定与测试，保留历史记录，不改核心。",
+  "execution_ref": "TODO.md#t-121",
+  "acceptance": "13 项逐项有版本、停点、复核结论和证据。三类验证规则有正反例，并以实机观察复核。首次、补充与重启前后可区分，未授权或歧义时不提交，测试实例退出与清理可核对。",
+  "acceptance_evidence": []
+}
+```
+
+[独立批次与判据](validation/t121/plan.md) · [上轮](validation/t120/README.md)
+
+```tracking-execution
+{
+  "id": "T-121/E-001",
+  "name": "隔离准备、页面判定与双端复核",
+  "task_id": "T-121",
+  "task_version": "v1",
+  "status": "running",
+  "authorization": "2026-12-19 用户要求按照三个方向完善验证方法，复验剩余 13 项并同步文档，先不改核心代码。用户已自行保存并退出 Mac Xmind。",
+  "scope": "在 cd93386 上按 t121-v1 复核 T-120 未验证项，独立空环境与自有资源，执行器和 A/B 内容不变。",
+  "steps": [],
+  "evidence": [],
+  "stop_reason": ""
+}
+```
+
 <a id="t-120"></a>
 ### T-120 · 主流桌面应用隔离复验与验证方法校验
 
