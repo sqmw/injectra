@@ -137,6 +137,42 @@
 
 ## 当前执行
 
+<a id="t-111"></a>
+### T-111 · M-007 收口文档同步与远端推送
+
+```tracking-task
+{
+  "id": "T-111",
+  "name": "M-007 收口文档同步与远端推送",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "in_progress",
+  "unplanned_reason": "用户在 M-007 验收后要求更新文档、提交并推送当前分支。待同步的 main 同时包含 M-006 的交付。",
+  "goal": "使远端 main 包含两个已关闭里程碑的代码、验收证据和交付映射。",
+  "scope": "核对 b945652 至 4cec2b2 的 16 个待推送提交，更新项目导航与交付记录，仅快进推送 origin/main。",
+  "acceptance": "文档、任务追踪和提交差异检查通过，远端 main 回读包含交付提交，不改变其他分支或标签。",
+  "execution_ref": "TODO.md#t-111",
+  "acceptance_evidence": []
+}
+```
+
+```tracking-execution
+{
+  "id": "T-111/E-001",
+  "name": "核对交付记录、提交并推送",
+  "task_id": "T-111",
+  "task_version": "v1",
+  "status": "running",
+  "authorization": "2026-12-19 用户要求更新本地文档、commit 并 push。",
+  "scope": "在当前 main 分支提交文档，同步到已配置的 origin/main 并回读核验。",
+  "steps": [],
+  "evidence": [
+    "推送前 origin/main 指向 b945652，工作区干净，main 领先 16 个提交，无远端分叉。"
+  ],
+  "stop_reason": ""
+}
+```
+
 <a id="t-110"></a>
 ### T-110 · M-006/M-007 工程加固方案与验收基线修订
 

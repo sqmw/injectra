@@ -2,12 +2,12 @@
 
 ## M-007 · 核心工程加固、全工作区 CI 门禁与模块解耦（2026-12-19）
 
-- [本地验收](archive/T-107.md#m-007)代码基线 `4e280bb`，CLI 版本仍为 `0.1.0`。未创建标签、推送或发布安装包。
+- [M-007 验收归档](archive/T-107.md#m-007)对应代码基线 `4e280bb`，收口提交 `4cec2b2`。CLI 包版本 `0.1.0`，本次交付范围为 `main` 源码与文档，未创建标签或发布安装包。远端核对见 [T-111](TODO.md#t-111)。
 - [T-106](archive/T-106.md#t-106) 的公开入口、全工作区检查和 D-010 反例在 `380d587` 双端验收。[T-107](validation/m7-webview2-latency.md) 在 `a8a7320` 隔离助手标准流，在 `4e280bb` 验收目录留存和动态选页。GitHub Actions 未触发。T-108 为独立候选。
 
 ## M-006 · 启动链解耦、双层宿主指纹与确定性配方重放（2026-12-19）
 
-- [本地里程碑验收](archive/T-105.md#m-006)的产品代码基线为 `534f22c`，CLI 包版本 `0.1.0`。`dd4b414` 登记自有 WebView2 验收样本。本次仅记录里程碑关闭，没有新建标签或发布安装包。
+- [M-006 验收归档](archive/T-105.md#m-006)对应代码基线 `534f22c`，`dd4b414` 登记自有 WebView2 验收样本，收口提交 `879b3e3`。CLI 包版本 `0.1.0`，随 [T-111](TODO.md#t-111) 一并同步源码与文档，未创建标签或发布安装包。
 - [双端验证](validation/m6-recipe.md)包括 macOS 和联想 Windows 的 Electron 45.2.1 CDP 重放，以及联想 Windows 自有 Win32 宿主的独立 `webview2` 重放。自有 WinForms 的无 CDP 对照未通过，Windows 输出管道和 Python 平台差异见同一记录。
 
 ## milestone/windows-census-and-webview2-bridge · 2026-12-14
