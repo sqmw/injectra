@@ -99,6 +99,7 @@ pub(crate) fn invoke_with(
     let output = run.join("response.json");
     let mut child = Command::new(python)
         .arg("-B")
+        .arg(root.join("request_runner.py"))
         .arg(root.join(entry))
         .arg(&input)
         .stdin(Stdio::null())

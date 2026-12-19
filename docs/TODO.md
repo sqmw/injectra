@@ -348,7 +348,7 @@
     "v1"
   ],
   "mode": "lightweight",
-  "status": "pending",
+  "status": "in_progress",
   "priority": "P2",
   "milestone": "M-007",
   "goal": "使已结束请求可控回收，保护仍在运行的请求，保持动态目标选择和执行反馈正确。",
@@ -360,6 +360,23 @@
 ```
 
 [T-107@v2 验收明细](plans/milestone-7-engineering-hardening.md#t-107) · [D-022](DECISIONS.md#d-022)。
+
+```tracking-execution
+{
+  "id": "T-107/E-001",
+  "name": "定位延迟、治理请求目录并完成双端验收",
+  "task_id": "T-107",
+  "task_version": "v2",
+  "status": "running",
+  "authorization": "2026-12-19 用户要求按修订后的方案推进 T-107，重点排查 WebView2 的 30 秒延迟，双端实测及文档同步后按条件收口 M-007。",
+  "scope": "以 32316e2 为基线，区分页面变化、进程退出和输出流关闭，核对请求目录生命周期、动态选择及双端回归。仅使用自有测试实例，保留历史证据。",
+  "steps": [],
+  "evidence": [
+    "联想 Windows x64 复测 534f22c 自有 Win32 宿主。重放标记 5703 ms、JSON 5788 ms、CLI 退出 5792 ms、输出流关闭 35598 ms。直接查询与移除同样有约 30 秒的退出后等待。"
+  ],
+  "stop_reason": ""
+}
+```
 
 <a id="t-108"></a>
 ### T-108 · 核心高体量模块（hosts / gecko-bidi）按单一职责内聚拆分

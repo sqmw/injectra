@@ -37,6 +37,8 @@ SDK操作15秒/清理5秒可取消截止，25秒助手截止后CLI报告Unknown�
 
 ## 检查
 
+[请求启动器](../crates/frida/helper/request_runner.py)使用已有 Python 环境启动单次工作进程，只传递本次请求的标准流。Windows 调用方的输出管道不应被工作进程的后代持有。启动器等待工作进程退出后才写入完成标记。超时仍由控制端报告，不据此强制终止工作进程。见[独立管道合同](../tests/frida/test_request_runner.py)。
+
 - make check：默认Rust/Web及WK宿主合同回归，不接入用户应用。
 - make test-frida：可选Python会话校验测试，不接入应用。
 - make setup-gadget-tests：独立Electron36.4.0测试依赖，锁文件在tests/gadget。

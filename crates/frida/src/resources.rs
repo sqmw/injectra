@@ -1,6 +1,10 @@
 use injectra_core::{Error, ErrorKind, Result};
 use std::{fs, path::PathBuf};
 const COMMON: &[(&str, &str)] = &[
+    (
+        "request_runner.py",
+        include_str!("../helper/request_runner.py"),
+    ),
     ("main.py", include_str!("../helper/main.py")),
     ("connection.py", include_str!("../helper/connection.py")),
     ("errors.py", include_str!("../helper/errors.py")),
