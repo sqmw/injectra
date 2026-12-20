@@ -324,6 +324,146 @@
       "notarized": true,
       "installed": "2fe31e559bdce66b6c3d8ae09b3ae728101f870832b4f28e23e8e9299b8b7f68",
       "applicationID": "net.waterfox.waterfox"
+    },
+    {
+      "id": "N008",
+      "phase": "首轮",
+      "product": "LibreWolf",
+      "prior": null,
+      "version": "162.0.1",
+      "bundle": "net.librewolf.librewolf",
+      "engine": "Gecko",
+      "host": "LibreWolf",
+      "role": "自有网页（无头）",
+      "test": "正式 CLI",
+      "outcome": "完整通过",
+      "raw": "live/librewolf/N008.json",
+      "sha": "710838a2c55725be69c1ed2740a21bd909f22f5c810fceef857b259f634bb2d8",
+      "quality": {
+        "status": "regular",
+        "maxGapMs": 1262,
+        "overLimit": 0,
+        "gaps": []
+      },
+      "run": {
+        "id": "N008",
+        "start": "2026-12-20T06:49:44.961Z",
+        "name": "LibreWolf",
+        "host": "LibreWolf",
+        "version": "162.0.1",
+        "distribution": "162.0.1,1",
+        "bundle": "net.librewolf.librewolf",
+        "build": "20261215172744",
+        "backend": "gecko-bidi",
+        "role": "headless owned test document",
+        "submitted": true,
+        "launched": true,
+        "passed": true,
+        "steps": [
+          "targets",
+          "eval",
+          "eval",
+          "eval",
+          "eval",
+          "eval",
+          "eval",
+          "eval",
+          "apply",
+          "eval",
+          "eval",
+          "apply",
+          "eval",
+          "list",
+          "remove",
+          "eval",
+          "list",
+          "eval",
+          "remove",
+          "eval"
+        ],
+        "preflight": true,
+        "pageReady": true,
+        "owner": true,
+        "xul": true,
+        "mozglue": true,
+        "reportedTitleMatches": false,
+        "reportedTitleIsURL": true,
+        "samples": [
+          48,
+          1120,
+          2197,
+          3459,
+          4488
+        ],
+        "engine": "Gecko",
+        "basis": "LibreWolf + WebDriver BiDi",
+        "stable": 4440,
+        "pre": {
+          "buttons": 0,
+          "color": "",
+          "count": 0,
+          "original": "Hello",
+          "text": ""
+        },
+        "first": "applied",
+        "initial": {
+          "buttons": 1,
+          "color": "rgb(17, 24, 39)",
+          "count": 2,
+          "original": "Hello",
+          "text": "0"
+        },
+        "click": "1",
+        "update": "updated",
+        "updated": {
+          "buttons": 1,
+          "color": "rgb(17, 24, 39)",
+          "count": 2,
+          "original": "Hello",
+          "text": "0"
+        },
+        "remove": "removed",
+        "after": {
+          "buttons": 0,
+          "color": "",
+          "count": 0,
+          "original": "Hello",
+          "text": ""
+        },
+        "cleaned": true,
+        "samePage": true,
+        "absent": true,
+        "final": {
+          "buttons": 0,
+          "color": "",
+          "count": 0,
+          "original": "Hello",
+          "text": ""
+        },
+        "launchExit": 0,
+        "exited": true,
+        "listenerClosed": true,
+        "restored": true,
+        "status": "pass",
+        "end": "2026-12-20T06:50:10.610Z",
+        "quality": {
+          "max": 1262,
+          "over": 0,
+          "gaps": [
+            1072,
+            1077,
+            1262,
+            1029
+          ]
+        }
+      },
+      "source": "https://dl.librewolf.net/librewolf/162.0.1-1/librewolf-162.0.1-1-macos-arm64-package.dmg",
+      "downloadSHA": "c9318e4501b371585ca6f927acbb7ba6fd55d9168e25803929ddad0df52e51e1",
+      "sign": true,
+      "accepted": true,
+      "notarized": true,
+      "installed": "a3d590333da7e6f38bb9235b4b84a27c5497755a8b1a15ac1dfa5e0f545d6a62",
+      "applicationID": "net.librewolf.librewolf"
     }
   ]
 }

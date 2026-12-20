@@ -42,8 +42,8 @@ test("CEF verifies one startup shell without assigning the result to the documen
   for (const p of [q.mounted, q.interaction, q.updated]) assert.equal(p.background, "rgb(76, 85, 213)");
 });
 
-test("Gecko CLI controller observes the same owned page after updating and removing", () => {
-  const r = first.runs.find(row => row.id === "N006"), a = r.run;
+for (const id of ["N006", "N008"]) test(id + " Gecko observes the same owned page after update and removal", () => {
+  const r = first.runs.find(row => row.id === id), a = r.run;
   checkSamples(r);
   assert.match(r.downloadSHA, digest);
   assert.ok(r.sign && r.accepted && r.notarized);
@@ -60,4 +60,33 @@ test("Gecko CLI controller observes the same owned page after updating and remov
   }
   assert.deepEqual(a.pre, a.after);
   assert.deepEqual(a.after, a.final);
+});
+
+test("eight distinct product records keep their first evidence, including five pre-submission stops", () => {
+  const pool = load("selection.json");
+  const stops = load("stops-first.json");
+  assert.equal(pool.length, 8);
+  assert.equal(new Set(pool.map(p => p.name)).size, pool.length);
+  assert.deepEqual(pool.map(p => p.id), [...first.runs, ...stops].map(p => p.id).sort());
+  assert.deepEqual(pool.filter(p => p.prior).map(p => p.prior), ["M012", "M040"]);
+  for (const item of pool) {
+    assert.match(item.source, /^https:\/\//);
+    assert.match(item.sha256, digest);
+    assert.match(item.selectionHash, digest);
+  }
+  for (const p of stops) {
+    assert.match(p.sha, digest);
+    assert.ok(!p.record.submitted);
+    for (const v of p.extra) assert.match(v.sha, digest);
+  }
+  const [nw, orion, phoenix, sigil, wps] = stops;
+  assert.ok(nw.record.signed && !nw.record.accepted && nw.extra[0].data.matched);
+  assert.equal(orion.record.loads, 0);
+  assert.ok(orion.extra.at(-1).data.absent);
+  assert.ok(phoenix.record.editorSelectedOwnFile && !phoenix.record.pageMarkerInPreview && !phoenix.record.appRunningAfter);
+  assert.ok(sigil.record.sequence.every(p => p.pages === 2 && p.candidates === 0));
+  assert.deepEqual(sigil.quality, observationQuality(sigil.record.sequence.map(p => p.ms)));
+  assert.ok(sigil.extra[0].data.gone && sigil.extra[0].data.unchanged);
+  const end = wps.extra[0].data;
+  assert.ok(!wps.record.present && end.childAbsent && end.appAbsent && end.verifiedDigest && !end.mounted);
 });

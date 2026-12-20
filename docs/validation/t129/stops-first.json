@@ -1,0 +1,380 @@
+[
+  {
+    "id": "N002",
+    "phase": "首轮",
+    "file": "new/N002-check.json",
+    "sha": "e87a946f00b52292eb62e5d7b89a6958c6f095be5d61836574bdf4e4b0a64de6",
+    "record": {
+      "id": "N002",
+      "time": "2026-12-20T06:36:48.979Z",
+      "signed": true,
+      "accepted": false,
+      "gatekeeperExit": 3,
+      "installed": false,
+      "launched": false,
+      "submitted": false,
+      "reason": "系统执行评估拒绝，未安装，未尝试放行。"
+    },
+    "extra": [
+      {
+        "file": "new/N002-fetch.json",
+        "sha": "8abc217d5cd23fab66eeb0bd8dc6ea3826e5c7949316c08d20b46ba8a20840f8",
+        "data": {
+          "id": "N002",
+          "start": "2026-12-20T06:35:08.297Z",
+          "presentBefore": false,
+          "source": "https://github.com/TiddlyWiki/TiddlyDesktop/releases/download/v0.0.22/tiddlydesktop-macapplesilicon-v0.0.22.zip",
+          "code": 0,
+          "error": "",
+          "end": "2026-12-20T06:35:35.645Z",
+          "sha": "0b533f216c09216fec911d8a4608ff45d6e82b2ad19bb43cd845b23307a2d2a8",
+          "bytes": 180431298,
+          "matched": true
+        }
+      },
+      {
+        "file": "new/N002-assess.log",
+        "sha": "6cb324e68825a32e3ba0330b14aeaef814ffccc78c715c5c3b9d00d21c5ce5ec"
+      },
+      {
+        "file": "new/N002-code.log",
+        "sha": "00e905ed3c60cbb478d876213084d1770700bc2270fc5b1abc2e0054e3b577bd"
+      }
+    ]
+  },
+  {
+    "id": "N003",
+    "phase": "首轮",
+    "file": "live/orion/result.json",
+    "sha": "51a6d0acad871f900ab2bee8905267619cd68c02ccf48fcdcf509ba28dec27b9",
+    "record": {
+      "bundle": "com.kagi.kagimacOS",
+      "scope": "owned page only",
+      "started": "2026-12-20T06:38:07.513Z",
+      "runtimeSHA256": "d3fd157fe24bbd86302f65e5ebc182e6dbacfdbfd9bc371b25e8a660aa71e113",
+      "before": "absent",
+      "loads": 0,
+      "active": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "quit": "requested",
+      "afterAbsent": false
+    },
+    "extra": [
+      {
+        "file": "live/orion/followup.json",
+        "sha": "c883fc5d6fff62d258c7fc7545e37f08dd4071abbe6d71cc206151f5c713d017",
+        "data": {
+          "version": "1.1.5",
+          "build": 154,
+          "team": "TFVG979488",
+          "linksWebKit": true,
+          "checked": "2026-12-20T06:39:04.252Z",
+          "absent": false,
+          "sameInstance": true,
+          "finishedLaunching": false
+        }
+      },
+      {
+        "file": "live/orion/exit.json",
+        "sha": "da905e081bef52141d823c09b7c2f5733b51e3bd3c25319fb2910add6204f217",
+        "data": {
+          "checked": "2026-12-20T06:40:10.604Z",
+          "matched": true,
+          "systemAgent": "com.apple.coreservices.uiagent",
+          "checks": [
+            {
+              "orion": true,
+              "internet": true,
+              "prompt": true,
+              "cancel": 1,
+              "open": true
+            }
+          ],
+          "cancelCode": 0,
+          "absent": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "N004",
+    "phase": "首轮",
+    "file": "live/phoenix/result.json",
+    "sha": "287f725fb7481fef3adfb8b093052d8591dc19ba0f18e19ec152e70ed2583903",
+    "record": {
+      "id": "N004",
+      "bundle": "io.phcode",
+      "version": "5.5.13",
+      "build": "20261215.154207",
+      "before": "absent",
+      "exactBundlePathMatched": true,
+      "linkedWebKit": "621.2.5",
+      "hostWebAreaScheme": "phtauri",
+      "hostVersion": "5.5.13",
+      "scope": "owned single HTML, embedded Live Preview, default project context",
+      "fixtureHash": "232dd0333cc22b11d35809ebb0e05b6b4b7f03a4069c9c1d892412145aa1cc4e",
+      "runtimeHash": "d3fd157fe24bbd86302f65e5ebc182e6dbacfdbfd9bc371b25e8a660aa71e113",
+      "editorSelectedOwnFile": true,
+      "previewToolbarMatchesOwnFile": true,
+      "nestedWebArea": "Live Preview",
+      "nestedURLKind": "about:blank",
+      "nestedChildren": 0,
+      "visualPreview": "blank",
+      "pageMarkerInPreview": false,
+      "samples": [],
+      "receipt": null,
+      "outcome": "unverified",
+      "quit": "normal Command-Q",
+      "appRunningAfter": false
+    },
+    "extra": [
+      {
+        "file": "live/phoenix/selection.json",
+        "sha": "3cbfd5402fdf853f7324817f5c55787860df86bb9736509c1900954d2230f327",
+        "data": {
+          "id": "N004",
+          "key": "phoenix-code",
+          "name": "Phoenix Code",
+          "appName": "Phoenix Code.app",
+          "app": "Phoenix Code.app",
+          "at": "2026-12-20T06:37:36.508Z",
+          "existing": false,
+          "source": "https://phcode.io/",
+          "url": "https://github.com/phcode-dev/phoenix-desktop/releases/download/prod-app-v5.5.13/Phoenix.Code_5.5.13_aarch64.dmg",
+          "version": "5.5.13",
+          "sha256": "7419ea32a4b1fbc92ad46407ce3dea6ac93655206a36e3a7c4a134b129434acf",
+          "host": "Tauri",
+          "engineHypothesis": "WebKit",
+          "reason": "Brackets 后继编辑器，官方支持页内 Live Preview。仅对自建内容核对 Injectra Web runtime，与正式 CLI 分列。",
+          "rank": 2948,
+          "systemAccepted": true,
+          "observedHash": "7419ea32a4b1fbc92ad46407ce3dea6ac93655206a36e3a7c4a134b129434acf",
+          "hashVerified": true
+        }
+      },
+      {
+        "file": "live/phoenix/launch.json",
+        "sha": "698e0ee05bb6a2f3cf606f6ff925ab98c7ea108fcbf69d5b9a77a671cb448377",
+        "data": {
+          "checked": "2026-12-20T06:44:56.744Z",
+          "matched": true,
+          "systemAgent": "com.apple.coreservices.uiagent",
+          "checks": [
+            {
+              "phoenix": true,
+              "internet": true,
+              "prompt": true,
+              "cancel": 1,
+              "open": true
+            }
+          ],
+          "openCode": 0,
+          "absent": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "N005",
+    "phase": "首轮",
+    "file": "live/sigil/N005.json",
+    "sha": "92a677c828408488cce065664c776a6221fcf9a7db574ee82926b3cbb5838434",
+    "record": {
+      "id": "N005",
+      "name": "Sigil",
+      "version": "2.8.7",
+      "start": "2026-12-20T06:41:13.454Z",
+      "host": "QtWebEngine",
+      "engine": "Chromium",
+      "basis": "QtWebEngineCore.framework",
+      "launched": true,
+      "submitted": false,
+      "status": "unverified",
+      "stage": "page",
+      "restored": false,
+      "fixture": "d44307c81afa7aa6448d4848e43781e4db9369b4d711000e3dbc32007646dcbe",
+      "bundle": "com.sigil-ebook.Sigil.app",
+      "owner": true,
+      "method": "NSWorkspace PID + bundle and executable URL + ps path or mapped executable inode + loopback listener",
+      "chromium": "Chrome/134.0.0.0",
+      "qtVersion": "QtWebEngine/6.10.2",
+      "qt": true,
+      "sequence": [
+        {
+          "ms": 70,
+          "pages": 2,
+          "candidates": 0
+        },
+        {
+          "ms": 957,
+          "pages": 2,
+          "candidates": 0
+        },
+        {
+          "ms": 1830,
+          "pages": 2,
+          "candidates": 0
+        },
+        {
+          "ms": 2715,
+          "pages": 2,
+          "candidates": 0
+        },
+        {
+          "ms": 3600,
+          "pages": 2,
+          "candidates": 0
+        },
+        {
+          "ms": 4503,
+          "pages": 2,
+          "candidates": 0
+        },
+        {
+          "ms": 5433,
+          "pages": 2,
+          "candidates": 0
+        },
+        {
+          "ms": 6509,
+          "pages": 2,
+          "candidates": 0
+        },
+        {
+          "ms": 7598,
+          "pages": 2,
+          "candidates": 0
+        },
+        {
+          "ms": 8580,
+          "pages": 2,
+          "candidates": 0
+        },
+        {
+          "ms": 9530,
+          "pages": 2,
+          "candidates": 0
+        },
+        {
+          "ms": 10486,
+          "pages": 2,
+          "candidates": 0
+        },
+        {
+          "ms": 11416,
+          "pages": 2,
+          "candidates": 0
+        },
+        {
+          "ms": 12404,
+          "pages": 2,
+          "candidates": 0
+        },
+        {
+          "ms": 13345,
+          "pages": 2,
+          "candidates": 0
+        },
+        {
+          "ms": 14340,
+          "pages": 2,
+          "candidates": 0
+        }
+      ],
+      "samples": [],
+      "quality": {
+        "max": 1089,
+        "gaps": []
+      },
+      "exit": 12,
+      "gone": false,
+      "closed": false,
+      "unchanged": true,
+      "end": "2026-12-20T06:42:03.167Z"
+    },
+    "extra": [
+      {
+        "file": "live/sigil/exit.json",
+        "sha": "630f7d9249941a518be4b0633ed122ee0ec433910754e49e0482fb3bfcf74580",
+        "data": {
+          "id": "N005",
+          "at": "2026-12-20T06:42:42.116Z",
+          "prompt": "Gatekeeper normal Open",
+          "onQuit": "Sigil marked QA-owned owned.epub modified, verified own document on launched PID and closed without saving",
+          "gone": true,
+          "pidGone": true,
+          "noListenerOnOwner": true,
+          "portRecheck": "port not retained; verified via listener owner exit",
+          "unchanged": true
+        }
+      }
+    ],
+    "quality": {
+      "status": "regular",
+      "maxGapMs": 1089,
+      "overLimit": 0,
+      "gaps": []
+    }
+  },
+  {
+    "id": "N007",
+    "phase": "首轮",
+    "file": "new/N007-install.json",
+    "sha": "509a609e33ba34f66d0a2be95cc8399786e9059942e24a95c4f8e28ecbe46603",
+    "record": {
+      "id": "N007",
+      "token": "wpsoffice-cn",
+      "started": "2026-12-20T06:43:54.386Z",
+      "source": "Homebrew",
+      "originalAbsent": true,
+      "before": 39664361472,
+      "code": 1,
+      "end": "2026-12-20T06:48:14.562Z",
+      "after": 38003429376,
+      "installLogHash": "74aaaf018c170a009ca786e04e2eb32fff0160ca52921e76d7cca07dd6d6c9da",
+      "present": false
+    },
+    "extra": [
+      {
+        "file": "new/N007-end.json",
+        "sha": "f92a7cf9f5a7c0bcd3c476e0463addcfbfc7feb4015ce3e98b004b56d0a13f0e",
+        "data": {
+          "at": "2026-12-20T06:48:40.502Z",
+          "installerBudget": 260,
+          "signalled": true,
+          "childAbsent": true,
+          "appAbsent": true,
+          "installedReceipt": false,
+          "mounted": 0,
+          "verifiedDigest": true
+        }
+      }
+    ]
+  }
+]
