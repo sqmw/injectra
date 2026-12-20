@@ -158,6 +158,43 @@
 
 ## 当前执行
 
+<a id="t-134"></a>
+### T-134 · 远端同步与主流宿主定向补验
+
+```tracking-task
+{
+  "id": "T-134",
+  "name": "远端同步与主流宿主定向补验",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "in_progress",
+  "priority": "P0",
+  "unplanned_reason": "用户要求推送所有本地提交，并调整 69 款未验证产品的优先级以补充主流非 Electron 宿主。",
+  "goal": "核实远端同步，分层复查少样本宿主与实际应用，保留可核验增量。",
+  "scope": "从 21489b8 的 106 款出发，原配置和先前排除项不变。仅验证、归档及获准的回收，不改核心。",
+  "execution_ref": "TODO.md#t-134",
+  "acceptance": "本地全部分支提交在远端可达。69 个 ID 有明确取舍。可测产品有分轮回执，按宿主、引擎、页面归并，记录未测原因与回收。",
+  "acceptance_evidence": []
+}
+```
+
+```tracking-execution
+{
+  "id": "T-134/E-001",
+  "name": "推送核验、重排候选与实机补验",
+  "task_id": "T-134",
+  "task_version": "v1",
+  "status": "running",
+  "authorization": "用户要求全部未推送提交统一推送，继续补测主流不同框架和引擎，跳过低使用量和同类重复。",
+  "scope": "主线程负责分支、证据、文档及回收，指定 gpt-6.3-astra medium 负责实测。",
+  "steps": [],
+  "evidence": [],
+  "stop_reason": ""
+}
+```
+
+[范围](validation/t134/plan.md)
+
 <a id="t-122"></a>
 ### T-122 · 联想 Windows 交互桌面与六款应用复验
 
