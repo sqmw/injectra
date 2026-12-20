@@ -1,0 +1,885 @@
+{
+  "base": "cc1c1c8",
+  "archive": "runs/t136-w9RmFW",
+  "ownDocumentSha": "3078fb84d491e54912e7b0ea1ffb3caedd24ba050d054673b755d0ce9b83af22",
+  "attempts": [
+    {
+      "id": "M007",
+      "file": "qa/M007.jsonl",
+      "sha256": "d0581927bd2246b21e54872f81d08dc4c6c12bb56110ee0640843b2f1e915494",
+      "observer": "probe.swift",
+      "observerSha": "b0f3843ed3bfd63b1a55138f887227ca4e30f4a06a0f7ad3d5fdb2713e71e1ce",
+      "version": "1.14.18",
+      "bundle": "abnerworks.Typora",
+      "start": "2026-12-20T16:03:00Z",
+      "emptyBefore": true,
+      "signature": true,
+      "link": "wkwebview",
+      "frameworkListed": true,
+      "lsof": 0,
+      "normalQuitRequested": true,
+      "emptyAfter": true,
+      "signatureAfter": true,
+      "submitted": false,
+      "samples": [
+        {
+          "ms": 0,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 1048,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 2085,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": [
+            {
+              "first": true,
+              "minimized": false,
+              "web": []
+            }
+          ]
+        },
+        {
+          "ms": 3324,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": [
+            {
+              "first": true,
+              "minimized": false,
+              "web": [
+                [
+                  640,
+                  632
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "ms": 4511,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": [
+            {
+              "first": true,
+              "minimized": false,
+              "web": [
+                [
+                  640,
+                  632
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "ms": 5550,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": [
+            {
+              "first": true,
+              "minimized": false,
+              "web": [
+                [
+                  640,
+                  632
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "webPoints": 3,
+      "spanMs": 2226,
+      "maxGapMs": 1187,
+      "over1500": []
+    },
+    {
+      "id": "M004",
+      "file": "qa/M004.jsonl",
+      "sha256": "7a439699c0c13c4ee4c4ae9c7447180d6fc9bfc9f10ba254fc2123088c6c0b8c",
+      "observer": "longer.swift",
+      "observerSha": "02fa8f9e5f18fb16163747838504580371901114f718af072c408ecd2f514504",
+      "version": "0.12.26",
+      "bundle": "com.bilingify.readest",
+      "start": "2026-12-20T16:03:24Z",
+      "emptyBefore": true,
+      "signature": true,
+      "link": "wkwebview",
+      "frameworkListed": false,
+      "lsof": 0,
+      "normalQuitRequested": true,
+      "emptyAfter": true,
+      "signatureAfter": true,
+      "submitted": false,
+      "samples": [
+        {
+          "ms": 0,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 1035,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": [
+            {
+              "first": true,
+              "minimized": false,
+              "web": []
+            }
+          ]
+        },
+        {
+          "ms": 2106,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": [
+            {
+              "first": true,
+              "minimized": false,
+              "web": [
+                [
+                  1280,
+                  776
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "ms": 3165,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": [
+            {
+              "first": true,
+              "minimized": false,
+              "web": [
+                [
+                  1280,
+                  776
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "ms": 4199,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": [
+            {
+              "first": true,
+              "minimized": false,
+              "web": [
+                [
+                  1280,
+                  776
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "ms": 5231,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": [
+            {
+              "first": true,
+              "minimized": false,
+              "web": [
+                [
+                  1280,
+                  776
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "ms": 6262,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": [
+            {
+              "first": true,
+              "minimized": false,
+              "web": [
+                [
+                  1280,
+                  776
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "ms": 7291,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": [
+            {
+              "first": true,
+              "minimized": false,
+              "web": [
+                [
+                  1280,
+                  776
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "ms": 8321,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": [
+            {
+              "first": true,
+              "minimized": false,
+              "web": [
+                [
+                  1280,
+                  776
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "ms": 9353,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": [
+            {
+              "first": true,
+              "minimized": false,
+              "web": [
+                [
+                  1280,
+                  776
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "ms": 10383,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": [
+            {
+              "first": true,
+              "minimized": false,
+              "web": [
+                [
+                  1280,
+                  776
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "webPoints": 9,
+      "spanMs": 8277,
+      "maxGapMs": 1059,
+      "over1500": []
+    },
+    {
+      "id": "M007",
+      "file": "qa/M007-repeat.jsonl",
+      "sha256": "4d6bf90dbf462a4aca9372903eb634319a0fb6ad0cbb5e188a9dcbc1f22ead45",
+      "observer": "longer.swift",
+      "observerSha": "02fa8f9e5f18fb16163747838504580371901114f718af072c408ecd2f514504",
+      "version": "1.14.18",
+      "bundle": "abnerworks.Typora",
+      "start": "2026-12-20T16:03:44Z",
+      "emptyBefore": true,
+      "signature": true,
+      "link": "wkwebview",
+      "frameworkListed": true,
+      "lsof": 0,
+      "normalQuitRequested": true,
+      "emptyAfter": true,
+      "signatureAfter": true,
+      "submitted": false,
+      "samples": [
+        {
+          "ms": 0,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 1048,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 2073,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 3100,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 4128,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 5154,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 6180,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 7205,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 8229,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 9257,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 10283,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        }
+      ],
+      "webPoints": 0,
+      "spanMs": null,
+      "maxGapMs": null,
+      "over1500": []
+    },
+    {
+      "id": "M031",
+      "file": "qa/M031.jsonl",
+      "sha256": "5fbf7346530d20b373006e4b7c3d33f2121c90f3b9a6210cfee6adf1ea0d8642",
+      "observer": "third.swift",
+      "observerSha": "729b73bb1890f95d02035d79240638d78e7dc4154f47efdb0029fe77b8422710",
+      "version": "26.11.1",
+      "bundle": "io.hoppscotch.desktop",
+      "start": "2026-12-20T16:04:20Z",
+      "emptyBefore": true,
+      "signature": true,
+      "link": "wkwebview",
+      "frameworkListed": false,
+      "lsof": 0,
+      "normalQuitRequested": true,
+      "emptyAfter": true,
+      "signatureAfter": true,
+      "submitted": false,
+      "samples": [
+        {
+          "ms": 0,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 1046,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 2069,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 3188,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": [
+            {
+              "first": true,
+              "minimized": false,
+              "web": []
+            }
+          ]
+        },
+        {
+          "ms": 4240,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": [
+            {
+              "first": false,
+              "minimized": false,
+              "web": []
+            }
+          ]
+        },
+        {
+          "ms": 5273,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": [
+            {
+              "first": false,
+              "minimized": false,
+              "web": [
+                [
+                  800,
+                  600
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "ms": 6332,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": [
+            {
+              "first": false,
+              "minimized": false,
+              "web": [
+                [
+                  800,
+                  600
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "ms": 7362,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": [
+            {
+              "first": false,
+              "minimized": false,
+              "web": [
+                [
+                  800,
+                  600
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "ms": 8392,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": [
+            {
+              "first": false,
+              "minimized": false,
+              "web": [
+                [
+                  800,
+                  600
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "ms": 9425,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 10449,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        }
+      ],
+      "webPoints": 4,
+      "spanMs": 3119,
+      "maxGapMs": 1059,
+      "over1500": []
+    },
+    {
+      "id": "M007",
+      "file": "qa/M007-owned.jsonl",
+      "sha256": "d40afebf621583ad52a16d8a7271fe6d7d63819aeb525543ad41e86eb25351a4",
+      "observer": "owned.swift",
+      "observerSha": "fb4184856f27a12d3afec26dbf084e5beca22f5d7491ba34e1ff8a601be8b1c3",
+      "version": "1.14.18",
+      "bundle": "abnerworks.Typora",
+      "start": "2026-12-20T16:04:58Z",
+      "emptyBefore": true,
+      "signature": true,
+      "link": "wkwebview",
+      "frameworkListed": true,
+      "lsof": 0,
+      "normalQuitRequested": true,
+      "emptyAfter": true,
+      "signatureAfter": true,
+      "submitted": false,
+      "samples": [
+        {
+          "ms": 0,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": [
+            {
+              "first": true,
+              "ownedMatch": false,
+              "minimized": false,
+              "web": []
+            },
+            {
+              "first": false,
+              "ownedMatch": true,
+              "minimized": false,
+              "web": [
+                [
+                  640,
+                  632
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "ms": 1077,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": [
+            {
+              "first": true,
+              "ownedMatch": false,
+              "minimized": false,
+              "web": [
+                [
+                  525,
+                  420
+                ]
+              ]
+            },
+            {
+              "first": false,
+              "ownedMatch": true,
+              "minimized": false,
+              "web": [
+                [
+                  640,
+                  632
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "ms": 2129,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": [
+            {
+              "first": false,
+              "ownedMatch": true,
+              "minimized": false,
+              "web": [
+                [
+                  640,
+                  632
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "ms": 3159,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": [
+            {
+              "first": false,
+              "ownedMatch": true,
+              "minimized": false,
+              "web": [
+                [
+                  640,
+                  632
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "ms": 4189,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": [
+            {
+              "first": false,
+              "ownedMatch": true,
+              "minimized": false,
+              "web": [
+                [
+                  640,
+                  632
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "ms": 5218,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 6263,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 7287,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 8315,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 9340,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 10366,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        }
+      ],
+      "webPoints": 5,
+      "spanMs": 4189,
+      "maxGapMs": 1077,
+      "over1500": []
+    },
+    {
+      "id": "M031",
+      "file": "qa/M031-repeat.jsonl",
+      "sha256": "5d0f371aab13a1c6253077d1d880e5d8d5ab2ca52ea681f3884c658593d5c457",
+      "observer": "numbered.swift",
+      "observerSha": "00ace15bce853b778fc13147004816d48a655d4f27e287bd617220dbc7202c67",
+      "version": "26.11.1",
+      "bundle": "io.hoppscotch.desktop",
+      "start": "2026-12-20T16:05:32Z",
+      "emptyBefore": true,
+      "signature": true,
+      "link": "wkwebview",
+      "frameworkListed": false,
+      "lsof": 0,
+      "normalQuitRequested": true,
+      "emptyAfter": true,
+      "signatureAfter": true,
+      "submitted": false,
+      "samples": [
+        {
+          "ms": 0,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": [
+            {
+              "first": true,
+              "index": 0,
+              "minimized": false,
+              "web": []
+            }
+          ]
+        },
+        {
+          "ms": 1064,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": [
+            {
+              "first": true,
+              "index": 0,
+              "minimized": false,
+              "web": [
+                [
+                  800,
+                  600
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "ms": 2148,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": [
+            {
+              "first": true,
+              "index": 0,
+              "minimized": false,
+              "web": [
+                [
+                  800,
+                  600
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "ms": 3178,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": [
+            {
+              "first": true,
+              "index": 0,
+              "minimized": false,
+              "web": [
+                [
+                  800,
+                  600
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "ms": 4208,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 5232,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 6258,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 7284,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 8309,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 9334,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 10362,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 11389,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 12418,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 13445,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 14472,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 15498,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 16526,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        },
+        {
+          "ms": 17552,
+          "sameInstance": true,
+          "hidden": false,
+          "windows": []
+        }
+      ],
+      "webPoints": 3,
+      "spanMs": 2114,
+      "maxGapMs": 1084,
+      "over1500": []
+    }
+  ]
+}

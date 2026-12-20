@@ -1,0 +1,64 @@
+{
+  "cli": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+  "contractSha": "313eb4593e37d2e7f8e430f98358cea834944a64c95bc5201a617f3c15cfb47a",
+  "redactedSha": "088e8ae2184e6a342b3de1f5dc59337febd7645086718b2fbcd633fad1e7ddf5",
+  "sessionProfiles": "no existing QA session supplied",
+  "menuKnown": false,
+  "checks": [
+    {
+      "session": "omitted",
+      "port": "omitted",
+      "exit": 2,
+      "stage": "arguments",
+      "reportedMissing": [
+        "port",
+        "session"
+      ]
+    },
+    {
+      "session": "nonexistent QA file",
+      "port": "omitted",
+      "exit": 1,
+      "stage": "session file",
+      "error": "FileNotFoundError",
+      "certainty": "NotExecuted"
+    },
+    {
+      "session": "nonexistent QA file",
+      "port": 0,
+      "exit": 2,
+      "stage": "arguments",
+      "error": "port conflicts with session"
+    }
+  ],
+  "refs": [
+    {
+      "id": "N130",
+      "ref": "t130/cmux",
+      "file": "t130-ZysZss/first/cmux/six.jsonl",
+      "sha256": "a55608674ee5b9b60b6cbbe96e3c04561e985f090668b34b4bccd1815173d9fa",
+      "cli": false
+    },
+    {
+      "id": "N133",
+      "ref": "t130/bd-board",
+      "file": "t130-ZysZss/first/bd/core.jsonl",
+      "sha256": "88dd61187194e67cf5c4fe739fd08768ffcd5f07257b8990a0f600b76c2fdc86",
+      "cli": false
+    },
+    {
+      "id": "W131",
+      "ref": "t131/webkit",
+      "file": "t131-M4jGgi/swift/follow/result.json",
+      "sha256": "85ca21aa9a2b92ee65277e3377d5e8180f38e4b27bc4ed1b83f1d61708f06894",
+      "cli": true
+    },
+    {
+      "id": "N133",
+      "ref": "t131/tauri",
+      "file": "t131-M4jGgi/tauri/first/result.json",
+      "sha256": "88ac4cacf1b57ca7c24c84d8d5a0519a3e2a842adb30c554a4951118b592b395",
+      "cli": true
+    }
+  ]
+}
