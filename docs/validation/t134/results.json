@@ -1,0 +1,141 @@
+{
+  "baseline": "21489b8",
+  "archive": "runs/t134-soousn",
+  "products": [
+    {
+      "id": "M044",
+      "preflight": {
+        "id": "M044",
+        "checkedAt": "2026-12-20T14:57:08.833Z",
+        "scope": "read-only preflight",
+        "app": "Anki.app",
+        "installation": "QA",
+        "bundle": "net.ankiweb.anki",
+        "version": "26.11",
+        "build": "1",
+        "executable": "Anki",
+        "team": "ZL66D3NMZM",
+        "signatureIdentifierMatches": true,
+        "component": "Resources/app_packages/PyQt6/Qt6/lib/QtWebEngineCore.framework",
+        "componentPresent": true,
+        "running": false,
+        "cliSha256": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+        "cliMatchesT131": true,
+        "launched": false,
+        "submitted": false,
+        "engineConfirmedAtRuntime": false,
+        "priorPageReceipt": null,
+        "defaultCollectionPresent": false,
+        "limit": "Only the default collection file existence was checked. Personal data absence and current onboarding state cannot be confirmed.",
+        "prior": "T-128 first language selection, no CLI submission",
+        "pending": "initial setup authorization"
+      },
+      "file": "qa/M044.json",
+      "sha256": "a39a2798fc41a200a2118c34f64713645b0811d9d59dcb9c2ba49d4afb130fa0",
+      "update": {
+        "first": "未验证",
+        "note": "PyQt6 与 QtWebEngine 包身份匹配。上次停在首次选语言，本轮未完成初始化。",
+        "other": "仅检查默认集合文件是否存在。未发现该文件不代表没有个人资料。T-128 有启动记录。",
+        "trigger": "首次初始化获准且可确认没有个人资料，或已有正常可用的专用页面"
+      }
+    },
+    {
+      "id": "M060",
+      "preflight": {
+        "id": "M060",
+        "checkedAt": "2026-12-20T14:57:08.916Z",
+        "scope": "read-only preflight",
+        "app": "NeteaseMusic.app",
+        "installation": "pre-existing",
+        "bundle": "com.netease.163music",
+        "version": "3.1.5",
+        "build": "3229",
+        "executable": "NeteaseMusic",
+        "team": "43B53CMF9D",
+        "signatureIdentifierMatches": true,
+        "component": "Frameworks/Chromium Embedded Framework.framework",
+        "componentPresent": true,
+        "running": false,
+        "cliSha256": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+        "cliMatchesT131": true,
+        "launched": false,
+        "submitted": false,
+        "engineConfirmedAtRuntime": false,
+        "priorPageReceipt": {
+          "file": "live-5Kv77m/result.json",
+          "sha256": "762c19e600b0682686fa672b814a6fda1ee5cbf9557d321e537d3f1fd1af4ab5",
+          "matchesT133": true,
+          "page": "orpheus://orpheus/app.html",
+          "source": "docs/validation/macos-ten-apps.md",
+          "historicalOnly": true
+        },
+        "pending": "possible playback or session restoration"
+      },
+      "file": "qa/M060.json",
+      "sha256": "1e620ebbb08c80d422e12060e92fdd5c62fffe01185d0e6515dee8936eb727ea",
+      "update": {
+        "first": "未验证",
+        "note": "原应用空闲，CEF 组件与历史页面回执已核对。原配置启动可能恢复播放，本轮未启动。",
+        "other": "同显示版本的旧页面验证只作历史证据，不加入本轮正式计数。",
+        "trigger": "明确允许原配置启动可能恢复播放，且启动前仍空闲"
+      }
+    },
+    {
+      "id": "M071",
+      "evidence": "browsers.json",
+      "rounds": [
+        "first",
+        "restart"
+      ],
+      "update": {
+        "version": "159.0.8154.110",
+        "launched": true,
+        "submitted": true,
+        "verdict": "完整通过",
+        "engine": "Chromium",
+        "layer": "无头自有顶层文档",
+        "first": "完整通过",
+        "group": "完整行为",
+        "note": "按唯一身份区分同名页面，目标面板完整，另一页面不变。独立重启通过。",
+        "other": "仅原 T-120 专用配置下的自有网页，未操作浏览器外壳和个人窗口。",
+        "trigger": "同名选页、子帧处理或浏览器版本变化后复验。"
+      }
+    },
+    {
+      "id": "M072",
+      "evidence": "browsers.json",
+      "rounds": [
+        "first",
+        "review",
+        "restart"
+      ],
+      "update": {
+        "version": "159.0.4402.72",
+        "launched": true,
+        "submitted": true,
+        "verdict": "完整通过",
+        "engine": "Chromium",
+        "layer": "无头自有同源子帧",
+        "first": "未验证",
+        "group": "完整行为",
+        "note": "仅在自有内嵌区挂载，父页不变。补测与独立重启通过。",
+        "other": "首轮身份未确认，未提交。补测将加载状态、地址、标题、正文标识分开观察。仅原 T-120 专用配置。",
+        "trigger": "同名选页、子帧处理或浏览器版本变化后复验。"
+      }
+    }
+  ],
+  "totals": {
+    "selected": 106,
+    "started": 55,
+    "submitted": 39,
+    "完整通过": 33,
+    "部分通过": 4,
+    "明确失败": 2,
+    "未验证": 67
+  },
+  "storage": {
+    "installed": 0,
+    "uninstalled": 0,
+    "recoveredBytes": 0
+  }
+}

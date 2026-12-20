@@ -1,0 +1,672 @@
+[
+  {
+    "product": "M071",
+    "round": "first",
+    "exe": "Google Chrome",
+    "profileRef": "t120-4BaJeX/offline-MAC-Chrome-normal-WBOLSL/profile",
+    "mode": "headless, existing T120 QA profile, normal HOME",
+    "backend": "cdp",
+    "role": "owned top-level document vs same-title sibling",
+    "cliSha": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+    "started": "2026-12-20T14:55:34.082Z",
+    "samples": [
+      {
+        "ms": 3,
+        "identity": true,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      },
+      {
+        "ms": 1016,
+        "identity": true,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      },
+      {
+        "ms": 2028,
+        "identity": true,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      },
+      {
+        "ms": 3041,
+        "identity": true,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      },
+      {
+        "ms": 4053,
+        "identity": true,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      }
+    ],
+    "checks": {
+      "before": {
+        "identity": true,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      },
+      "apply": "applied",
+      "mounted": {
+        "identity": true,
+        "nodes": 2,
+        "buttons": 1,
+        "clicks": "0",
+        "background": "rgb(76, 85, 213)",
+        "original": false,
+        "controlUnchanged": true
+      },
+      "clicked": {
+        "identity": true,
+        "nodes": 2,
+        "buttons": 1,
+        "clicks": "1",
+        "background": "rgb(76, 85, 213)",
+        "original": false,
+        "controlUnchanged": true
+      },
+      "update": "updated",
+      "updated": {
+        "identity": true,
+        "nodes": 2,
+        "buttons": 1,
+        "clicks": "0",
+        "background": "rgb(21, 120, 91)",
+        "original": false,
+        "controlUnchanged": true
+      },
+      "remove": "removed",
+      "after": {
+        "identity": true,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      },
+      "again": "absent",
+      "restored": {
+        "identity": true,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      }
+    },
+    "passed": true,
+    "version": "159.0.8154.110",
+    "bundle": "com.google.Chrome",
+    "profileIdle": true,
+    "listenerOwned": true,
+    "instanceHash": "e376c255ef617622c0f377b509431d8fdb71c3460292fab4da744a022e93f024",
+    "engine": "Chrome/159.0.8154.110",
+    "quality": {
+      "span": 4050,
+      "max": 1013,
+      "over1500": []
+    },
+    "uniqueOwnedTarget": true,
+    "targetHash": "d9ab9f9871299818e1c6052ad6a845ff176922a51f28f93df716e1de1aa851fa",
+    "closeAcknowledged": true,
+    "exitCode": 0,
+    "signal": null,
+    "profileReleased": true,
+    "listenerGone": true,
+    "finished": "2026-12-20T14:55:40.767Z",
+    "file": "qa/browsers/Chrome-first/result.json",
+    "sha256": "b151b8fd5dac001033fb798887fe28208a1df5290ebbc93c3165e3b2db09bf73",
+    "observer": "run.mjs",
+    "observerSha256": "cc2823e7bd5b72014c129425b95265a95f5c800d56123f7fcc8f04dd91873d11",
+    "manifestSha256": "ccd9ebe528ccd51e72381044d1c4e8613581b41517449cb68d41779c198c2f45"
+  },
+  {
+    "product": "M071",
+    "round": "restart",
+    "exe": "Google Chrome",
+    "profileRef": "t120-4BaJeX/offline-MAC-Chrome-normal-WBOLSL/profile",
+    "mode": "headless, existing T120 QA profile, normal HOME",
+    "backend": "cdp",
+    "role": "owned top-level document vs same-title sibling",
+    "cliSha": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+    "started": "2026-12-20T14:55:44.079Z",
+    "samples": [
+      {
+        "ms": 3,
+        "identity": true,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      },
+      {
+        "ms": 1015,
+        "identity": true,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      },
+      {
+        "ms": 2028,
+        "identity": true,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      },
+      {
+        "ms": 3041,
+        "identity": true,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      },
+      {
+        "ms": 4054,
+        "identity": true,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      }
+    ],
+    "checks": {
+      "before": {
+        "identity": true,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      },
+      "apply": "applied",
+      "mounted": {
+        "identity": true,
+        "nodes": 2,
+        "buttons": 1,
+        "clicks": "0",
+        "background": "rgb(76, 85, 213)",
+        "original": false,
+        "controlUnchanged": true
+      },
+      "clicked": {
+        "identity": true,
+        "nodes": 2,
+        "buttons": 1,
+        "clicks": "1",
+        "background": "rgb(76, 85, 213)",
+        "original": false,
+        "controlUnchanged": true
+      },
+      "update": "updated",
+      "updated": {
+        "identity": true,
+        "nodes": 2,
+        "buttons": 1,
+        "clicks": "0",
+        "background": "rgb(21, 120, 91)",
+        "original": false,
+        "controlUnchanged": true
+      },
+      "remove": "removed",
+      "after": {
+        "identity": true,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      },
+      "again": "absent",
+      "restored": {
+        "identity": true,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      }
+    },
+    "passed": true,
+    "version": "159.0.8154.110",
+    "bundle": "com.google.Chrome",
+    "profileIdle": true,
+    "listenerOwned": true,
+    "instanceHash": "4cb5a0f399da7f720994cd9d2f8227194e40ba89d0a61f87f77c91d58f42c22a",
+    "engine": "Chrome/159.0.8154.110",
+    "quality": {
+      "span": 4051,
+      "max": 1013,
+      "over1500": []
+    },
+    "uniqueOwnedTarget": true,
+    "targetHash": "23812c102c948ec0cdeece96fd7b362a88d38bf497dd58182e3075e2863b6712",
+    "closeAcknowledged": true,
+    "exitCode": 0,
+    "signal": null,
+    "profileReleased": true,
+    "listenerGone": true,
+    "finished": "2026-12-20T14:55:50.492Z",
+    "file": "qa/browsers/Chrome-restart/result.json",
+    "sha256": "fd95d08513d863a6b33ac5a09a389ad4042a43972fec1e27e32248a57062eb4a",
+    "observer": "run.mjs",
+    "observerSha256": "cc2823e7bd5b72014c129425b95265a95f5c800d56123f7fcc8f04dd91873d11",
+    "manifestSha256": "9dd2f16f40d2acd3ff1b4d8caea61ec49f083082935e065e866d22320f230df6"
+  },
+  {
+    "product": "M072",
+    "round": "first",
+    "exe": "Microsoft Edge",
+    "profileRef": "t120-4BaJeX/offline-MAC-Edge-normal-Ydg7go/profile",
+    "mode": "headless, existing T120 QA profile, normal HOME",
+    "backend": "cdp",
+    "role": "owned same-origin child frame vs outer page",
+    "cliSha": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+    "started": "2026-12-20T14:55:58.266Z",
+    "samples": [
+      {
+        "ms": 77,
+        "identity": false,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      }
+    ],
+    "checks": {},
+    "passed": false,
+    "version": "159.0.4402.72",
+    "bundle": "com.microsoft.edgemac",
+    "profileIdle": true,
+    "listenerOwned": true,
+    "instanceHash": "c98fb7e73318540bf92858b09596d694504a4a526a59b9c6f14f3c8d4b1576f2",
+    "engine": "Edg/159.0.4402.72",
+    "failure": {
+      "stage": "sampling",
+      "code": "ERR_ASSERTION",
+      "line": "46"
+    },
+    "closeAcknowledged": true,
+    "exitCode": 0,
+    "signal": null,
+    "profileReleased": true,
+    "listenerGone": true,
+    "finished": "2026-12-20T14:56:04.073Z",
+    "file": "qa/browsers/Edge-first/result.json",
+    "sha256": "8c854971ae72d34521190c987018f03530b48ec47c9c3e7735c177ef8c307247",
+    "observer": "run.mjs",
+    "observerSha256": "cc2823e7bd5b72014c129425b95265a95f5c800d56123f7fcc8f04dd91873d11"
+  },
+  {
+    "product": "M072",
+    "round": "review",
+    "exe": "Microsoft Edge",
+    "profileRef": "t120-4BaJeX/offline-MAC-Edge-normal-Ydg7go/profile",
+    "mode": "headless, existing T120 QA profile, normal HOME",
+    "backend": "cdp",
+    "role": "owned same-origin child frame vs outer page",
+    "cliSha": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+    "started": "2026-12-20T14:56:15.468Z",
+    "samples": [
+      {
+        "ms": 317,
+        "identity": true,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      },
+      {
+        "ms": 1330,
+        "identity": true,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      },
+      {
+        "ms": 2343,
+        "identity": true,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      },
+      {
+        "ms": 3354,
+        "identity": true,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      },
+      {
+        "ms": 4367,
+        "identity": true,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      }
+    ],
+    "checks": {
+      "before": {
+        "identity": true,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      },
+      "apply": "applied",
+      "mounted": {
+        "identity": true,
+        "nodes": 2,
+        "buttons": 1,
+        "clicks": "0",
+        "background": "rgb(76, 85, 213)",
+        "original": false,
+        "controlUnchanged": true
+      },
+      "clicked": {
+        "identity": true,
+        "nodes": 2,
+        "buttons": 1,
+        "clicks": "1",
+        "background": "rgb(76, 85, 213)",
+        "original": false,
+        "controlUnchanged": true
+      },
+      "update": "updated",
+      "updated": {
+        "identity": true,
+        "nodes": 2,
+        "buttons": 1,
+        "clicks": "0",
+        "background": "rgb(21, 120, 91)",
+        "original": false,
+        "controlUnchanged": true
+      },
+      "remove": "removed",
+      "after": {
+        "identity": true,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      },
+      "again": "absent",
+      "restored": {
+        "identity": true,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      }
+    },
+    "passed": true,
+    "version": "159.0.4402.72",
+    "bundle": "com.microsoft.edgemac",
+    "profileIdle": true,
+    "listenerOwned": true,
+    "instanceHash": "c423d2402629cafcb0f570bd0bd003f7dfd6004b646658f76322d7ea85ca039f",
+    "engine": "Edg/159.0.4402.72",
+    "readiness": [
+      {
+        "ms": 63,
+        "loaded": true,
+        "owned": false,
+        "title": false,
+        "main": false
+      },
+      {
+        "ms": 313,
+        "loaded": true,
+        "owned": true,
+        "title": true,
+        "main": true
+      }
+    ],
+    "quality": {
+      "span": 4050,
+      "max": 1013,
+      "over1500": []
+    },
+    "uniqueOwnedTarget": true,
+    "targetHash": "cbe9d24b4262e80a0643c791315e653c3be7cae2684e8297ef036468a73dedaa",
+    "closeAcknowledged": true,
+    "exitCode": 0,
+    "signal": null,
+    "profileReleased": true,
+    "listenerGone": true,
+    "finished": "2026-12-20T14:56:22.759Z",
+    "file": "qa/browsers/Edge-review/result.json",
+    "sha256": "7e872d20d41600cae637f76548be1cdeb6c53e031f70673db3d506208b6b4691",
+    "observer": "review.mjs",
+    "observerSha256": "41aacc041f8df39b116995f9023411e12a85dacdc9cfdac9a852a74411b9228b",
+    "manifestSha256": "19c07bb7efff0278f7d4d1e1e40162503e6554c4754b19f8b7d63810a84dc42c"
+  },
+  {
+    "product": "M072",
+    "round": "restart",
+    "exe": "Microsoft Edge",
+    "profileRef": "t120-4BaJeX/offline-MAC-Edge-normal-Ydg7go/profile",
+    "mode": "headless, existing T120 QA profile, normal HOME",
+    "backend": "cdp",
+    "role": "owned same-origin child frame vs outer page",
+    "cliSha": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+    "started": "2026-12-20T14:56:26.175Z",
+    "samples": [
+      {
+        "ms": 270,
+        "identity": true,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      },
+      {
+        "ms": 1283,
+        "identity": true,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      },
+      {
+        "ms": 2297,
+        "identity": true,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      },
+      {
+        "ms": 3311,
+        "identity": true,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      },
+      {
+        "ms": 4323,
+        "identity": true,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      }
+    ],
+    "checks": {
+      "before": {
+        "identity": true,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      },
+      "apply": "applied",
+      "mounted": {
+        "identity": true,
+        "nodes": 2,
+        "buttons": 1,
+        "clicks": "0",
+        "background": "rgb(76, 85, 213)",
+        "original": false,
+        "controlUnchanged": true
+      },
+      "clicked": {
+        "identity": true,
+        "nodes": 2,
+        "buttons": 1,
+        "clicks": "1",
+        "background": "rgb(76, 85, 213)",
+        "original": false,
+        "controlUnchanged": true
+      },
+      "update": "updated",
+      "updated": {
+        "identity": true,
+        "nodes": 2,
+        "buttons": 1,
+        "clicks": "0",
+        "background": "rgb(21, 120, 91)",
+        "original": false,
+        "controlUnchanged": true
+      },
+      "remove": "removed",
+      "after": {
+        "identity": true,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      },
+      "again": "absent",
+      "restored": {
+        "identity": true,
+        "nodes": 0,
+        "buttons": 0,
+        "clicks": null,
+        "background": null,
+        "original": true,
+        "controlUnchanged": true
+      }
+    },
+    "passed": true,
+    "version": "159.0.4402.72",
+    "bundle": "com.microsoft.edgemac",
+    "profileIdle": true,
+    "listenerOwned": true,
+    "instanceHash": "83330de9ba67b4c24ffabce3aa0e67385824a9d9e7aa50cf234bd353694054c3",
+    "engine": "Edg/159.0.4402.72",
+    "readiness": [
+      {
+        "ms": 15,
+        "loaded": true,
+        "owned": false,
+        "title": false,
+        "main": false
+      },
+      {
+        "ms": 268,
+        "loaded": true,
+        "owned": true,
+        "title": true,
+        "main": true
+      }
+    ],
+    "quality": {
+      "span": 4053,
+      "max": 1014,
+      "over1500": []
+    },
+    "uniqueOwnedTarget": true,
+    "targetHash": "0438a1a846f39f709238d423a8abd64d0aaea18d5357cf1766968bed38e09200",
+    "closeAcknowledged": true,
+    "exitCode": 0,
+    "signal": null,
+    "profileReleased": true,
+    "listenerGone": true,
+    "finished": "2026-12-20T14:56:32.637Z",
+    "file": "qa/browsers/Edge-restart/result.json",
+    "sha256": "df5c8f6a40110e9279de54cc3dffeddca6e82124fbde6dc1841ff9aa424521df",
+    "observer": "review.mjs",
+    "observerSha256": "41aacc041f8df39b116995f9023411e12a85dacdc9cfdac9a852a74411b9228b",
+    "manifestSha256": "fad1245d28e94f13aff5ea4579c718ea32f8b0152a70fcb7721e261b45724fd9"
+  }
+]
