@@ -158,6 +158,43 @@
 
 ## 当前执行
 
+<a id="t-133"></a>
+### T-133 · macOS 主流应用兼容性有限补测与收口
+
+```tracking-task
+{
+  "id": "T-133",
+  "name": "macOS 主流应用兼容性有限补测与收口",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "in_progress",
+  "priority": "P0",
+  "unplanned_reason": "用户要求按代表性和证据缺口做一次有限补测及一次集中复核后结束扩样。",
+  "goal": "明确普通发行版、测试构建和已有历史证据各自可证明的范围，交付可复算的去重矩阵。",
+  "scope": "以 ae3ea0e 为基线，保持原配置、全部排除项、工作会话与安全设置，不变更核心，不重复已知阻塞路径。",
+  "execution_ref": "TODO.md#t-133",
+  "acceptance": "依预选名单核对版本、准入和可做的正式行为，新增通过时复测重启。保留旧判，分列未执行与明确失败，交付证据、历史交叉索引及磁盘账。",
+  "acceptance_evidence": []
+}
+```
+
+[执行上下文](validation/t133/plan.md)
+
+```tracking-execution
+{
+  "id": "T-133/E-001",
+  "name": "现场对账、有限补测与覆盖归档",
+  "task_id": "T-133",
+  "task_version": "v1",
+  "status": "running",
+  "authorization": "用户要求在 T-132 后限量补缺、一次集中复查并收口，无新增授权。允许无合格新增时直接收口。",
+  "scope": "主线程负责筛选、核验、回收和归档。实机由指定 gpt-6.3-astra medium 子线程执行，桌面串行，同时最多两款。",
+  "steps": [],
+  "evidence": [],
+  "stop_reason": ""
+}
+```
+
 <a id="t-122"></a>
 ### T-122 · 联想 Windows 交互桌面与六款应用复验
 
