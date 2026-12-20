@@ -158,6 +158,43 @@
 
 ## 当前执行
 
+<a id="t-137"></a>
+### T-137 · 普通版 WebKit 外部接入可行性验证
+
+```tracking-task
+{
+  "id": "T-137",
+  "name": "普通版 WebKit 外部接入可行性验证",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "in_progress",
+  "priority": "P0",
+  "unplanned_reason": "用户要求进一步排查无需改动宿主、安全设置或增加应用插件的普通版通道。",
+  "goal": "核对外部工具通过公开接口能够触达的层级与通用性，按实测划分接入边界。",
+  "scope": "基线 8dcf93d，原有正式发行包、正常公开接口、现有配置。只改验证和文档。",
+  "execution_ref": "TODO.md#t-137",
+  "acceptance": "按原有安全和行为边界直接执行可用项。保留停止阶段、自有目标证据、旧结论与增量统计，区分 UI 操作和正式 CLI。",
+  "acceptance_evidence": []
+}
+```
+
+```tracking-execution
+{
+  "id": "T-137/E-001",
+  "name": "核对公开接口与实机验证",
+  "task_id": "T-137",
+  "task_version": "v1",
+  "status": "running",
+  "authorization": "用户要求实测无需修改宿主或降低安全设置的外部途径，不改核心。",
+  "scope": "主线程审核和归档，指定 gpt-6.3-astra medium 负责实机。",
+  "steps": [],
+  "evidence": [],
+  "stop_reason": ""
+}
+```
+
+[范围](validation/t137/plan.md)
+
 <a id="t-122"></a>
 ### T-122 · 联想 Windows 交互桌面与六款应用复验
 
