@@ -1,0 +1,2866 @@
+{
+  "summary": {
+    "products": 35,
+    "grades": {
+      "A": 0,
+      "B": 0,
+      "C": 33,
+      "D": 0,
+      "E": 0,
+      "待核": 2
+    },
+    "paths": 63,
+    "sharedLines": 302,
+    "specificLines": 238,
+    "uniqueLines": 540,
+    "distinctTrimmedLineTexts": 253,
+    "formalAB": 0
+  },
+  "rows": [
+    {
+      "id": "M001",
+      "grade": "C",
+      "reason": "脚本启动并选页",
+      "route": "外围预定 cdp",
+      "launch": "外围分配回环端口并调用 NSWorkspace；正式 CLI 接手既有连接",
+      "discover": "外围读取页面列表，按本地来源与角色过滤",
+      "binding": "外围结合 CLI eval、可见性及焦点选页，传入目标 ID",
+      "page": "自有图表",
+      "delivery": "正式 CLI apply 两次、remove 两次",
+      "interaction": "测试程序点击自有按钮并从页面独立读回",
+      "feedback": "CLI 状态和错误，外围汇总断言",
+      "recovery": "CLI 清理，外围确认页面并结束实例",
+      "manual": "未见必须人工选择的记录",
+      "paths": [
+        {
+          "file": "t128-plo9oU/qa/M001.json",
+          "sha256": "d82d50667041bf881400c6ffe4add78b19e160e0eac4141e4685e69d25ee9ec0",
+          "outcome": "未验证",
+          "stage": "identity",
+          "launched": true,
+          "submitted": false,
+          "start": "2026-12-20T05:04:04.946Z",
+          "end": "2026-12-20T05:04:20.192Z",
+          "grade": "未提交"
+        },
+        {
+          "file": "t128-plo9oU/review/M001.json",
+          "sha256": "6c16b726f2629150993efc3138dceb18aa5483f40b8f7315024123aaff38cad5",
+          "outcome": "完整通过",
+          "stage": "verify",
+          "launched": true,
+          "submitted": true,
+          "start": "2026-12-20T05:37:43.806Z",
+          "end": "2026-12-20T05:38:04.850Z",
+          "receipt": "t128-plo9oU/review/runs/live-Vz1WfR/result.json",
+          "receiptSha": "0e8ab72a7e617bb2ae091ba8a04c95b8455beacc2f4beb0b5e300c85dd85a64f",
+          "grade": "C"
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t128-plo9oU/review/launch.swift",
+          "lines": "2-16,20",
+          "role": "NSWorkspace 启动、实例确认与退出",
+          "scope": "共享",
+          "sha256": "3c2db79ae895b9c1093b77c0981b02f758af0d87bd671d0d497f0bfbc91b0596"
+        },
+        {
+          "file": "t128-plo9oU/review/test.cjs",
+          "lines": "2,5-7,10-12,15-19,21-22",
+          "role": "端口、启动、进程与归属",
+          "scope": "共享",
+          "sha256": "4700630f13a415b93add4e4c7b21022af11839cedf1de72ac1a8ae02c3ec0972"
+        },
+        {
+          "file": "t128-plo9oU/review/test.cjs",
+          "lines": "23,25-27,29-33,35,43-46,50-51,59-60,62,67,72",
+          "role": "可见性与焦点选页、传递目标",
+          "scope": "共享",
+          "sha256": "4700630f13a415b93add4e4c7b21022af11839cedf1de72ac1a8ae02c3ec0972"
+        },
+        {
+          "file": "t128-plo9oU/review/test.cjs",
+          "lines": "13,40",
+          "role": "指定绘图文件与图表页",
+          "scope": "专用",
+          "sha256": "4700630f13a415b93add4e4c7b21022af11839cedf1de72ac1a8ae02c3ec0972"
+        }
+      ],
+      "gap": "按当前保留脚本核对。原运行未封存逐次脚本版本，行数是现存关联段。第二次移除仅保留通过断言和 absent 标志。",
+      "evidence": {
+        "nodes": [
+          0,
+          2,
+          2,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "style": "rgb(76, 85, 213)",
+        "absent": true,
+        "points": 5,
+        "span": 4324,
+        "driver": "scripts/verify-live.mjs"
+      },
+      "identify": "外围清单与包版本，运行时复查进程归属",
+      "costBasis": "保留脚本关键段，非历史工时",
+      "cost": {
+        "sharedLines": 51,
+        "specificLines": 2,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "id": "M002",
+      "grade": "C",
+      "reason": "脚本启动并选页",
+      "route": "外围预定 cdp",
+      "launch": "外围分配回环端口并调用 NSWorkspace；正式 CLI 接手既有连接",
+      "discover": "外围读取页面列表，按本地来源与角色过滤",
+      "binding": "外围结合 CLI eval、可见性及焦点选页，传入目标 ID",
+      "page": "启动壳",
+      "delivery": "正式 CLI apply 两次、remove 两次",
+      "interaction": "测试程序点击自有按钮并从页面独立读回",
+      "feedback": "CLI 状态和错误，外围汇总断言",
+      "recovery": "CLI 清理，外围确认页面并结束实例",
+      "manual": "未见必须人工选择的记录",
+      "paths": [
+        {
+          "file": "t128-plo9oU/qa/M002.json",
+          "sha256": "38b5c1e0a0ecc0d807290f3ea2ae1cc118a35ac575c2a551adc183fb833ecc01",
+          "outcome": "未验证",
+          "stage": "page",
+          "launched": true,
+          "submitted": false,
+          "start": "2026-12-20T05:04:43.065Z",
+          "end": "2026-12-20T05:05:02.312Z",
+          "grade": "未提交"
+        },
+        {
+          "file": "t128-plo9oU/review/M002.json",
+          "sha256": "9195bdf2f5a9faac350fa34075dab97197a0c9b7fd9fbd1a48c0370208a9eabd",
+          "outcome": "完整通过",
+          "stage": "verify",
+          "launched": true,
+          "submitted": true,
+          "start": "2026-12-20T05:38:08.005Z",
+          "end": "2026-12-20T05:38:26.006Z",
+          "receipt": "t128-plo9oU/review/runs/live-gq9J2M/result.json",
+          "receiptSha": "dbf99e619429181e18a95fa8e07ff068eb348feefb3d3c081cc1bd1bdbabf2ae",
+          "grade": "C"
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t128-plo9oU/review/launch.swift",
+          "lines": "2-16,20",
+          "role": "NSWorkspace 启动、实例确认与退出",
+          "scope": "共享",
+          "sha256": "3c2db79ae895b9c1093b77c0981b02f758af0d87bd671d0d497f0bfbc91b0596"
+        },
+        {
+          "file": "t128-plo9oU/review/test.cjs",
+          "lines": "2,5-7,10-12,15-19,21-22",
+          "role": "端口、启动、进程与归属",
+          "scope": "共享",
+          "sha256": "4700630f13a415b93add4e4c7b21022af11839cedf1de72ac1a8ae02c3ec0972"
+        },
+        {
+          "file": "t128-plo9oU/review/test.cjs",
+          "lines": "23,25-27,29-33,35,43-46,50-51,59-60,62,67,72",
+          "role": "可见性与焦点选页、传递目标",
+          "scope": "共享",
+          "sha256": "4700630f13a415b93add4e4c7b21022af11839cedf1de72ac1a8ae02c3ec0972"
+        },
+        {
+          "file": "t128-plo9oU/review/test.cjs",
+          "lines": "36",
+          "role": "启动壳选择",
+          "scope": "专用",
+          "sha256": "4700630f13a415b93add4e4c7b21022af11839cedf1de72ac1a8ae02c3ec0972"
+        }
+      ],
+      "gap": "按当前保留脚本核对。原运行未封存逐次脚本版本，行数是现存关联段。第二次移除仅保留通过断言和 absent 标志。",
+      "evidence": {
+        "nodes": [
+          0,
+          2,
+          2,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "style": "rgb(76, 85, 213)",
+        "absent": true,
+        "points": 5,
+        "span": 4269,
+        "driver": "scripts/verify-live.mjs"
+      },
+      "identify": "外围清单与包版本，运行时复查进程归属",
+      "costBasis": "保留脚本关键段，非历史工时",
+      "cost": {
+        "sharedLines": 51,
+        "specificLines": 1,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "id": "M003",
+      "grade": "C",
+      "reason": "自有浏览器测试流程承担会话或动态页面绑定",
+      "route": "外围预定 gecko-bidi",
+      "launch": "外部脚本启动无头浏览器并解析会话，复用 T-112 配置",
+      "discover": "CLI targets 返回候选，外部流程核对自有页身份",
+      "binding": "自有来源和标题校验后在外部续用目标，步骤从 targets 起，无 recipe 或 session launch 记录",
+      "page": "无头自有网页",
+      "delivery": "正式 CLI apply 两次、remove 两次",
+      "interaction": "测试程序调用 CLI eval 点击并读回自有按钮",
+      "feedback": "CLI 状态和错误，外围汇总断言",
+      "recovery": "CLI 清理，外围确认页面并结束实例",
+      "manual": "未见必须人工选择的记录",
+      "paths": [
+        {
+          "file": "t128-plo9oU/qa/M003.json",
+          "sha256": "4d9ef5d2f33b2ddb822ba7c4b99742af40162ecea44afb5cb4a436674e5596d2",
+          "outcome": "完整通过",
+          "stage": "verify",
+          "launched": true,
+          "submitted": true,
+          "start": "2026-12-20T05:13:56.658Z",
+          "end": "2026-12-20T05:14:05.402Z",
+          "receipt": "t128-plo9oU/qa/owned-FCOotE/Firefox/result.json",
+          "receiptSha": "4d9ef5d2f33b2ddb822ba7c4b99742af40162ecea44afb5cb4a436674e5596d2",
+          "grade": "C"
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t128-plo9oU/qa/ff.mjs",
+          "lines": "22-26,31-45,54-57,70-71",
+          "role": "浏览器启动、既有配置、发现会话和筛选页面",
+          "scope": "专用",
+          "sha256": "2de57671ba048ac3060bf6ddc9a7318d4a6a399b3a627091d20b1f3ff5feaec0"
+        }
+      ],
+      "gap": null,
+      "evidence": {
+        "nodes": [
+          0,
+          2,
+          2,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "style": "rgb(17, 24, 39)",
+        "absent": true,
+        "points": 5,
+        "span": 4088,
+        "driver": null
+      },
+      "identify": "外围清单与包版本，运行时复查进程归属",
+      "costBasis": "保留脚本关键段，非历史工时",
+      "cost": {
+        "sharedLines": 0,
+        "specificLines": 26,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "id": "M005",
+      "grade": "C",
+      "reason": "脚本启动并选页",
+      "route": "外围预定 cdp",
+      "launch": "外围分配回环端口并调用 NSWorkspace；正式 CLI 接手既有连接",
+      "discover": "外围读取页面列表，按本地来源与角色过滤",
+      "binding": "外围结合 CLI eval、可见性及焦点选页，传入目标 ID",
+      "page": "本地界面未细分",
+      "delivery": "正式 CLI apply 两次、remove 两次",
+      "interaction": "测试程序点击自有按钮并从页面独立读回",
+      "feedback": "CLI 状态和错误，外围汇总断言",
+      "recovery": "CLI 清理，外围确认页面并结束实例",
+      "manual": "未见必须人工选择的记录",
+      "paths": [
+        {
+          "file": "t128-plo9oU/qa/M005.json",
+          "sha256": "c7f75881604c525f2422c1e6edaeeadf17e4de9af5a015ea03f5659b20102fb8",
+          "outcome": "未验证",
+          "stage": "identity",
+          "launched": true,
+          "submitted": false,
+          "start": "2026-12-20T05:05:24.360Z",
+          "end": "2026-12-20T05:06:04.268Z",
+          "exit": "t128-plo9oU/qa/M005-exit.json",
+          "exitSha": "0724a5bf3ba442c8e3de2c36b0d87b70ecccf6d5e9ce7ce4375391bec053684d",
+          "grade": "未提交"
+        },
+        {
+          "file": "t128-plo9oU/review/M005.json",
+          "sha256": "16e49736dbb02f9f3234a587e2181050fb3092dbc7cc11825af6db90982da3d4",
+          "outcome": "完整通过",
+          "stage": "verify",
+          "launched": true,
+          "submitted": true,
+          "start": "2026-12-20T05:38:31.445Z",
+          "end": "2026-12-20T05:38:54.589Z",
+          "receipt": "t128-plo9oU/review/runs/live-MOZaZE/result.json",
+          "receiptSha": "0e77d591ed19a1c6cb4cba5e8abdade0535bdb19d47c3785a677f0c9511b49e9",
+          "grade": "C"
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t128-plo9oU/review/launch.swift",
+          "lines": "2-16,20",
+          "role": "NSWorkspace 启动、实例确认与退出",
+          "scope": "共享",
+          "sha256": "3c2db79ae895b9c1093b77c0981b02f758af0d87bd671d0d497f0bfbc91b0596"
+        },
+        {
+          "file": "t128-plo9oU/review/test.cjs",
+          "lines": "2,5-7,10-12,15-19,21-22",
+          "role": "端口、启动、进程与归属",
+          "scope": "共享",
+          "sha256": "4700630f13a415b93add4e4c7b21022af11839cedf1de72ac1a8ae02c3ec0972"
+        },
+        {
+          "file": "t128-plo9oU/review/test.cjs",
+          "lines": "23,25-27,29-33,35,43-46,50-51,59-60,62,67,72",
+          "role": "可见性与焦点选页、传递目标",
+          "scope": "共享",
+          "sha256": "4700630f13a415b93add4e4c7b21022af11839cedf1de72ac1a8ae02c3ec0972"
+        }
+      ],
+      "gap": "按当前保留脚本核对。原运行未封存逐次脚本版本，行数是现存关联段。第二次移除仅保留通过断言和 absent 标志。",
+      "evidence": {
+        "nodes": [
+          0,
+          2,
+          2,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "style": "rgb(76, 85, 213)",
+        "absent": true,
+        "points": 5,
+        "span": 4309,
+        "driver": "scripts/verify-live.mjs"
+      },
+      "identify": "外围清单与包版本，运行时复查进程归属",
+      "costBasis": "保留脚本关键段，非历史工时",
+      "cost": {
+        "sharedLines": 51,
+        "specificLines": 0,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "id": "M009",
+      "grade": "待核",
+      "reason": "CLI 步骤从 targets 起并有外围校验，缺当次启动和选择源码，C 有迹象，不能确定。",
+      "route": "外围预定 gecko-bidi",
+      "launch": "独立测试程序记录进程与页面就绪，启动实现待核",
+      "discover": "CLI targets 返回候选，外部流程核对自有页身份",
+      "binding": "有按目标的 CLI 操作序列，动态 ID 来源未封存",
+      "page": "无头自有网页",
+      "delivery": "正式 CLI apply 两次、remove 两次",
+      "interaction": "测试程序调用 CLI eval 点击并读回自有按钮",
+      "feedback": "CLI 状态和错误，外围汇总断言",
+      "recovery": "CLI 清理，外围确认页面并结束实例",
+      "manual": "未见必须人工选择的记录",
+      "paths": [
+        {
+          "file": "t128-plo9oU/other/M009.json",
+          "sha256": "8fbd8ad0a003c07ad614d7c900c6df39f4235848e2e970d360266b1d4dc9ad74",
+          "outcome": "完整通过",
+          "stage": "verify",
+          "launched": true,
+          "submitted": true,
+          "start": "2026-12-20T05:48:02.325Z",
+          "end": "2026-12-20T05:48:34.694Z",
+          "receipt": "t128-plo9oU/other/owned-pl6avF/Zen Browser/result.json",
+          "receiptSha": "8fbd8ad0a003c07ad614d7c900c6df39f4235848e2e970d360266b1d4dc9ad74",
+          "grade": "待核"
+        }
+      ],
+      "adapters": [],
+      "gap": "原件有步骤、归属与动态页面验证，但未找到本次运行确切启动脚本。不能把 Firefox 代码行归给它。",
+      "evidence": {
+        "nodes": [
+          0,
+          2,
+          2,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "style": "rgb(17, 24, 39)",
+        "absent": true,
+        "points": 5,
+        "span": 4289,
+        "driver": null
+      },
+      "identify": "外围清单与包版本，运行时复查进程归属",
+      "costBasis": "保留脚本关键段，非历史工时",
+      "cost": {
+        "sharedLines": null,
+        "specificLines": null,
+        "productRecipeEntries": null,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "id": "M013",
+      "grade": "C",
+      "reason": "脚本启动并选页",
+      "route": "外围预定 cdp",
+      "launch": "外围分配回环端口并调用 NSWorkspace；正式 CLI 接手既有连接",
+      "discover": "外围读取页面列表，按本地来源与角色过滤",
+      "binding": "外围在候选中选择并传入目标 ID",
+      "page": "主内容区",
+      "delivery": "正式 CLI apply 两次、remove 两次",
+      "interaction": "测试程序点击自有按钮并从页面独立读回",
+      "feedback": "CLI 状态和错误，外围汇总断言",
+      "recovery": "CLI 清理，退出由后续独立回执确认",
+      "manual": "后续退出核对单列，人工正常退出",
+      "paths": [
+        {
+          "file": "t128-plo9oU/qa/M013.json",
+          "sha256": "0d69bdb9cd234c79fe06210b8b7f8d823e4c65235696340bbf649de89ba4e10f",
+          "outcome": "完整通过",
+          "stage": "verify",
+          "launched": true,
+          "submitted": true,
+          "start": "2026-12-20T05:06:44.585Z",
+          "end": "2026-12-20T05:07:01.260Z",
+          "exit": "t128-plo9oU/qa/M013-exit.json",
+          "exitSha": "1b1d10798235142354a2a4de0157cfe2b4e6eb776a6bfbcaf74eec5f390817a3",
+          "receipt": "t128-plo9oU/qa/runs/live-sivMD8/result.json",
+          "receiptSha": "382f8b26a4e35ceaa52cdfdfafd1f61c41c172255cbab9a91662bce865bde304",
+          "grade": "C"
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t128-plo9oU/qa/launch.swift",
+          "lines": "2-16,20",
+          "role": "NSWorkspace 启动、实例确认与退出",
+          "scope": "共享",
+          "sha256": "cec61a2f95a2f0a4addb50f0106fc238a0b738814913cfdfc945ad02f5eed67f"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "2,5-7,10-12,15-19,21-22",
+          "role": "端口、启动、进程与归属",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "23,25-31,37,39,44,49",
+          "role": "候选、标签偏好、目标确认与传递",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        }
+      ],
+      "gap": "按当前保留脚本核对。原运行未封存逐次脚本版本，行数是现存关联段。第二次移除仅保留通过断言和 absent 标志。",
+      "evidence": {
+        "nodes": [
+          0,
+          2,
+          2,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "style": "rgb(76, 85, 213)",
+        "absent": true,
+        "points": 5,
+        "span": 4356,
+        "driver": "scripts/verify-live.mjs"
+      },
+      "identify": "外围清单与包版本，运行时复查进程归属",
+      "costBasis": "保留脚本关键段，非历史工时",
+      "cost": {
+        "sharedLines": 42,
+        "specificLines": 0,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "id": "M014",
+      "grade": "C",
+      "reason": "脚本启动并选页",
+      "route": "外围预定 cdp",
+      "launch": "外围分配回环端口并调用 NSWorkspace；正式 CLI 接手既有连接",
+      "discover": "外围读取页面列表，按本地来源与角色过滤",
+      "binding": "外围在候选中选择并传入目标 ID",
+      "page": "本地界面未细分",
+      "delivery": "正式 CLI apply 两次、remove 两次",
+      "interaction": "测试程序点击自有按钮并从页面独立读回",
+      "feedback": "CLI 状态和错误，外围汇总断言",
+      "recovery": "CLI 清理，外围确认页面并结束实例",
+      "manual": "未见必须人工选择的记录",
+      "paths": [
+        {
+          "file": "t128-plo9oU/qa/M014.json",
+          "sha256": "12332125c0d819c1238d1952cac933e5c81c6b540c651ddbcc6cf3a4ed110be0",
+          "outcome": "完整通过",
+          "stage": "verify",
+          "launched": true,
+          "submitted": true,
+          "start": "2026-12-20T05:10:29.800Z",
+          "end": "2026-12-20T05:10:56.218Z",
+          "receipt": "t128-plo9oU/qa/runs/live-1X3ScZ/result.json",
+          "receiptSha": "983daf9cf94d3b319fefe49d613644b61f7559e68b19754d6ebba96f641243ee",
+          "grade": "C"
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t128-plo9oU/qa/launch.swift",
+          "lines": "2-16,20",
+          "role": "NSWorkspace 启动、实例确认与退出",
+          "scope": "共享",
+          "sha256": "cec61a2f95a2f0a4addb50f0106fc238a0b738814913cfdfc945ad02f5eed67f"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "2,5-7,10-12,15-19,21-22",
+          "role": "端口、启动、进程与归属",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "23,25-31,37,39,44,49",
+          "role": "候选、标签偏好、目标确认与传递",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        }
+      ],
+      "gap": "按当前保留脚本核对。原运行未封存逐次脚本版本，行数是现存关联段。第二次移除仅保留通过断言和 absent 标志。",
+      "evidence": {
+        "nodes": [
+          0,
+          2,
+          2,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "style": "rgb(76, 85, 213)",
+        "absent": true,
+        "points": 5,
+        "span": 5113,
+        "driver": "scripts/verify-live.mjs"
+      },
+      "identify": "外围清单与包版本，运行时复查进程归属",
+      "costBasis": "保留脚本关键段，非历史工时",
+      "cost": {
+        "sharedLines": 42,
+        "specificLines": 0,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "id": "M015",
+      "grade": "C",
+      "reason": "脚本启动并选页",
+      "route": "外围预定 cdp",
+      "launch": "外围分配回环端口并调用 NSWorkspace；正式 CLI 接手既有连接",
+      "discover": "外围读取页面列表，按本地来源与角色过滤",
+      "binding": "外围在候选中选择并传入目标 ID",
+      "page": "本地界面未细分",
+      "delivery": "正式 CLI apply 两次、remove 两次",
+      "interaction": "测试程序点击自有按钮并从页面独立读回",
+      "feedback": "CLI 状态和错误，外围汇总断言",
+      "recovery": "CLI 清理，外围确认页面并结束实例",
+      "manual": "未见必须人工选择的记录",
+      "paths": [
+        {
+          "file": "t128-plo9oU/qa/M015.json",
+          "sha256": "5b6197972767513b09af9363473440b17eda8396c3fcc41f36464f8a3705dd0e",
+          "outcome": "完整通过",
+          "stage": "verify",
+          "launched": true,
+          "submitted": true,
+          "start": "2026-12-20T05:10:59.372Z",
+          "end": "2026-12-20T05:11:23.482Z",
+          "receipt": "t128-plo9oU/qa/runs/live-XgzzMp/result.json",
+          "receiptSha": "0aa885c06269e4433fb5aa3e001f1756f63aa191fd531de7a3bff16856e57e75",
+          "grade": "C"
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t128-plo9oU/qa/launch.swift",
+          "lines": "2-16,20",
+          "role": "NSWorkspace 启动、实例确认与退出",
+          "scope": "共享",
+          "sha256": "cec61a2f95a2f0a4addb50f0106fc238a0b738814913cfdfc945ad02f5eed67f"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "2,5-7,10-12,15-19,21-22",
+          "role": "端口、启动、进程与归属",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "23,25-31,37,39,44,49",
+          "role": "候选、标签偏好、目标确认与传递",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        }
+      ],
+      "gap": "按当前保留脚本核对。原运行未封存逐次脚本版本，行数是现存关联段。第二次移除仅保留通过断言和 absent 标志。",
+      "evidence": {
+        "nodes": [
+          0,
+          2,
+          2,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "style": "rgb(76, 85, 213)",
+        "absent": true,
+        "points": 5,
+        "span": 4581,
+        "driver": "scripts/verify-live.mjs"
+      },
+      "identify": "外围清单与包版本，运行时复查进程归属",
+      "costBasis": "保留脚本关键段，非历史工时",
+      "cost": {
+        "sharedLines": 42,
+        "specificLines": 0,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "id": "M018",
+      "grade": "C",
+      "reason": "专用启动与选帧",
+      "route": "外围预定 cdp",
+      "launch": "外部程序直接启动独立 ebook-viewer 并准备会话",
+      "discover": "CLI targets 列帧，外围过滤唯一章节 URL",
+      "binding": "外围循环匹配子帧并通过 CLI eval 确认自有原文后回填",
+      "page": "自有 EPUB 指定章节子帧",
+      "delivery": "正式 CLI apply 两次、remove 两次",
+      "interaction": "测试程序调用 CLI eval 点击并读回自有按钮",
+      "feedback": "CLI 状态和错误，外围汇总断言",
+      "recovery": "CLI 清理，外围确认页面并结束实例",
+      "manual": "未见必须人工选择的记录",
+      "paths": [
+        {
+          "file": "t128-plo9oU/other/M018.json",
+          "sha256": "7d8a6ef80692796e8c71072b15aa5a942c18afe68bfde340f2e2c996872227b9",
+          "outcome": "未验证",
+          "stage": "identity",
+          "launched": true,
+          "submitted": false,
+          "start": "2026-12-20T05:48:44.883Z",
+          "end": "2026-12-20T05:50:11.783Z",
+          "receipt": "t128-plo9oU/other/calibre-owned/result.json",
+          "receiptSha": "7d8a6ef80692796e8c71072b15aa5a942c18afe68bfde340f2e2c996872227b9",
+          "grade": "未提交"
+        },
+        {
+          "file": "t128-plo9oU/recheck/M018.json",
+          "sha256": "f586c6ff59df4290b6a7369935755d44b622b8525ae4f984cc7c5d3fcb49f725",
+          "outcome": "完整通过",
+          "stage": "verify",
+          "launched": true,
+          "submitted": true,
+          "start": "2026-12-20T05:52:45.253Z",
+          "end": "2026-12-20T05:53:00.075Z",
+          "receipt": "t128-plo9oU/other/calibre-reference/result.json",
+          "receiptSha": "f586c6ff59df4290b6a7369935755d44b622b8525ae4f984cc7c5d3fcb49f725",
+          "grade": "C"
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t128-plo9oU/other/calibre-reference/M018-recheck.mjs",
+          "lines": "15-16,24-29,39-51,65-66",
+          "role": "阅读器子程序、会话、章节帧与原文核对",
+          "scope": "专用",
+          "sha256": "f50fc99d221f5a9d9f541864a5b5edb607222bdf7d486d2684824cba2adb285d"
+        }
+      ],
+      "gap": null,
+      "evidence": {
+        "nodes": [
+          0,
+          2,
+          2,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "style": "rgb(17, 24, 39)",
+        "absent": true,
+        "points": 5,
+        "span": 4240,
+        "driver": null
+      },
+      "identify": "外围清单与包版本，运行时复查进程归属",
+      "costBasis": "保留脚本关键段，非历史工时",
+      "cost": {
+        "sharedLines": 0,
+        "specificLines": 23,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "id": "M022",
+      "grade": "C",
+      "reason": "脚本启动并选页",
+      "route": "外围预定 cdp",
+      "launch": "外围分配回环端口并调用 NSWorkspace；正式 CLI 接手既有连接",
+      "discover": "外围读取页面列表，按本地来源与角色过滤",
+      "binding": "外围在候选中选择并传入目标 ID",
+      "page": "本地界面未细分",
+      "delivery": "正式 CLI apply 两次、remove 两次",
+      "interaction": "测试程序点击自有按钮并从页面独立读回",
+      "feedback": "CLI 状态和错误，外围汇总断言",
+      "recovery": "CLI 清理，外围确认页面并结束实例",
+      "manual": "未见必须人工选择的记录",
+      "paths": [
+        {
+          "file": "t128-plo9oU/qa/M022.json",
+          "sha256": "b2debfa2c98a0e345031e15d9fd20ee86a4908d655a1bb9f32785f6cd8b61c7e",
+          "outcome": "完整通过",
+          "stage": "verify",
+          "launched": true,
+          "submitted": true,
+          "start": "2026-12-20T05:11:26.581Z",
+          "end": "2026-12-20T05:11:51.821Z",
+          "receipt": "t128-plo9oU/qa/runs/live-xDazro/result.json",
+          "receiptSha": "a1be45c3cfa824c63a96275b851b0641cb06406cb4f33b327e9308a3b2f9c97a",
+          "grade": "C"
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t128-plo9oU/qa/launch.swift",
+          "lines": "2-16,20",
+          "role": "NSWorkspace 启动、实例确认与退出",
+          "scope": "共享",
+          "sha256": "cec61a2f95a2f0a4addb50f0106fc238a0b738814913cfdfc945ad02f5eed67f"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "2,5-7,10-12,15-19,21-22",
+          "role": "端口、启动、进程与归属",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "23,25-31,37,39,44,49",
+          "role": "候选、标签偏好、目标确认与传递",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        }
+      ],
+      "gap": "按当前保留脚本核对。原运行未封存逐次脚本版本，行数是现存关联段。第二次移除仅保留通过断言和 absent 标志。",
+      "evidence": {
+        "nodes": [
+          0,
+          2,
+          2,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "style": "rgb(76, 85, 213)",
+        "absent": true,
+        "points": 5,
+        "span": 4557,
+        "driver": "scripts/verify-live.mjs"
+      },
+      "identify": "外围清单与包版本，运行时复查进程归属",
+      "costBasis": "保留脚本关键段，非历史工时",
+      "cost": {
+        "sharedLines": 42,
+        "specificLines": 0,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "id": "M027",
+      "grade": "C",
+      "reason": "脚本启动并选页",
+      "route": "外围预定 cdp",
+      "launch": "外围分配回环端口并调用 NSWorkspace；正式 CLI 接手既有连接",
+      "discover": "外围读取页面列表，按本地来源与角色过滤",
+      "binding": "外围在候选中选择并传入目标 ID",
+      "page": "标签栏（非正文）",
+      "delivery": "正式 CLI apply 两次、remove 两次",
+      "interaction": "测试程序点击自有按钮并从页面独立读回",
+      "feedback": "CLI 状态和错误，外围汇总断言",
+      "recovery": "CLI 清理，外围确认页面并结束实例",
+      "manual": "未见必须人工选择的记录",
+      "paths": [
+        {
+          "file": "t128-plo9oU/qa/M027.json",
+          "sha256": "41cbf478d57de3f9ca37d53760e73fded754fd77d8f25da74cd5590e3f102410",
+          "outcome": "完整通过",
+          "stage": "verify",
+          "launched": true,
+          "submitted": true,
+          "start": "2026-12-20T05:07:49.120Z",
+          "end": "2026-12-20T05:08:03.568Z",
+          "receipt": "t128-plo9oU/qa/runs/live-THi5rD/result.json",
+          "receiptSha": "587f345f93593c33f2612a6c6fd0bf64b1924d2d53281a7504cfb0bcf6d7410d",
+          "grade": "C"
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t128-plo9oU/qa/launch.swift",
+          "lines": "2-16,20",
+          "role": "NSWorkspace 启动、实例确认与退出",
+          "scope": "共享",
+          "sha256": "cec61a2f95a2f0a4addb50f0106fc238a0b738814913cfdfc945ad02f5eed67f"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "2,5-7,10-12,15-19,21-22",
+          "role": "端口、启动、进程与归属",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "23,25-31,37,39,44,49",
+          "role": "候选、标签偏好、目标确认与传递",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        }
+      ],
+      "gap": "按当前保留脚本核对。原运行未封存逐次脚本版本，行数是现存关联段。第二次移除仅保留通过断言和 absent 标志。",
+      "evidence": {
+        "nodes": [
+          0,
+          2,
+          2,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "style": "rgb(76, 85, 213)",
+        "absent": true,
+        "points": 5,
+        "span": 4262,
+        "driver": "scripts/verify-live.mjs"
+      },
+      "identify": "外围清单与包版本，运行时复查进程归属",
+      "costBasis": "保留脚本关键段，非历史工时",
+      "cost": {
+        "sharedLines": 42,
+        "specificLines": 0,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "id": "M029",
+      "grade": "待核",
+      "reason": "CLI 步骤从 targets 起并有外围校验，缺当次启动和选择源码，C 有迹象，不能确定。",
+      "route": "外围预定 gecko-bidi",
+      "launch": "独立测试程序记录进程与页面就绪，启动实现待核",
+      "discover": "CLI targets 返回候选，外部流程核对自有页身份",
+      "binding": "有按目标的 CLI 操作序列，动态 ID 来源未封存",
+      "page": "无头自有网页",
+      "delivery": "正式 CLI apply 两次、remove 两次",
+      "interaction": "测试程序调用 CLI eval 点击并读回自有按钮",
+      "feedback": "CLI 状态和错误，外围汇总断言",
+      "recovery": "CLI 清理，外围确认页面并结束实例",
+      "manual": "未见必须人工选择的记录",
+      "paths": [
+        {
+          "file": "t128-plo9oU/engine/M029.json",
+          "sha256": "55f6afcf5fd2326664bae3a195e3934203b7f063a122eb7e036bcc69835c7a01",
+          "outcome": "完整通过",
+          "stage": "verify",
+          "launched": true,
+          "submitted": true,
+          "start": "2026-12-20T05:33:25.058Z",
+          "end": "2026-12-20T05:33:40.296Z",
+          "receipt": "t128-plo9oU/engine/owned-QgWtVb/Floorp browser/result.json",
+          "receiptSha": "55f6afcf5fd2326664bae3a195e3934203b7f063a122eb7e036bcc69835c7a01",
+          "grade": "待核"
+        }
+      ],
+      "adapters": [],
+      "gap": "原件有步骤、归属与动态页面验证，但未找到本次运行确切启动脚本。不能把 Firefox 代码行归给它。",
+      "evidence": {
+        "nodes": [
+          0,
+          2,
+          2,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "style": "rgb(17, 24, 39)",
+        "absent": true,
+        "points": 5,
+        "span": 4080,
+        "driver": null
+      },
+      "identify": "外围清单与包版本，运行时复查进程归属",
+      "costBasis": "保留脚本关键段，非历史工时",
+      "cost": {
+        "sharedLines": null,
+        "specificLines": null,
+        "productRecipeEntries": null,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "id": "M030",
+      "grade": "C",
+      "reason": "脚本启动并选页",
+      "route": "外围预定 cdp",
+      "launch": "外围分配回环端口并调用 NSWorkspace；正式 CLI 接手既有连接",
+      "discover": "外围读取页面列表，按本地来源与角色过滤",
+      "binding": "外围在候选中选择并传入目标 ID",
+      "page": "标签栏（非正文）",
+      "delivery": "正式 CLI apply 两次、remove 两次",
+      "interaction": "测试程序点击自有按钮并从页面独立读回",
+      "feedback": "CLI 状态和错误，外围汇总断言",
+      "recovery": "CLI 清理，退出由后续独立回执确认",
+      "manual": "后续退出核对单列，正常退出与监听复核",
+      "paths": [
+        {
+          "file": "t128-plo9oU/qa/M030.json",
+          "sha256": "d98c25d475b7a96af8b0f1f990faf7419d845a6631d757bc73752e9e2db9f292",
+          "outcome": "完整通过",
+          "stage": "verify",
+          "launched": true,
+          "submitted": true,
+          "start": "2026-12-20T05:08:07.320Z",
+          "end": "2026-12-20T05:08:31.286Z",
+          "exit": "t128-plo9oU/qa/M030-exit.json",
+          "exitSha": "55101370c2fd886387fdf23a897ca5f7191a68eb904b04538f17b84457ed9285",
+          "receipt": "t128-plo9oU/qa/runs/live-hgwSJh/result.json",
+          "receiptSha": "46a127ac94171791cb6de5f41e6d18fc579b2bf042f9a271012c4f13f0c8664c",
+          "grade": "C"
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t128-plo9oU/qa/launch.swift",
+          "lines": "2-16,20",
+          "role": "NSWorkspace 启动、实例确认与退出",
+          "scope": "共享",
+          "sha256": "cec61a2f95a2f0a4addb50f0106fc238a0b738814913cfdfc945ad02f5eed67f"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "2,5-7,10-12,15-19,21-22",
+          "role": "端口、启动、进程与归属",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "23,25-31,37,39,44,49",
+          "role": "候选、标签偏好、目标确认与传递",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        }
+      ],
+      "gap": "按当前保留脚本核对。原运行未封存逐次脚本版本，行数是现存关联段。第二次移除仅保留通过断言和 absent 标志。",
+      "evidence": {
+        "nodes": [
+          0,
+          2,
+          2,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "style": "rgb(76, 85, 213)",
+        "absent": true,
+        "points": 5,
+        "span": 4474,
+        "driver": "scripts/verify-live.mjs"
+      },
+      "identify": "外围清单与包版本，运行时复查进程归属",
+      "costBasis": "保留脚本关键段，非历史工时",
+      "cost": {
+        "sharedLines": 42,
+        "specificLines": 0,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "id": "M034",
+      "grade": "C",
+      "reason": "脚本启动并选页，另有外部确认记录",
+      "route": "外围预定 cdp",
+      "launch": "外围分配回环端口并调用 NSWorkspace；正式 CLI 接手既有连接",
+      "discover": "外围读取页面列表，按本地来源与角色过滤",
+      "binding": "外围在候选中选择并传入目标 ID",
+      "page": "本地界面未细分",
+      "delivery": "正式 CLI apply 两次、remove 两次",
+      "interaction": "测试程序点击自有按钮并从页面独立读回",
+      "feedback": "CLI 状态和错误，外围汇总断言",
+      "recovery": "CLI 清理，外围确认页面并结束实例",
+      "manual": "存在手工确认文件，值为序号 0。快照无法独证分支是否执行",
+      "paths": [
+        {
+          "file": "t128-plo9oU/qa/M034.json",
+          "sha256": "7cce50f2ce1cb54c40b5e986e3142fe001050f456818e4c50d70c40cc993c663",
+          "outcome": "完整通过",
+          "stage": "verify",
+          "launched": true,
+          "submitted": true,
+          "start": "2026-12-20T05:15:44.681Z",
+          "end": "2026-12-20T05:16:23.733Z",
+          "receipt": "t128-plo9oU/qa/runs/live-cDiI7d/result.json",
+          "receiptSha": "7fc508dcefa50f46395b8961e4402ff24d4a07dc018fbbb357903c873c1071a6",
+          "choice": {
+            "file": "t128-plo9oU/qa/M034.choice",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          },
+          "grade": "C"
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t128-plo9oU/qa/launch.swift",
+          "lines": "2-16,20",
+          "role": "NSWorkspace 启动、实例确认与退出",
+          "scope": "共享",
+          "sha256": "cec61a2f95a2f0a4addb50f0106fc238a0b738814913cfdfc945ad02f5eed67f"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "2,5-7,10-12,15-19,21-22",
+          "role": "端口、启动、进程与归属",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "23,25-31,37,39,44,49",
+          "role": "候选、标签偏好、目标确认与传递",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "33-35",
+          "role": "外部序号确认",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        }
+      ],
+      "gap": "按当前保留脚本核对。原运行未封存逐次脚本版本，行数是现存关联段。第二次移除仅保留通过断言和 absent 标志。",
+      "evidence": {
+        "nodes": [
+          0,
+          2,
+          2,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "style": "rgb(76, 85, 213)",
+        "absent": true,
+        "points": 5,
+        "span": 4568,
+        "driver": "scripts/verify-live.mjs"
+      },
+      "identify": "外围清单与包版本，运行时复查进程归属",
+      "costBasis": "保留脚本关键段，非历史工时",
+      "cost": {
+        "sharedLines": 45,
+        "specificLines": 0,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "id": "M039",
+      "grade": "C",
+      "reason": "脚本启动并选页",
+      "route": "外围预定 cdp",
+      "launch": "外围分配回环端口并调用 NSWorkspace；正式 CLI 接手既有连接",
+      "discover": "外围读取页面列表，按本地来源与角色过滤",
+      "binding": "外围在候选中选择并传入目标 ID",
+      "page": "本地界面未细分",
+      "delivery": "正式 CLI apply 两次、remove 两次",
+      "interaction": "测试程序点击自有按钮并从页面独立读回",
+      "feedback": "CLI 状态和错误，外围汇总断言",
+      "recovery": "CLI 清理，外围确认页面并结束实例",
+      "manual": "未见必须人工选择的记录",
+      "paths": [
+        {
+          "file": "t128-plo9oU/qa/M039.json",
+          "sha256": "e3f5b4f9105df5ad6fbae3c7431477773b4285777c8e97a7da2f389f4dc0bcb4",
+          "outcome": "完整通过",
+          "stage": "verify",
+          "launched": true,
+          "submitted": true,
+          "start": "2026-12-20T05:12:46.247Z",
+          "end": "2026-12-20T05:13:14.729Z",
+          "receipt": "t128-plo9oU/qa/runs/live-TkxJHV/result.json",
+          "receiptSha": "eb164ae6fd4748bbecc8d58bc217da8014b0fa2748b7e4ef17cb720b9db86b3e",
+          "grade": "C"
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t128-plo9oU/qa/launch.swift",
+          "lines": "2-16,20",
+          "role": "NSWorkspace 启动、实例确认与退出",
+          "scope": "共享",
+          "sha256": "cec61a2f95a2f0a4addb50f0106fc238a0b738814913cfdfc945ad02f5eed67f"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "2,5-7,10-12,15-19,21-22",
+          "role": "端口、启动、进程与归属",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "23,25-31,37,39,44,49",
+          "role": "候选、标签偏好、目标确认与传递",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        }
+      ],
+      "gap": "按当前保留脚本核对。原运行未封存逐次脚本版本，行数是现存关联段。第二次移除仅保留通过断言和 absent 标志。",
+      "evidence": {
+        "nodes": [
+          0,
+          2,
+          2,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "style": "rgb(76, 85, 213)",
+        "absent": true,
+        "points": 5,
+        "span": 4524,
+        "driver": "scripts/verify-live.mjs"
+      },
+      "identify": "外围清单与包版本，运行时复查进程归属",
+      "costBasis": "保留脚本关键段，非历史工时",
+      "cost": {
+        "sharedLines": 42,
+        "specificLines": 0,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "id": "M041",
+      "grade": "C",
+      "reason": "脚本启动并选页，另有外部确认记录",
+      "route": "外围预定 cdp",
+      "launch": "外围分配回环端口并调用 NSWorkspace；正式 CLI 接手既有连接",
+      "discover": "外围读取页面列表，按本地来源与角色过滤",
+      "binding": "外围结合 CLI eval、可见性及焦点选页，传入目标 ID",
+      "page": "工作台",
+      "delivery": "正式 CLI apply 两次、remove 两次，DOM 构造载荷",
+      "interaction": "测试程序点击自有按钮并从页面独立读回",
+      "feedback": "CLI 状态和错误，外围汇总断言",
+      "recovery": "CLI 清理，外围确认页面并结束实例",
+      "manual": "外部窗口确认信号 yes",
+      "paths": [
+        {
+          "file": "t128-plo9oU/qa/M041.json",
+          "sha256": "0ba7234d1faf0fc94673c4f39a4e701adf78c09b8b49ea280d2d62e72ef98448",
+          "outcome": "明确失败",
+          "stage": "verify",
+          "launched": true,
+          "submitted": true,
+          "start": "2026-12-20T05:17:51.030Z",
+          "end": "2026-12-20T05:18:18.018Z",
+          "exit": "t128-plo9oU/qa/M041-exit.json",
+          "exitSha": "56efde376af37dd02459669ac358b2dbcd00e32b7220f54f9420c6713d4d8ebe",
+          "receipt": "t128-plo9oU/qa/runs/live-jLA1Av/result.json",
+          "receiptSha": "d80673820a468919db0ac6a78d7638ec4ed12de5abd3c3dd994a13948965219d",
+          "grade": "失败"
+        },
+        {
+          "file": "t128-plo9oU/other/M041.json",
+          "sha256": "cac15e16caac4f9c56a7eb2aece617a75e2704d1a6d9133a372d48c30d7ea50b",
+          "outcome": "完整通过",
+          "stage": "verify",
+          "launched": true,
+          "submitted": true,
+          "start": "2026-12-20T05:54:02.546Z",
+          "end": "2026-12-20T05:54:46.810Z",
+          "receipt": "t128-plo9oU/other/runs/live-hHLD5J/result.json",
+          "receiptSha": "e3d1a57a90793f3dc66ae428b83d2cdf287b04a52b6ed7b2b175977cddfa5306",
+          "choice": {
+            "file": "t128-plo9oU/other/M041.choice",
+            "sha256": "5040625b1fb6fa4af07226683f6e6003b29e5e70b16f8cfb24be7a752393f0ee"
+          },
+          "grade": "C"
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t128-plo9oU/review/launch.swift",
+          "lines": "2-16,20",
+          "role": "NSWorkspace 启动、实例确认与退出",
+          "scope": "共享",
+          "sha256": "3c2db79ae895b9c1093b77c0981b02f758af0d87bd671d0d497f0bfbc91b0596"
+        },
+        {
+          "file": "t128-plo9oU/other/last.cjs",
+          "lines": "2,5-7,10-12,15-19,21-22",
+          "role": "端口、启动、进程与归属",
+          "scope": "共享",
+          "sha256": "42612cb678c479cea6c62925395c104e0aae9d812e1ff48337b2be455fc0b158"
+        },
+        {
+          "file": "t128-plo9oU/other/last.cjs",
+          "lines": "29,31-33,35-39,41,51-53,55,59-60,68-69,71,76,81",
+          "role": "页面判定与传递",
+          "scope": "共享",
+          "sha256": "42612cb678c479cea6c62925395c104e0aae9d812e1ff48337b2be455fc0b158"
+        },
+        {
+          "file": "t128-plo9oU/other/last.cjs",
+          "lines": "23,25-27,42,64-66",
+          "role": "原生确认、无项目工作台",
+          "scope": "专用",
+          "sha256": "42612cb678c479cea6c62925395c104e0aae9d812e1ff48337b2be455fc0b158"
+        }
+      ],
+      "gap": "按当前保留脚本核对。原运行未封存逐次脚本版本，行数是现存关联段。第二次移除仅保留通过断言和 absent 标志。",
+      "evidence": {
+        "nodes": [
+          0,
+          2,
+          2,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "style": "rgb(76, 85, 213)",
+        "absent": true,
+        "points": 6,
+        "span": 4959,
+        "driver": "scripts/verify-live.mjs"
+      },
+      "identify": "外围清单与包版本，运行时复查进程归属",
+      "costBasis": "保留脚本关键段，非历史工时",
+      "cost": {
+        "sharedLines": 51,
+        "specificLines": 8,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "grade": "C",
+      "manual": "按原配置启动，未点击语言选择。",
+      "delivery": "正式 CLI apply 两次（同 ID），remove 两次。",
+      "feedback": "CLI 返回操作状态，外围按返回值和页面断言记录失败阶段。",
+      "interaction": "外围通过 CDP 点击自有按钮并独立回读样式与计数。",
+      "recovery": "CLI 移除，外围核实页面无残留、进程退出与监听关闭。",
+      "id": "M044",
+      "reason": "外部启动器按包选择入口，外围按应用专用 URL 与 DOM 结构选择唯一目标。",
+      "route": "外围指定 QtWebEngine/CDP。",
+      "launch": "脚本按 T-134 预检记录校验应用，Swift 按包传入Qt 环境，外围核对 PID 与监听。",
+      "discover": "脚本枚举 CDP 页面并用 CLI eval 逐页检查应用专用结构。",
+      "binding": "外围确认唯一候选，传递 --port 和 --target。",
+      "page": "回环地址、可见尺寸与牌组表格，首轮宽泛结构命中两个候选。",
+      "paths": [
+        {
+          "file": "t128-plo9oU/engine/M044.json",
+          "sha256": "e03efcb47eb2d4a8115bde5e074fc6c650bb0816f78de70f9eee18f692430f51",
+          "outcome": "旧批次入口未确认，未提交",
+          "archive": "t128/attempts.csv",
+          "grade": "未提交"
+        },
+        {
+          "file": "t135-hCqhXv/qa/M044-first.json",
+          "sha256": "1f37d7bd48d59228f641a7b06d53ad6044fcc715faaa4ae60eeab40b7beef163",
+          "outcome": "首轮双候选未提交",
+          "archive": "t135/anki.json",
+          "grade": "未提交"
+        },
+        {
+          "file": "t135-hCqhXv/qa/M044-review.json",
+          "sha256": "a2c113dbdf397ebb62dd061afe39d3e48451282b1017ec2476a9e0034518dc53",
+          "outcome": "补测完整通过，读回 A/B",
+          "archive": "t135/anki.json",
+          "grade": "C",
+          "panel": {
+            "file": "t135-hCqhXv/qa/runs/live-RrU79T/result.json",
+            "sha256": "a01c2e9f5b8ecb478b47f22878f1978907e632579b94b05836fa6202ff928717"
+          }
+        },
+        {
+          "file": "t135-hCqhXv/qa/M044-restart.json",
+          "sha256": "f4e4e5224203586c15ccb22780c2b64fd4b54e2154b8d3703ff7064a6f34c2ec",
+          "outcome": "独立重启完整通过，读回 A/B",
+          "archive": "t135/anki.json",
+          "grade": "C",
+          "panel": {
+            "file": "t135-hCqhXv/qa/runs/live-VKas31/result.json",
+            "sha256": "f21c1d0f41609f13b13dc2f78d2d3488ee75b335d1248531befba6924bd56d0a"
+          }
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t135-hCqhXv/qa/launch.swift",
+          "lines": "2-7,9-12,14-18,21",
+          "scope": "共享",
+          "role": "NSWorkspace 启动与退出",
+          "sha256": "8d24f47909f598f4c1a4ea4e255ca471626fde77547650cf0cbf6677dde84a14"
+        },
+        {
+          "file": "t135-hCqhXv/qa/launch.swift",
+          "lines": "8",
+          "scope": "专用",
+          "role": "按包标识选择 Qt 或 CEF 启动参数",
+          "sha256": "8d24f47909f598f4c1a4ea4e255ca471626fde77547650cf0cbf6677dde84a14"
+        },
+        {
+          "file": "t135-hCqhXv/qa/verify.cjs",
+          "lines": "6-7,10-12,14-16,18,26-27,29-30,34,36-39,42-43,46,63,69,71,81,83,85",
+          "scope": "共享",
+          "role": "两应用共用逻辑，启动、身份核对、选唯一候选、回填目标",
+          "sha256": "1b09bb19360ebad4fe1033eb153fa1a201e56f14471f6acf064fdb9f2f3fd212"
+        },
+        {
+          "file": "t135-hCqhXv/qa/verify.cjs",
+          "lines": "2,32,35",
+          "scope": "专用",
+          "role": "应用路径、路由及结构规则",
+          "sha256": "1b09bb19360ebad4fe1033eb153fa1a201e56f14471f6acf064fdb9f2f3fd212"
+        }
+      ],
+      "costBasis": "仅列正式通过链路可定位的外围接入和会话管理源码行。混合行按物理行记，不含未提交尝试、纯观测、夹具与其他对照。脚本摘要为当前留存件。",
+      "cliSha256": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+      "identify": "外围指定产品、校验构建与实例，见启动栏",
+      "cost": {
+        "sharedLines": 43,
+        "specificLines": 4,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "id": "M046",
+      "grade": "C",
+      "reason": "脚本启动并选页，另有外部确认记录",
+      "route": "外围预定 cdp",
+      "launch": "外围分配回环端口并调用 NSWorkspace；正式 CLI 接手既有连接",
+      "discover": "外围读取页面列表，按本地来源与角色过滤",
+      "binding": "外围在候选中选择并传入目标 ID",
+      "page": "本地界面未细分",
+      "delivery": "正式 CLI apply 两次、remove 两次",
+      "interaction": "测试程序点击自有按钮并从页面独立读回",
+      "feedback": "CLI 状态和错误，外围汇总断言",
+      "recovery": "CLI 清理，外围确认页面并结束实例",
+      "manual": "存在手工确认文件，值为序号 0。快照无法独证分支是否执行",
+      "paths": [
+        {
+          "file": "t128-plo9oU/qa/M046.json",
+          "sha256": "d83209b16b1401e7e42f511d317c0d1fa71fe100bab349d2d45224fa2b2f6e7d",
+          "outcome": "完整通过",
+          "stage": "verify",
+          "launched": true,
+          "submitted": true,
+          "start": "2026-12-20T05:19:16.411Z",
+          "end": "2026-12-20T05:19:55.780Z",
+          "receipt": "t128-plo9oU/qa/runs/live-03H8Pd/result.json",
+          "receiptSha": "f9a0f2cd4d44a977acec1bc79373f4a63b89a9086971bf30112681dd83677c79",
+          "choice": {
+            "file": "t128-plo9oU/qa/M046.choice",
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          },
+          "grade": "C"
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t128-plo9oU/qa/launch.swift",
+          "lines": "2-16,20",
+          "role": "NSWorkspace 启动、实例确认与退出",
+          "scope": "共享",
+          "sha256": "cec61a2f95a2f0a4addb50f0106fc238a0b738814913cfdfc945ad02f5eed67f"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "2,5-7,10-12,15-19,21-22",
+          "role": "端口、启动、进程与归属",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "23,25-31,37,39,44,49",
+          "role": "候选、标签偏好、目标确认与传递",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "33-35",
+          "role": "外部序号确认",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        }
+      ],
+      "gap": "按当前保留脚本核对。原运行未封存逐次脚本版本，行数是现存关联段。第二次移除仅保留通过断言和 absent 标志。",
+      "evidence": {
+        "nodes": [
+          0,
+          2,
+          2,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "style": "rgb(76, 85, 213)",
+        "absent": true,
+        "points": 5,
+        "span": 4321,
+        "driver": "scripts/verify-live.mjs"
+      },
+      "identify": "外围清单与包版本，运行时复查进程归属",
+      "costBasis": "保留脚本关键段，非历史工时",
+      "cost": {
+        "sharedLines": 45,
+        "specificLines": 0,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "id": "M049",
+      "grade": "C",
+      "reason": "脚本启动并选页",
+      "route": "外围预定 cdp",
+      "launch": "外围分配回环端口并调用 NSWorkspace；正式 CLI 接手既有连接",
+      "discover": "外围读取页面列表，按本地来源与角色过滤",
+      "binding": "外围在候选中选择并传入目标 ID",
+      "page": "本地界面未细分",
+      "delivery": "正式 CLI apply 两次、remove 两次",
+      "interaction": "测试程序点击自有按钮并从页面独立读回",
+      "feedback": "CLI 状态和错误，外围汇总断言",
+      "recovery": "CLI 清理，退出由后续独立回执确认",
+      "manual": "后续退出核对单列，正常退出与监听复核",
+      "paths": [
+        {
+          "file": "t128-plo9oU/qa/M049.json",
+          "sha256": "a3915107441c141dadaa1ec25ecc8fc28d9e9a4855f79bb179da75d37228c410",
+          "outcome": "完整通过",
+          "stage": "verify",
+          "launched": true,
+          "submitted": true,
+          "start": "2026-12-20T05:20:45.236Z",
+          "end": "2026-12-20T05:21:10.195Z",
+          "exit": "t128-plo9oU/qa/M049-exit.json",
+          "exitSha": "18b2b4572c1fabe68e8b9059d9f7c3a9aad99da23c103dd7a3a278533d3a9784",
+          "receipt": "t128-plo9oU/qa/runs/live-kJPwHT/result.json",
+          "receiptSha": "34b0d547acdefdc4d0c2a0a60df3c2ff67462f3fc5b111e2779dfffff9b52295",
+          "grade": "C"
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t128-plo9oU/qa/launch.swift",
+          "lines": "2-16,20",
+          "role": "NSWorkspace 启动、实例确认与退出",
+          "scope": "共享",
+          "sha256": "cec61a2f95a2f0a4addb50f0106fc238a0b738814913cfdfc945ad02f5eed67f"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "2,5-7,10-12,15-19,21-22",
+          "role": "端口、启动、进程与归属",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "23,25-31,37,39,44,49",
+          "role": "候选、标签偏好、目标确认与传递",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        }
+      ],
+      "gap": "按当前保留脚本核对。原运行未封存逐次脚本版本，行数是现存关联段。第二次移除仅保留通过断言和 absent 标志。",
+      "evidence": {
+        "nodes": [
+          0,
+          2,
+          2,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "style": "rgb(76, 85, 213)",
+        "absent": true,
+        "points": 5,
+        "span": 4526,
+        "driver": "scripts/verify-live.mjs"
+      },
+      "identify": "外围清单与包版本，运行时复查进程归属",
+      "costBasis": "保留脚本关键段，非历史工时",
+      "cost": {
+        "sharedLines": 42,
+        "specificLines": 0,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "id": "M052",
+      "grade": "C",
+      "reason": "脚本启动并选页",
+      "route": "外围预定 cdp",
+      "launch": "外围分配回环端口并调用 NSWorkspace；正式 CLI 接手既有连接",
+      "discover": "外围读取页面列表，按本地来源与角色过滤",
+      "binding": "外围在候选中选择并传入目标 ID",
+      "page": "本地界面未细分",
+      "delivery": "正式 CLI apply 两次、remove 两次",
+      "interaction": "测试程序点击自有按钮并从页面独立读回",
+      "feedback": "CLI 状态和错误，外围汇总断言",
+      "recovery": "CLI 清理，退出由后续独立回执确认",
+      "manual": "后续退出核对单列，正常退出与监听复核",
+      "paths": [
+        {
+          "file": "t128-plo9oU/qa/M052.json",
+          "sha256": "326af88029fdff452dac0dba0aa931e9f18274f374309efaa7244519cb2c03f0",
+          "outcome": "完整通过",
+          "stage": "verify",
+          "launched": true,
+          "submitted": true,
+          "start": "2026-12-20T05:22:08.547Z",
+          "end": "2026-12-20T05:22:31.116Z",
+          "exit": "t128-plo9oU/qa/M052-exit.json",
+          "exitSha": "7ce577b9b437a78c0227074b36c67d3a46fac72a3ee1c97aad24b8bdf89f7d93",
+          "receipt": "t128-plo9oU/qa/runs/live-mKI5kX/result.json",
+          "receiptSha": "15d75c0c69c9c981825c145a90750ca1c0cdb0bfb8cd2c9a69c86ee77967a8a4",
+          "grade": "C"
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t128-plo9oU/qa/launch.swift",
+          "lines": "2-16,20",
+          "role": "NSWorkspace 启动、实例确认与退出",
+          "scope": "共享",
+          "sha256": "cec61a2f95a2f0a4addb50f0106fc238a0b738814913cfdfc945ad02f5eed67f"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "2,5-7,10-12,15-19,21-22",
+          "role": "端口、启动、进程与归属",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "23,25-31,37,39,44,49",
+          "role": "候选、标签偏好、目标确认与传递",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        }
+      ],
+      "gap": "按当前保留脚本核对。原运行未封存逐次脚本版本，行数是现存关联段。第二次移除仅保留通过断言和 absent 标志。",
+      "evidence": {
+        "nodes": [
+          0,
+          2,
+          2,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "style": "rgb(76, 85, 213)",
+        "absent": true,
+        "points": 5,
+        "span": 4581,
+        "driver": "scripts/verify-live.mjs"
+      },
+      "identify": "外围清单与包版本，运行时复查进程归属",
+      "costBasis": "保留脚本关键段，非历史工时",
+      "cost": {
+        "sharedLines": 42,
+        "specificLines": 0,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "id": "M053",
+      "grade": "C",
+      "reason": "脚本启动并选页",
+      "route": "外围预定 cdp",
+      "launch": "外围分配回环端口并调用 NSWorkspace；正式 CLI 接手既有连接",
+      "discover": "外围读取页面列表，按本地来源与角色过滤",
+      "binding": "外围在候选中选择并传入目标 ID",
+      "page": "本地界面未细分",
+      "delivery": "正式 CLI apply 两次、remove 两次",
+      "interaction": "测试程序点击自有按钮并从页面独立读回",
+      "feedback": "CLI 状态和错误，外围汇总断言",
+      "recovery": "CLI 清理，退出由后续独立回执确认",
+      "manual": "后续退出核对单列，正常退出与监听复核",
+      "paths": [
+        {
+          "file": "t128-plo9oU/qa/M053.json",
+          "sha256": "8fedfcbaf855729cb2ec6db803923754b48556b95de0e4125f627a5cfdc2ad81",
+          "outcome": "完整通过",
+          "stage": "verify",
+          "launched": true,
+          "submitted": true,
+          "start": "2026-12-20T05:22:39.337Z",
+          "end": "2026-12-20T05:23:02.232Z",
+          "exit": "t128-plo9oU/qa/M053-exit.json",
+          "exitSha": "c18950033ee79cc7a9b228ec15558a854678a181c525bd2f4932bb882b2ad87b",
+          "receipt": "t128-plo9oU/qa/runs/live-2OB0yH/result.json",
+          "receiptSha": "b3baac0d5f7e41ce8f27a784efdd9ae28fe619d53a3e085181d625f9b7f7a31e",
+          "grade": "C"
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t128-plo9oU/qa/launch.swift",
+          "lines": "2-16,20",
+          "role": "NSWorkspace 启动、实例确认与退出",
+          "scope": "共享",
+          "sha256": "cec61a2f95a2f0a4addb50f0106fc238a0b738814913cfdfc945ad02f5eed67f"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "2,5-7,10-12,15-19,21-22",
+          "role": "端口、启动、进程与归属",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "23,25-31,37,39,44,49",
+          "role": "候选、标签偏好、目标确认与传递",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        }
+      ],
+      "gap": "按当前保留脚本核对。原运行未封存逐次脚本版本，行数是现存关联段。第二次移除仅保留通过断言和 absent 标志。",
+      "evidence": {
+        "nodes": [
+          0,
+          2,
+          2,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "style": "rgb(76, 85, 213)",
+        "absent": true,
+        "points": 5,
+        "span": 4626,
+        "driver": "scripts/verify-live.mjs"
+      },
+      "identify": "外围清单与包版本，运行时复查进程归属",
+      "costBasis": "保留脚本关键段，非历史工时",
+      "cost": {
+        "sharedLines": 42,
+        "specificLines": 0,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "id": "M054",
+      "grade": "C",
+      "reason": "脚本启动并选页",
+      "route": "外围预定 cdp",
+      "launch": "外围分配回环端口并调用 NSWorkspace；正式 CLI 接手既有连接",
+      "discover": "外围读取页面列表，按本地来源与角色过滤",
+      "binding": "外围结合 CLI eval、可见性及焦点选页，传入目标 ID",
+      "page": "工作台",
+      "delivery": "正式 CLI apply 两次、remove 两次",
+      "interaction": "测试程序点击自有按钮并从页面独立读回",
+      "feedback": "CLI 状态和错误，外围汇总断言",
+      "recovery": "CLI 清理，外围确认页面并结束实例",
+      "manual": "未见必须人工选择的记录",
+      "paths": [
+        {
+          "file": "t128-plo9oU/qa/M054.json",
+          "sha256": "262f59db27862847760b7a2896518b1d07f8816cb997409d600476a8dabbaabe",
+          "outcome": "未验证",
+          "stage": "identity",
+          "launched": true,
+          "submitted": false,
+          "start": "2026-12-20T05:32:39.424Z",
+          "end": "2026-12-20T05:32:56.589Z",
+          "grade": "未提交"
+        },
+        {
+          "file": "t128-plo9oU/review/M054.json",
+          "sha256": "a10400fb0effa609b42ea3d53a77cdd818df9a781606825ba97eb2de5d1139d9",
+          "outcome": "未验证",
+          "stage": "identity",
+          "launched": true,
+          "submitted": false,
+          "start": "2026-12-20T05:39:40.880Z",
+          "end": "2026-12-20T05:40:06.171Z",
+          "grade": "未提交"
+        },
+        {
+          "file": "t128-plo9oU/other/M054.json",
+          "sha256": "6db12429d1911d37acc65824940614e2add5b9e5c319733e51fbb7f6a4791606",
+          "outcome": "完整通过",
+          "stage": "verify",
+          "launched": true,
+          "submitted": true,
+          "start": "2026-12-20T05:44:13.914Z",
+          "end": "2026-12-20T05:44:36.456Z",
+          "receipt": "t128-plo9oU/other/runs/live-4VAqqd/result.json",
+          "receiptSha": "1afde47e8fa98a9258272eb9b7c8bdef31387e920091a86e7bfd21b1d1df88b6",
+          "grade": "C"
+        },
+        {
+          "file": "t128-plo9oU/recheck/M054.json",
+          "sha256": "f4b7b1bd2fc7b15e003840aa7f9dfdc1d6c401175a6064d76dfc1d702a2632e4",
+          "outcome": "未验证",
+          "stage": "page",
+          "launched": true,
+          "submitted": false,
+          "start": "2026-12-20T05:51:01.904Z",
+          "end": "2026-12-20T05:51:16.004Z",
+          "grade": "未提交"
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t128-plo9oU/review/launch.swift",
+          "lines": "2-16,20",
+          "role": "NSWorkspace 启动、实例确认与退出",
+          "scope": "共享",
+          "sha256": "3c2db79ae895b9c1093b77c0981b02f758af0d87bd671d0d497f0bfbc91b0596"
+        },
+        {
+          "file": "t128-plo9oU/other/test.cjs",
+          "lines": "2,5-7,10-12,15-19,21-22",
+          "role": "端口、启动、进程与归属",
+          "scope": "共享",
+          "sha256": "574cad58941f2cd0eb91fcd3145edd67b1bd0e216f9f535e8932f9f0f5c35ef3"
+        },
+        {
+          "file": "t128-plo9oU/other/test.cjs",
+          "lines": "29,31-33,35-39,41,51-53,55,59-60,68-69,71,76,81",
+          "role": "页面判定与传递",
+          "scope": "共享",
+          "sha256": "574cad58941f2cd0eb91fcd3145edd67b1bd0e216f9f535e8932f9f0f5c35ef3"
+        },
+        {
+          "file": "t128-plo9oU/other/test.cjs",
+          "lines": "49",
+          "role": "工作台分支",
+          "scope": "专用",
+          "sha256": "574cad58941f2cd0eb91fcd3145edd67b1bd0e216f9f535e8932f9f0f5c35ef3"
+        }
+      ],
+      "gap": "按当前保留脚本核对。原运行未封存逐次脚本版本，行数是现存关联段。第二次移除仅保留通过断言和 absent 标志。",
+      "evidence": {
+        "nodes": [
+          0,
+          2,
+          2,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "style": "rgb(76, 85, 213)",
+        "absent": true,
+        "points": 5,
+        "span": 5337,
+        "driver": "scripts/verify-live.mjs"
+      },
+      "identify": "外围清单与包版本，运行时复查进程归属",
+      "costBasis": "保留脚本关键段，非历史工时",
+      "cost": {
+        "sharedLines": 51,
+        "specificLines": 1,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "id": "M055",
+      "grade": "C",
+      "reason": "脚本启动并选页",
+      "route": "外围预定 cdp",
+      "launch": "外围分配回环端口并调用 NSWorkspace；正式 CLI 接手既有连接",
+      "discover": "外围读取页面列表，按本地来源与角色过滤",
+      "binding": "外围在候选中选择并传入目标 ID",
+      "page": "本地界面未细分",
+      "delivery": "正式 CLI apply 两次、remove 两次",
+      "interaction": "测试程序点击自有按钮并从页面独立读回",
+      "feedback": "CLI 状态和错误，外围汇总断言",
+      "recovery": "CLI 清理，退出由后续独立回执确认",
+      "manual": "后续退出核对单列，正常退出与监听复核",
+      "paths": [
+        {
+          "file": "t128-plo9oU/qa/M055.json",
+          "sha256": "26cfd7c33971fd4ab54a9323508b52fe4a315734a46fb2158353a5634a73a896",
+          "outcome": "完整通过",
+          "stage": "verify",
+          "launched": true,
+          "submitted": true,
+          "start": "2026-12-20T05:23:06.188Z",
+          "end": "2026-12-20T05:23:30.514Z",
+          "exit": "t128-plo9oU/qa/M055-exit.json",
+          "exitSha": "8ff22ab8693b4bcc62a7429606a670697c4bca3ab2877ffb54208d96b4a6d824",
+          "receipt": "t128-plo9oU/qa/runs/live-Smxssd/result.json",
+          "receiptSha": "372761e397e23d497041d9b77263bb161e3706255b243b05a4bf805a980041dc",
+          "grade": "C"
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t128-plo9oU/qa/launch.swift",
+          "lines": "2-16,20",
+          "role": "NSWorkspace 启动、实例确认与退出",
+          "scope": "共享",
+          "sha256": "cec61a2f95a2f0a4addb50f0106fc238a0b738814913cfdfc945ad02f5eed67f"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "2,5-7,10-12,15-19,21-22",
+          "role": "端口、启动、进程与归属",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "23,25-31,37,39,44,49",
+          "role": "候选、标签偏好、目标确认与传递",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        }
+      ],
+      "gap": "按当前保留脚本核对。原运行未封存逐次脚本版本，行数是现存关联段。第二次移除仅保留通过断言和 absent 标志。",
+      "evidence": {
+        "nodes": [
+          0,
+          2,
+          2,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "style": "rgb(76, 85, 213)",
+        "absent": true,
+        "points": 5,
+        "span": 4517,
+        "driver": "scripts/verify-live.mjs"
+      },
+      "identify": "外围清单与包版本，运行时复查进程归属",
+      "costBasis": "保留脚本关键段，非历史工时",
+      "cost": {
+        "sharedLines": 42,
+        "specificLines": 0,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "id": "M056",
+      "grade": "C",
+      "reason": "脚本启动并选页",
+      "route": "外围预定 cdp",
+      "launch": "外围分配回环端口并调用 NSWorkspace；正式 CLI 接手既有连接",
+      "discover": "外围读取页面列表，按本地来源与角色过滤",
+      "binding": "外围在候选中选择并传入目标 ID",
+      "page": "本地界面未细分",
+      "delivery": "正式 CLI apply 两次、remove 两次",
+      "interaction": "测试程序点击自有按钮并从页面独立读回",
+      "feedback": "CLI 状态和错误，外围汇总断言",
+      "recovery": "CLI 清理，外围确认页面并结束实例",
+      "manual": "未见必须人工选择的记录",
+      "paths": [
+        {
+          "file": "t128-plo9oU/qa/M056.json",
+          "sha256": "508f8ba621bb360d33bf8704bf9912c05a31f3ca441ab649e6bafa85c01d670f",
+          "outcome": "完整通过",
+          "stage": "verify",
+          "launched": true,
+          "submitted": true,
+          "start": "2026-12-20T05:28:23.257Z",
+          "end": "2026-12-20T05:28:44.387Z",
+          "receipt": "t128-plo9oU/qa/runs/live-zBJz42/result.json",
+          "receiptSha": "80ef1540001a811e02a5aa543c9bfd620eb15a906e96fa68a26f514939abe997",
+          "grade": "C"
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t128-plo9oU/qa/launch.swift",
+          "lines": "2-16,20",
+          "role": "NSWorkspace 启动、实例确认与退出",
+          "scope": "共享",
+          "sha256": "cec61a2f95a2f0a4addb50f0106fc238a0b738814913cfdfc945ad02f5eed67f"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "2,5-7,10-12,15-19,21-22",
+          "role": "端口、启动、进程与归属",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "23,25-31,37,39,44,49",
+          "role": "候选、标签偏好、目标确认与传递",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        }
+      ],
+      "gap": "按当前保留脚本核对。原运行未封存逐次脚本版本，行数是现存关联段。第二次移除仅保留通过断言和 absent 标志。",
+      "evidence": {
+        "nodes": [
+          0,
+          2,
+          2,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "style": "rgb(76, 85, 213)",
+        "absent": true,
+        "points": 5,
+        "span": 4272,
+        "driver": "scripts/verify-live.mjs"
+      },
+      "identify": "外围清单与包版本，运行时复查进程归属",
+      "costBasis": "保留脚本关键段，非历史工时",
+      "cost": {
+        "sharedLines": 42,
+        "specificLines": 0,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "id": "M058",
+      "grade": "C",
+      "reason": "脚本启动并选页",
+      "route": "外围预定 cdp",
+      "launch": "外围分配回环端口并调用 NSWorkspace；正式 CLI 接手既有连接",
+      "discover": "外围读取页面列表，按本地来源与角色过滤",
+      "binding": "外围在候选中选择并传入目标 ID",
+      "page": "启动壳",
+      "delivery": "正式 CLI apply 两次、remove 两次",
+      "interaction": "测试程序点击自有按钮并从页面独立读回",
+      "feedback": "CLI 状态和错误，外围汇总断言",
+      "recovery": "CLI 清理，退出由后续独立回执确认",
+      "manual": "后续退出核对单列，正常退出与监听复核",
+      "paths": [
+        {
+          "file": "t128-plo9oU/qa/M058.json",
+          "sha256": "32596e110d87752b9a46c16a0853f30d35e3d0158319894144868d64cefc2ca0",
+          "outcome": "完整通过",
+          "stage": "verify",
+          "launched": true,
+          "submitted": true,
+          "start": "2026-12-20T05:28:46.995Z",
+          "end": "2026-12-20T05:29:09.746Z",
+          "exit": "t128-plo9oU/qa/M058-exit.json",
+          "exitSha": "35dc1d9365d047c3079cf728f8262b2432ee530d9013b076a7b65ed8241e8e8f",
+          "receipt": "t128-plo9oU/qa/runs/live-JWV8Bh/result.json",
+          "receiptSha": "380d43fb145ffce2f68840966b35bbc886ac5b29c9e6f3504c3984eb3669780a",
+          "grade": "C"
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t128-plo9oU/qa/launch.swift",
+          "lines": "2-16,20",
+          "role": "NSWorkspace 启动、实例确认与退出",
+          "scope": "共享",
+          "sha256": "cec61a2f95a2f0a4addb50f0106fc238a0b738814913cfdfc945ad02f5eed67f"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "2,5-7,10-12,15-19,21-22",
+          "role": "端口、启动、进程与归属",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "23,25-31,37,39,44,49",
+          "role": "候选、标签偏好、目标确认与传递",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        }
+      ],
+      "gap": "按当前保留脚本核对。原运行未封存逐次脚本版本，行数是现存关联段。第二次移除仅保留通过断言和 absent 标志。",
+      "evidence": {
+        "nodes": [
+          0,
+          2,
+          2,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "style": "rgb(76, 85, 213)",
+        "absent": true,
+        "points": 5,
+        "span": 4278,
+        "driver": "scripts/verify-live.mjs"
+      },
+      "identify": "外围清单与包版本，运行时复查进程归属",
+      "costBasis": "保留脚本关键段，非历史工时",
+      "cost": {
+        "sharedLines": 42,
+        "specificLines": 0,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "grade": "C",
+      "manual": "原配置启动，未操作播放或账号。",
+      "delivery": "正式 CLI apply 两次（同 ID），remove 两次。",
+      "feedback": "CLI 返回操作状态，外围按返回值和页面断言记录失败阶段。",
+      "interaction": "外围通过 CDP 点击自有按钮并独立回读样式与计数。",
+      "recovery": "CLI 移除，外围核实页面无残留、进程退出与监听关闭。",
+      "id": "M060",
+      "reason": "外部启动器按包选择入口，外围按应用专用 URL 与 DOM 结构选择唯一目标。",
+      "route": "外围指定 CEF/CDP。",
+      "launch": "脚本按 T-134 预检记录校验应用，Swift 按包传入CEF 启动参数，外围核对 PID 与监听。",
+      "discover": "脚本枚举 CDP 页面并用 CLI eval 逐页检查应用专用结构。",
+      "binding": "外围确认唯一候选，传递 --port 和 --target。",
+      "page": "Orpheus 主页面路由及正文结构，排除遮挡。",
+      "paths": [
+        {
+          "file": "t135-hCqhXv/qa/M060-first.json",
+          "sha256": "39330a8520d1e98bcc8e0ac81565b0aa0403950b13bdc9ea3cddb18cc68f685c",
+          "outcome": "首轮完整通过，更新依据为回执和计数归零",
+          "archive": "t135/music.json",
+          "grade": "C",
+          "panel": {
+            "file": "t135-hCqhXv/qa/runs/live-V5sFim/result.json",
+            "sha256": "d6d17c01310f5a90a46cf5f9c15d8a77c2ba8427016a8b90caae3992193ad7da"
+          }
+        },
+        {
+          "file": "t135-hCqhXv/qa/M060-restart.json",
+          "sha256": "831c774cd72e0369ae9806e45883b99a04711f063681e7bfc4aeff621d8b44aa",
+          "outcome": "独立重启完整通过，读回 A/B",
+          "archive": "t135/music.json",
+          "grade": "C",
+          "panel": {
+            "file": "t135-hCqhXv/qa/runs/live-MhJSGH/result.json",
+            "sha256": "3d925863f9ca970a654f1e659463b7048e51014e725b4b1aef3f70a7aa81ae3a"
+          }
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t135-hCqhXv/qa/launch.swift",
+          "lines": "2-7,9-12,14-18,21",
+          "scope": "共享",
+          "role": "NSWorkspace 启动与退出",
+          "sha256": "8d24f47909f598f4c1a4ea4e255ca471626fde77547650cf0cbf6677dde84a14"
+        },
+        {
+          "file": "t135-hCqhXv/qa/launch.swift",
+          "lines": "8",
+          "scope": "专用",
+          "role": "按包标识选择 Qt 或 CEF 启动参数",
+          "sha256": "8d24f47909f598f4c1a4ea4e255ca471626fde77547650cf0cbf6677dde84a14"
+        },
+        {
+          "file": "t135-hCqhXv/qa/verify-first.cjs",
+          "lines": "6-7,10-12,14-16,18,26-27,29-30,34,36-39,42-43,46,63,69,71,81,83,85",
+          "scope": "共享",
+          "role": "两应用共用逻辑，启动、身份核对、选唯一候选、回填目标",
+          "sha256": "088a394e987495669f62358f0ba87066383d9512a9b32de9670ab6d1d66eaa08"
+        },
+        {
+          "file": "t135-hCqhXv/qa/verify-first.cjs",
+          "lines": "2,32,35",
+          "scope": "专用",
+          "role": "应用路径、路由及结构规则",
+          "sha256": "088a394e987495669f62358f0ba87066383d9512a9b32de9670ab6d1d66eaa08"
+        }
+      ],
+      "costBasis": "仅列正式通过链路可定位的外围接入和会话管理源码行。混合行按物理行记，不含未提交尝试、纯观测、夹具与其他对照。脚本摘要为当前留存件。",
+      "cliSha256": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+      "identify": "外围指定产品、校验构建与实例，见启动栏",
+      "cost": {
+        "sharedLines": 43,
+        "specificLines": 4,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "id": "M061",
+      "grade": "C",
+      "reason": "脚本启动并选页",
+      "route": "外围预定 cdp",
+      "launch": "外围分配回环端口并调用 NSWorkspace；正式 CLI 接手既有连接",
+      "discover": "外围读取页面列表，按本地来源与角色过滤",
+      "binding": "外围在候选中选择并传入目标 ID",
+      "page": "本地界面未细分",
+      "delivery": "正式 CLI apply 两次、remove 两次",
+      "interaction": "测试程序点击自有按钮并从页面独立读回",
+      "feedback": "CLI 状态和错误，外围汇总断言",
+      "recovery": "CLI 清理，外围确认页面并结束实例",
+      "manual": "未见必须人工选择的记录",
+      "paths": [
+        {
+          "file": "t128-plo9oU/qa/M061.json",
+          "sha256": "be6129c0604451609bdac15f6141d0146d21125e7cd8bdc620fdae0235e234ee",
+          "outcome": "完整通过",
+          "stage": "verify",
+          "launched": true,
+          "submitted": true,
+          "start": "2026-12-20T05:30:03.307Z",
+          "end": "2026-12-20T05:30:26.567Z",
+          "receipt": "t128-plo9oU/qa/runs/live-GgKRuh/result.json",
+          "receiptSha": "d5573d23a5c175ff0c93a8e0ea4eaeeaa83ed94df503c4f401c6318798dc2e43",
+          "grade": "C"
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t128-plo9oU/qa/launch.swift",
+          "lines": "2-16,20",
+          "role": "NSWorkspace 启动、实例确认与退出",
+          "scope": "共享",
+          "sha256": "cec61a2f95a2f0a4addb50f0106fc238a0b738814913cfdfc945ad02f5eed67f"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "2,5-7,10-12,15-19,21-22",
+          "role": "端口、启动、进程与归属",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "23,25-31,37,39,44,49",
+          "role": "候选、标签偏好、目标确认与传递",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        }
+      ],
+      "gap": "按当前保留脚本核对。原运行未封存逐次脚本版本，行数是现存关联段。第二次移除仅保留通过断言和 absent 标志。",
+      "evidence": {
+        "nodes": [
+          0,
+          2,
+          2,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "style": "rgb(76, 85, 213)",
+        "absent": true,
+        "points": 5,
+        "span": 4352,
+        "driver": "scripts/verify-live.mjs"
+      },
+      "identify": "外围清单与包版本，运行时复查进程归属",
+      "costBasis": "保留脚本关键段，非历史工时",
+      "cost": {
+        "sharedLines": 42,
+        "specificLines": 0,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "id": "M064",
+      "grade": "C",
+      "reason": "脚本启动并选页",
+      "route": "外围预定 cdp",
+      "launch": "外围分配回环端口并调用 NSWorkspace；正式 CLI 接手既有连接",
+      "discover": "外围读取页面列表，按本地来源与角色过滤",
+      "binding": "外围在候选中选择并传入目标 ID",
+      "page": "本地界面未细分",
+      "delivery": "正式 CLI apply 两次、remove 两次",
+      "interaction": "测试程序点击自有按钮并从页面独立读回",
+      "feedback": "CLI 状态和错误，外围汇总断言",
+      "recovery": "CLI 清理，外围确认页面并结束实例",
+      "manual": "未见必须人工选择的记录",
+      "paths": [
+        {
+          "file": "t128-plo9oU/qa/M064.json",
+          "sha256": "5124c6eb751600bfe6cc28a9c35312b3ed09f40b2b0ede2fbbb1f4ec0c1ceed2",
+          "outcome": "完整通过",
+          "stage": "verify",
+          "launched": true,
+          "submitted": true,
+          "start": "2026-12-20T05:30:32.742Z",
+          "end": "2026-12-20T05:30:55.724Z",
+          "receipt": "t128-plo9oU/qa/runs/live-tu4D2e/result.json",
+          "receiptSha": "279cbd12831f8be8be2ea693cb1c3d71a6f5874f3ba6cc91580a4c9610cebbac",
+          "grade": "C"
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t128-plo9oU/qa/launch.swift",
+          "lines": "2-16,20",
+          "role": "NSWorkspace 启动、实例确认与退出",
+          "scope": "共享",
+          "sha256": "cec61a2f95a2f0a4addb50f0106fc238a0b738814913cfdfc945ad02f5eed67f"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "2,5-7,10-12,15-19,21-22",
+          "role": "端口、启动、进程与归属",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        },
+        {
+          "file": "t128-plo9oU/qa/test.cjs",
+          "lines": "23,25-31,37,39,44,49",
+          "role": "候选、标签偏好、目标确认与传递",
+          "scope": "共享",
+          "sha256": "7be4f84c8d923e45a9620b5dfc5b37df7619650a0a028735e32eb88ba26d4522"
+        }
+      ],
+      "gap": "按当前保留脚本核对。原运行未封存逐次脚本版本，行数是现存关联段。第二次移除仅保留通过断言和 absent 标志。",
+      "evidence": {
+        "nodes": [
+          0,
+          2,
+          2,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "style": "rgb(76, 85, 213)",
+        "absent": true,
+        "points": 5,
+        "span": 4313,
+        "driver": "scripts/verify-live.mjs"
+      },
+      "identify": "外围清单与包版本，运行时复查进程归属",
+      "costBasis": "保留脚本关键段，非历史工时",
+      "cost": {
+        "sharedLines": 42,
+        "specificLines": 0,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "grade": "C",
+      "manual": "外部预选应用与路线，未见手工指定动态目标。",
+      "delivery": "正式 CLI apply 两次（同 ID），remove 两次。",
+      "feedback": "CLI 返回操作状态，外围按返回值和页面断言记录失败阶段。",
+      "interaction": "外围通过 CDP 点击自有按钮并独立回读样式与计数。",
+      "recovery": "CLI 移除，外围核实原页及对照，CDP 正常关闭，检查退出、配置释放与监听。",
+      "id": "M071",
+      "reason": "浏览器启动、端口解析、测试页创建和动态目标选择在 CLI 外完成。",
+      "route": "外围指定无头 CDP。",
+      "launch": "外围按可执行路径和既有 T-120 专用配置启动，从启动输出取得端口并核实进程。",
+      "discover": "外围 CDP 创建自有目标，CLI targets 枚举顶层页面。",
+      "binding": "脚本按精确 URL 唯一筛选并核对顶层 ID，再传 --target。",
+      "page": "同名页面中的自有目标顶层页，另一页作对照。",
+      "paths": [
+        {
+          "file": "t134-soousn/qa/browsers/Chrome-first/result.json",
+          "sha256": "b151b8fd5dac001033fb798887fe28208a1df5290ebbc93c3165e3b2db09bf73",
+          "outcome": "首轮完整通过",
+          "archive": "t134/browsers.json",
+          "grade": "C"
+        },
+        {
+          "file": "t134-soousn/qa/browsers/Chrome-restart/result.json",
+          "sha256": "fd95d08513d863a6b33ac5a09a389ad4042a43972fec1e27e32248a57062eb4a",
+          "outcome": "重启完整通过",
+          "archive": "t134/browsers.json",
+          "grade": "C"
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t134-soousn/qa/browsers/run.mjs",
+          "lines": "9-11,21-25,30-36,48-49,58",
+          "scope": "共享",
+          "role": "浏览器共用逻辑，按产品取路径和配置、启动、连接、创建页面、选页及退出",
+          "sha256": "cc2823e7bd5b72014c129425b95265a95f5c800d56123f7fcc8f04dd91873d11"
+        }
+      ],
+      "costBasis": "仅列正式通过链路可定位的外围接入和会话管理源码行。混合行按物理行记，不含未提交尝试、纯观测、夹具与其他对照。脚本摘要为当前留存件。",
+      "cliSha256": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+      "identify": "外围指定产品、校验构建与实例，见启动栏",
+      "cost": {
+        "sharedLines": 18,
+        "specificLines": 0,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "grade": "C",
+      "manual": "外部预选应用与路线，未见手工指定动态目标。",
+      "delivery": "正式 CLI apply 两次（同 ID），remove 两次。",
+      "feedback": "CLI 返回操作状态，外围按返回值和页面断言记录失败阶段。",
+      "interaction": "外围通过 CDP 点击自有按钮并独立回读样式与计数。",
+      "recovery": "CLI 移除，外围核实原页及对照，CDP 正常关闭，检查退出、配置释放与监听。",
+      "id": "M072",
+      "reason": "浏览器启动、端口解析、测试页创建和动态目标选择在 CLI 外完成。",
+      "route": "外围指定无头 CDP。",
+      "launch": "外围按可执行路径和既有 T-120 专用配置启动，从启动输出取得端口并核实进程。",
+      "discover": "外围 CDP 创建自有目标，CLI targets 包含子帧。",
+      "binding": "脚本按精确 URL 唯一筛选并核对顶层 ID，再传 --target。",
+      "page": "自有同源子帧，父页作对照。",
+      "paths": [
+        {
+          "file": "t134-soousn/qa/browsers/Edge-first/result.json",
+          "sha256": "8c854971ae72d34521190c987018f03530b48ec47c9c3e7735c177ef8c307247",
+          "outcome": "首轮身份未确认，未提交",
+          "archive": "t134/browsers.json",
+          "grade": "未提交"
+        },
+        {
+          "file": "t134-soousn/qa/browsers/Edge-review/result.json",
+          "sha256": "7e872d20d41600cae637f76548be1cdeb6c53e031f70673db3d506208b6b4691",
+          "outcome": "补测完整通过",
+          "archive": "t134/browsers.json",
+          "grade": "C"
+        },
+        {
+          "file": "t134-soousn/qa/browsers/Edge-restart/result.json",
+          "sha256": "df5c8f6a40110e9279de54cc3dffeddca6e82124fbde6dc1841ff9aa424521df",
+          "outcome": "重启完整通过",
+          "archive": "t134/browsers.json",
+          "grade": "C"
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t134-soousn/qa/browsers/review.mjs",
+          "lines": "9-11,21-25,30-36,50-51,60",
+          "scope": "共享",
+          "role": "浏览器共用逻辑，按产品取路径和配置、启动、连接、创建页面、选页及退出",
+          "sha256": "41aacc041f8df39b116995f9023411e12a85dacdc9cfdac9a852a74411b9228b"
+        }
+      ],
+      "costBasis": "仅列正式通过链路可定位的外围接入和会话管理源码行。混合行按物理行记，不含未提交尝试、纯观测、夹具与其他对照。脚本摘要为当前留存件。",
+      "cliSha256": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+      "identify": "外围指定产品、校验构建与实例，见启动栏",
+      "cost": {
+        "sharedLines": 18,
+        "specificLines": 0,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "grade": "C",
+      "manual": "外部预选应用与路线，未见手工指定动态目标。",
+      "delivery": "正式 CLI apply 两次（同 ID），remove 两次。",
+      "feedback": "CLI 返回操作状态，外围按返回值和页面断言记录失败阶段。",
+      "interaction": "启动页及父页由 verify-live 通过 CDP 点击，子帧由脚本调用 CLI eval 点击并复核父页无同 ID 节点。",
+      "recovery": "CLI 移除，外围核实页面无残留、进程退出与监听关闭。自有文档摘要未变。",
+      "id": "N001",
+      "reason": "外部启动，按应用专用结构选择启动页、文档父页或正文子帧，再传入动态目标。",
+      "route": "外围指定 CEF/CDP。",
+      "launch": "从旧 M012 清单取应用，核对包与版本，Swift 启动，外围分配端口并核实 PID、监听。文档补查另行打开自有 DOCX。",
+      "discover": "外围枚举 CDP 页面并调用 CLI eval；正文另由 CLI targets --include-frames 枚举。",
+      "binding": "脚本按页面或父页 ID、URL 与结构唯一选中，传入 CLI --port 和 --target。",
+      "page": "启动壳、含文档框架的编辑器父页、独立正文子帧分别验证。",
+      "paths": [
+        {
+          "file": "t128-plo9oU/qa/M012.json",
+          "sha256": "08d402dde86d12614acd8bf867f9f7c9088c800f23ac5527a92a15037c56120c",
+          "outcome": "旧 ID 首轮未定位",
+          "archive": "t128/attempts.csv",
+          "grade": "未提交"
+        },
+        {
+          "file": "t128-plo9oU/review/M012.json",
+          "sha256": "cc2d3c29acdb47d280959c0ac742b99dcf524927cf3329c79d5112c2edc3866e",
+          "outcome": "旧 ID 补测未定位",
+          "archive": "t128/attempts.csv",
+          "grade": "未提交"
+        },
+        {
+          "file": "t128-plo9oU/other/M012.json",
+          "sha256": "cd41f32fedabe211cddea303c0ae4442a4847e9d5b436e73a1221aed94726791",
+          "outcome": "旧 ID 原生入口未核实",
+          "archive": "t128/attempts.csv",
+          "grade": "未提交"
+        },
+        {
+          "file": "t129-ByGOHT/live/onlyoffice/N001.json",
+          "sha256": "3c92f16e6288602692b940bab2c09f28aee087cd2d6f2a2151213b6cf53e498f",
+          "outcome": "启动页完整通过",
+          "archive": "t129/cli-first.json",
+          "grade": "C",
+          "panel": {
+            "file": "t129-ByGOHT/live/onlyoffice/runs/live-IfShHj/result.json",
+            "sha256": "d03faa9f578598107011410213c27f434ded66be451810d9c9c64a235d075101"
+          }
+        },
+        {
+          "file": "t129-ByGOHT/verify/onlyoffice/N001.json",
+          "sha256": "063261f04a3c62034fa6b4d8e1c2953c0a0677dfbc2f2643b04b1af0af3b70c9",
+          "outcome": "补查顶层地址未定位编辑器，未提交",
+          "archive": "t129/onlyoffice.json",
+          "grade": "未提交"
+        },
+        {
+          "file": "t129-ByGOHT/verify/onlyoffice/editor/N001.json",
+          "sha256": "88463902edc5a4ab6094ef3515c525d668166e01321d658769045c8ba43125b2",
+          "outcome": "编辑器父页完整通过",
+          "archive": "t129/onlyoffice.json",
+          "grade": "C",
+          "panel": {
+            "file": "t129-ByGOHT/verify/onlyoffice/editor/runs/live-Cb8O0n/result.json",
+            "sha256": "2f10544a0b55207417212cb1bad6dab3b1d75706e1130ec318bce823dac64a3a"
+          }
+        },
+        {
+          "file": "t129-ByGOHT/verify/onlyoffice/frame/N001.json",
+          "sha256": "03f1abaa010023659496c0dc95cbf5ea56231025abcfb33cdab792f3239e6e64",
+          "outcome": "正文子帧完整通过",
+          "archive": "t129/frame.json",
+          "grade": "C"
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t128-plo9oU/review/launch.swift",
+          "lines": "2-11,13-17,20",
+          "scope": "共享",
+          "role": "NSWorkspace 启动、核对应用、回传 PID 并按信号退出",
+          "sha256": "3c2db79ae895b9c1093b77c0981b02f758af0d87bd671d0d497f0bfbc91b0596"
+        },
+        {
+          "file": "t129-ByGOHT/live/onlyoffice/first.cjs",
+          "lines": "2,6-7,10-13,15-17,19,26-32,35-39,47,53,55,65-66,68",
+          "scope": "专用",
+          "role": "启动与应用专用页面筛选，传入所选 ID",
+          "sha256": "fdd789b70618f22f22fc3915078a35bbb69a2ed8204047eed24a9edda0f36fe6"
+        },
+        {
+          "file": "t129-ByGOHT/verify/onlyoffice/editor/verify.cjs",
+          "lines": "2,6-7,10-12,14-16,18,24-27,30-32,34-36,40-44,60,66,68,78-79,81",
+          "scope": "专用",
+          "role": "文档入口与父页结构筛选、回填目标",
+          "sha256": "6d4462c9f3a4f4abdd4bce9705795f804bddc1d03f648cc763d3d984593005fc"
+        },
+        {
+          "file": "t129-ByGOHT/verify/onlyoffice/frame/frame.cjs",
+          "lines": "2,6-7,10-12,14-16,18,24-27,29,31-32,37-39,41-43,47-53,55-56,59-60,76,82,119-120,122",
+          "scope": "专用",
+          "role": "正文子帧专用筛选与父子绑定",
+          "sha256": "211c0474353ee048ae36ae27e3211235465b36370411efe15997c5d61a0d8903"
+        }
+      ],
+      "costBasis": "仅列正式通过链路可定位的外围接入和会话管理源码行。混合行按物理行记，不含未提交尝试、纯观测、夹具与其他对照。脚本摘要为当前留存件。",
+      "cliSha256": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+      "identify": "外围指定产品、校验构建与实例，见启动栏",
+      "cost": {
+        "sharedLines": 16,
+        "specificLines": 99,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "grade": "C",
+      "manual": "外部预选应用与路线，未见手工指定动态目标。",
+      "delivery": "正式 CLI apply 两次（同 ID），remove 两次。",
+      "feedback": "CLI 返回操作状态，外围按返回值和页面断言记录失败阶段。",
+      "interaction": "脚本通过 CLI eval 点击与读回计算样式、按钮和原文，另核对 CLI list。",
+      "recovery": "CLI 移除，外围核实页面无残留、进程退出与监听关闭。",
+      "id": "N006",
+      "reason": "共用启动助手，两个浏览器另有同构脚本分配端口、核实应用并提取目标 ID。",
+      "route": "外围预定 gecko-bidi。",
+      "launch": "读取 QA 清单，由 Swift 启动无头应用和自有页，外围核对可执行路径及监听。",
+      "discover": "CLI targets 按 URL 过滤，外围再精确匹配唯一页面。",
+      "binding": "外围将结果 ID 传给 --target。",
+      "page": "脚本通过 CLI eval 核对标题、URL、顶层文档与自有标记。",
+      "paths": [
+        {
+          "file": "t129-ByGOHT/live/waterfox/N006.json",
+          "sha256": "4e36b7949936d4f09a96c1ea734f1382cc92e8e8dd7a51bea92d8ed3e84d65b9",
+          "outcome": "无头自有顶层页完整通过",
+          "archive": "t129/cli-first.json",
+          "grade": "C"
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t128-plo9oU/qa/launch.swift",
+          "lines": "2-11,13-17,20",
+          "scope": "共享",
+          "role": "NSWorkspace 启动、核对应用、回传 PID 并按信号退出",
+          "sha256": "cec61a2f95a2f0a4addb50f0106fc238a0b738814913cfdfc945ad02f5eed67f"
+        },
+        {
+          "file": "t129-ByGOHT/live/waterfox/water.mjs",
+          "lines": "22-25,29,31-34,36,38,47-48,65",
+          "scope": "共享",
+          "role": "Gecko 同构脚本副本：启动参数与唯一目标提取",
+          "sha256": "7d67bc4f1c51c484bc813b5c47942593027cd45b9fbdb29af2b7289683de8323"
+        },
+        {
+          "file": "t129-ByGOHT/live/waterfox/water.mjs",
+          "lines": "26,35",
+          "scope": "专用",
+          "role": "应用路径和可执行文件身份",
+          "sha256": "7d67bc4f1c51c484bc813b5c47942593027cd45b9fbdb29af2b7289683de8323"
+        }
+      ],
+      "costBasis": "仅列正式通过链路可定位的外围接入和会话管理源码行。混合行按物理行记，不含未提交尝试、纯观测、夹具与其他对照。脚本摘要为当前留存件。",
+      "cliSha256": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+      "identify": "外围指定产品、校验构建与实例，见启动栏",
+      "cost": {
+        "sharedLines": 30,
+        "specificLines": 2,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "grade": "C",
+      "manual": "外部预选应用与路线，未见手工指定动态目标。",
+      "delivery": "正式 CLI apply 两次（同 ID），remove 两次。",
+      "feedback": "CLI 返回操作状态，外围按返回值和页面断言记录失败阶段。",
+      "interaction": "脚本通过 CLI eval 点击与读回计算样式、按钮和原文，另核对 CLI list。",
+      "recovery": "CLI 移除，外围核实页面无残留、进程退出与监听关闭。",
+      "id": "N008",
+      "reason": "共用启动助手，两个浏览器另有同构脚本分配端口、核实应用并提取目标 ID。",
+      "route": "外围预定 gecko-bidi。",
+      "launch": "读取 QA 清单，由 Swift 启动无头应用和自有页，外围核对可执行路径及监听。",
+      "discover": "CLI targets 按 URL 过滤，外围再精确匹配唯一页面。",
+      "binding": "外围将结果 ID 传给 --target。",
+      "page": "脚本通过 CLI eval 核对标题、URL、顶层文档与自有标记。",
+      "paths": [
+        {
+          "file": "t129-ByGOHT/live/librewolf/N008.json",
+          "sha256": "710838a2c55725be69c1ed2740a21bd909f22f5c810fceef857b259f634bb2d8",
+          "outcome": "无头自有顶层页完整通过",
+          "archive": "t129/cli-first.json",
+          "grade": "C"
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t128-plo9oU/qa/launch.swift",
+          "lines": "2-11,13-17,20",
+          "scope": "共享",
+          "role": "NSWorkspace 启动、核对应用、回传 PID 并按信号退出",
+          "sha256": "cec61a2f95a2f0a4addb50f0106fc238a0b738814913cfdfc945ad02f5eed67f"
+        },
+        {
+          "file": "t129-ByGOHT/live/librewolf/wolf.mjs",
+          "lines": "22-25,29,31-34,36,38,47-48,65",
+          "scope": "共享",
+          "role": "Gecko 同构脚本副本：启动参数与唯一目标提取",
+          "sha256": "aa7607f6b6f66d07f8c8e52bafe97af36ae74ed6f4401dfcfbdeb77652b2b631"
+        },
+        {
+          "file": "t129-ByGOHT/live/librewolf/wolf.mjs",
+          "lines": "26,35",
+          "scope": "专用",
+          "role": "应用路径和可执行文件身份",
+          "sha256": "aa7607f6b6f66d07f8c8e52bafe97af36ae74ed6f4401dfcfbdeb77652b2b631"
+        }
+      ],
+      "costBasis": "仅列正式通过链路可定位的外围接入和会话管理源码行。混合行按物理行记，不含未提交尝试、纯观测、夹具与其他对照。脚本摘要为当前留存件。",
+      "cliSha256": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+      "identify": "外围指定产品、校验构建与实例，见启动栏",
+      "cost": {
+        "sharedLines": 30,
+        "specificLines": 2,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "grade": "C",
+      "manual": "需预先构建上游 E2E 版本并指定 WebKit 路线，未用普通版。",
+      "delivery": "正式 CLI apply 两次（同 ID），remove 两次。",
+      "feedback": "CLI 返回结构化错误，脚本保留类别、阶段与确定性。",
+      "interaction": "外围调用 CLI eval 点击与读回，核对两次样式及 CLI list。",
+      "recovery": "CLI 移除，脚本核对原文与无残留，按 PID 正常退出并检查监听。",
+      "id": "N133",
+      "reason": "正式 CLI 已完成启动和会话，外部仍预选路线、提取并传入动态 ID。此前 SDK 对照另列。",
+      "route": "外围预选 WebKit，CLI inspect-app 只记录分类，未据其自动选路。",
+      "launch": "脚本核对上游专用构建，CLI session launch/verify 使用获批临时 HOME。",
+      "discover": "CLI targets 列出页面，脚本要求恰有一个且符合 Tauri 首页地址。",
+      "binding": "脚本读取 session 并提取唯一页面 ID，传给 --session 与 --target。",
+      "page": "脚本通过 CLI eval 确认无项目首页、原文摘要、文档与原生按钮。",
+      "paths": [
+        {
+          "file": "t130-ZysZss/first/bd/first.jsonl",
+          "sha256": "f1a6ca996ba4c44372e24058733f76a27561abc83d59544eff4e2c7bffcb8736",
+          "outcome": "外部 SDK 对照，监听身份未确认",
+          "archive": "t130/bd-board.json",
+          "grade": "未提交"
+        },
+        {
+          "file": "t130-ZysZss/first/bd/retry.jsonl",
+          "sha256": "b591b8a11f3df51fa5de9c0429f528382b6a63b12813c76fb3237eb84fa7216d",
+          "outcome": "外部 SDK 对照，首页判断未通过",
+          "archive": "t130/bd-board.json",
+          "grade": "未提交"
+        },
+        {
+          "file": "t130-ZysZss/first/bd/route.jsonl",
+          "sha256": "d6ea8518b0f968560f48c825dd4f3e273eced52b01e7f5e4a82e1eb55034ac41",
+          "outcome": "外部 SDK 对照，修订地址后首页判断仍未通过",
+          "archive": "t130/bd-board.json",
+          "grade": "未提交"
+        },
+        {
+          "file": "t130-ZysZss/first/bd/verify.jsonl",
+          "sha256": "a094262dcfb186b61eb935d35414e6bfd5434a07d5b0715f2d7b4d230ef40cca",
+          "outcome": "外部 SDK 对照，首页提示变化",
+          "archive": "t130/bd-board.json",
+          "grade": "未提交"
+        },
+        {
+          "file": "t130-ZysZss/first/bd/stable.jsonl",
+          "sha256": "81b0fd7e21284ac3fa41ea42e5cef163d066739b41dd0ea60aae4f8762201e45",
+          "outcome": "外部 SDK 对照，首页仍变化",
+          "archive": "t130/bd-board.json",
+          "grade": "未提交"
+        },
+        {
+          "file": "t130-ZysZss/first/bd/core.jsonl",
+          "sha256": "88dd61187194e67cf5c4fe739fd08768ffcd5f07257b8990a0f600b76c2fdc86",
+          "outcome": "外部 WebDriver 投送 SDK 通过，非 CLI",
+          "archive": "t130/bd-board.json",
+          "grade": "D"
+        },
+        {
+          "file": "t131-M4jGgi/tauri/first/result.json",
+          "sha256": "88ac4cacf1b57ca7c24c84d8d5a0519a3e2a842adb30c554a4951118b592b395",
+          "outcome": "正式 CLI 专用构建首页完整通过",
+          "archive": "t131/tauri.json",
+          "grade": "C"
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t131-M4jGgi/tauri/n133.py",
+          "lines": "58,63,73,76-78,80-84,86,89,144-146",
+          "scope": "专用",
+          "role": "预定路线、读取会话、按首页取目标 ID 及正常退出",
+          "sha256": "1693e173dfe07ae454b62f7142acb475d74d7dd7825cf76f6e1a4293c2a3917f"
+        }
+      ],
+      "comparisonAdapters": [
+        {
+          "file": "t130-ZysZss/first/bd/core.mjs",
+          "lines": "8,17-21,25-28,29-34,36-40,58-59,61,63-65,67,90",
+          "scope": "专用",
+          "role": "仅另列的 D 路径，WebDriver 会话与 SDK 执行",
+          "sha256": "98a70b2bc7628b23d76173ddc560a25b71a5a5fdd448fc7e76ba315d06d581bb"
+        }
+      ],
+      "costBasis": "仅列正式通过链路可定位的外围接入和会话管理源码行。混合行按物理行记，不含未提交尝试、纯观测、夹具与其他对照。脚本摘要为当前留存件。",
+      "cliSha256": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+      "identify": "外围核对构建，CLI 识别",
+      "cost": {
+        "sharedLines": 0,
+        "specificLines": 16,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    },
+    {
+      "grade": "C",
+      "manual": "需从应用界面进入 Web 并导航至自有页。留有导航辅助源码，未逐次证明每一步由哪个工具触发。",
+      "delivery": "正式 CLI apply 两次（同 ID），remove 两次。",
+      "feedback": "CLI 返回操作状态，外围按返回值和页面断言记录失败阶段。",
+      "interaction": "外围通过 CDP 点击自有按钮并独立回读样式与计数。",
+      "recovery": "CLI 移除，外围核实页面无残留、进程退出与监听关闭。后续签名异常，保留停用。",
+      "id": "N144",
+      "reason": "Qt 启动环境、内置浏览器导航和动态选页均在 CLI 外完成。",
+      "route": "外围指定 QtWebEngine/CDP。",
+      "launch": "外围核实 QA 包、版本与可执行文件摘要，Swift 传入 Qt 环境并启动，核实 PID 和监听。",
+      "discover": "外围枚举 CDP 页面，精确核对自有地址、标题和 CLI eval 返回的结构。",
+      "binding": "外围从两候选中选出唯一页，传入 --port 与 --target。",
+      "page": "内置浏览器的自有 HTML，未覆盖白板画布。",
+      "paths": [
+        {
+          "file": "t132-nUWvRg/qa/openboard/first.json",
+          "sha256": "4e24808ff385103af6cfa918e51e24b108e774c2cd73fc5621067ed39cf963c1",
+          "outcome": "首轮完整通过",
+          "archive": "t132/openboard.json",
+          "grade": "C",
+          "panel": {
+            "file": "t132-nUWvRg/qa/openboard/runs/live-XgleIV/result.json",
+            "sha256": "23c1632e06088564c79db3918a929753e618d18852003e483ec512030abed8b3"
+          }
+        },
+        {
+          "file": "t132-nUWvRg/qa/openboard/restart.json",
+          "sha256": "3451e71d0477230592529d32fbe79ac250a05216d88415d985fd96c15330f99b",
+          "outcome": "重启完整通过",
+          "archive": "t132/openboard.json",
+          "grade": "C",
+          "panel": {
+            "file": "t132-nUWvRg/qa/openboard/runs/live-6Ko7iT/result.json",
+            "sha256": "1f0a92de0dce03d059f191c714c970fc209c13d6a65c4a32e196b65f38b2e6b8"
+          }
+        }
+      ],
+      "adapters": [
+        {
+          "file": "t132-nUWvRg/qa/openboard/launch.swift",
+          "lines": "2-12,14-18,21",
+          "scope": "专用",
+          "role": "Qt 启动参数和退出",
+          "sha256": "f9f3474b3f2f10b1845fe9d03fb81fe956318495e368094a322692a843297173"
+        },
+        {
+          "file": "t132-nUWvRg/qa/openboard/verify.cjs",
+          "lines": "2,6-7,10-11,14,16-18,20,24,27,35-36,38-39,41,43-48,51-52,55,72,78,80,97-100,102",
+          "scope": "专用",
+          "role": "应用身份、启动、候选筛选、回填目标",
+          "sha256": "5f8fa9ef8f14c3ebb8e22190bfc58ef24e0d64c6ff1771be8407b46640b6b3a4"
+        }
+      ],
+      "navigationSources": [
+        {
+          "file": "t132-nUWvRg/qa/openboard/nav.applescript",
+          "lines": "1-13",
+          "scope": "专用",
+          "role": "导航辅助，逐次调用未留回执，另列",
+          "sha256": "1195ac47fec9c69590fd689524f73b4417af80fc245bef9f4f0ce0c099f8ec3f"
+        },
+        {
+          "file": "t132-nUWvRg/qa/openboard/submit.swift",
+          "lines": "2-7",
+          "scope": "专用",
+          "role": "地址确认辅助，逐次调用未留回执，另列",
+          "sha256": "0cfef57243514433da11e96c6f9a78d4cd2b593123874158fcceb45179364d80"
+        }
+      ],
+      "costBasis": "仅列正式通过链路可定位的外围接入和会话管理源码行。混合行按物理行记，不含未提交尝试、纯观测、夹具与其他对照。脚本摘要为当前留存件。",
+      "cliSha256": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+      "identify": "外围指定产品、校验构建与实例，见启动栏",
+      "cost": {
+        "sharedLines": 0,
+        "specificLines": 51,
+        "productRecipeEntries": 0,
+        "developmentMinutes": null
+      }
+    }
+  ]
+}
