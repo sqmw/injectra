@@ -176,3 +176,106 @@ test("declarative bindings use exactly one target; configuration is not proof of
   assert.equal(stopped.grade, null);
   assert.equal(restored.find(r => r.id === "M044").error.certainty, "NotExecuted");
 });
+
+const all = [...web, ...desktop, ...load("restored").rows, ...load("exceptions").rows, load("board").row];
+const byId = new Map(all.map(r => [r.id, r]));
+
+test("all 35 are accounted for; a shell does not complete its document or frame", () => {
+  assert.equal(all.length, 35);
+  assert.deepEqual([...byId.keys()].sort(), products.map(p => p.id));
+  for (const item of products) {
+    const r = byId.get(item.id);
+    assert.equal(r.version, item.version);
+    if (r.grade) {
+      assert.ok(["A", "B"].includes(r.grade));
+      verifyComplete(r);
+      assert.ok(r.handles.targetUses > 0 && r.handles.sessionUses > 0);
+      if (r.evidence.steps)
+        assert.ok(r.evidence.steps.some(s => ["absent", "restored"].includes(s[0]) && s[1] && !s[2] && !s[3]));
+    } else {
+      assert.notEqual(r.trial, "通过");
+      assert.ok(r.reason);
+    }
+  }
+  const office = byId.get("N001");
+  verifyComplete(office.shell);
+  assert.equal(office.grade, null);
+  assert.equal(office.paths.length, 2);
+  for (const r of office.paths) {
+    assert.ok(r.exited && r.certainty === "NotExecuted" && r.kind === "TargetNotFound");
+  }
+  assert.equal(byId.get("N144").launch, false);
+  assert.equal(byId.get("M018").error.kind, "Unsupported");
+  assert.deepEqual(byId.get("M064").sampleQuality.over1500, [15574]);
+  assert.equal(byId.get("M064").sampleQuality.visible, 3);
+  for (const id of ["M022", "M034"]) {
+    assert.equal(byId.get(id).earlier.submitted, false);
+    assert.equal(byId.get(id).earlier.sampleQuality.visible, 0);
+    assert.equal(byId.get(id).grade, "B");
+  }
+});
+
+test("rates by build, engine, host, layer and audit grade reconcile without adding retry counts", () => {
+  const metrics = load("metrics");
+  function check(stats, values) {
+    const n = f => values.filter(f).length;
+    assert.equal(stats.total, values.length);
+    assert.equal(stats.submitted, n(r => r.submitted));
+    assert.equal(stats.launch, n(r => r.launch));
+    for (const g of ["A", "B"]) assert.equal(stats[g], n(r => r.grade === g));
+    assert.equal(stats.complete, stats.A + stats.B);
+    assert.equal(stats.incomplete, stats.submitted - stats.complete);
+    assert.equal(stats.noSubmission, values.length - stats.submitted);
+    assert.equal(stats.noLaunch, values.length - stats.launch);
+    assert.equal(stats.historicalAB, 0);
+    assert.equal(stats.noRelay, 0);
+    assert.equal(stats.rate, +((100 * stats.complete) / values.length).toFixed(1));
+    assert.equal(stats.conditional, stats.submitted ? +(100 * stats.complete / stats.submitted).toFixed(1) : null);
+  }
+  check(metrics.totals, all);
+  const table = csv("t138/audit.csv");
+  const html = read("t138/report.html");
+  const embedded = JSON.parse(html.match(/id="snapshot">(.*?)<\/script>/s)[1]);
+  assert.equal(embedded.data.length, 35);
+  assert.deepEqual(embedded.data.map(r => r.map(v => String(v ?? ""))), table);
+  for (const [i, p] of products.entries()) {
+    const r = byId.get(p.id), data = embedded.data[i];
+    assert.deepEqual([data[0],data[7],data[23],data[24],data[26],data[28],data[29]],
+      [p.id, rows[i].grade, r.trial, r.grade, +r.submitted, r.configuration ?? null, r.adapterLines ?? null]);
+    assert.equal(data[30], r.handles?.sessionUses ?? null);
+    assert.equal(data[31], r.handles?.targetUses ?? null);
+  }
+  for (const [group, index] of [["byBuild",3], ["byEngine",4], ["byHost",5], ["byLayer",6], ["byGrade",7]]) {
+    let total = 0;
+    for (const [name, stats] of Object.entries(metrics[group])) {
+      const values = embedded.data.filter(r => r[index] === name).map(r => byId.get(r[0]));
+      check(stats, values);
+      total += stats.total;
+    }
+    assert.equal(total, 35);
+  }
+  assert.deepEqual([metrics.totals.complete, metrics.totals.submitted, metrics.totals.launch], [21, 23, 31]);
+  assert.deepEqual([metrics.byBuild.普通版.complete, metrics.byBuild.专用构建.complete], [20, 1]);
+});
+
+test("only exact restored passes were removed and the special test build is separate", () => {
+  const { records, retained, totals, interrupted } = load("recovery");
+  assert.equal(records.length, new Set(records.map(r => r.id)).size);
+  const removed = records.filter(r => r.kind !== "test-build");
+  const sources = products.filter(p => p.install === "已回收").map(p => p.id);
+  assert.deepEqual([...removed, ...retained].map(r => r.id).sort(), sources);
+  assert.deepEqual([sources.length, removed.length, retained.length], [21,13,8]);
+  for (const r of records) {
+    assert.equal(byId.get(r.id).trial, "通过");
+    assert.ok(r.matched && !r.busy && r.signature && r.absent && r.removed);
+    assert.equal(r.delta, r.freeAfter - r.freeBefore);
+    if (r.kind === "brew") assert.equal(r.receiptGone, true);
+  }
+  assert.ok(retained.every(r => !byId.get(r.id).grade));
+  assert.equal(totals.appBytes, removed.reduce((s,r) => s + r.appBytes, 0));
+  assert.equal(totals.net, removed.reduce((s,r) => s + r.delta, 0));
+  assert.ok(interrupted.retained && !interrupted.used);
+  for (const f of ["history.json", "desktop.json", "web.json", "restored.json", "board.json", "exceptions.json",
+    "audit.csv", "report.html", "recovery.json"])
+    assert.doesNotMatch(read("t138/" + f), /\/Users\/|127\.0\.0\.1|localhost:|file:\/\/\/|"(?:pid|password|token|secret)"\s*:/i);
+});

@@ -1,0 +1,696 @@
+{
+  "totals": {
+    "restored": 21,
+    "removed": 13,
+    "retained": 8,
+    "appBytes": 9505738752,
+    "net": 9015701504,
+    "buildBytes": 62607360,
+    "buildNet": 31354880
+  },
+  "records": [
+    {
+      "id": "M015",
+      "start": "2026-12-20T17:08:39.908Z",
+      "kind": "brew",
+      "bundle": "com.github.GitHubClient",
+      "version": "4.0.1",
+      "removed": true,
+      "evidence": "1315fc9",
+      "receipt": "7ca9fb9a3708a55d84e47e52e27d37464f12de604292fd59fc3fe7e746fa531d",
+      "signature": true,
+      "assessment": true,
+      "matched": true,
+      "busy": false,
+      "appBytes": 1211613184,
+      "freeBefore": 14356512768,
+      "freeAfter": 15575629824,
+      "delta": 1219117056,
+      "code": 0,
+      "logSha": "5ab17067b13445ebd0a0f0afd757bbdcc79241e61db0dc8eb93ac5f71b4634ef",
+      "absent": true,
+      "receiptGone": true,
+      "end": "2026-12-20T17:08:49.966Z",
+      "record": {
+        "file": "recovery/M015-final.json",
+        "sha": "4cb95c8d9d7000ae510f9b291067333207797d5a0ae840875a06ef633a132685"
+      },
+      "install": {
+        "file": "installs/M015-retry.json",
+        "sha": "55babc813fb24f72cf71c6f07a22dadb57c35ac460f463a10c63fe9db5b95645",
+        "version": "4.0.1",
+        "bundle": "com.github.GitHubClient",
+        "media": "4c1540be04b815376fafdb5680c2d3a6085b8ef469ee8050510b200db2a080ce",
+        "absentBefore": true
+      }
+    },
+    {
+      "id": "M022",
+      "start": "2026-12-20T17:14:06.924Z",
+      "kind": "brew",
+      "bundle": "no.mifi.losslesscut-mac",
+      "version": "3.70.2",
+      "removed": true,
+      "evidence": "3ccffd8",
+      "receipt": "6277f3c53d750093ebf28dedaaa643b013387e5c8ac438bfa516d4da9468fc81",
+      "signature": true,
+      "assessment": true,
+      "matched": true,
+      "busy": false,
+      "appBytes": 420823040,
+      "freeBefore": 21550354432,
+      "freeAfter": 21971025920,
+      "delta": 420671488,
+      "code": 0,
+      "logSha": "73cc9332d0acc88680c5729e97cb6ae828a2aaf9193d45618a2ff2e7d8089064",
+      "absent": true,
+      "receiptGone": true,
+      "end": "2026-12-20T17:14:22.604Z",
+      "record": {
+        "file": "recovery/M022.json",
+        "sha": "eef87d34b3ce24b2eddf4ea06b745432ea59709a9233cb94ec74d3b3e07887dd"
+      },
+      "install": {
+        "file": "installs/M022.json",
+        "sha": "0060ce87e9c7282573945572efb02d83f0ece3c2743fca0d7b2eb949f03fb2c9",
+        "version": "3.70.2",
+        "bundle": "no.mifi.losslesscut-mac",
+        "media": "3c0e2b3ec25fec66cf0cef343450d9a333e4bba5d64456c34cd18e891a3f5947",
+        "absentBefore": true
+      }
+    },
+    {
+      "id": "M029",
+      "kind": "direct",
+      "evidence": "6df3031",
+      "method": "普通单包移除",
+      "start": "2026-12-20T16:53:21.084Z",
+      "appBytes": 619810816,
+      "bundle": "app.floorp.Floorp",
+      "version": "12.21.6@162.0.1",
+      "signature": true,
+      "assessment": true,
+      "matched": true,
+      "busy": false,
+      "freeBefore": 13509246976,
+      "code": 0,
+      "freeAfter": 14129717248,
+      "delta": 620470272,
+      "absent": true,
+      "removed": true,
+      "end": "2026-12-20T16:53:35.579Z",
+      "record": {
+        "file": "recovery/M029.json",
+        "sha": "e6f233bb23380aebb3b707b42ac6de5d2245ec80eb787c799e0b64bac6005c51"
+      },
+      "install": {
+        "file": "qa/web/M029.install.json",
+        "sha": "fadb954e9a8cb8776534449a4526612878920ae2a4ed868f36fdaebf1c48f3fc",
+        "version": "12.21.6@162.0.1",
+        "bundle": "app.floorp.Floorp",
+        "media": "d6af3595f501371c2f4512abe0f985bc85b067ae8d8ec796da9f62be7e52501d",
+        "absentBefore": true
+      }
+    },
+    {
+      "id": "M034",
+      "start": "2026-12-20T17:15:00.269Z",
+      "kind": "brew",
+      "bundle": "io.beekeeperstudio.desktop",
+      "version": "6.3.5",
+      "removed": true,
+      "evidence": "3ccffd8",
+      "receipt": "2cc176f3cc3931674d090573dc6369a4cb8ac378645ad4f0711642995fdec23a",
+      "signature": true,
+      "assessment": true,
+      "matched": true,
+      "busy": false,
+      "appBytes": 1241817088,
+      "freeBefore": 22278729728,
+      "freeAfter": 23480836096,
+      "delta": 1202106368,
+      "code": 0,
+      "logSha": "91f0fa466f28d378c63c6b3e9bc4a8e326afe6846cf9bb5a793ab3c48e198134",
+      "absent": true,
+      "receiptGone": true,
+      "end": "2026-12-20T17:15:14.214Z",
+      "record": {
+        "file": "recovery/M034-final.json",
+        "sha": "d590a83d75eef79f5e09973267173b222a57f0ad551af6e77d697288d55a71b6"
+      },
+      "install": {
+        "file": "installs/M034.json",
+        "sha": "c8560d65a4dffa97f81281e18f6796d245b39ac75fcb6954a03fe01be3a04fa9",
+        "version": "6.3.5",
+        "bundle": "io.beekeeperstudio.desktop",
+        "media": "95fda554a45ffbc5b666fa3bf82d1c419434f8c465eb5faee0c06e1fa09781fb",
+        "absentBefore": true
+      }
+    },
+    {
+      "id": "M046",
+      "start": "2026-12-20T17:00:37.537Z",
+      "kind": "brew",
+      "bundle": "org.b3log.siyuan",
+      "version": "3.9.0",
+      "removed": true,
+      "evidence": "690e764",
+      "receipt": "709da7ba845febe6d472387b67d9c541fdb61d0fc173b2d05bf31c3dc046ebdb",
+      "signature": true,
+      "assessment": true,
+      "matched": true,
+      "busy": false,
+      "appBytes": 829583360,
+      "freeBefore": 8291753984,
+      "freeAfter": 9088319488,
+      "delta": 796565504,
+      "code": 0,
+      "logSha": "8cd89f8c61c161c750e85af517b2f8446e12100b5ffa7f39dbf63ee82488bc7c",
+      "absent": true,
+      "receiptGone": true,
+      "end": "2026-12-20T17:00:50.156Z",
+      "record": {
+        "file": "recovery/M046.json",
+        "sha": "9e5053f5c44f10dca6061d645604071d98b86d2f2066c79cee8016fc91fe17cf"
+      },
+      "install": {
+        "file": "installs/M046.json",
+        "sha": "ffc427305df4c3b8740f36915de53c96243216ce745df9c30f06017a4119fb65",
+        "version": "3.9.0",
+        "bundle": "org.b3log.siyuan",
+        "media": "a3cb855432725b1cbec8a7fe74bb9c61b11fcffc62933f7f59a03154cea62817",
+        "absentBefore": true
+      }
+    },
+    {
+      "id": "M049",
+      "start": "2026-12-20T17:08:50.016Z",
+      "kind": "brew",
+      "bundle": "com.gdevelop-app.ide",
+      "version": "5.6.289",
+      "removed": true,
+      "evidence": "1315fc9",
+      "receipt": "f9edfe93ccbbc18477b598dd3632390c68d2804e455b1a4826ec81cd6a91a2a7",
+      "signature": true,
+      "assessment": true,
+      "matched": true,
+      "busy": false,
+      "appBytes": 786833408,
+      "freeBefore": 15572951040,
+      "freeAfter": 16312897536,
+      "delta": 739946496,
+      "code": 0,
+      "logSha": "0ed57ea143c4311bb82a53e9df8cfb733ab98b316c4a54ac359bd470db1f8a31",
+      "absent": true,
+      "receiptGone": true,
+      "end": "2026-12-20T17:09:16.084Z",
+      "record": {
+        "file": "recovery/M049.json",
+        "sha": "1756d24ce535a4b72ca78232f1f19f5f8ec035db06acbc847de00921cc981c0d"
+      },
+      "install": {
+        "file": "installs/M049.json",
+        "sha": "d29688cf78a08b8d81c63a97b301b1945048431ae94a139969b7a3f75df350e4",
+        "version": "5.6.289",
+        "bundle": "com.gdevelop-app.ide",
+        "media": "7e31f49c5e27f8b3aa578594ec80b32bc66b7a9eb4d7aeb2a55eb925feaba98b",
+        "absentBefore": true
+      }
+    },
+    {
+      "id": "M052",
+      "start": "2026-12-20T17:09:16.087Z",
+      "kind": "brew",
+      "bundle": "com.automattic.simplenote",
+      "version": "2.27.2",
+      "removed": true,
+      "evidence": "1315fc9",
+      "receipt": "3b43368fbc78d08267b81d2d15e694dd2f0464790faa2049ca76511c99f04eb9",
+      "signature": true,
+      "assessment": true,
+      "matched": true,
+      "busy": false,
+      "appBytes": 646098944,
+      "freeBefore": 16294576128,
+      "freeAfter": 16917897216,
+      "delta": 623321088,
+      "code": 0,
+      "logSha": "d7c94a582607131ce911cb7a08b08a555a87ce346baf8e57ceeffd9a267ed6d9",
+      "absent": true,
+      "receiptGone": true,
+      "end": "2026-12-20T17:09:29.747Z",
+      "record": {
+        "file": "recovery/M052.json",
+        "sha": "b391a08dc1a17aad534d8a2543f007d6e0296d95a40d07a8e791716114baf959"
+      },
+      "install": {
+        "file": "installs/M052.json",
+        "sha": "eed8d2b7d0fd9fcc0595e9e51ce3dee71966db81a0f8e2c2a4217cfed7cfb75e",
+        "version": "2.27.2",
+        "bundle": "com.automattic.simplenote",
+        "media": "0080503aed133ed392533df17c2cd42bbe4709ff7500c520ed55e77b9323e179",
+        "absentBefore": true
+      }
+    },
+    {
+      "id": "M055",
+      "start": "2026-12-20T17:09:29.748Z",
+      "kind": "brew",
+      "bundle": "xyz.chatboxapp.app",
+      "version": "1.25.1",
+      "removed": true,
+      "evidence": "1315fc9",
+      "receipt": "50ae6932fe917e128d2ed52c22f952ad1d1b01a77aebc7055439ea0cc0d96622",
+      "signature": true,
+      "assessment": true,
+      "matched": true,
+      "busy": false,
+      "appBytes": 516714496,
+      "freeBefore": 16981512192,
+      "freeAfter": 17500205056,
+      "delta": 518692864,
+      "code": 0,
+      "logSha": "33b571b62706b611f5c419b2ce871674639511b6b30468e6fbd920cae5022d8c",
+      "absent": true,
+      "receiptGone": true,
+      "end": "2026-12-20T17:10:12.238Z",
+      "record": {
+        "file": "recovery/M055.json",
+        "sha": "f6f2a89b60c6023f3e8bbb8bb50f1d8361e1444ded36302dd049407dbffe302a"
+      },
+      "install": {
+        "file": "installs/M055.json",
+        "sha": "6c958b64fc1c861a3113af22a59ddecb8245279af851ea22fbff59bd9e4e866b",
+        "version": "1.25.1",
+        "bundle": "xyz.chatboxapp.app",
+        "media": "2a83e93705fe281ac8366b627cf12cbac8b83cea17ce26bc503ca24810ac4897",
+        "absentBefore": true
+      }
+    },
+    {
+      "id": "M056",
+      "start": "2026-12-20T17:14:23.134Z",
+      "kind": "brew",
+      "bundle": "org.zulip.zulip-electron",
+      "version": "5.14.3",
+      "removed": true,
+      "evidence": "3ccffd8",
+      "receipt": "973d9d2cc246fe1c815be250fb5192e41f5566a34a82c1029c60bea1e7f09276",
+      "signature": true,
+      "assessment": true,
+      "matched": true,
+      "busy": false,
+      "appBytes": 282492928,
+      "freeBefore": 21969920000,
+      "freeAfter": 22286069760,
+      "delta": 316149760,
+      "code": 0,
+      "logSha": "34699b7bcccf5c0b1b5f60e6777f28ed8b5d2a4ea131cdf415e04c969a63eecb",
+      "absent": true,
+      "receiptGone": true,
+      "end": "2026-12-20T17:14:39.275Z",
+      "record": {
+        "file": "recovery/M056-final.json",
+        "sha": "147c63359524514cad2f2956c6f88288aab6cc8a3467f8a9f8f7fdbcd7d36ddd"
+      },
+      "install": {
+        "file": "installs/M056.json",
+        "sha": "62f76ffcdc1c2749b2297f22dd85988b7b3606e5b88ef9ed812ddf35917d37e0",
+        "version": "5.14.3",
+        "bundle": "org.zulip.zulip-electron",
+        "media": "ef1cd8427f54553f828ece1db8eca2acd4f28dc41a298e5aaf33a29db49343f4",
+        "absentBefore": true
+      }
+    },
+    {
+      "id": "M058",
+      "start": "2026-12-20T17:10:12.565Z",
+      "kind": "brew",
+      "bundle": "com.zettlr.app",
+      "version": "4.11.1",
+      "removed": true,
+      "evidence": "1315fc9",
+      "receipt": "ab6b7c82c9fb30be8c8f8464c2fea61009929cea5cc71c1f4ec352ed178e5201",
+      "signature": true,
+      "assessment": true,
+      "matched": true,
+      "busy": false,
+      "appBytes": 579588096,
+      "freeBefore": 17489874944,
+      "freeAfter": 16972083200,
+      "delta": -517791744,
+      "code": 0,
+      "logSha": "15905e23ec87a5cbfa5f46fec7d1ff2b74f2e5e2dc24308681f9eb157c7e91ee",
+      "absent": true,
+      "receiptGone": true,
+      "end": "2026-12-20T17:10:41.442Z",
+      "record": {
+        "file": "recovery/M058.json",
+        "sha": "db06c67998bd211be55e239725a07eba6ffe38a338de0ea2879f9dfa64738385"
+      },
+      "install": {
+        "file": "installs/M058.json",
+        "sha": "1ed3960f0af92883b78c19bdfa73aa7b3af0504f834e982681aedaefca352b0a",
+        "version": "4.11.1",
+        "bundle": "com.zettlr.app",
+        "media": "279f9f690f676e95a655078f549af779a6e1cf26a5deac0dbd944b9886990b48",
+        "absentBefore": true
+      }
+    },
+    {
+      "id": "M061",
+      "start": "2026-12-20T17:10:41.449Z",
+      "kind": "brew",
+      "bundle": "com.insomnia.app",
+      "version": "13.5.0",
+      "removed": true,
+      "evidence": "1315fc9",
+      "receipt": "e79ed7174199283e0c344fed57ef2e189c46c77e829affd6a3389b7b5fa1bf58",
+      "signature": true,
+      "assessment": true,
+      "matched": true,
+      "busy": false,
+      "appBytes": 1217519616,
+      "freeBefore": 19643944960,
+      "freeAfter": 21565263872,
+      "delta": 1921318912,
+      "code": 0,
+      "logSha": "14d0d85c20720186a0d42214e3cbf7dfdb15c90bdf7309bdddb63e64de936102",
+      "absent": true,
+      "receiptGone": true,
+      "end": "2026-12-20T17:13:25.443Z",
+      "record": {
+        "file": "recovery/M061.json",
+        "sha": "c225ec2fea66c44c35b04885c33895399761a3dd71a3eb0a81f29eb94082d705"
+      },
+      "install": {
+        "file": "installs/M061.json",
+        "sha": "14bbb28bb5834ef2c1eebddfde7981e430aeb371a4a2ed233271abab3ec52e6b",
+        "version": "13.5.0",
+        "bundle": "com.insomnia.app",
+        "media": "bf10dc8e0bd59636938b9122fc957632f74e5a8843b6f511101c9083c3a73337",
+        "absentBefore": true
+      }
+    },
+    {
+      "id": "N006",
+      "kind": "direct",
+      "evidence": "6df3031",
+      "method": "普通单包移除",
+      "start": "2026-12-20T16:52:55.726Z",
+      "appBytes": 683950080,
+      "bundle": "net.waterfox.waterfox",
+      "version": "153.9.0",
+      "signature": true,
+      "assessment": true,
+      "matched": true,
+      "busy": false,
+      "freeBefore": 12351918080,
+      "code": 0,
+      "freeAfter": 13037838336,
+      "delta": 685920256,
+      "absent": true,
+      "removed": true,
+      "end": "2026-12-20T16:53:10.175Z",
+      "record": {
+        "file": "recovery/N006.json",
+        "sha": "afed7c06802c21b91f3aa0fd6a7359f59f9dd4fba7d219c6a413b3e1dbc2ac17"
+      },
+      "install": {
+        "file": "qa/web/N006.install.json",
+        "sha": "c53864ea7286bd5606923d2db127436f91519a24098fb9a97e6a6da9e3effb58",
+        "version": "153.9.0",
+        "bundle": "net.waterfox.waterfox",
+        "media": "82c5cedbbd8903eb8575567468bc3b946a5383bef42b8d2384d39e609a9ba649",
+        "absentBefore": true
+      }
+    },
+    {
+      "id": "N008",
+      "kind": "direct",
+      "evidence": "6df3031",
+      "method": "普通单包移除",
+      "start": "2026-12-20T16:53:10.204Z",
+      "appBytes": 468893696,
+      "bundle": "net.librewolf.librewolf",
+      "version": "162.0.1",
+      "signature": true,
+      "assessment": true,
+      "matched": true,
+      "busy": false,
+      "freeBefore": 13037051904,
+      "code": 0,
+      "freeAfter": 13506265088,
+      "delta": 469213184,
+      "absent": true,
+      "removed": true,
+      "end": "2026-12-20T16:53:21.081Z",
+      "record": {
+        "file": "recovery/N008.json",
+        "sha": "ffd79bfd8bb10442036e8555d78386628cc7e2fe835d186a29fb596c4646c094"
+      },
+      "install": {
+        "file": "qa/web/N008.install.json",
+        "sha": "12ef0ac7857d26814ff1424c9e2229035e3fbe90d5394b25e7a392fc98b6120e",
+        "version": "162.0.1",
+        "bundle": "net.librewolf.librewolf",
+        "media": "c9318e4501b371585ca6f927acbb7ba6fd55d9168e25803929ddad0df52e51e1",
+        "absentBefore": true
+      }
+    },
+    {
+      "id": "N133",
+      "start": "2026-12-20T17:14:31.705Z",
+      "kind": "test-build",
+      "evidence": "a408f7c",
+      "matched": true,
+      "busy": false,
+      "signature": true,
+      "appBytes": 62607360,
+      "freeBefore": 21969821696,
+      "code": 0,
+      "freeAfter": 22001176576,
+      "delta": 31354880,
+      "absent": true,
+      "removed": true,
+      "end": "2026-12-20T17:14:32.323Z",
+      "record": {
+        "file": "recovery/N133.json",
+        "sha": "a064cde1b017d71af42ed20f5a04acec2662475ed337aaac94706b24012185a4"
+      }
+    }
+  ],
+  "retained": [
+    {
+      "id": "M002",
+      "reason": "原目标无完整复验，保留同版 QA 安装",
+      "install": {
+        "file": "installs/M002-retry.json",
+        "sha": "a2c78a0ff72d7d7226467f4d913aac2fc1594d2976596697225fdb2112e26b77",
+        "version": "1.15.1",
+        "bundle": "md.obsidian",
+        "media": "e05c7e3e2262b14c965bb246dcb74a30fc9098bd669e42957c4d9f788d04fdf4",
+        "absentBefore": true
+      }
+    },
+    {
+      "id": "M005",
+      "reason": "原目标无完整复验，保留同版 QA 安装",
+      "install": {
+        "file": "installs/M005-retry.json",
+        "sha": "f61c44b54fc60d94ad576aaef4a9437045aefc1dddf7ac3019ec5599f0e66acc",
+        "version": "4.4.0",
+        "bundle": "com.usebruno.app",
+        "media": "b9e7a4d8a371578116c67c20ae2892e840324d58be5a0407b2623701dd40f2a3",
+        "absentBefore": true
+      }
+    },
+    {
+      "id": "M014",
+      "reason": "原目标无完整复验，保留同版 QA 安装",
+      "install": {
+        "file": "installs/M014-retry.json",
+        "sha": "a172494271a54f301e5dfbd928a3a190c2ac784f3ec9d950404e2a190d209325",
+        "version": "1.3.2",
+        "bundle": "me.hyliu.fluentreader",
+        "media": "a5088738449c84c2e713ed36e00f6c032d3d15dba0fe4220fe0f560cd46af712",
+        "absentBefore": true
+      }
+    },
+    {
+      "id": "M018",
+      "reason": "原目标无完整复验，保留同版 QA 安装",
+      "install": {
+        "file": "installs/M018-fresh.json",
+        "sha": "b3aefa9743a902a282b8441d5f43a6db154f3c66913d710e86e323130e9f9072",
+        "version": "9.21.0",
+        "bundle": "net.kovidgoyal.calibre",
+        "media": "43e5f3991a8800ad390463b479c3162334d1ccb895ae9276fe92d2f2b715c59e",
+        "absentBefore": true
+      }
+    },
+    {
+      "id": "M044",
+      "reason": "原目标无完整复验，保留同版 QA 安装",
+      "install": {
+        "file": "installs/M044.json",
+        "sha": "fe32be8cd213b9e3b07633ec161a789425d97f58c5c524d4e7d98dd42a8db71f",
+        "version": "26.11",
+        "bundle": "net.ankiweb.anki",
+        "media": "961b20790f26f1f82bd33fb8250071dd9ed4b718bbf110a45c7163a2996cdda0",
+        "absentBefore": true
+      }
+    },
+    {
+      "id": "M053",
+      "reason": "原目标无完整复验，保留同版 QA 安装",
+      "install": {
+        "file": "installs/M053.json",
+        "sha": "5691e2fcdd5c7557fc9eae85517d4ca5e721ef7e096b77652d4a6c5b55d765b5",
+        "version": "1.13.3",
+        "bundle": "com.electron.mqttx",
+        "media": "1113d6f099665ac51b867444032be40f6dd14d3b7c6e7340c675238d36116ecc",
+        "absentBefore": true
+      }
+    },
+    {
+      "id": "M064",
+      "reason": "原目标无完整复验，保留同版 QA 安装",
+      "install": {
+        "file": "installs/M064.json",
+        "sha": "0ae9afeb4448eb49c36f9a53c62b85d6e5761194fddf850533985597a15d63f2",
+        "version": "7.4.0",
+        "bundle": "org.dbgate",
+        "media": "ad9ebbc808ac102b0e9bed61328406281c28facbc2a7d80836397ee8e5cd7945",
+        "absentBefore": true
+      }
+    },
+    {
+      "id": "N001",
+      "reason": "仅启动壳通过，编辑器和正文未复验",
+      "install": {
+        "file": "installs/N001.json",
+        "sha": "37f5a686016344f0ccbe03d68b3a631039d08fb0dc42858c6f48bc5574f01b4c",
+        "version": "10.0.0",
+        "bundle": "asc.onlyoffice.ONLYOFFICE",
+        "media": "9095cc8c46f1206237d690c7e146fada0d72dbf7f40c035cd5fd218b680c2deb",
+        "absentBefore": true
+      }
+    }
+  ],
+  "holds": [
+    {
+      "id": "M015",
+      "source": "4c1540be04b815376fafdb5680c2d3a6085b8ef469ee8050510b200db2a080ce",
+      "original": 1822,
+      "current": 1348,
+      "different": 474,
+      "verified": false,
+      "record": {
+        "file": "recovery/M015-compare.json",
+        "sha": "46fdd5b11f0b435a0f1fa74dada515df00c42491f5f4d9350769bde2efc6ead4"
+      }
+    },
+    {
+      "id": "M015",
+      "original": 1822,
+      "programEntries": 1348,
+      "metadataOnly": 474,
+      "verified": true,
+      "extra": 0,
+      "changed": 0,
+      "media": "4c1540be04b815376fafdb5680c2d3a6085b8ef469ee8050510b200db2a080ce",
+      "record": {
+        "file": "recovery/M015-metadata.json",
+        "sha": "e765835cbe7681dafb7405ff3e5afbb8022fcb3fda95f73e059719ff36a99a9a"
+      }
+    },
+    {
+      "id": "M015",
+      "start": "2026-12-20T17:02:40.333Z",
+      "kind": "brew",
+      "bundle": "com.github.GitHubClient",
+      "version": "4.0.1",
+      "removed": false,
+      "issue": "AssertionError",
+      "end": "2026-12-20T17:03:11.239Z",
+      "record": {
+        "file": "recovery/M015-verified.json",
+        "sha": "6460f317f8fe3b4a8c87137ba217c0293ccfd4e3bf2f91b8a64ef9808e15c711"
+      }
+    },
+    {
+      "id": "M015",
+      "start": "2026-12-20T17:00:37.279Z",
+      "kind": "brew",
+      "bundle": "com.github.GitHubClient",
+      "version": "4.0.1",
+      "removed": false,
+      "issue": "AssertionError",
+      "end": "2026-12-20T17:00:37.536Z",
+      "record": {
+        "file": "recovery/M015.json",
+        "sha": "1ad9d873927de0efd180004e768fcc8aac7605e8cb8a4c6a70cda7162677798c"
+      }
+    },
+    {
+      "id": "M034",
+      "source": "95fda554a45ffbc5b666fa3bf82d1c419434f8c465eb5faee0c06e1fa09781fb",
+      "original": 1242,
+      "installed": 1242,
+      "different": 0,
+      "verified": true,
+      "record": {
+        "file": "recovery/M034-compare.json",
+        "sha": "e56051d00fddcfda3cb3edf2723d5b9172eeb8248c3958743eaaa82a6d750602"
+      }
+    },
+    {
+      "id": "M034",
+      "start": "2026-12-20T17:14:22.606Z",
+      "kind": "brew",
+      "bundle": "io.beekeeperstudio.desktop",
+      "version": "6.3.5",
+      "removed": false,
+      "issue": "AssertionError",
+      "end": "2026-12-20T17:14:23.031Z",
+      "record": {
+        "file": "recovery/M034.json",
+        "sha": "74c898994425ddb80a2d74b41db64cdd26c4024b81700f490a567c1a4ba5d6b3"
+      }
+    },
+    {
+      "id": "M056",
+      "source": "ef1cd8427f54553f828ece1db8eca2acd4f28dc41a298e5aaf33a29db49343f4",
+      "original": 297,
+      "installed": 297,
+      "different": 0,
+      "verified": true,
+      "record": {
+        "file": "recovery/M056-compare.json",
+        "sha": "1b9026b7db714fe97f7c5c7575c12e4da8c708cfb0ea68723f77d8a84cdbdbe7"
+      }
+    },
+    {
+      "id": "M056",
+      "start": "2026-12-20T17:10:12.239Z",
+      "kind": "brew",
+      "bundle": "org.zulip.zulip-electron",
+      "version": "5.14.3",
+      "removed": false,
+      "issue": "AssertionError",
+      "end": "2026-12-20T17:10:12.564Z",
+      "record": {
+        "file": "recovery/M056.json",
+        "sha": "5a2485c496acc6bc4bcac06bc9fa2b5376a5ec5208d18b15aaf264376392db9a"
+      }
+    }
+  ],
+  "interrupted": {
+    "id": "M018",
+    "retained": true,
+    "location": "runs/t138-zqs64G/interrupted-M018.unverified",
+    "used": false,
+    "allocatedBytes": 1528225792
+  }
+}
