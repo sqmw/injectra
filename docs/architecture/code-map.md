@@ -5,6 +5,8 @@
 
 先读本页，按关键词进入对应模块；不要批量读取整个源码树。
 
+[macOS 分层实测](../validation/t128/README.md) · [候选与首轮校验](../../tests/validation/macos-pool.test.mjs) · [实测回执与覆盖复算](../../tests/validation/macos-coverage.test.mjs) · [采样质量](../../tests/validation/observation-quality.mjs) · [历史回查](../../tests/validation/history-quality.test.mjs)。当前选页使用下方 `reviewReadiness`，旧版间隔重置仅在 `reviewLegacyReadiness` 重放。
+
 [验证方法](../validation/t121/README.md) · [离线页面身份、持续就绪与重启绑定判定](../../tests/validation/readiness.mjs) · [边界测试](../../tests/validation/readiness.test.mjs) · [实测重放](../../tests/validation/replay.test.mjs)。仅消费脱敏观察，不参与产品运行或 CLI 分派。
 
 [交互桌面检查](../validation/t122/README.md) · [原生窗口证据重放](../../tests/validation/desktop.test.mjs)使用[脱敏时序](../validation/t122/observations.json)检查窗口归属、可见性和身份变化，不产生页面写入许可。

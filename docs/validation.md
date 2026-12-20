@@ -5,6 +5,10 @@
 
 这里仅定位证据，不重复维护应用状态或历史测试计数。
 
+## T-128 · macOS 主流 Web UI 应用分层兼容性复验
+
+[实机报告](validation/t128/README.md) · [来源与版本](validation/t128/distribution.csv) · [逐次行为](validation/t128/attempts.csv) · [采样质量与历史复核](validation/t128/sampling.md)
+
 ## T-127 · 原配置真实页面注入
 
 [双端实测及未测边界](archive/T-127.md#t-127) · [Mac 逐轮回执](validation/t127/mac.json)

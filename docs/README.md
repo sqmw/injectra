@@ -5,6 +5,7 @@
 | 关键词 | 权威文档 |
 | --- | --- |
 | 产品定位、runtime/pre-runtime、责任边界、需求来源、非目标 | [需求](requirements.md) |
+| macOS 主流软件、引擎覆盖、采样间隔与实际行为 | [T-128 实机报告](validation/t128/README.md) · [逐产品结果](validation/t128/results.csv) · [新旧口径复核](validation/t128/sampling.md) · [D-027](DECISIONS.md#d-027) |
 | 原配置真实页面注入、Folo 重启 | [T-127 结果](archive/T-127.md#t-127) · [Mac 实测](validation/t127/mac.json) · [联想 Folo](archive/T-126.md#t-126) |
 | 剩余十项、VS Code 空白工作台模式对照 | [T-124 实机复验](validation/t124/README.md) · [十项结论与复查条件](validation/t124/results.csv) · [默认及声明式读回](validation/t124/facts.csv) |
 | 双端真实应用、原配置、Xmind 画布、Readest 空书架 | [T-123 报告](validation/t123/README.md) · [51 项处置](validation/t123/results.csv) · [实际运行](validation/t123/runs.csv) · [页面读回](validation/t123/facts.csv) |

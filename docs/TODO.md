@@ -158,48 +158,6 @@
 
 ## 当前执行
 
-<a id="t-128"></a>
-### T-128 · macOS 主流 Web UI 应用分层兼容性复验
-
-```tracking-task
-{
-  "id": "T-128",
-  "name": "macOS 主流 Web UI 应用分层兼容性复验",
-  "version": "v2",
-  "mode": "lightweight",
-  "status": "in_progress",
-  "priority": "P0",
-  "unplanned_reason": "用户要求在 T-127 之外扩大真实应用和引擎覆盖，按产品去重，不设通过数量目标。",
-  "goal": "扩大受控应用内扩展验证的产品、类别、框架与实际引擎覆盖，区分行为结果和测试入口限制。",
-  "scope": "仅 macOS 原安装或可信来源安装，使用已有支持接口与自有测试控件。全局并行应用不超过两款，不改核心或历史结果。",
-  "execution_ref": "TODO.md#t-128",
-  "acceptance": "全部候选均有版本、来源、首轮处置。逐次记录可验证的层级、动作和恢复。分开统计首轮与补测并汇总不确定性。 v2 按独立行为证据判定，采样间隔仅作质量数据，复核既有超限项，保留 v1 结果。",
-  "acceptance_evidence": [],
-  "previous_versions": [
-    "v1"
-  ]
-}
-```
-
-[选样规则](validation/t128/plan.md) · [清单](validation/t128/pool.csv)
-
-[v1 执行记录](archive/T-128.md#t-128)
-
-```tracking-execution
-{
-  "id": "T-128/E-002",
-  "name": "行为判定与采样质量分列复核",
-  "task_id": "T-128",
-  "task_version": "v2",
-  "status": "running",
-  "authorization": "2026-12-20 用户明确相邻采样间隔不作为注入成功硬门槛，要求统一复核历史受影响记录、继续测试其他软件，分工及并发上限不变。",
-  "scope": "复用 v1 已有证据，另列 v2 新判与观测质量；按原授权继续补测。不修改核心或旧批次。",
-  "steps": [],
-  "evidence": [],
-  "stop_reason": ""
-}
-```
-
 <a id="t-122"></a>
 ### T-122 · 联想 Windows 交互桌面与六款应用复验
 
@@ -254,6 +212,34 @@
   "stop_reason": "Logseq 已单独通过。VS Code 在 T-124 取得独立证据，默认模式执行失败，声明式模式通过，不回填本批。Anytype、墨刀、ZCode、Folo 仍缺空白空间、设计区、无项目窗口或空订阅证据。"
 }
 ```
+
+<a id="t-128"></a>
+### T-128 · macOS 主流 Web UI 应用分层兼容性复验
+
+```tracking-task
+{
+  "id": "T-128",
+  "name": "macOS 主流 Web UI 应用分层兼容性复验",
+  "version": "v2",
+  "mode": "lightweight",
+  "status": "done",
+  "priority": "P0",
+  "unplanned_reason": "用户要求在 T-127 之外扩大真实应用和引擎覆盖，按产品去重，不设通过数量目标。",
+  "goal": "扩大受控应用内扩展验证的产品、类别、框架与实际引擎覆盖，区分行为结果和测试入口限制。",
+  "scope": "仅 macOS 原安装或可信来源安装，使用已有支持接口与自有测试控件。全局并行应用不超过两款，不改核心或历史结果。",
+  "execution_ref": "archive/T-128.md#t-128",
+  "acceptance": "全部候选均有版本、来源、首轮处置。逐次记录可验证的层级、动作和恢复。分开统计首轮与补测并汇总不确定性。 v2 按独立行为证据判定，采样间隔仅作质量数据，复核既有超限项，保留 v1 结果。",
+  "acceptance_evidence": [
+    "锁定的 85 款均核实在盘版本与来源。首轮按 1e83b02 保留，20 款另有补测或复核。29 款实际提交面板，26 款完整通过、2 款部分通过、1 款明确失败、56 款未验证。69 次启动均有恢复证据。",
+    "4518ddb 分离采样质量和行为结果。176 条历史记录未发现可据间隔单独改判的项。本批 ZCode 改计完整通过，Mattermost 仍有颜色偏差，Xmind 实际失焦且未提交。已按产品、引擎、层级和具体路径分别记录。"
+  ],
+  "previous_versions": [
+    "v1"
+  ]
+}
+```
+
+[执行归档](archive/T-128.md#t-128) · [实机报告](validation/t128/README.md) · [采样复核](validation/t128/sampling.md)
 
 <a id="t-127"></a>
 ### T-127 · 双端真实应用注入能力复验
