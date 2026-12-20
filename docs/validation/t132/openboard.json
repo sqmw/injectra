@@ -1,0 +1,526 @@
+{
+  "id": "N144",
+  "outcome": "完整通过",
+  "rounds": [
+    {
+      "file": "qa/openboard/first.json",
+      "sha": "4e24808ff385103af6cfa918e51e24b108e774c2cd73fc5621067ed39cf963c1",
+      "record": {
+        "id": "N144",
+        "name": "OpenBoard",
+        "version": "1.7.7",
+        "start": "2026-12-20T09:37:56.669Z",
+        "host": "QtWebEngine",
+        "engine": "Chromium",
+        "basis": "QtWebEngineCore.framework",
+        "launched": true,
+        "submitted": true,
+        "status": "panel passed",
+        "stage": "panel",
+        "restored": true,
+        "fixture": "4db503e8db0cfb2bd83b8eed7c177ca360f6c061d80690d3239047e8424f176b",
+        "bundle": "org.oe-f.OpenBoard",
+        "versionBasis": "official release + installed executable SHA256",
+        "exeHash": "03c42024bcdf4e2f8eeb18f4fec1741e06d2960d5ce8ba5cbda3852bd7174376",
+        "cliHash": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+        "served": 1,
+        "owner": true,
+        "chromium": "Chrome/130.0.0.0",
+        "qtVersion": "QtWebEngine/6.9.3",
+        "qt": true,
+        "instance": "847509f8ab4a22ea",
+        "samples": [
+          61,
+          1070,
+          2082,
+          3090,
+          4101
+        ],
+        "quality": {
+          "max": 1012,
+          "gaps": []
+        },
+        "receipt": "runs/live-XgleIV/result.json",
+        "cleaned": true,
+        "checks": {
+          "before": {
+            "nodes": 0,
+            "clicks": null,
+            "background": null
+          },
+          "apply": {
+            "id": "injectra.verify.1797759596769",
+            "status": "applied"
+          },
+          "mounted": {
+            "nodes": 2,
+            "clicks": "0",
+            "background": "rgb(76, 85, 213)"
+          },
+          "interaction": {
+            "nodes": 2,
+            "clicks": "1",
+            "background": "rgb(76, 85, 213)"
+          },
+          "update": {
+            "id": "injectra.verify.1797759596769",
+            "status": "updated"
+          },
+          "updated": {
+            "nodes": 2,
+            "clicks": "0",
+            "background": "rgb(76, 85, 213)"
+          },
+          "remove": {
+            "id": "injectra.verify.1797759596769",
+            "status": "removed"
+          },
+          "after": {
+            "nodes": 0,
+            "clicks": null,
+            "background": null
+          },
+          "again": {
+            "id": "injectra.verify.1797759596769",
+            "status": "absent"
+          }
+        },
+        "panelPassed": true,
+        "after": {
+          "pages": 2,
+          "views": [
+            {
+              "scheme": "http:",
+              "titleMatch": true,
+              "urlMatch": true,
+              "blank": false,
+              "view": {
+                "blocked": false,
+                "complete": true,
+                "contentType": "text/html",
+                "editable": false,
+                "empty": false,
+                "focus": true,
+                "frames": 0,
+                "nav": false,
+                "panels": 0,
+                "scripting": true,
+                "structure": true,
+                "visible": true
+              }
+            },
+            {
+              "scheme": "other",
+              "titleMatch": false,
+              "urlMatch": false,
+              "blank": false
+            }
+          ],
+          "candidates": 1,
+          "role": "built-in browser owned HTML",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "contentType": "text/html",
+            "editable": false,
+            "empty": false,
+            "focus": true,
+            "frames": 0,
+            "nav": false,
+            "panels": 0,
+            "scripting": true,
+            "structure": true,
+            "visible": true
+          },
+          "token": "3535a0965772e700"
+        },
+        "same": true,
+        "exit": 0,
+        "gone": true,
+        "closed": true,
+        "siteClosed": true,
+        "unchanged": true,
+        "end": "2026-12-20T09:40:02.461Z"
+      },
+      "phases": [
+        {
+          "at": 61,
+          "pages": 2,
+          "candidates": 1,
+          "role": "built-in browser owned HTML",
+          "identity": "3535a0965772e700",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "contentType": "text/html",
+            "editable": false,
+            "empty": false,
+            "focus": true,
+            "frames": 0,
+            "nav": false,
+            "panels": 0,
+            "scripting": true,
+            "structure": true,
+            "visible": true
+          }
+        },
+        {
+          "at": 1070,
+          "pages": 2,
+          "candidates": 1,
+          "role": "built-in browser owned HTML",
+          "identity": "3535a0965772e700",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "contentType": "text/html",
+            "editable": false,
+            "empty": false,
+            "focus": true,
+            "frames": 0,
+            "nav": false,
+            "panels": 0,
+            "scripting": true,
+            "structure": true,
+            "visible": true
+          }
+        },
+        {
+          "at": 2082,
+          "pages": 2,
+          "candidates": 1,
+          "role": "built-in browser owned HTML",
+          "identity": "3535a0965772e700",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "contentType": "text/html",
+            "editable": false,
+            "empty": false,
+            "focus": true,
+            "frames": 0,
+            "nav": false,
+            "panels": 0,
+            "scripting": true,
+            "structure": true,
+            "visible": true
+          }
+        },
+        {
+          "at": 3090,
+          "pages": 2,
+          "candidates": 1,
+          "role": "built-in browser owned HTML",
+          "identity": "3535a0965772e700",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "contentType": "text/html",
+            "editable": false,
+            "empty": false,
+            "focus": true,
+            "frames": 0,
+            "nav": false,
+            "panels": 0,
+            "scripting": true,
+            "structure": true,
+            "visible": true
+          }
+        },
+        {
+          "at": 4101,
+          "pages": 2,
+          "candidates": 1,
+          "role": "built-in browser owned HTML",
+          "identity": "3535a0965772e700",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "contentType": "text/html",
+            "editable": false,
+            "empty": false,
+            "focus": true,
+            "frames": 0,
+            "nav": false,
+            "panels": 0,
+            "scripting": true,
+            "structure": true,
+            "visible": true
+          }
+        }
+      ],
+      "quality": {
+        "status": "regular",
+        "maxGapMs": 1012,
+        "overLimit": 0,
+        "gaps": []
+      },
+      "cli": {
+        "file": "qa/openboard/runs/live-XgleIV/result.json",
+        "sha": "23c1632e06088564c79db3918a929753e618d18852003e483ec512030abed8b3",
+        "cleaned": true,
+        "passed": true
+      }
+    },
+    {
+      "file": "qa/openboard/restart.json",
+      "sha": "3451e71d0477230592529d32fbe79ac250a05216d88415d985fd96c15330f99b",
+      "record": {
+        "id": "N144",
+        "name": "OpenBoard",
+        "version": "1.7.7",
+        "start": "2026-12-20T09:40:06.879Z",
+        "host": "QtWebEngine",
+        "engine": "Chromium",
+        "basis": "QtWebEngineCore.framework",
+        "launched": true,
+        "submitted": true,
+        "status": "panel passed",
+        "stage": "panel",
+        "restored": true,
+        "fixture": "ceac765114fa97b41890ee984da2db6a93b4b4a157931177df72de021800a5a3",
+        "bundle": "org.oe-f.OpenBoard",
+        "versionBasis": "official release + installed executable SHA256",
+        "exeHash": "03c42024bcdf4e2f8eeb18f4fec1741e06d2960d5ce8ba5cbda3852bd7174376",
+        "cliHash": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+        "served": 1,
+        "owner": true,
+        "chromium": "Chrome/130.0.0.0",
+        "qtVersion": "QtWebEngine/6.9.3",
+        "qt": true,
+        "instance": "132b2defb74e0b39",
+        "samples": [
+          95,
+          1130,
+          2169,
+          3184,
+          4212
+        ],
+        "quality": {
+          "max": 1039,
+          "gaps": []
+        },
+        "receipt": "runs/live-6Ko7iT/result.json",
+        "cleaned": true,
+        "checks": {
+          "before": {
+            "nodes": 0,
+            "clicks": null,
+            "background": null
+          },
+          "apply": {
+            "id": "injectra.verify.1797759652893",
+            "status": "applied"
+          },
+          "mounted": {
+            "nodes": 2,
+            "clicks": "0",
+            "background": "rgb(76, 85, 213)"
+          },
+          "interaction": {
+            "nodes": 2,
+            "clicks": "1",
+            "background": "rgb(76, 85, 213)"
+          },
+          "update": {
+            "id": "injectra.verify.1797759652893",
+            "status": "updated"
+          },
+          "updated": {
+            "nodes": 2,
+            "clicks": "0",
+            "background": "rgb(76, 85, 213)"
+          },
+          "remove": {
+            "id": "injectra.verify.1797759652893",
+            "status": "removed"
+          },
+          "after": {
+            "nodes": 0,
+            "clicks": null,
+            "background": null
+          },
+          "again": {
+            "id": "injectra.verify.1797759652893",
+            "status": "absent"
+          }
+        },
+        "panelPassed": true,
+        "after": {
+          "pages": 2,
+          "views": [
+            {
+              "scheme": "http:",
+              "titleMatch": true,
+              "urlMatch": true,
+              "blank": false,
+              "view": {
+                "blocked": false,
+                "complete": true,
+                "contentType": "text/html",
+                "editable": false,
+                "empty": false,
+                "focus": true,
+                "frames": 0,
+                "nav": false,
+                "panels": 0,
+                "scripting": true,
+                "structure": true,
+                "visible": true
+              }
+            },
+            {
+              "scheme": "other",
+              "titleMatch": false,
+              "urlMatch": false,
+              "blank": false
+            }
+          ],
+          "candidates": 1,
+          "role": "built-in browser owned HTML",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "contentType": "text/html",
+            "editable": false,
+            "empty": false,
+            "focus": true,
+            "frames": 0,
+            "nav": false,
+            "panels": 0,
+            "scripting": true,
+            "structure": true,
+            "visible": true
+          },
+          "token": "cc9d4f2c893bfd7e"
+        },
+        "same": true,
+        "exit": 0,
+        "gone": true,
+        "closed": true,
+        "siteClosed": true,
+        "unchanged": true,
+        "end": "2026-12-20T09:40:58.766Z"
+      },
+      "phases": [
+        {
+          "at": 95,
+          "pages": 2,
+          "candidates": 1,
+          "role": "built-in browser owned HTML",
+          "identity": "cc9d4f2c893bfd7e",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "contentType": "text/html",
+            "editable": false,
+            "empty": false,
+            "focus": true,
+            "frames": 0,
+            "nav": false,
+            "panels": 0,
+            "scripting": true,
+            "structure": true,
+            "visible": true
+          }
+        },
+        {
+          "at": 1130,
+          "pages": 2,
+          "candidates": 1,
+          "role": "built-in browser owned HTML",
+          "identity": "cc9d4f2c893bfd7e",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "contentType": "text/html",
+            "editable": false,
+            "empty": false,
+            "focus": true,
+            "frames": 0,
+            "nav": false,
+            "panels": 0,
+            "scripting": true,
+            "structure": true,
+            "visible": true
+          }
+        },
+        {
+          "at": 2169,
+          "pages": 2,
+          "candidates": 1,
+          "role": "built-in browser owned HTML",
+          "identity": "cc9d4f2c893bfd7e",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "contentType": "text/html",
+            "editable": false,
+            "empty": false,
+            "focus": true,
+            "frames": 0,
+            "nav": false,
+            "panels": 0,
+            "scripting": true,
+            "structure": true,
+            "visible": true
+          }
+        },
+        {
+          "at": 3184,
+          "pages": 2,
+          "candidates": 1,
+          "role": "built-in browser owned HTML",
+          "identity": "cc9d4f2c893bfd7e",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "contentType": "text/html",
+            "editable": false,
+            "empty": false,
+            "focus": true,
+            "frames": 0,
+            "nav": false,
+            "panels": 0,
+            "scripting": true,
+            "structure": true,
+            "visible": true
+          }
+        },
+        {
+          "at": 4212,
+          "pages": 2,
+          "candidates": 1,
+          "role": "built-in browser owned HTML",
+          "identity": "cc9d4f2c893bfd7e",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "contentType": "text/html",
+            "editable": false,
+            "empty": false,
+            "focus": true,
+            "frames": 0,
+            "nav": false,
+            "panels": 0,
+            "scripting": true,
+            "structure": true,
+            "visible": true
+          }
+        }
+      ],
+      "quality": {
+        "status": "regular",
+        "maxGapMs": 1039,
+        "overLimit": 0,
+        "gaps": []
+      },
+      "cli": {
+        "file": "qa/openboard/runs/live-6Ko7iT/result.json",
+        "sha": "1f0a92de0dce03d059f191c714c970fc209c13d6a65c4a32e196b65f38b2e6b8",
+        "cleaned": true,
+        "passed": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,475 @@
+{
+  "start": {
+    "time": "2026-12-20T09:28:25.890Z",
+    "base": "0f3681d",
+    "cli": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+    "previous": {
+      "selected": 102,
+      "launched": 50,
+      "submitted": 34,
+      "passed": 30,
+      "partial": 3,
+      "failed": 1,
+      "notVerified": 68
+    },
+    "beforeBytes": 28764585984,
+    "qa": 33,
+    "check": [
+      {
+        "id": "M004",
+        "bundle": "com.bilingify.readest",
+        "ver": "0.12.26",
+        "matched": true,
+        "busy": false
+      },
+      {
+        "id": "M007",
+        "bundle": "abnerworks.Typora",
+        "ver": "1.14.18",
+        "matched": true,
+        "busy": false
+      },
+      {
+        "id": "M008",
+        "bundle": "com.microsoft.VSCode",
+        "ver": "1.151.1",
+        "matched": true,
+        "busy": false
+      },
+      {
+        "id": "M009",
+        "bundle": "app.zen-browser.zen",
+        "ver": "1.27.1b",
+        "matched": true,
+        "busy": false
+      },
+      {
+        "id": "M011",
+        "bundle": "net.cozic.joplin-desktop",
+        "ver": "3.7.24",
+        "matched": true,
+        "busy": false
+      },
+      {
+        "id": "M016",
+        "bundle": "app.yaak.desktop",
+        "ver": "2026.9.1",
+        "matched": true,
+        "busy": false
+      },
+      {
+        "id": "M019",
+        "bundle": "org.zotero.zotero",
+        "ver": "10.0.11",
+        "matched": true,
+        "busy": false
+      },
+      {
+        "id": "M020",
+        "bundle": "io.museeks.app",
+        "ver": "0.23.4",
+        "matched": true,
+        "busy": false
+      },
+      {
+        "id": "M023",
+        "bundle": "com.postmanlabs.mac",
+        "ver": "12.41.7",
+        "matched": true,
+        "busy": false
+      },
+      {
+        "id": "M025",
+        "bundle": "pro.affine.app",
+        "ver": "0.27.4",
+        "matched": true,
+        "busy": false
+      },
+      {
+        "id": "M026",
+        "bundle": "com.gitbutler.app",
+        "ver": "0.23.6",
+        "matched": true,
+        "busy": false
+      },
+      {
+        "id": "M028",
+        "bundle": "com.tinyspeck.slackmacgap",
+        "ver": "4.53.304",
+        "matched": true,
+        "busy": false
+      },
+      {
+        "id": "M031",
+        "bundle": "io.hoppscotch.desktop",
+        "ver": "26.11.1",
+        "matched": true,
+        "busy": false
+      },
+      {
+        "id": "M032",
+        "bundle": "com.brave.Browser",
+        "ver": "159.1.101.67",
+        "matched": true,
+        "busy": false
+      },
+      {
+        "id": "M035",
+        "bundle": "tv.jellyfin.player",
+        "ver": "1.12.0",
+        "matched": true,
+        "busy": false
+      },
+      {
+        "id": "M037",
+        "bundle": "org.standardnotes.standardnotes",
+        "ver": "3.203.0",
+        "matched": true,
+        "busy": false
+      },
+      {
+        "id": "M038",
+        "bundle": "im.riot.app",
+        "ver": "1.12.38",
+        "matched": true,
+        "busy": false
+      },
+      {
+        "id": "M040",
+        "bundle": "com.kagi.kagimacOS",
+        "ver": "1.1.5",
+        "matched": true,
+        "busy": false
+      },
+      {
+        "id": "M041",
+        "bundle": "com.vscodium",
+        "ver": "1.143.17232",
+        "matched": true,
+        "busy": false
+      },
+      {
+        "id": "M043",
+        "bundle": "com.kangfenmao.CherryStudio",
+        "ver": "2.2.8",
+        "matched": true,
+        "busy": false
+      },
+      {
+        "id": "M044",
+        "bundle": "net.ankiweb.anki",
+        "ver": "26.11",
+        "matched": true,
+        "busy": false
+      },
+      {
+        "id": "M047",
+        "bundle": "Mattermost.Desktop",
+        "ver": "6.4.3",
+        "matched": true,
+        "busy": false
+      },
+      {
+        "id": "M050",
+        "bundle": "org.streetwriters.notesnook",
+        "ver": "3.4.15",
+        "matched": true,
+        "busy": false
+      },
+      {
+        "id": "M059",
+        "bundle": "com.vivaldi.Vivaldi",
+        "ver": "8.3.4191.64",
+        "matched": true,
+        "busy": false
+      },
+      {
+        "id": "M062",
+        "bundle": "com.hnc.Discord",
+        "ver": "0.0.429",
+        "matched": true,
+        "busy": false
+      },
+      {
+        "id": "M065",
+        "bundle": "com.gorillized.outlinemac.standalone",
+        "ver": "6.2609.3",
+        "matched": true,
+        "busy": false
+      },
+      {
+        "id": "M067",
+        "bundle": "dev.pulsar-edit.pulsar",
+        "ver": "1.133.1",
+        "matched": true,
+        "busy": false
+      },
+      {
+        "id": "M068",
+        "bundle": "com.mailspring.mailspring",
+        "ver": "2.0.2",
+        "matched": true,
+        "busy": false
+      },
+      {
+        "id": "N004",
+        "bundle": "io.phcode",
+        "ver": "5.5.13",
+        "matched": true,
+        "busy": false
+      },
+      {
+        "id": "N005",
+        "bundle": "com.sigil-ebook.Sigil.app",
+        "ver": "2.8.7",
+        "matched": true,
+        "busy": false
+      },
+      {
+        "id": "N007",
+        "bundle": "com.kingsoft.wpsoffice.mac",
+        "ver": "12.1.30324",
+        "matched": true,
+        "busy": false
+      },
+      {
+        "id": "N135",
+        "bundle": "com.pinegrow.pg",
+        "ver": "10.2",
+        "matched": true,
+        "busy": false
+      },
+      {
+        "id": "N136",
+        "bundle": "com.apple.automator.Synology Note Station",
+        "ver": "1.3",
+        "matched": true,
+        "busy": false
+      }
+    ]
+  },
+  "deliveries": [
+    {
+      "id": "N142",
+      "locked": {
+        "id": "N142",
+        "name": "PageEdit",
+        "appName": "PageEdit.app",
+        "at": "2026-12-20T09:29:46.317Z",
+        "version": "2.7.6",
+        "sha256": "27eeb1f5f160e059e4196cd214abd5499d95c4447484545e08503183edc39a5e",
+        "url": "https://github.com/Sigil-Ebook/PageEdit/releases/download/2.7.6/PageEdit.app-2.7.6-Mac-arm64.txz",
+        "source": "https://github.com/Sigil-Ebook/PageEdit/releases/tag/2.7.6",
+        "host": "QtWebEngine",
+        "goal": "与 calibre 不同的独立可执行产品，直接使用本地自有 XHTML 编辑界面核验。与 Sigil 同属一个开发组织。"
+      },
+      "downloadSHA": "27eeb1f5f160e059e4196cd214abd5499d95c4447484545e08503183edc39a5e",
+      "matched": true,
+      "firstStage": "identity",
+      "firstPresent": false,
+      "verified": {
+        "id": "N142",
+        "started": "2026-12-20T09:31:21.950Z",
+        "source": "上游直接安装",
+        "before": 27170697216,
+        "receiptHash": "cf6879c3180b04e13b8537a685a49ee4303b3115cf7b0a27eb9679a63c0f0769",
+        "installLogHash": "62f19c2cfce23562164ad458350f46578d641c1e8b29df4c127191b996e73147",
+        "present": true,
+        "stage": "done",
+        "bundle": "com.sigil-ebook.PageEdit.app",
+        "version": "",
+        "originalAbsent": true,
+        "original": {
+          "signed": true,
+          "accepted": true,
+          "notarized": true
+        },
+        "code": 0,
+        "appBytes": 386531328,
+        "running": false,
+        "lastUsed": null,
+        "duplicate": false,
+        "spotlight": true,
+        "signature": true,
+        "accepted": true,
+        "notarized": true,
+        "sourceVersion": "2.7.6",
+        "executableSHA": "03b4162014712f32232cc51f2fd4244e30039094440aa809fa976e5f5b27742c",
+        "provenance": true,
+        "end": "2026-12-20T09:31:33.839Z",
+        "after": 26711646208
+      },
+      "firstHash": "60393f39b70675e5d57a7081ff6a99ad1a1094135ac7c132e04c43aed4212f66"
+    },
+    {
+      "id": "N143",
+      "locked": {
+        "id": "N143",
+        "name": "Brackets",
+        "version": "2.2.0",
+        "at": "2026-12-20T09:33:11.823Z",
+        "key": "brackets",
+        "appName": "Brackets.app",
+        "existing": false,
+        "host": "CEF",
+        "goal": "另一款基于 CEF 的常用编辑器，官方最后一份 macOS 发行包，v2.2.1 为 Windows 补丁。仅自有本地页面。",
+        "url": "https://github.com/brackets-cont/brackets/releases/download/v2.2.0/brackets.2.2.0.dmg",
+        "source": "https://github.com/brackets-cont/brackets/releases/tag/v2.2.0",
+        "sha256": null
+      },
+      "downloadSHA": "a8864dd5cc4591d885b0264e88ee2bc9a05962c29369b7c5c1f2f269c50fe1b5",
+      "matched": null,
+      "firstStage": "publisher",
+      "firstPresent": false,
+      "verified": {
+        "id": "N143",
+        "token": "brackets",
+        "started": "2026-12-20T09:34:53.174Z",
+        "source": "上游直接安装",
+        "before": 26213867520,
+        "receiptHash": "03803fc6ba23ca27eecf94935a7a844f2aef00e8aa4795f7b985ee8589388945",
+        "installLogHash": "1565f6943420a1571a5aaa9f8fdb1227d3a09ab09c61156054730d82ed5759bd",
+        "present": true,
+        "stage": "done",
+        "bundle": "io.brackets.appshell",
+        "version": "1.14.2",
+        "originalAbsent": true,
+        "original": {
+          "signed": true,
+          "accepted": true,
+          "notarized": true
+        },
+        "cef": true,
+        "webVersion": "2.2.0-0",
+        "issuerMatch": true,
+        "bundleMatch": true,
+        "code": 0,
+        "appBytes": 418713600,
+        "running": false,
+        "lastUsed": null,
+        "duplicate": false,
+        "spotlight": true,
+        "signature": true,
+        "accepted": true,
+        "notarized": true,
+        "executableSHA": "f45640ac2cdf7168845e9e8115a03c2c99c3d2082a78357690bf2637f47c13bf",
+        "provenance": true,
+        "detached": true,
+        "end": "2026-12-20T09:36:04.014Z",
+        "after": 25287434240
+      },
+      "firstHash": "1c4681e57be3f12d2dec5a1eda82b0a5ca8638247f76cc55bf9c4c524bea77fb"
+    },
+    {
+      "id": "N144",
+      "locked": {
+        "id": "N144",
+        "key": "openboard",
+        "name": "OpenBoard",
+        "appName": "OpenBoard.app",
+        "at": "2026-12-20T09:35:07.433Z",
+        "existing": false,
+        "source": "https://openboard.ch/index.en.html",
+        "url": "https://github.com/OpenBoard-org/OpenBoard/releases/download/v1.7.7/OpenBoard-1.7.7.dmg",
+        "version": "1.7.7",
+        "sha256": "23a0c2eb78a21f7edf36649c6cd99890a819a757d4f5f8b0498e13dac0353a88",
+        "host": "QtWebEngine 待核",
+        "engineHypothesis": "Chromium 待核",
+        "reason": "教学白板与内嵌浏览器，独立于 Sigil 系列。仅测试本轮自有网页，不录制或保存个人资料。",
+        "rank": 3101
+      },
+      "downloadSHA": "23a0c2eb78a21f7edf36649c6cd99890a819a757d4f5f8b0498e13dac0353a88",
+      "matched": true,
+      "firstStage": "done",
+      "firstPresent": true,
+      "verified": {
+        "id": "N144",
+        "token": "openboard",
+        "started": "2026-12-20T09:35:46.062Z",
+        "source": "上游直接安装",
+        "before": 25323012096,
+        "receiptHash": "5b0360b22b4f3263a9283ee3bd9cf8a3d261b99ed8064537e9ba4076779ddb20",
+        "installLogHash": "843fa469643f51be39c8021b4b76717727155d4d674eb84bf1d554851d483169",
+        "present": true,
+        "stage": "done",
+        "bundle": "org.oe-f.OpenBoard",
+        "version": "1.7.7",
+        "originalAbsent": true,
+        "original": {
+          "signed": true,
+          "accepted": true,
+          "notarized": true
+        },
+        "code": 0,
+        "appBytes": 1045516288,
+        "running": false,
+        "lastUsed": null,
+        "duplicate": false,
+        "spotlight": true,
+        "signature": true,
+        "accepted": true,
+        "notarized": true,
+        "provenance": true,
+        "detached": true,
+        "end": "2026-12-20T09:36:38.299Z",
+        "after": 24244928512
+      },
+      "firstHash": "90f43dabbf2f131f70f8a0fc1412c2767129015017a907b16632b9cbbbe14ab0"
+    },
+    {
+      "id": "N145",
+      "locked": {
+        "id": "N145",
+        "key": "edrawmind",
+        "name": "EdrawMind",
+        "appName": "EdrawMind.app",
+        "at": "2026-12-20T09:38:12.614Z",
+        "existing": false,
+        "source": "https://www.edrawsoft.com/edrawmind/",
+        "url": "https://download.wondershare.com/cbs_down/edrawmind_13.0.16_full5378.zip",
+        "version": "13.0.16",
+        "sha256": "943a0fe84639788e9dfadf597f5ae67337d15621d8de402edbb6980a63e76087",
+        "host": "CEF 组件候选",
+        "engineHypothesis": "Chromium 待核",
+        "reason": "扩展到思维导图产品。只核对官方发行内容和有无独立支持的本地测试入口，不能代选条款、启动试用或接入个人文件。",
+        "rank": 5069
+      },
+      "downloadSHA": "943a0fe84639788e9dfadf597f5ae67337d15621d8de402edbb6980a63e76087",
+      "matched": true,
+      "firstStage": "done",
+      "firstPresent": true,
+      "verified": {
+        "id": "N145",
+        "started": "2026-12-20T09:39:13.900Z",
+        "source": "上游直接安装",
+        "before": 23294533632,
+        "receiptHash": "65197ac08489a887e2e22cdd967e18cad5b4032f14b9a09c53c50f29204095fa",
+        "installLogHash": "97af49e3e2c265d37dccaa8e2b003ffb2adc7123c84f6d8d34907831d76c11d8",
+        "present": true,
+        "stage": "done",
+        "bundle": "com.edrawsoft.mindmaster",
+        "version": "12.2.5",
+        "originalAbsent": true,
+        "original": {
+          "signed": true,
+          "accepted": true,
+          "notarized": true
+        },
+        "code": 0,
+        "appBytes": 995758080,
+        "running": false,
+        "lastUsed": null,
+        "duplicate": false,
+        "spotlight": true,
+        "signature": true,
+        "accepted": true,
+        "notarized": true,
+        "executableSHA": "6744df625fab5da6c544b755bdddea81c8f0c15ee08ad089ef5b64a0da628766",
+        "provenance": true,
+        "end": "2026-12-20T09:39:40.430Z",
+        "after": 21282451456
+      },
+      "firstHash": "a5acf0a034e39a41f1997795ba87757002c8e214be9c8587d70488ab6c1fc684"
+    }
+  ]
+}
