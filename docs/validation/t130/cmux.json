@@ -1,0 +1,1355 @@
+{
+  "id": "N130",
+  "product": "cmux",
+  "status": "外部 SDK 完整通过",
+  "mode": "应用官方 CLI + injectra-web",
+  "formalCli": false,
+  "runs": [
+    {
+      "index": 1,
+      "source": "first/cmux/first.jsonl",
+      "sha": "88b3e6a9edae9da1eef92aab46524c64a45fd032a32570efb7a24a0d7caf0e72",
+      "start": "2026-12-20T07:36:16.375Z",
+      "groups": [],
+      "tabClosed": true,
+      "closed": true,
+      "stoppedAt": "initial",
+      "rows": [
+        {
+          "ms": 0,
+          "stage": "open",
+          "value": {
+            "surfaces": 1,
+            "format": "OK surfacesu"
+          }
+        },
+        {
+          "ms": 1519,
+          "stage": "error",
+          "value": {
+            "phase": "initial",
+            "denied": false,
+            "timeout": false,
+            "syntax": true,
+            "code": 1
+          }
+        },
+        {
+          "ms": 1520,
+          "stage": "stop",
+          "value": {
+            "phase": "initial",
+            "type": "Error",
+            "line": "11"
+          }
+        },
+        {
+          "ms": 1521,
+          "stage": "closed",
+          "value": true
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "source": "first/cmux/second.jsonl",
+      "sha": "c24a8504845bbb8aa1446dd0fcf931be4b0e807db4f7f552038464dbf47113a0",
+      "start": "2026-12-20T07:36:40.772Z",
+      "groups": [
+        {
+          "stage": "initial",
+          "ms": [
+            1410
+          ],
+          "quality": {
+            "status": "single",
+            "maxGapMs": null,
+            "overLimit": null,
+            "gaps": []
+          }
+        }
+      ],
+      "tabClosed": true,
+      "closed": true,
+      "stoppedAt": "list",
+      "rows": [
+        {
+          "ms": 0,
+          "stage": "open",
+          "value": {
+            "surfaces": 1,
+            "format": "OK surfacesu"
+          }
+        },
+        {
+          "ms": 1410,
+          "stage": "initial",
+          "value": {
+            "styles": 0,
+            "color": "",
+            "webkit": true,
+            "visible": false,
+            "chrome": false,
+            "buttons": 0,
+            "owned": true,
+            "original": true,
+            "label": "",
+            "scripts": 0,
+            "wk": true
+          }
+        },
+        {
+          "ms": 1496,
+          "stage": "error",
+          "value": {
+            "phase": "list",
+            "denied": false,
+            "timeout": false,
+            "syntax": false,
+            "code": 1
+          }
+        },
+        {
+          "ms": 1497,
+          "stage": "stop",
+          "value": {
+            "phase": "list",
+            "type": "Error"
+          }
+        },
+        {
+          "ms": 1497,
+          "stage": "closed",
+          "value": true
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "source": "first/cmux/third.jsonl",
+      "sha": "a0e2e3445aebe1ac38995ff5a861eff82c866a23ea42cf22359830215a82fa69",
+      "start": "2026-12-20T07:42:14.999Z",
+      "groups": [
+        {
+          "stage": "initial",
+          "ms": [
+            1444
+          ],
+          "quality": {
+            "status": "single",
+            "maxGapMs": null,
+            "overLimit": null,
+            "gaps": []
+          }
+        }
+      ],
+      "tabClosed": true,
+      "closed": true,
+      "stoppedAt": "list",
+      "rows": [
+        {
+          "ms": 0,
+          "stage": "open",
+          "value": {
+            "surfaces": 1,
+            "format": "OK surfacesu"
+          }
+        },
+        {
+          "ms": 1444,
+          "stage": "initial",
+          "value": {
+            "styles": 0,
+            "color": "",
+            "chrome": false,
+            "visible": false,
+            "webkit": true,
+            "buttons": 0,
+            "owned": true,
+            "original": true,
+            "label": "",
+            "scripts": 0,
+            "wk": true
+          }
+        },
+        {
+          "ms": 1616,
+          "stage": "error",
+          "value": {
+            "phase": "list",
+            "denied": false,
+            "timeout": false,
+            "syntax": false,
+            "code": 1
+          }
+        },
+        {
+          "ms": 1616,
+          "stage": "stop",
+          "value": {
+            "phase": "list",
+            "type": "Error"
+          }
+        },
+        {
+          "ms": 1618,
+          "stage": "closed",
+          "value": true
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "source": "first/cmux/four.jsonl",
+      "sha": "72450dec85eb0320d751841cc6892ab4d0c4bc7c46e892a306575cd8f0cf02b4",
+      "start": "2026-12-20T07:47:48.878Z",
+      "groups": [
+        {
+          "stage": "initial",
+          "ms": [
+            1466
+          ],
+          "quality": {
+            "status": "single",
+            "maxGapMs": null,
+            "overLimit": null,
+            "gaps": []
+          }
+        },
+        {
+          "stage": "A0",
+          "ms": [
+            2060,
+            3187,
+            4310,
+            5443,
+            6570
+          ],
+          "quality": {
+            "status": "regular",
+            "maxGapMs": 1133,
+            "overLimit": 0,
+            "gaps": []
+          }
+        },
+        {
+          "stage": "A1",
+          "ms": [
+            6994,
+            8125,
+            9263,
+            10387,
+            11518
+          ],
+          "quality": {
+            "status": "regular",
+            "maxGapMs": 1138,
+            "overLimit": 0,
+            "gaps": []
+          }
+        }
+      ],
+      "tabClosed": true,
+      "closed": true,
+      "stoppedAt": "B",
+      "rows": [
+        {
+          "ms": 0,
+          "stage": "open",
+          "value": {
+            "surfaces": 1,
+            "format": "OK surfacesu"
+          }
+        },
+        {
+          "ms": 1466,
+          "stage": "initial",
+          "value": {
+            "webkit": true,
+            "styles": 0,
+            "chrome": false,
+            "visible": false,
+            "buttons": 0,
+            "color": "",
+            "owned": true,
+            "original": true,
+            "scripts": 0,
+            "label": "",
+            "wk": true
+          }
+        },
+        {
+          "ms": 1675,
+          "stage": "list",
+          "value": {
+            "bundles": []
+          }
+        },
+        {
+          "ms": 1943,
+          "stage": "A",
+          "value": {
+            "id": "t130-owned-panel",
+            "status": "applied"
+          }
+        },
+        {
+          "ms": 2060,
+          "stage": "A0",
+          "value": {
+            "chrome": false,
+            "buttons": 1,
+            "styles": 1,
+            "visible": true,
+            "color": "rgb(76, 85, 213)",
+            "webkit": true,
+            "original": false,
+            "owned": true,
+            "label": "A0",
+            "scripts": 0,
+            "wk": true
+          }
+        },
+        {
+          "ms": 3187,
+          "stage": "A0",
+          "value": {
+            "chrome": false,
+            "buttons": 1,
+            "styles": 1,
+            "visible": true,
+            "webkit": true,
+            "color": "rgb(76, 85, 213)",
+            "owned": true,
+            "original": false,
+            "label": "A0",
+            "scripts": 0,
+            "wk": true
+          }
+        },
+        {
+          "ms": 4310,
+          "stage": "A0",
+          "value": {
+            "webkit": true,
+            "chrome": false,
+            "color": "rgb(76, 85, 213)",
+            "visible": true,
+            "styles": 1,
+            "buttons": 1,
+            "original": false,
+            "owned": true,
+            "scripts": 0,
+            "label": "A0",
+            "wk": true
+          }
+        },
+        {
+          "ms": 5443,
+          "stage": "A0",
+          "value": {
+            "webkit": true,
+            "buttons": 1,
+            "styles": 1,
+            "color": "rgb(76, 85, 213)",
+            "chrome": false,
+            "visible": true,
+            "original": false,
+            "owned": true,
+            "label": "A0",
+            "scripts": 0,
+            "wk": true
+          }
+        },
+        {
+          "ms": 6570,
+          "stage": "A0",
+          "value": {
+            "webkit": true,
+            "buttons": 1,
+            "styles": 1,
+            "visible": true,
+            "chrome": false,
+            "color": "rgb(76, 85, 213)",
+            "original": false,
+            "owned": true,
+            "label": "A0",
+            "scripts": 0,
+            "wk": true
+          }
+        },
+        {
+          "ms": 6761,
+          "stage": "list",
+          "value": {
+            "bundles": [
+              {
+                "id": "t130-owned-panel",
+                "cleanups": 1,
+                "nodes": 2
+              }
+            ]
+          }
+        },
+        {
+          "ms": 6994,
+          "stage": "A1",
+          "value": {
+            "styles": 1,
+            "chrome": false,
+            "color": "rgb(76, 85, 213)",
+            "visible": true,
+            "buttons": 1,
+            "webkit": true,
+            "original": false,
+            "owned": true,
+            "label": "A1",
+            "scripts": 0,
+            "wk": true
+          }
+        },
+        {
+          "ms": 8125,
+          "stage": "A1",
+          "value": {
+            "styles": 1,
+            "buttons": 1,
+            "color": "rgb(76, 85, 213)",
+            "visible": true,
+            "webkit": true,
+            "chrome": false,
+            "owned": true,
+            "original": false,
+            "scripts": 0,
+            "label": "A1",
+            "wk": true
+          }
+        },
+        {
+          "ms": 9263,
+          "stage": "A1",
+          "value": {
+            "webkit": true,
+            "color": "rgb(76, 85, 213)",
+            "styles": 1,
+            "visible": true,
+            "buttons": 1,
+            "chrome": false,
+            "original": false,
+            "owned": true,
+            "scripts": 0,
+            "label": "A1",
+            "wk": true
+          }
+        },
+        {
+          "ms": 10387,
+          "stage": "A1",
+          "value": {
+            "webkit": true,
+            "color": "rgb(76, 85, 213)",
+            "styles": 1,
+            "visible": true,
+            "buttons": 1,
+            "chrome": false,
+            "owned": true,
+            "original": false,
+            "scripts": 0,
+            "label": "A1",
+            "wk": true
+          }
+        },
+        {
+          "ms": 11518,
+          "stage": "A1",
+          "value": {
+            "webkit": true,
+            "buttons": 1,
+            "styles": 1,
+            "visible": true,
+            "chrome": false,
+            "color": "rgb(76, 85, 213)",
+            "original": false,
+            "owned": true,
+            "label": "A1",
+            "scripts": 0,
+            "wk": true
+          }
+        },
+        {
+          "ms": 11730,
+          "stage": "list",
+          "value": {
+            "bundles": [
+              {
+                "nodes": 2,
+                "cleanups": 1,
+                "id": "t130-owned-panel"
+              }
+            ]
+          }
+        },
+        {
+          "ms": 11996,
+          "stage": "error",
+          "value": {
+            "phase": "B",
+            "reason": "Error: Socket closed before reply\n",
+            "denied": false,
+            "timeout": false,
+            "syntax": false,
+            "code": 1
+          }
+        },
+        {
+          "ms": 11996,
+          "stage": "stop",
+          "value": {
+            "phase": "B",
+            "type": "Error"
+          }
+        },
+        {
+          "ms": 11997,
+          "stage": "closed",
+          "value": true
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "source": "first/cmux/check.jsonl",
+      "sha": "bcc919b00dfaa91fc71c0ad9dc291050b2208cad7b33f842a26ea13d87b45f2f",
+      "start": "2026-12-20T07:48:51.829Z",
+      "groups": [
+        {
+          "stage": "initial",
+          "ms": [
+            1408,
+            2510,
+            3603,
+            4734,
+            5898
+          ],
+          "quality": {
+            "status": "regular",
+            "maxGapMs": 1164,
+            "overLimit": 0,
+            "gaps": []
+          }
+        }
+      ],
+      "tabClosed": true,
+      "closed": true,
+      "stoppedAt": "list",
+      "rows": [
+        {
+          "ms": 0,
+          "stage": "open",
+          "value": {
+            "surfaces": 1,
+            "format": "OK surfacesu"
+          }
+        },
+        {
+          "ms": 1408,
+          "stage": "initial",
+          "value": {
+            "styles": 0,
+            "buttons": 0,
+            "color": "",
+            "visible": false,
+            "chrome": false,
+            "webkit": true,
+            "owned": true,
+            "original": true,
+            "label": "",
+            "scripts": 0,
+            "wk": true
+          }
+        },
+        {
+          "ms": 2510,
+          "stage": "initial",
+          "value": {
+            "styles": 0,
+            "buttons": 0,
+            "chrome": false,
+            "visible": false,
+            "webkit": true,
+            "color": "",
+            "original": true,
+            "owned": true,
+            "scripts": 0,
+            "label": "",
+            "wk": true
+          }
+        },
+        {
+          "ms": 3603,
+          "stage": "initial",
+          "value": {
+            "webkit": true,
+            "color": "",
+            "chrome": false,
+            "visible": false,
+            "buttons": 0,
+            "styles": 0,
+            "owned": true,
+            "original": true,
+            "scripts": 0,
+            "label": "",
+            "wk": true
+          }
+        },
+        {
+          "ms": 4734,
+          "stage": "initial",
+          "value": {
+            "styles": 0,
+            "buttons": 0,
+            "chrome": false,
+            "visible": false,
+            "webkit": true,
+            "color": "",
+            "owned": true,
+            "original": true,
+            "scripts": 0,
+            "label": "",
+            "wk": true
+          }
+        },
+        {
+          "ms": 5898,
+          "stage": "initial",
+          "value": {
+            "webkit": true,
+            "color": "",
+            "chrome": false,
+            "visible": false,
+            "styles": 0,
+            "buttons": 0,
+            "owned": true,
+            "original": true,
+            "scripts": 0,
+            "label": "",
+            "wk": true
+          }
+        },
+        {
+          "ms": 6107,
+          "stage": "error",
+          "value": {
+            "phase": "list",
+            "reason": "Error: Socket closed before reply\n",
+            "denied": false,
+            "timeout": false,
+            "syntax": false,
+            "code": 1
+          }
+        },
+        {
+          "ms": 6201,
+          "stage": "list",
+          "value": null
+        },
+        {
+          "ms": 6286,
+          "stage": "list",
+          "value": {
+            "webkit": true,
+            "buttons": 0,
+            "styles": 0,
+            "color": "",
+            "chrome": false,
+            "visible": false,
+            "owned": true,
+            "original": true,
+            "label": "",
+            "scripts": 0,
+            "wk": true
+          }
+        },
+        {
+          "ms": 6286,
+          "stage": "stop",
+          "value": {
+            "phase": "list",
+            "type": "Error"
+          }
+        },
+        {
+          "ms": 6286,
+          "stage": "closed",
+          "value": true
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "source": "first/cmux/six.jsonl",
+      "sha": "a55608674ee5b9b60b6cbbe96e3c04561e985f090668b34b4bccd1815173d9fa",
+      "start": "2026-12-20T07:49:20.989Z",
+      "groups": [
+        {
+          "stage": "initial",
+          "ms": [
+            1399,
+            2482,
+            3563,
+            4646,
+            5742
+          ],
+          "quality": {
+            "status": "regular",
+            "maxGapMs": 1096,
+            "overLimit": 0,
+            "gaps": []
+          }
+        },
+        {
+          "stage": "A0",
+          "ms": [
+            6032,
+            7114,
+            8199,
+            9282,
+            10364
+          ],
+          "quality": {
+            "status": "regular",
+            "maxGapMs": 1085,
+            "overLimit": 0,
+            "gaps": []
+          }
+        },
+        {
+          "stage": "A1",
+          "ms": [
+            10558,
+            11650,
+            12741,
+            13825,
+            14910
+          ],
+          "quality": {
+            "status": "regular",
+            "maxGapMs": 1092,
+            "overLimit": 0,
+            "gaps": []
+          }
+        },
+        {
+          "stage": "B0",
+          "ms": [
+            15146,
+            16228,
+            17311,
+            18398,
+            19479
+          ],
+          "quality": {
+            "status": "regular",
+            "maxGapMs": 1087,
+            "overLimit": 0,
+            "gaps": []
+          }
+        },
+        {
+          "stage": "restore",
+          "ms": [
+            19723,
+            20649
+          ],
+          "quality": {
+            "status": "regular",
+            "maxGapMs": 926,
+            "overLimit": 0,
+            "gaps": []
+          }
+        }
+      ],
+      "tabClosed": true,
+      "closed": true,
+      "stoppedAt": null,
+      "rows": [
+        {
+          "ms": 0,
+          "stage": "open",
+          "value": {
+            "surfaces": 1,
+            "format": "OK surfacesu"
+          }
+        },
+        {
+          "ms": 1399,
+          "stage": "initial",
+          "value": {
+            "webkit": true,
+            "color": "",
+            "buttons": 0,
+            "visible": false,
+            "styles": 0,
+            "chrome": false,
+            "original": true,
+            "owned": true,
+            "scripts": 0,
+            "label": "",
+            "wk": true
+          }
+        },
+        {
+          "ms": 2482,
+          "stage": "initial",
+          "value": {
+            "webkit": true,
+            "buttons": 0,
+            "chrome": false,
+            "visible": false,
+            "color": "",
+            "styles": 0,
+            "owned": true,
+            "original": true,
+            "scripts": 0,
+            "label": "",
+            "wk": true
+          }
+        },
+        {
+          "ms": 3563,
+          "stage": "initial",
+          "value": {
+            "webkit": true,
+            "styles": 0,
+            "chrome": false,
+            "color": "",
+            "visible": false,
+            "buttons": 0,
+            "original": true,
+            "owned": true,
+            "label": "",
+            "scripts": 0,
+            "wk": true
+          }
+        },
+        {
+          "ms": 4646,
+          "stage": "initial",
+          "value": {
+            "chrome": false,
+            "color": "",
+            "webkit": true,
+            "visible": false,
+            "buttons": 0,
+            "styles": 0,
+            "original": true,
+            "owned": true,
+            "scripts": 0,
+            "label": "",
+            "wk": true
+          }
+        },
+        {
+          "ms": 5742,
+          "stage": "initial",
+          "value": {
+            "webkit": true,
+            "chrome": false,
+            "color": "",
+            "visible": false,
+            "buttons": 0,
+            "styles": 0,
+            "owned": true,
+            "original": true,
+            "label": "",
+            "scripts": 0,
+            "wk": true
+          }
+        },
+        {
+          "ms": 5851,
+          "stage": "list",
+          "value": {
+            "bundles": []
+          }
+        },
+        {
+          "ms": 5980,
+          "stage": "A",
+          "value": {
+            "id": "t130-owned-panel",
+            "status": "applied"
+          }
+        },
+        {
+          "ms": 6032,
+          "stage": "A0",
+          "value": {
+            "webkit": true,
+            "buttons": 1,
+            "chrome": false,
+            "visible": true,
+            "color": "rgb(76, 85, 213)",
+            "styles": 1,
+            "owned": true,
+            "original": false,
+            "scripts": 0,
+            "label": "A0",
+            "wk": true
+          }
+        },
+        {
+          "ms": 7114,
+          "stage": "A0",
+          "value": {
+            "webkit": true,
+            "styles": 1,
+            "chrome": false,
+            "color": "rgb(76, 85, 213)",
+            "visible": true,
+            "buttons": 1,
+            "original": false,
+            "owned": true,
+            "label": "A0",
+            "scripts": 0,
+            "wk": true
+          }
+        },
+        {
+          "ms": 8199,
+          "stage": "A0",
+          "value": {
+            "webkit": true,
+            "color": "rgb(76, 85, 213)",
+            "chrome": false,
+            "visible": true,
+            "buttons": 1,
+            "styles": 1,
+            "original": false,
+            "owned": true,
+            "scripts": 0,
+            "label": "A0",
+            "wk": true
+          }
+        },
+        {
+          "ms": 9282,
+          "stage": "A0",
+          "value": {
+            "webkit": true,
+            "chrome": false,
+            "color": "rgb(76, 85, 213)",
+            "visible": true,
+            "buttons": 1,
+            "styles": 1,
+            "original": false,
+            "owned": true,
+            "label": "A0",
+            "scripts": 0,
+            "wk": true
+          }
+        },
+        {
+          "ms": 10364,
+          "stage": "A0",
+          "value": {
+            "webkit": true,
+            "buttons": 1,
+            "chrome": false,
+            "visible": true,
+            "color": "rgb(76, 85, 213)",
+            "styles": 1,
+            "owned": true,
+            "original": false,
+            "scripts": 0,
+            "label": "A0",
+            "wk": true
+          }
+        },
+        {
+          "ms": 10462,
+          "stage": "list",
+          "value": {
+            "bundles": [
+              {
+                "cleanups": 1,
+                "nodes": 2,
+                "id": "t130-owned-panel"
+              }
+            ]
+          }
+        },
+        {
+          "ms": 10558,
+          "stage": "A1",
+          "value": {
+            "webkit": true,
+            "styles": 1,
+            "buttons": 1,
+            "visible": true,
+            "color": "rgb(76, 85, 213)",
+            "chrome": false,
+            "owned": true,
+            "original": false,
+            "label": "A1",
+            "scripts": 0,
+            "wk": true
+          }
+        },
+        {
+          "ms": 11650,
+          "stage": "A1",
+          "value": {
+            "webkit": true,
+            "chrome": false,
+            "color": "rgb(76, 85, 213)",
+            "visible": true,
+            "buttons": 1,
+            "styles": 1,
+            "original": false,
+            "owned": true,
+            "label": "A1",
+            "scripts": 0,
+            "wk": true
+          }
+        },
+        {
+          "ms": 12741,
+          "stage": "A1",
+          "value": {
+            "chrome": false,
+            "color": "rgb(76, 85, 213)",
+            "webkit": true,
+            "styles": 1,
+            "visible": true,
+            "buttons": 1,
+            "owned": true,
+            "original": false,
+            "scripts": 0,
+            "label": "A1",
+            "wk": true
+          }
+        },
+        {
+          "ms": 13825,
+          "stage": "A1",
+          "value": {
+            "webkit": true,
+            "chrome": false,
+            "color": "rgb(76, 85, 213)",
+            "visible": true,
+            "buttons": 1,
+            "styles": 1,
+            "original": false,
+            "owned": true,
+            "label": "A1",
+            "scripts": 0,
+            "wk": true
+          }
+        },
+        {
+          "ms": 14910,
+          "stage": "A1",
+          "value": {
+            "webkit": true,
+            "color": "rgb(76, 85, 213)",
+            "chrome": false,
+            "visible": true,
+            "buttons": 1,
+            "styles": 1,
+            "owned": true,
+            "original": false,
+            "scripts": 0,
+            "label": "A1",
+            "wk": true
+          }
+        },
+        {
+          "ms": 15003,
+          "stage": "list",
+          "value": {
+            "bundles": [
+              {
+                "id": "t130-owned-panel",
+                "nodes": 2,
+                "cleanups": 1
+              }
+            ]
+          }
+        },
+        {
+          "ms": 15100,
+          "stage": "B",
+          "value": {
+            "status": "updated",
+            "id": "t130-owned-panel"
+          }
+        },
+        {
+          "ms": 15146,
+          "stage": "B0",
+          "value": {
+            "webkit": true,
+            "chrome": false,
+            "color": "rgb(76, 85, 213)",
+            "visible": true,
+            "buttons": 1,
+            "styles": 1,
+            "original": false,
+            "owned": true,
+            "label": "B0",
+            "scripts": 0,
+            "wk": true
+          }
+        },
+        {
+          "ms": 16228,
+          "stage": "B0",
+          "value": {
+            "webkit": true,
+            "styles": 1,
+            "chrome": false,
+            "visible": true,
+            "color": "rgb(76, 85, 213)",
+            "buttons": 1,
+            "owned": true,
+            "original": false,
+            "label": "B0",
+            "scripts": 0,
+            "wk": true
+          }
+        },
+        {
+          "ms": 17311,
+          "stage": "B0",
+          "value": {
+            "webkit": true,
+            "chrome": false,
+            "color": "rgb(76, 85, 213)",
+            "visible": true,
+            "buttons": 1,
+            "styles": 1,
+            "original": false,
+            "owned": true,
+            "label": "B0",
+            "scripts": 0,
+            "wk": true
+          }
+        },
+        {
+          "ms": 18398,
+          "stage": "B0",
+          "value": {
+            "webkit": true,
+            "buttons": 1,
+            "chrome": false,
+            "visible": true,
+            "color": "rgb(76, 85, 213)",
+            "styles": 1,
+            "owned": true,
+            "original": false,
+            "scripts": 0,
+            "label": "B0",
+            "wk": true
+          }
+        },
+        {
+          "ms": 19479,
+          "stage": "B0",
+          "value": {
+            "webkit": true,
+            "chrome": false,
+            "color": "rgb(76, 85, 213)",
+            "visible": true,
+            "buttons": 1,
+            "styles": 1,
+            "original": false,
+            "owned": true,
+            "label": "B0",
+            "scripts": 0,
+            "wk": true
+          }
+        },
+        {
+          "ms": 19574,
+          "stage": "list",
+          "value": {
+            "bundles": [
+              {
+                "nodes": 2,
+                "id": "t130-owned-panel",
+                "cleanups": 1
+              }
+            ]
+          }
+        },
+        {
+          "ms": 19671,
+          "stage": "remove",
+          "value": {
+            "id": "t130-owned-panel",
+            "status": "removed"
+          }
+        },
+        {
+          "ms": 19723,
+          "stage": "restore",
+          "value": {
+            "chrome": false,
+            "buttons": 0,
+            "color": "",
+            "visible": false,
+            "styles": 0,
+            "webkit": true,
+            "original": true,
+            "owned": true,
+            "label": "",
+            "scripts": 0,
+            "wk": true
+          }
+        },
+        {
+          "ms": 19801,
+          "stage": "error",
+          "value": {
+            "phase": "list",
+            "reason": "Error: Socket closed before reply\n",
+            "denied": false,
+            "timeout": false,
+            "syntax": false,
+            "code": 1
+          }
+        },
+        {
+          "ms": 19847,
+          "stage": "list",
+          "value": null
+        },
+        {
+          "ms": 19893,
+          "stage": "reconcile",
+          "value": {
+            "webkit": true,
+            "chrome": false,
+            "color": "",
+            "visible": false,
+            "buttons": 0,
+            "styles": 0,
+            "original": true,
+            "owned": true,
+            "label": "",
+            "scripts": 0,
+            "wk": true
+          }
+        },
+        {
+          "ms": 20508,
+          "stage": "list",
+          "value": {
+            "bundles": []
+          }
+        },
+        {
+          "ms": 20601,
+          "stage": "remove",
+          "value": {
+            "id": "t130-owned-panel",
+            "status": "absent"
+          }
+        },
+        {
+          "ms": 20649,
+          "stage": "restore",
+          "value": {
+            "webkit": true,
+            "color": "",
+            "styles": 0,
+            "chrome": false,
+            "buttons": 0,
+            "visible": false,
+            "original": true,
+            "owned": true,
+            "scripts": 0,
+            "label": "",
+            "wk": true
+          }
+        },
+        {
+          "ms": 20742,
+          "stage": "list",
+          "value": {
+            "bundles": []
+          }
+        },
+        {
+          "ms": 20742,
+          "stage": "done",
+          "value": true
+        },
+        {
+          "ms": 20742,
+          "stage": "closed",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "exit": {
+    "file": "first/cmux/exit.json",
+    "sha": "f96f45bebbcdcdc969c75419a68fdb4b17b079652434ac934bbcbbb45b0c5018",
+    "facts": {
+      "at": "2026-12-20T07:50:30.973Z",
+      "results": [
+        {
+          "id": "first",
+          "closed": true,
+          "closedAt": "2026-12-20T07:36:17.896Z",
+          "ownedTabClosed": true,
+          "stop": "initial"
+        },
+        {
+          "id": "second",
+          "closed": true,
+          "closedAt": "2026-12-20T07:36:42.269Z",
+          "ownedTabClosed": true,
+          "stop": "list"
+        },
+        {
+          "id": "third",
+          "closed": true,
+          "closedAt": "2026-12-20T07:42:16.617Z",
+          "ownedTabClosed": true,
+          "stop": "list"
+        },
+        {
+          "id": "four",
+          "closed": true,
+          "closedAt": "2026-12-20T07:48:00.875Z",
+          "ownedTabClosed": true,
+          "stop": "B"
+        },
+        {
+          "id": "check",
+          "closed": true,
+          "closedAt": "2026-12-20T07:48:58.115Z",
+          "ownedTabClosed": true,
+          "stop": "list"
+        },
+        {
+          "id": "six",
+          "closed": true,
+          "closedAt": "2026-12-20T07:49:41.731Z",
+          "ownedTabClosed": true
+        }
+      ],
+      "exit": "Normal Quit, confirmed after only QA terminal remained",
+      "cmuxAbsent": true,
+      "qaRunnerAbsent": true,
+      "linkedWebKit": true,
+      "runtime": "AppleWebKit and window.webkit.messageHandlers without Chrome/Chromium in owned page. No process image list captured.",
+      "first": "Observation syntax issue before SDK",
+      "four": "B response unknown. Closed page, no in-document cleanup claim.",
+      "six": "Only read-only list retried after removal. Reconciled empty DOM before retry. Empty registry twice and original body restored."
+    }
+  }
+}
