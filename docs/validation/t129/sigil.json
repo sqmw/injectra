@@ -1,0 +1,860 @@
+{
+  "id": "N005",
+  "outcome": "部分通过",
+  "runs": [
+    {
+      "ordinal": 1,
+      "file": "verify/sigil/N005.json",
+      "sha": "16da38d90ee7626f4f7bb4c19c8e0d8d10432f1d7124b1a76973e226d2979271",
+      "phase": "补测",
+      "scope": "原版读取",
+      "raw": {
+        "id": "N005",
+        "name": "Sigil",
+        "version": "2.8.7",
+        "start": "2026-12-20T06:51:01.516Z",
+        "host": "QtWebEngine",
+        "engine": "Chromium",
+        "basis": "QtWebEngineCore.framework",
+        "launched": true,
+        "submitted": true,
+        "status": "unverified",
+        "stage": "panel",
+        "restored": true,
+        "fixture": "d44307c81afa7aa6448d4848e43781e4db9369b4d711000e3dbc32007646dcbe",
+        "bundle": "com.sigil-ebook.Sigil.app",
+        "owner": true,
+        "method": "NSWorkspace PID + bundle and executable URL + ps path or mapped executable inode + loopback listener",
+        "chromium": "Chrome/134.0.0.0",
+        "qtVersion": "QtWebEngine/6.10.2",
+        "qt": true,
+        "samples": [
+          210,
+          1362,
+          2325,
+          3252,
+          4189,
+          5088
+        ],
+        "quality": {
+          "max": 1152,
+          "gaps": []
+        },
+        "receipt": "runs/live-H5zWb5/result.json",
+        "cleaned": true,
+        "after": {
+          "pages": 2,
+          "views": [
+            {
+              "scheme": "sigil:",
+              "titleMatch": true,
+              "urlMatch": true,
+              "blank": false,
+              "view": {
+                "blocked": false,
+                "complete": true,
+                "empty": false,
+                "focus": false,
+                "frames": 0,
+                "nav": false,
+                "structure": true,
+                "visible": true
+              }
+            },
+            {
+              "scheme": "about:",
+              "titleMatch": false,
+              "urlMatch": false,
+              "blank": true,
+              "view": {
+                "blocked": false,
+                "complete": true,
+                "empty": true,
+                "focus": false,
+                "frames": 0,
+                "nav": false,
+                "structure": false,
+                "visible": false
+              }
+            }
+          ],
+          "candidates": 1,
+          "role": "EPUB chapter preview",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "empty": false,
+            "focus": false,
+            "frames": 0,
+            "nav": false,
+            "structure": true,
+            "visible": true
+          },
+          "token": "6afcd48eaf11493b"
+        },
+        "same": true,
+        "closedWithoutSaving": true,
+        "exit": 0,
+        "gone": true,
+        "closed": true,
+        "unchanged": true,
+        "end": "2026-12-20T06:51:58.493Z"
+      },
+      "priorFrames": 23,
+      "selection": [
+        {
+          "ms": 210,
+          "pages": 2,
+          "candidates": 1,
+          "role": "EPUB chapter preview",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "empty": false,
+            "focus": false,
+            "frames": 0,
+            "nav": false,
+            "structure": true,
+            "visible": true
+          },
+          "token": "6afcd48eaf11493b",
+          "matchCount": 1
+        },
+        {
+          "ms": 1362,
+          "pages": 2,
+          "candidates": 1,
+          "role": "EPUB chapter preview",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "empty": false,
+            "focus": false,
+            "frames": 0,
+            "nav": false,
+            "structure": true,
+            "visible": true
+          },
+          "token": "6afcd48eaf11493b",
+          "matchCount": 1
+        },
+        {
+          "ms": 2325,
+          "pages": 2,
+          "candidates": 1,
+          "role": "EPUB chapter preview",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "empty": false,
+            "focus": false,
+            "frames": 0,
+            "nav": false,
+            "structure": true,
+            "visible": true
+          },
+          "token": "6afcd48eaf11493b",
+          "matchCount": 1
+        },
+        {
+          "ms": 3252,
+          "pages": 2,
+          "candidates": 1,
+          "role": "EPUB chapter preview",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "empty": false,
+            "focus": false,
+            "frames": 0,
+            "nav": false,
+            "structure": true,
+            "visible": true
+          },
+          "token": "6afcd48eaf11493b",
+          "matchCount": 1
+        },
+        {
+          "ms": 4189,
+          "pages": 2,
+          "candidates": 1,
+          "role": "EPUB chapter preview",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "empty": false,
+            "focus": false,
+            "frames": 0,
+            "nav": false,
+            "structure": true,
+            "visible": true
+          },
+          "token": "6afcd48eaf11493b",
+          "matchCount": 1
+        },
+        {
+          "ms": 5088,
+          "pages": 2,
+          "candidates": 1,
+          "role": "EPUB chapter preview",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "empty": false,
+            "focus": false,
+            "frames": 0,
+            "nav": false,
+            "structure": true,
+            "visible": true
+          },
+          "token": "6afcd48eaf11493b",
+          "matchCount": 1
+        }
+      ],
+      "quality": {
+        "status": "regular",
+        "maxGapMs": 1152,
+        "overLimit": 0,
+        "gaps": []
+      },
+      "cli": "verify/sigil/runs/live-H5zWb5/result.json",
+      "cliSha": "b79422d3d524fe91927bae58c61832e5fd4aaeee213c6d40a5ba39bfb521624a",
+      "checks": {
+        "before": {
+          "nodes": 0,
+          "clicks": null,
+          "background": null
+        },
+        "apply": {
+          "id": "injectra.verify.1797749512336",
+          "status": "applied"
+        },
+        "mounted": {
+          "nodes": 2,
+          "clicks": null,
+          "background": null
+        }
+      },
+      "cleaned": true,
+      "exitPass": false
+    },
+    {
+      "ordinal": 2,
+      "file": "verify/sigil/xhtml/N005.json",
+      "sha": "ba376c2a4d35464b758281faa667ca526d40cfd4cd2b50c2f0ad3818ee2037b2",
+      "phase": "补测",
+      "scope": "localName 读取",
+      "raw": {
+        "id": "N005",
+        "name": "Sigil",
+        "version": "2.8.7",
+        "start": "2026-12-20T06:52:24.439Z",
+        "host": "QtWebEngine",
+        "engine": "Chromium",
+        "basis": "QtWebEngineCore.framework",
+        "launched": true,
+        "submitted": false,
+        "status": "unverified",
+        "stage": "page",
+        "restored": true,
+        "fixture": "d44307c81afa7aa6448d4848e43781e4db9369b4d711000e3dbc32007646dcbe",
+        "bundle": "com.sigil-ebook.Sigil.app",
+        "owner": true,
+        "method": "NSWorkspace PID + bundle and executable URL + ps path or mapped executable inode + loopback listener",
+        "chromium": "Chrome/134.0.0.0",
+        "qtVersion": "QtWebEngine/6.10.2",
+        "qt": true,
+        "exception": "TypeError",
+        "closedWithoutSaving": true,
+        "exit": 0,
+        "gone": true,
+        "closed": true,
+        "unchanged": true,
+        "end": "2026-12-20T06:52:46.378Z"
+      },
+      "priorFrames": 4,
+      "selection": [],
+      "quality": {
+        "status": "missing",
+        "maxGapMs": null,
+        "overLimit": null,
+        "gaps": []
+      }
+    },
+    {
+      "ordinal": 3,
+      "file": "verify/sigil/xhtml2/N005.json",
+      "sha": "ba59cd96c49b75c28fa65fd6037c0bdbdc16a1596603379e5dc90f319f25da83",
+      "phase": "补测",
+      "scope": "localName 读取",
+      "raw": {
+        "id": "N005",
+        "name": "Sigil",
+        "version": "2.8.7",
+        "start": "2026-12-20T06:53:20.756Z",
+        "host": "QtWebEngine",
+        "engine": "Chromium",
+        "basis": "QtWebEngineCore.framework",
+        "launched": true,
+        "submitted": true,
+        "status": "unverified",
+        "stage": "panel",
+        "restored": true,
+        "fixture": "d44307c81afa7aa6448d4848e43781e4db9369b4d711000e3dbc32007646dcbe",
+        "bundle": "com.sigil-ebook.Sigil.app",
+        "owner": true,
+        "method": "NSWorkspace PID + bundle and executable URL + ps path or mapped executable inode + loopback listener",
+        "chromium": "Chrome/134.0.0.0",
+        "qtVersion": "QtWebEngine/6.10.2",
+        "qt": true,
+        "samples": [
+          129,
+          1100,
+          2079,
+          3035,
+          4027,
+          5014
+        ],
+        "quality": {
+          "max": 992,
+          "gaps": []
+        },
+        "receipt": "runs/live-52i869/result.json",
+        "cleaned": true,
+        "after": {
+          "pages": 2,
+          "views": [
+            {
+              "scheme": "sigil:",
+              "titleMatch": true,
+              "urlMatch": true,
+              "blank": false,
+              "view": {
+                "blocked": false,
+                "complete": true,
+                "empty": false,
+                "focus": false,
+                "frames": 0,
+                "nav": false,
+                "structure": true,
+                "visible": true
+              }
+            },
+            {
+              "scheme": "about:",
+              "titleMatch": false,
+              "urlMatch": false,
+              "blank": true,
+              "view": {
+                "blocked": false,
+                "complete": true,
+                "empty": true,
+                "focus": false,
+                "frames": 0,
+                "nav": false,
+                "structure": false,
+                "visible": false
+              }
+            }
+          ],
+          "candidates": 1,
+          "role": "EPUB chapter preview",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "empty": false,
+            "focus": false,
+            "frames": 0,
+            "nav": false,
+            "structure": true,
+            "visible": true
+          },
+          "token": "24406098aaf7080c"
+        },
+        "same": true,
+        "closedWithoutSaving": true,
+        "exit": 0,
+        "gone": true,
+        "closed": true,
+        "unchanged": true,
+        "end": "2026-12-20T06:53:47.149Z"
+      },
+      "priorFrames": 5,
+      "selection": [
+        {
+          "ms": 129,
+          "pages": 2,
+          "candidates": 1,
+          "role": "EPUB chapter preview",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "empty": false,
+            "focus": false,
+            "frames": 0,
+            "nav": false,
+            "structure": true,
+            "visible": true
+          },
+          "token": "24406098aaf7080c",
+          "matchCount": 1
+        },
+        {
+          "ms": 1100,
+          "pages": 2,
+          "candidates": 1,
+          "role": "EPUB chapter preview",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "empty": false,
+            "focus": false,
+            "frames": 0,
+            "nav": false,
+            "structure": true,
+            "visible": true
+          },
+          "token": "24406098aaf7080c",
+          "matchCount": 1
+        },
+        {
+          "ms": 2079,
+          "pages": 2,
+          "candidates": 1,
+          "role": "EPUB chapter preview",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "empty": false,
+            "focus": false,
+            "frames": 0,
+            "nav": false,
+            "structure": true,
+            "visible": true
+          },
+          "token": "24406098aaf7080c",
+          "matchCount": 1
+        },
+        {
+          "ms": 3035,
+          "pages": 2,
+          "candidates": 1,
+          "role": "EPUB chapter preview",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "empty": false,
+            "focus": false,
+            "frames": 0,
+            "nav": false,
+            "structure": true,
+            "visible": true
+          },
+          "token": "24406098aaf7080c",
+          "matchCount": 1
+        },
+        {
+          "ms": 4027,
+          "pages": 2,
+          "candidates": 1,
+          "role": "EPUB chapter preview",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "empty": false,
+            "focus": false,
+            "frames": 0,
+            "nav": false,
+            "structure": true,
+            "visible": true
+          },
+          "token": "24406098aaf7080c",
+          "matchCount": 1
+        },
+        {
+          "ms": 5014,
+          "pages": 2,
+          "candidates": 1,
+          "role": "EPUB chapter preview",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "empty": false,
+            "focus": false,
+            "frames": 0,
+            "nav": false,
+            "structure": true,
+            "visible": true
+          },
+          "token": "24406098aaf7080c",
+          "matchCount": 1
+        }
+      ],
+      "quality": {
+        "status": "regular",
+        "maxGapMs": 992,
+        "overLimit": 0,
+        "gaps": []
+      },
+      "cli": "verify/sigil/xhtml2/runs/live-52i869/result.json",
+      "cliSha": "f9272ca88f8fce97f7e4f840be7c91e738c426d5fc76e34bc6ad416e98d20035",
+      "checks": {
+        "before": {
+          "type": "application/xhtml+xml",
+          "upperDiv": false,
+          "localDiv": false,
+          "tags": [],
+          "nodes": 0,
+          "clicks": null,
+          "background": null
+        },
+        "apply": {
+          "id": "injectra.verify.1797749621046",
+          "status": "applied"
+        },
+        "mounted": {
+          "type": "application/xhtml+xml",
+          "upperDiv": false,
+          "localDiv": true,
+          "rootNS": "http://www.w3.org/1999/xhtml",
+          "buttonNS": "http://www.w3.org/1999/xhtml",
+          "buttonTag": "button",
+          "tags": [
+            "style",
+            "div"
+          ],
+          "nodes": 2,
+          "clicks": "0",
+          "background": "rgb(76, 85, 213)"
+        },
+        "interaction": {
+          "type": "application/xhtml+xml",
+          "upperDiv": false,
+          "localDiv": true,
+          "rootNS": "http://www.w3.org/1999/xhtml",
+          "buttonNS": "http://www.w3.org/1999/xhtml",
+          "buttonTag": "button",
+          "tags": [
+            "style",
+            "div"
+          ],
+          "nodes": 2,
+          "clicks": "0",
+          "background": "rgb(76, 85, 213)"
+        }
+      },
+      "cleaned": true,
+      "exitPass": false
+    },
+    {
+      "ordinal": 4,
+      "file": "verify/sigil/xhtml3/N005.json",
+      "sha": "a2b998a6f4bd0134f8ccbf405cf04fa0f90dabd43c1a2ed5fbbf318392fc6b33",
+      "phase": "补测",
+      "scope": "localName 独立诊断",
+      "raw": {
+        "id": "N005",
+        "name": "Sigil",
+        "version": "2.8.7",
+        "start": "2026-12-20T06:54:02.734Z",
+        "host": "QtWebEngine",
+        "engine": "Chromium",
+        "basis": "QtWebEngineCore.framework",
+        "launched": true,
+        "submitted": true,
+        "status": "unverified",
+        "stage": "panel",
+        "restored": true,
+        "fixture": "d44307c81afa7aa6448d4848e43781e4db9369b4d711000e3dbc32007646dcbe",
+        "bundle": "com.sigil-ebook.Sigil.app",
+        "owner": true,
+        "method": "NSWorkspace PID + bundle and executable URL + ps path or mapped executable inode + loopback listener",
+        "chromium": "Chrome/134.0.0.0",
+        "qtVersion": "QtWebEngine/6.10.2",
+        "qt": true,
+        "samples": [
+          217,
+          1222,
+          2344,
+          3314,
+          4314
+        ],
+        "quality": {
+          "max": 1122,
+          "gaps": []
+        },
+        "receipt": "runs/live-J7r3AJ/result.json",
+        "cleaned": true,
+        "after": {
+          "pages": 2,
+          "views": [
+            {
+              "scheme": "sigil:",
+              "titleMatch": true,
+              "urlMatch": true,
+              "blank": false,
+              "view": {
+                "blocked": false,
+                "complete": true,
+                "empty": false,
+                "focus": false,
+                "frames": 0,
+                "nav": false,
+                "structure": true,
+                "visible": true
+              }
+            },
+            {
+              "scheme": "about:",
+              "titleMatch": false,
+              "urlMatch": false,
+              "blank": true,
+              "view": {
+                "blocked": false,
+                "complete": true,
+                "empty": true,
+                "focus": false,
+                "frames": 0,
+                "nav": false,
+                "structure": false,
+                "visible": false
+              }
+            }
+          ],
+          "candidates": 1,
+          "role": "EPUB chapter preview",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "empty": false,
+            "focus": false,
+            "frames": 0,
+            "nav": false,
+            "structure": true,
+            "visible": true
+          },
+          "token": "d72d86aa526e6a7b"
+        },
+        "same": true,
+        "closedWithoutSaving": true,
+        "exit": 0,
+        "gone": true,
+        "closed": true,
+        "unchanged": true,
+        "end": "2026-12-20T06:54:30.866Z"
+      },
+      "priorFrames": 6,
+      "selection": [
+        {
+          "ms": 217,
+          "pages": 2,
+          "candidates": 1,
+          "role": "EPUB chapter preview",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "empty": false,
+            "focus": false,
+            "frames": 0,
+            "nav": false,
+            "structure": true,
+            "visible": true
+          },
+          "token": "d72d86aa526e6a7b",
+          "matchCount": 1
+        },
+        {
+          "ms": 1222,
+          "pages": 2,
+          "candidates": 1,
+          "role": "EPUB chapter preview",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "empty": false,
+            "focus": false,
+            "frames": 0,
+            "nav": false,
+            "structure": true,
+            "visible": true
+          },
+          "token": "d72d86aa526e6a7b",
+          "matchCount": 1
+        },
+        {
+          "ms": 2344,
+          "pages": 2,
+          "candidates": 1,
+          "role": "EPUB chapter preview",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "empty": false,
+            "focus": false,
+            "frames": 0,
+            "nav": false,
+            "structure": true,
+            "visible": true
+          },
+          "token": "d72d86aa526e6a7b",
+          "matchCount": 1
+        },
+        {
+          "ms": 3314,
+          "pages": 2,
+          "candidates": 1,
+          "role": "EPUB chapter preview",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "empty": false,
+            "focus": false,
+            "frames": 0,
+            "nav": false,
+            "structure": true,
+            "visible": true
+          },
+          "token": "d72d86aa526e6a7b",
+          "matchCount": 1
+        },
+        {
+          "ms": 4314,
+          "pages": 2,
+          "candidates": 1,
+          "role": "EPUB chapter preview",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "empty": false,
+            "focus": false,
+            "frames": 0,
+            "nav": false,
+            "structure": true,
+            "visible": true
+          },
+          "token": "d72d86aa526e6a7b",
+          "matchCount": 1
+        }
+      ],
+      "quality": {
+        "status": "regular",
+        "maxGapMs": 1122,
+        "overLimit": 0,
+        "gaps": []
+      },
+      "cli": "verify/sigil/xhtml3/runs/live-J7r3AJ/result.json",
+      "cliSha": "f0ac88b55eac360993f2c057f0bcf322f36cfb175dbf1dffba0d0ee734da6b3b",
+      "checks": {
+        "before": {
+          "type": "application/xhtml+xml",
+          "upperDiv": false,
+          "localDiv": false,
+          "tags": [],
+          "nodes": 0,
+          "clicks": null,
+          "background": null
+        },
+        "apply": {
+          "id": "injectra.verify.1797749663813",
+          "status": "applied"
+        },
+        "mounted": {
+          "type": "application/xhtml+xml",
+          "label": "验证交互 · 0",
+          "disabled": false,
+          "buttons": 1,
+          "upperDiv": false,
+          "localDiv": true,
+          "rootNS": "http://www.w3.org/1999/xhtml",
+          "buttonNS": "http://www.w3.org/1999/xhtml",
+          "buttonTag": "button",
+          "tags": [
+            "style",
+            "div"
+          ],
+          "nodes": 2,
+          "clicks": "0",
+          "background": "rgb(76, 85, 213)"
+        },
+        "interaction": {
+          "type": "application/xhtml+xml",
+          "label": "验证交互 · 0",
+          "disabled": false,
+          "buttons": 1,
+          "upperDiv": false,
+          "localDiv": true,
+          "rootNS": "http://www.w3.org/1999/xhtml",
+          "buttonNS": "http://www.w3.org/1999/xhtml",
+          "buttonTag": "button",
+          "tags": [
+            "style",
+            "div"
+          ],
+          "nodes": 2,
+          "clicks": "0",
+          "background": "rgb(76, 85, 213)"
+        },
+        "later": {
+          "type": "application/xhtml+xml",
+          "label": "验证交互 · 0",
+          "disabled": false,
+          "buttons": 1,
+          "upperDiv": false,
+          "localDiv": true,
+          "rootNS": "http://www.w3.org/1999/xhtml",
+          "buttonNS": "http://www.w3.org/1999/xhtml",
+          "buttonTag": "button",
+          "tags": [
+            "style",
+            "div"
+          ],
+          "nodes": 2,
+          "clicks": "0",
+          "background": "rgb(76, 85, 213)"
+        },
+        "update": {
+          "id": "injectra.verify.1797749663813",
+          "status": "updated"
+        },
+        "updated": {
+          "type": "application/xhtml+xml",
+          "label": "验证交互 · 0",
+          "disabled": false,
+          "buttons": 1,
+          "upperDiv": false,
+          "localDiv": true,
+          "rootNS": "http://www.w3.org/1999/xhtml",
+          "buttonNS": "http://www.w3.org/1999/xhtml",
+          "buttonTag": "button",
+          "tags": [
+            "style",
+            "div"
+          ],
+          "nodes": 2,
+          "clicks": "0",
+          "background": "rgb(76, 85, 213)"
+        },
+        "remove": {
+          "id": "injectra.verify.1797749663813",
+          "status": "removed"
+        },
+        "after": {
+          "type": "application/xhtml+xml",
+          "upperDiv": false,
+          "localDiv": false,
+          "tags": [],
+          "nodes": 0,
+          "clicks": null,
+          "background": null
+        },
+        "absent": {
+          "id": "injectra.verify.1797749663813",
+          "status": "absent"
+        }
+      },
+      "cleaned": true,
+      "clickPass": false,
+      "exitPass": false
+    }
+  ]
+}

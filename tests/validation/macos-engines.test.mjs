@@ -90,3 +90,43 @@ test("eight distinct product records keep their first evidence, including five p
   const end = wps.extra[0].data;
   assert.ok(!wps.record.present && end.childAbsent && end.appAbsent && end.verifiedDigest && !end.mounted);
 });
+
+test("the Sigil XHTML observation correction does not turn a failed click into a pass", () => {
+  const { outcome, runs } = load("sigil.json");
+  assert.equal(outcome, "部分通过");
+  assert.equal(runs.length, 4);
+  for (const r of runs) {
+    const a = r.raw;
+    assert.ok(a.owner && a.gone && a.closed && a.unchanged && a.restored);
+    assert.equal(a.fixture, runs[0].raw.fixture);
+    assert.deepEqual(observationQuality(a.samples), r.quality);
+    if (!a.submitted) continue;
+    assert.ok(a.same && a.cleaned && r.cleaned && !r.exitPass);
+    assert.ok(r.selection.length >= 5 && a.samples.at(-1) - a.samples[0] >= 4000);
+    assert.deepEqual(r.selection.map(p => p.ms), a.samples);
+    assert.ok(r.selection.every(p => p.token === a.after.token && p.matchCount === 1 &&
+      p.candidates === 1 && p.view.visible && p.view.complete && !p.view.blocked && p.view.structure));
+  }
+  const [initial, interrupted, repeated, diagnostic] = runs;
+  assert.equal(initial.checks.mounted.background, null);
+  assert.equal(interrupted.raw.exception, "TypeError");
+  assert.equal(interrupted.raw.submitted, false);
+  for (const { checks } of [repeated, diagnostic]) {
+    const p = checks.mounted;
+    assert.equal(p.type, "application/xhtml+xml");
+    assert.equal(p.upperDiv, false);
+    assert.equal(p.localDiv, true);
+    assert.equal(p.rootNS, "http://www.w3.org/1999/xhtml");
+    assert.equal(p.buttonNS, p.rootNS);
+    assert.equal(p.background, "rgb(76, 85, 213)");
+    assert.equal(checks.interaction.clicks, "0");
+  }
+  const c = diagnostic.checks;
+  assert.equal(c.later.clicks, "0");
+  assert.equal(c.later.label, c.mounted.label);
+  assert.equal(c.interaction.disabled, false);
+  assert.deepEqual([c.before.nodes, c.mounted.nodes, c.updated.nodes, c.after.nodes], [0, 2, 2, 0]);
+  const steps = [c.apply, c.update, c.remove, c.absent];
+  assert.deepEqual(steps.map(s => s.status), ["applied", "updated", "removed", "absent"]);
+  assert.ok(steps.every(s => s.id === c.apply.id));
+});

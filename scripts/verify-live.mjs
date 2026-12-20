@@ -7,6 +7,7 @@ import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { binary, cache } from "./test-env.mjs";
+import { inspectLivePanel } from "./live-panel.mjs";
 
 const { values } = parseArgs({ options: { port: { type: "string" }, target: { type: "string" }, dom: { type: "boolean", default: false }, "no-screenshot": {type:"boolean",default:false} } });
 const port = Number(values.port);
@@ -50,7 +51,7 @@ function call(method, params) {
 }
 const evaluate = async expression => (await call("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true })).result.value;
 const selector = JSON.stringify(`[data-injectra="${id}"]`);
-const inspect = `(() => { const nodes = document.querySelectorAll(${selector}); const root = [...nodes].find(n => n.tagName === 'DIV'); const button = root?.querySelector('button'); return {nodes:nodes.length, clicks:root?.dataset.clicks ?? null, background:button ? getComputedStyle(button).backgroundColor : null}; })()`;
+const inspect = `(${inspectLivePanel})(${selector})`;
 
 await writeFile(resolve(run, "manifest.json"), JSON.stringify({ version: 1, id, css: "style.css", html: "panel.html", js: "behavior.js" }));
 await writeFile(resolve(run, "style.css"), `[data-injectra="${id}"] section {position:fixed;top:110px;right:28px;z-index:2147483647;background:#17233b;color:white;padding:20px;border-radius:14px;font:15px/1.5 system-ui;box-shadow:0 8px 28px #0004;width:240px} [data-injectra="${id}"] button {background:rgb(76, 85, 213);color:white;border:0;padding:8px 14px;border-radius:8px;cursor:pointer;font:inherit}`);

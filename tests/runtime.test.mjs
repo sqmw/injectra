@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { requireTool, root } from "../scripts/test-env.mjs";
+import { inspectLivePanel } from "../scripts/live-panel.mjs";
 
 const { JSDOM } = requireTool("jsdom");
 const source = readFileSync(resolve(root, "web/runtime.js"), "utf8");
@@ -11,6 +12,32 @@ const setup = () => {
   return { dom, window: dom.window, runtime: dom.window.eval(`(${source})`) };
 };
 const request = { operation: "apply", id: "test", css: "body { color: red }", html: "<button>Test</button>" };
+
+for (const contentType of ["text/html", "application/xhtml+xml"]) {
+  test(`live verification reads its own panel in ${contentType} without assuming tag case`, async () => {
+    const dom = new JSDOM('<html xmlns="http://www.w3.org/1999/xhtml"><head></head><body /></html>',
+      { contentType, runScripts: "outside-only" });
+    const { window } = dom;
+    try {
+      const runtime = window.eval(`(${source})`);
+      const inspect = () => window.eval(`(${inspectLivePanel})('[data-injectra="test"]')`);
+      assert.equal(inspect().nodes, 0);
+      await runtime({ ...request, html: '<button style="background-color: rgb(76, 85, 213)">Test</button>' }, ({ root }) => {
+        root.dataset.clicks = "0";
+        root.querySelector("button").addEventListener("click", () => { root.dataset.clicks = "1"; });
+      });
+      assert.equal(window.document.querySelector("div").tagName, contentType === "text/html" ? "DIV" : "div");
+      assert.equal(inspect().nodes, 2);
+      assert.equal(inspect().background, "rgb(76, 85, 213)");
+      assert.equal(inspect().clicks, "0");
+      window.document.querySelector("button").click();
+      assert.equal(inspect().clicks, "1");
+      await runtime({ operation: "remove", id: "test" });
+      assert.equal(inspect().nodes, 0);
+      assert.equal(inspect().clicks, null);
+    } finally { window.close(); }
+  });
+}
 
 test("overlapping operations on the same id are rejected", async () => {
   const { dom, runtime } = setup();
