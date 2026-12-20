@@ -158,6 +158,43 @@
 
 ## 当前执行
 
+<a id="t-136"></a>
+### T-136 · WebKit 与 Tauri 普通发行版接入归因
+
+```tracking-task
+{
+  "id": "T-136",
+  "name": "WebKit 与 Tauri 普通发行版接入归因",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "in_progress",
+  "priority": "P0",
+  "unplanned_reason": "用户要求分清 Injectra 与普通发行版宿主的限制，并核实通用方案。",
+  "goal": "对齐实际 Web 区、官方入口、正式 CLI 接入与面板证据，给出可复核的限制与通用方案。",
+  "scope": "从 cc1c1c8 开始。沿用原配置、安全和排除范围，仅验证和文档。",
+  "execution_ref": "TODO.md#t-136",
+  "acceptance": "按实际可用条件完成普通版准入和对照，区分自有控件、运行时观察、静态判定与未决问题，按 ID 对账，给出复验条件。",
+  "acceptance_evidence": []
+}
+```
+
+```tracking-execution
+{
+  "id": "T-136/E-001",
+  "name": "正式入口复核、对照验证与通用方案评估",
+  "task_id": "T-136",
+  "task_version": "v1",
+  "status": "running",
+  "authorization": "用户要求继续推进 WebKit、Tauri 普通版，核实归因与通用方法，能测直接测，保持核心不变。",
+  "scope": "主线程负责分析与文档，指定 gpt-6.3-astra medium 负责实机验证。",
+  "steps": [],
+  "evidence": [],
+  "stop_reason": ""
+}
+```
+
+[实测范围](validation/t136/plan.md)
+
 <a id="t-122"></a>
 ### T-122 · 联想 Windows 交互桌面与六款应用复验
 
