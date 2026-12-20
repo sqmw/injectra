@@ -5,6 +5,10 @@
 
 这里仅定位证据，不重复维护应用状态或历史测试计数。
 
+## T-137 · 普通版 WebKit 外部接入可行性验证
+
+[正式版外部接口](validation/t137/README.md) · [交互矩阵](validation/t137/report.html) · [Typora 自有文档](validation/t137/typora.json) · [脚本字典与 DEVONthink 声明](validation/t137/interfaces.json)
+
 ## T-136 · WebKit 与 Tauri 普通发行版接入归因
 
 [归因与验收条件](validation/t136/README.md) · [交互矩阵](validation/t136/report.html) · [六轮普通版观察](validation/t136/observations.json) · [CLI 负对照](validation/t136/controls.json)

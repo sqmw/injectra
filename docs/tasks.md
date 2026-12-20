@@ -20,8 +20,6 @@
 
 ## 当前任务
 
-[T-137 · 普通版 WebKit 外部接入可行性验证 @v1](TODO.md#t-137) · [范围](validation/t137/plan.md)
-
 [T-122 · 联想 Windows 交互桌面与六款应用复验 @v1](TODO.md#t-122) · [VS Code 欢迎窗口与写入边界](validation/t122/vscode/README.md) · [Logseq 重启复验已通过](validation/t122/logseq/README.md) · [其余五款页面身份复核与停点](validation/t122/five/README.md)。
 
 [T-072 · README 中英文状态段落全历史清理 @v2](TODO.md#t-072)：受控历史已清理并推送；GitHub旧SHA保留对象仍可读，见执行证据。
@@ -44,6 +42,7 @@
 
 | 任务 | 标准名称 | 定义版本 |
 | --- | --- | --- |
+| <a id="t-137"></a>[T-137](TODO.md#t-137) | [普通版 WebKit 外部接入可行性验证](archive/T-137.md#t-137) | v1 |
 | <a id="t-136"></a>[T-136](TODO.md#t-136) | [WebKit 与 Tauri 普通发行版接入归因](archive/T-136.md#t-136) | v1 |
 | <a id="t-135"></a>[T-135](TODO.md#t-135) | [主流非浏览器宿主实机补验](archive/T-135.md#t-135) | v1 |
 | <a id="t-134"></a>[T-134](TODO.md#t-134) | [远端同步与主流宿主定向补验](archive/T-134.md#t-134) | v1 |

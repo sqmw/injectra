@@ -158,43 +158,6 @@
 
 ## 当前执行
 
-<a id="t-137"></a>
-### T-137 · 普通版 WebKit 外部接入可行性验证
-
-```tracking-task
-{
-  "id": "T-137",
-  "name": "普通版 WebKit 外部接入可行性验证",
-  "version": "v1",
-  "mode": "lightweight",
-  "status": "in_progress",
-  "priority": "P0",
-  "unplanned_reason": "用户要求进一步排查无需改动宿主、安全设置或增加应用插件的普通版通道。",
-  "goal": "核对外部工具通过公开接口能够触达的层级与通用性，按实测划分接入边界。",
-  "scope": "基线 8dcf93d，原有正式发行包、正常公开接口、现有配置。只改验证和文档。",
-  "execution_ref": "TODO.md#t-137",
-  "acceptance": "按原有安全和行为边界直接执行可用项。保留停止阶段、自有目标证据、旧结论与增量统计，区分 UI 操作和正式 CLI。",
-  "acceptance_evidence": []
-}
-```
-
-```tracking-execution
-{
-  "id": "T-137/E-001",
-  "name": "核对公开接口与实机验证",
-  "task_id": "T-137",
-  "task_version": "v1",
-  "status": "running",
-  "authorization": "用户要求实测无需修改宿主或降低安全设置的外部途径，不改核心。",
-  "scope": "主线程审核和归档，指定 gpt-6.3-astra medium 负责实机。",
-  "steps": [],
-  "evidence": [],
-  "stop_reason": ""
-}
-```
-
-[范围](validation/t137/plan.md)
-
 <a id="t-122"></a>
 ### T-122 · 联想 Windows 交互桌面与六款应用复验
 
@@ -249,6 +212,32 @@
   "stop_reason": "Logseq 已单独通过。VS Code 在 T-124 取得独立证据，默认模式执行失败，声明式模式通过，不回填本批。Anytype、墨刀、ZCode、Folo 仍缺空白空间、设计区、无项目窗口或空订阅证据。"
 }
 ```
+
+<a id="t-137"></a>
+### T-137 · 普通版 WebKit 外部接入可行性验证
+
+```tracking-task
+{
+  "id": "T-137",
+  "name": "普通版 WebKit 外部接入可行性验证",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "done",
+  "priority": "P0",
+  "unplanned_reason": "用户要求进一步排查无需改动宿主、安全设置或增加应用插件的普通版通道。",
+  "goal": "核对外部工具通过公开接口能够触达的层级与通用性，按实测划分接入边界。",
+  "scope": "基线 8dcf93d，原有正式发行包、正常公开接口、现有配置。只改验证和文档。",
+  "execution_ref": "archive/T-137.md#t-137",
+  "acceptance": "按原有安全和行为边界直接执行可用项。保留停止阶段、自有目标证据、旧结论与增量统计，区分 UI 操作和正式 CLI。",
+  "acceptance_evidence": [
+    "ee6be98 登记普通版外部接入核查范围。122d6dc 归档自有标记读回、窗口查询返回码和普通版脚本字典证据。",
+    "原 106 款正式判定不变。N146 按用户选择保留试用，仅读取原包字典。累计 107 款中 59 启动、41 正式提交、35 完整、4 部分、2 明确失败、66 未验证。",
+    "未证明可跨普通版投送。未改动宿主、核心、安全设置或用户文件。"
+  ]
+}
+```
+
+[执行归档](archive/T-137.md#t-137) · [公开接口实测](validation/t137/README.md) · [交互矩阵](validation/t137/report.html)
 
 <a id="t-136"></a>
 ### T-136 · WebKit 与 Tauri 普通发行版接入归因

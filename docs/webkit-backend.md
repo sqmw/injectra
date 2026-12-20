@@ -2,6 +2,8 @@
 
 属于[T-017](TODO.md#t-017)，复用WebBackend/WebSession与唯一Web runtime；[源入口](../crates/webkit/src/lib.rs)、[装配入口](../crates/webkit/helper/agent.js)、[WK执行](../crates/webkit/helper/webkit_agent.js)、[Mac宿主](../crates/webkit/helper/macos_appkit.js)、[桥接](../crates/webkit/helper/route.py)。
 
+[T-137 现成外部接口核对](validation/t137/README.md)分列系统辅助功能、应用脚本字典、开发者检查工具和正式 CLI。字典声明、网页文字读回均不能作为已建立会话或面板投送的凭据。
+
 [T-136 普通版实测与接入归因](validation/t136/README.md)区分应用窗口、可检查的网页和已获准的正式会话。当前 WebKit 目标查询要求会话，与端口参数互斥。缺参时同时列出两者的提示已复现，详见[对照记录](validation/t136/controls.json)。
 
 ## 调用与条件
