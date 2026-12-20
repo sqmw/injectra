@@ -1,0 +1,268 @@
+{
+  "runtime": "d3fd157fe24bbd86302f65e5ebc182e6dbacfdbfd9bc371b25e8a660aa71e113",
+  "route": "自有文档内加载，未提交正式 CLI",
+  "orion": {
+    "start": {
+      "file": "verify/orion/result.json",
+      "sha": "a0e38c28ca72ad08469aef7fe6f78c8f4bc994d6e0b380607122e57b04c4beac",
+      "capture": {
+        "bundle": "com.kagi.kagimacOS",
+        "scope": "owned page only",
+        "started": "2026-12-20T06:55:35.723Z",
+        "runtimeSHA256": "d3fd157fe24bbd86302f65e5ebc182e6dbacfdbfd9bc371b25e8a660aa71e113",
+        "before": "absent",
+        "loads": 1,
+        "spctl": "accepted Notarized Developer ID",
+        "team": "TFVG979488",
+        "signed": true,
+        "matched": true,
+        "report": {
+          "samples": [
+            {
+              "t": 0,
+              "ok": true
+            },
+            {
+              "t": 1023,
+              "ok": false
+            },
+            {
+              "t": 2043,
+              "ok": false
+            },
+            {
+              "t": 3064,
+              "ok": false
+            },
+            {
+              "t": 4084,
+              "ok": false
+            },
+            {
+              "t": 5105,
+              "ok": false
+            },
+            {
+              "t": 6126,
+              "ok": false
+            },
+            {
+              "t": 7147,
+              "ok": false
+            },
+            {
+              "t": 8168,
+              "ok": false
+            },
+            {
+              "t": 9189,
+              "ok": false
+            },
+            {
+              "t": 10210,
+              "ok": false
+            },
+            {
+              "t": 12065,
+              "ok": false
+            },
+            {
+              "t": 20080,
+              "ok": false
+            }
+          ],
+          "steps": [],
+          "webkit": false,
+          "appleWebkit": true,
+          "webkitCss": false,
+          "gecko": false,
+          "chromium": false,
+          "error": "budget"
+        },
+        "afterAbsent": false,
+        "quality": {
+          "max": 8015,
+          "over": [
+            [
+              10210,
+              12065,
+              1855
+            ],
+            [
+              12065,
+              20080,
+              8015
+            ]
+          ]
+        }
+      },
+      "quality": {
+        "status": "sparse",
+        "maxGapMs": 8015,
+        "overLimit": 2,
+        "gaps": [
+          {
+            "from": 10210,
+            "to": 12065,
+            "duration": 1855
+          },
+          {
+            "from": 12065,
+            "to": 20080,
+            "duration": 8015
+          }
+        ]
+      }
+    },
+    "focus": {
+      "file": "verify/orion/focused.json",
+      "sha": "6924d7a3185a7476761f0eb8b7e7771bbffd97af7a2e9e23cb351c342b4f240d",
+      "capture": {
+        "bundle": "com.kagi.kagimacOS",
+        "scope": "owned page only",
+        "started": "2026-12-20T06:56:57.542Z",
+        "runtimeSHA256": "d3fd157fe24bbd86302f65e5ebc182e6dbacfdbfd9bc371b25e8a660aa71e113",
+        "before": "matched same QA instance",
+        "loads": 1,
+        "spctl": "accepted Notarized Developer ID",
+        "team": "TFVG979488",
+        "signed": true,
+        "matched": true,
+        "report": {
+          "samples": [
+            {
+              "t": 0,
+              "ok": true
+            },
+            {
+              "t": 1022,
+              "ok": true
+            },
+            {
+              "t": 2042,
+              "ok": true
+            },
+            {
+              "t": 3063,
+              "ok": true
+            },
+            {
+              "t": 4085,
+              "ok": true
+            }
+          ],
+          "steps": [
+            {
+              "status": "initial",
+              "ready": true,
+              "nodes": 0,
+              "button": null,
+              "bg": null,
+              "original": true
+            },
+            {
+              "status": "applied",
+              "ready": true,
+              "nodes": 2,
+              "button": "A0",
+              "bg": "rgb(76, 85, 213)",
+              "original": false
+            },
+            {
+              "status": "DOM click",
+              "ready": true,
+              "nodes": 2,
+              "button": "A1",
+              "bg": "rgb(76, 85, 213)",
+              "original": false
+            },
+            {
+              "status": "updated",
+              "ready": true,
+              "nodes": 2,
+              "button": "B0",
+              "bg": "rgb(76, 85, 213)",
+              "original": false
+            },
+            {
+              "status": "removed",
+              "ready": true,
+              "nodes": 0,
+              "button": null,
+              "bg": null,
+              "original": true
+            },
+            {
+              "status": "absent",
+              "ready": true,
+              "nodes": 0,
+              "button": null,
+              "bg": null,
+              "original": true
+            }
+          ],
+          "webkit": false,
+          "appleWebkit": true,
+          "webkitCss": false,
+          "gecko": false,
+          "chromium": false
+        },
+        "afterAbsent": false,
+        "quality": {
+          "max": 1022,
+          "over": []
+        }
+      },
+      "quality": {
+        "status": "regular",
+        "maxGapMs": 1022,
+        "overLimit": 0,
+        "gaps": []
+      }
+    },
+    "exit": {
+      "file": "verify/orion/exit.json",
+      "sha": "39e7cfc893f6dbf7a00a0ef8c59ca6dde4c9fcd74f99c8ae734343aaddbbcae2",
+      "capture": {
+        "matchedOriginalInstance": true,
+        "loadedSystemWebKitViaLsof": true,
+        "ownedPageObservedInAX": true,
+        "selectedTabLoopback": true,
+        "focusedRunReadyImpliesVisibleFocusedAndOwned": true,
+        "ordinaryQuitMenuDisabled": true,
+        "normalTerminationRequested": true,
+        "absentAfter3s": false
+      }
+    }
+  },
+  "phoenix": {
+    "preview": {
+      "file": "verify/phoenix/result.json",
+      "sha": "6518875e86c86277872b44f2ecfeb027af2353f8040155802dc05b63f4805dc7",
+      "capture": {
+        "id": "N004",
+        "bundle": "io.phcode",
+        "before": "absent",
+        "matchedExecutable": true,
+        "vmmapSummaryWebKitMatches": 4,
+        "hostScheme": "phtauri",
+        "hostVersion": "5.5.13",
+        "ownedDirectoryOnlyHTML": true,
+        "folderArgumentAndWindowMatched": true,
+        "subsequentWindow": "default project, design mode tour",
+        "directFileRequested": true,
+        "finalNestedWebArea": "Live Preview",
+        "nestedURLKind": "about:blank",
+        "previewMarker": false,
+        "pageIdentityEstablished": false,
+        "samples": [],
+        "steps": [],
+        "outcome": "unverified",
+        "ordinaryQuitRequested": true,
+        "absentAfter3s": true,
+        "originalFileUnchanged": true,
+        "fixtureSHA256": "232dd0333cc22b11d35809ebb0e05b6b4b7f03a4069c9c1d892412145aa1cc4e"
+      }
+    }
+  }
+}

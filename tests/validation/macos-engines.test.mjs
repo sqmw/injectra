@@ -130,3 +130,54 @@ test("the Sigil XHTML observation correction does not turn a failed click into a
   assert.deepEqual(steps.map(s => s.status), ["applied", "updated", "removed", "absent"]);
   assert.ok(steps.every(s => s.id === c.apply.id));
 });
+
+test("the WebKit page-only comparison keeps the failed observation and separates process recovery", () => {
+  const { runtime, orion, phoenix } = load("webkit.json");
+  assert.match(runtime, digest);
+  for (const x of [orion.start, orion.focus]) {
+    assert.equal(x.capture.runtimeSHA256, runtime);
+    assert.deepEqual(x.quality, observationQuality(x.capture.report.samples.map(s => s.t)));
+    assert.ok(x.capture.signed && x.capture.matched && x.capture.loads === 1);
+  }
+  assert.equal(orion.start.quality.overLimit, 2);
+  assert.equal(orion.start.quality.maxGapMs, 8015);
+  assert.ok(orion.start.capture.report.samples.some(p => !p.ok));
+  assert.deepEqual(orion.start.capture.report.steps, []);
+  const { samples, steps } = orion.focus.capture.report;
+  assert.ok(samples.length >= 5 && samples.at(-1).t - samples[0].t >= 4000 && samples.every(s => s.ok));
+  assert.deepEqual(steps.map(s => s.status), ["initial", "applied", "DOM click", "updated", "removed", "absent"]);
+  assert.deepEqual(steps.map(s => s.nodes), [0, 2, 2, 2, 0, 0]);
+  assert.deepEqual(steps.map(s => s.button), [null, "A0", "A1", "B0", null, null]);
+  assert.ok(steps.every(s => s.ready && (s.nodes ? s.bg === "rgb(76, 85, 213)" : s.original)));
+  assert.ok(orion.exit.capture.loadedSystemWebKitViaLsof && orion.exit.capture.ownedPageObservedInAX);
+  assert.equal(orion.exit.capture.absentAfter3s, false);
+  const p = phoenix.preview.capture;
+  assert.ok(p.matchedExecutable && p.vmmapSummaryWebKitMatches > 0);
+  assert.ok(!p.pageIdentityEstablished && !p.previewMarker && p.absentAfter3s);
+  assert.ok(p.originalFileUnchanged && p.steps.length === 0);
+});
+
+test("ONLYOFFICE editor parent needs a separate document identity and own result", () => {
+  const { uncertain, editor } = load("onlyoffice.json");
+  assert.equal(uncertain.raw.submitted, false);
+  assert.ok(uncertain.raw.restored && uncertain.raw.unchanged);
+  assert.equal(editor.raw.fixture, uncertain.raw.fixture);
+  assert.notEqual(editor.sha, first.runs.find(v => v.id === "N001").sha);
+  const r = editor.raw, checks = editor.checks;
+  assert.deepEqual(observationQuality(r.samples), editor.quality);
+  assert.ok(r.samples.length >= 5 && r.samples.at(-1) - r.samples[0] >= 4000);
+  assert.deepEqual(editor.selection.map(p => p.ms), r.samples);
+  for (const p of [...editor.selection, r.after]) {
+    assert.ok(p.view.own && p.view.complete && p.view.structure && p.view.visible && p.view.focus && !p.view.blocked);
+    assert.ok(p.view.canvases > 0 && p.token === r.after.token);
+    assert.equal(p.targets.filter(v => v.editor && v.local && !v.shell).length, 1);
+  }
+  assert.ok(editor.cliPassed && editor.cliCleaned && r.submitted && r.owner && r.same);
+  assert.ok(r.restored && r.gone && r.closed && r.unchanged && r.exit === 0);
+  assert.deepEqual([checks.before.nodes, checks.mounted.nodes, checks.updated.nodes, checks.after.nodes], [0, 2, 2, 0]);
+  assert.deepEqual([checks.mounted.clicks, checks.interaction.clicks, checks.updated.clicks], ["0", "1", "0"]);
+  for (const p of [checks.mounted, checks.interaction, checks.updated]) assert.equal(p.background, "rgb(76, 85, 213)");
+  const steps = [checks.apply, checks.update, checks.remove];
+  assert.ok(steps.every(step => step.id && step.id === steps[0].id));
+  assert.deepEqual(steps.map(step => step.status), ["applied", "updated", "removed"]);
+});
