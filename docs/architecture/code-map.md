@@ -5,6 +5,8 @@
 
 先读本页，按关键词进入对应模块；不要批量读取整个源码树。
 
+[35 款接入能力审计](../validation/t138/README.md) · [固定分母、逐步证据、配方与回收离线复算](../../tests/validation/macos-reuse.test.mjs)。按产品拆分正式命令、声明式配置、外围逻辑和独立验收职责。
+
 [普通版公开接口与自有标记](../validation/t137/README.md) · [脚本字典、观察缺口和新增静态样本复算](../../tests/validation/macos-public-interfaces.test.mjs)。仅读取归档。
 
 [普通版 WebKit 接入边界](../validation/t136/README.md) · [六轮界面观察、参数负对照和跨批次归并](../../tests/validation/macos-webkit-access.test.mjs)。离线核对，不连接应用或读取真实会话。

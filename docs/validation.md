@@ -5,6 +5,10 @@
 
 这里仅定位证据，不重复维护应用状态或历史测试计数。
 
+## T-138 · 35 款已通过产品接入能力审计与独立复验
+
+[审计与复验](validation/t138/README.md) · [分层统计](validation/t138/metrics.json) · [交互报告](validation/t138/report.html) · [调用链明细](validation/t138/history.json) · [回收](validation/t138/recovery.json)
+
 ## T-137 · 普通版 WebKit 外部接入可行性验证
 
 [正式版外部接口](validation/t137/README.md) · [交互矩阵](validation/t137/report.html) · [Typora 自有文档](validation/t137/typora.json) · [脚本字典与 DEVONthink 声明](validation/t137/interfaces.json)

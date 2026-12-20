@@ -158,43 +158,6 @@
 
 ## 当前执行
 
-<a id="t-138"></a>
-### T-138 · 35 款已通过产品接入能力审计与独立复验
-
-```tracking-task
-{
-  "id": "T-138",
-  "name": "35 款已通过产品接入能力审计与独立复验",
-  "version": "v1",
-  "mode": "lightweight",
-  "status": "in_progress",
-  "priority": "P0",
-  "unplanned_reason": "用户暂停扩样，要求区分正式产品能力与外围脚本贡献。",
-  "goal": "审计固定 35 款历史链路，再用正式 CLI 及配置逐项独立复验，量化通用接入复用率与可核成本。",
-  "scope": "从 e4a74c6 开始。保留历史、原配置与安全约束，不改核心。",
-  "execution_ref": "TODO.md#t-138",
-  "acceptance": "35 项先审后测，保留每条路径和停止阶段，分开计算历史与独立 A/B、分层结果、额外配置和适配成本。",
-  "acceptance_evidence": []
-}
-```
-
-```tracking-execution
-{
-  "id": "T-138/E-001",
-  "name": "调用链分级、实机复验与适配成本核算",
-  "task_id": "T-138",
-  "task_version": "v1",
-  "status": "running",
-  "authorization": "用户指定暂停扩样，对 35 款先审计后用正式 CLI 和声明式配置复验并同步文档。",
-  "scope": "主线程审核和归档，指定 gpt-6.3-astra medium 离线协审和实测。",
-  "steps": [],
-  "evidence": [],
-  "stop_reason": ""
-}
-```
-
-[范围](validation/t138/plan.md)
-
 <a id="t-122"></a>
 ### T-122 · 联想 Windows 交互桌面与六款应用复验
 
@@ -249,6 +212,32 @@
   "stop_reason": "Logseq 已单独通过。VS Code 在 T-124 取得独立证据，默认模式执行失败，声明式模式通过，不回填本批。Anytype、墨刀、ZCode、Folo 仍缺空白空间、设计区、无项目窗口或空订阅证据。"
 }
 ```
+
+<a id="t-138"></a>
+### T-138 · 35 款已通过产品接入能力审计与独立复验
+
+```tracking-task
+{
+  "id": "T-138",
+  "name": "35 款已通过产品接入能力审计与独立复验",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "done",
+  "priority": "P0",
+  "unplanned_reason": "用户暂停扩样，要求区分正式产品能力与外围脚本贡献。",
+  "goal": "审计固定 35 款历史链路，再用正式 CLI 及配置逐项独立复验，量化通用接入复用率与可核成本。",
+  "scope": "从 e4a74c6 开始。保留历史、原配置与安全约束，不改核心。",
+  "execution_ref": "archive/T-138.md#t-138",
+  "acceptance": "35 项先审后测，保留每条路径和停止阶段，分开计算历史与独立 A/B、分层结果、额外配置和适配成本。",
+  "acceptance_evidence": [
+    "6052959 锁定 35 个历史通过产品。0c16acc 完成 63 条历史调用链审计，按产品 33 款为 C，2 款待核。",
+    "6df3031、690e764、a408f7c、1315fc9、3ccffd8 归档独立轮与补查。31 启动、23 提交、21 完整，普通版 20/34、专用 1/1。12 A 和 9 B 均仍需续传正式句柄。",
+    "b484a9a 汇总统计、逐项分工和成本。恢复 21 款原版，回收 13 款，8 款未完整保留。无核心变更，历史判定未覆盖。"
+  ]
+}
+```
+
+[执行归档](archive/T-138.md#t-138) · [逐项审计与独立复验](validation/t138/README.md) · [交互报告](validation/t138/report.html)
 
 <a id="t-137"></a>
 ### T-137 · 普通版 WebKit 外部接入可行性验证
