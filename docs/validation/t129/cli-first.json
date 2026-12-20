@@ -1,0 +1,329 @@
+{
+  "baseline": "450414f",
+  "cli": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+  "runs": [
+    {
+      "id": "N001",
+      "phase": "首轮",
+      "product": "ONLYOFFICE",
+      "prior": "M012",
+      "version": "10.0.0",
+      "bundle": "asc.onlyoffice.ONLYOFFICE",
+      "engine": "Chrome/109.0.0.0",
+      "host": "CEF",
+      "role": "本地启动页",
+      "test": "正式 CLI",
+      "outcome": "完整通过",
+      "raw": "live/onlyoffice/N001.json",
+      "sha": "3c92f16e6288602692b940bab2c09f28aee087cd2d6f2a2151213b6cf53e498f",
+      "cliFile": "live/onlyoffice/runs/live-IfShHj/result.json",
+      "cliSha": "d03faa9f578598107011410213c27f434ded66be451810d9c9c64a235d075101",
+      "quality": {
+        "status": "regular",
+        "maxGapMs": 1100,
+        "overLimit": 0,
+        "gaps": []
+      },
+      "run": {
+        "id": "N001",
+        "name": "ONLYOFFICE",
+        "version": "10.0.0",
+        "start": "2026-12-20T06:33:46.381Z",
+        "host": "CEF component",
+        "engine": "Chromium",
+        "basis": "Chromium Embedded Framework.framework",
+        "launched": true,
+        "submitted": true,
+        "status": "panel passed",
+        "stage": "panel",
+        "restored": true,
+        "fixture": "3cdd497d67252d7bf5c3ea03809371f73be683d13da29013077c9ea9153c4158",
+        "bundle": "asc.onlyoffice.ONLYOFFICE",
+        "owner": true,
+        "method": "NSWorkspace PID + bundle and executable URL + ps path or mapped executable inode + loopback listener",
+        "chromium": "Chrome/109.0.0.0",
+        "cef": true,
+        "sequence": [
+          {
+            "ms": 237,
+            "pages": 1,
+            "role": "startup shell",
+            "token": "82553c26c2f13615",
+            "view": {
+              "blocked": false,
+              "complete": true,
+              "focus": true,
+              "structure": true,
+              "visible": true
+            }
+          },
+          {
+            "ms": 1251,
+            "pages": 1,
+            "role": "startup shell",
+            "token": "82553c26c2f13615",
+            "view": {
+              "blocked": false,
+              "complete": true,
+              "focus": true,
+              "structure": true,
+              "visible": true
+            }
+          },
+          {
+            "ms": 2265,
+            "pages": 1,
+            "role": "startup shell",
+            "token": "82553c26c2f13615",
+            "view": {
+              "blocked": false,
+              "complete": true,
+              "focus": true,
+              "structure": true,
+              "visible": true
+            }
+          },
+          {
+            "ms": 3365,
+            "pages": 1,
+            "role": "startup shell",
+            "token": "82553c26c2f13615",
+            "view": {
+              "blocked": false,
+              "complete": true,
+              "focus": true,
+              "structure": true,
+              "visible": true
+            }
+          },
+          {
+            "ms": 4341,
+            "pages": 1,
+            "role": "startup shell",
+            "token": "82553c26c2f13615",
+            "view": {
+              "blocked": false,
+              "complete": true,
+              "focus": true,
+              "structure": true,
+              "visible": true
+            }
+          }
+        ],
+        "samples": [
+          237,
+          1251,
+          2265,
+          3365,
+          4341
+        ],
+        "quality": {
+          "max": 1100,
+          "gaps": []
+        },
+        "receipt": "runs/live-IfShHj/result.json",
+        "cleaned": true,
+        "after": {
+          "pages": 1,
+          "role": "startup shell",
+          "token": "82553c26c2f13615",
+          "view": {
+            "blocked": false,
+            "complete": true,
+            "focus": true,
+            "structure": true,
+            "visible": true
+          }
+        },
+        "same": true,
+        "exit": 0,
+        "gone": true,
+        "closed": true,
+        "unchanged": true,
+        "end": "2026-12-20T06:34:05.303Z"
+      },
+      "checks": {
+        "before": {
+          "nodes": 0,
+          "clicks": null,
+          "background": null
+        },
+        "apply": {
+          "id": "injectra.verify.1797748439156",
+          "status": "applied"
+        },
+        "mounted": {
+          "nodes": 2,
+          "clicks": "0",
+          "background": "rgb(76, 85, 213)"
+        },
+        "interaction": {
+          "nodes": 2,
+          "clicks": "1",
+          "background": "rgb(76, 85, 213)"
+        },
+        "update": {
+          "id": "injectra.verify.1797748439156",
+          "status": "updated"
+        },
+        "updated": {
+          "nodes": 2,
+          "clicks": "0",
+          "background": "rgb(76, 85, 213)"
+        },
+        "remove": {
+          "id": "injectra.verify.1797748439156",
+          "status": "removed"
+        },
+        "after": {
+          "nodes": 0,
+          "clicks": null,
+          "background": null
+        }
+      },
+      "mode": "html-string",
+      "cliPassed": true,
+      "cliCleaned": true
+    },
+    {
+      "id": "N006",
+      "phase": "首轮",
+      "product": "Waterfox",
+      "prior": null,
+      "version": "153.9.0",
+      "bundle": "net.waterfox.waterfox",
+      "engine": "Gecko",
+      "host": "Waterfox",
+      "role": "自有网页（无头）",
+      "test": "正式 CLI",
+      "outcome": "完整通过",
+      "raw": "live/waterfox/N006.json",
+      "sha": "4e36b7949936d4f09a96c1ea734f1382cc92e8e8dd7a51bea92d8ed3e84d65b9",
+      "quality": {
+        "status": "regular",
+        "maxGapMs": 1057,
+        "overLimit": 0,
+        "gaps": []
+      },
+      "run": {
+        "id": "N006",
+        "start": "2026-12-20T06:43:39.872Z",
+        "name": "Waterfox",
+        "host": "Waterfox",
+        "version": "153.9.0",
+        "distribution": "6.7.10",
+        "bundle": "net.waterfox.waterfox",
+        "build": "20261205165715",
+        "backend": "gecko-bidi",
+        "role": "headless owned test document",
+        "submitted": true,
+        "launched": true,
+        "passed": true,
+        "steps": [
+          "targets",
+          "eval",
+          "eval",
+          "eval",
+          "eval",
+          "eval",
+          "eval",
+          "eval",
+          "apply",
+          "eval",
+          "eval",
+          "apply",
+          "eval",
+          "list",
+          "remove",
+          "eval",
+          "list",
+          "eval",
+          "remove",
+          "eval"
+        ],
+        "preflight": true,
+        "pageReady": true,
+        "owner": true,
+        "xul": true,
+        "mozglue": true,
+        "reportedTitleMatches": false,
+        "reportedTitleIsURL": true,
+        "samples": [
+          35,
+          1071,
+          2128,
+          3162,
+          4197
+        ],
+        "engine": "Gecko",
+        "basis": "Waterfox + WebDriver BiDi",
+        "stable": 4162,
+        "pre": {
+          "buttons": 0,
+          "color": "",
+          "count": 0,
+          "original": "Hello",
+          "text": ""
+        },
+        "first": "applied",
+        "initial": {
+          "buttons": 1,
+          "color": "rgb(17, 24, 39)",
+          "count": 2,
+          "original": "Hello",
+          "text": "0"
+        },
+        "click": "1",
+        "update": "updated",
+        "updated": {
+          "buttons": 1,
+          "color": "rgb(17, 24, 39)",
+          "count": 2,
+          "original": "Hello",
+          "text": "0"
+        },
+        "remove": "removed",
+        "after": {
+          "buttons": 0,
+          "color": "",
+          "count": 0,
+          "original": "Hello",
+          "text": ""
+        },
+        "cleaned": true,
+        "samePage": true,
+        "absent": true,
+        "final": {
+          "buttons": 0,
+          "color": "",
+          "count": 0,
+          "original": "Hello",
+          "text": ""
+        },
+        "launchExit": 0,
+        "exited": true,
+        "listenerClosed": true,
+        "restored": true,
+        "status": "pass",
+        "end": "2026-12-20T06:44:11.360Z",
+        "quality": {
+          "max": 1057,
+          "over": 0,
+          "gaps": [
+            1036,
+            1057,
+            1034,
+            1035
+          ]
+        }
+      },
+      "source": "https://cdn1.waterfox.net/waterfox/releases/6.7.10/Darwin_x86_64-aarch64/Waterfox%206.7.10.dmg",
+      "downloadSHA": "82c5cedbbd8903eb8575567468bc3b946a5383bef42b8d2384d39e609a9ba649",
+      "sign": true,
+      "accepted": true,
+      "notarized": true,
+      "installed": "2fe31e559bdce66b6c3d8ae09b3ae728101f870832b4f28e23e8e9299b8b7f68",
+      "applicationID": "net.waterfox.waterfox"
+    }
+  ]
+}
