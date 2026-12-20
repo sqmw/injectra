@@ -92,3 +92,87 @@ test("M044 keeps the ambiguous first run and verifies only the visible deck tabl
   }
   verifyRestart(review, restart);
 });
+
+test("ordinary WebKit packages have static route results only, including both Tauri products", () => {
+  const rows = load("webkit");
+  assert.deepEqual(rows.map(r => r.id).sort(), ["M004", "M007", "M031"]);
+  assert.equal(rows.filter(r => r.framework?.startsWith("Tauri")).length, 2);
+  for (const r of rows) {
+    assert.ok(r.signed && r.bundle && r.version && r.build);
+    assert.equal(r.cliSha, cli);
+    assert.match(r.sha256, hash);
+    assert.match(r.inspectSha, hash);
+    assert.equal(r.engineHint, "wkwebview");
+    assert.equal(r.reason, "hardened_runtime_blocks_dyld");
+    assert.deepEqual([r.supported, r.launched, r.submitted], [false, false, false]);
+  }
+});
+
+test("only the QA Anki install was removed, after the matching receipt and final clean exit", () => {
+  const r = load("recovery");
+  const origin = JSON.parse(read("t129/recovery.json")).facts.find(f => f.id === "M044");
+  assert.ok(origin.installedByQA && origin.originalAbsent && r.originalAbsent && r.identityMatched);
+  assert.equal(r.id, origin.id);
+  const last = load("anki").at(-1);
+  for (const p of [r.before, r.pre]) {
+    assert.ok(p.signatureOk && !p.duplicate && !p.running && !p.preexisting && p.spotlight);
+    assert.equal(p.bundle, last.bundle);
+    assert.equal(p.version, last.version);
+    assert.equal(p.receipt, origin.installedReceiptHash);
+    assert.ok(p.appBytes > 0);
+  }
+  assert.ok(Date.parse(r.pre.lastUsed) <= Date.parse(last.end));
+  assert.ok(Date.parse(last.end) <= Date.parse(r.pre.time));
+  assert.ok(r.removed && r.receiptGone && !r.runningAfter && r.code === 0);
+  assert.equal(r.afterFreeBytes - r.pre.freeBytes, r.volumeDelta);
+  assert.match(r.recordSha, hash);
+  assert.match(r.logSha256, hash);
+});
+
+test("the five reviewed IDs reconcile with all 106 prior products and both exports", () => {
+  const snapshot = name => JSON.parse(read(name + "/report.html").match(/id="snapshot">(.*?)<\/script>/s)[1]);
+  const old = snapshot("t134");
+  const { products, history } = snapshot("t135");
+  const results = load("results");
+  const table = read("t135/matrix.csv").trimEnd().split("\n").slice(1);
+  assert.deepEqual(history, old.history);
+  assert.equal(table.length, 106);
+  assert.deepEqual(products.map(p => p.id), old.products.map(p => p.id));
+  assert.deepEqual(products.filter(p => p.target).map(p => p.id), ["M004", "M007", "M031", "M044", "M060"]);
+  for (const [i, p] of products.entries()) {
+    const prev = old.products[i];
+    assert.equal(p.prior, prev.verdict);
+    if (!p.target) {
+      assert.deepEqual(p, { ...prev, target: false, prior: prev.verdict, priority: "沿用基线" });
+    } else {
+      assert.equal(p.prior, "未验证");
+      const item = results.products.find(r => r.id === p.id);
+      for (const [k, v] of Object.entries(item)) assert.equal(p[k], v);
+      const rows = JSON.parse(read("t135/" + p.evidence)).filter(r => r.id === p.id);
+      assert.ok(rows.length && rows.every(r => r.version === p.version));
+      assert.equal(p.launched, rows.some(r => r.launched));
+      assert.equal(p.submitted, rows.some(r => r.submitted));
+      assert.equal(p.first, rows[0].submitted ? "完整通过" : "未验证");
+      assert.equal(p.verdict, p.submitted ? "完整通过" : "未验证");
+      assert.equal(p.engine, p.submitted ? "Chromium" : "未动态确认");
+    }
+    const fields = table[i].slice(1, -1).split('","').map(v => v.replaceAll('""', '"'));
+    assert.deepEqual(fields, [
+      p.id, p.alias, p.name, p.version, p.category, p.cask, p.rank, p.tier, p.build, p.host,
+      p.engine, p.layer, +p.launched, +p.submitted, p.first, p.verdict, p.group, p.note, p.other,
+      p.trigger, p.kept, p.history, +p.historicalMatch, p.batch, p.prior, p.priority,
+    ].map(v => String(v ?? "")));
+  }
+  const count = pred => products.filter(pred).length;
+  assert.deepEqual(Object.values(results.totals), [
+    products.length, count(p => p.launched), count(p => p.submitted),
+    ...["完整通过", "部分通过", "明确失败", "未验证"].map(v => count(p => p.verdict === v)),
+  ]);
+  assert.deepEqual(Object.values(results.totals), [106, 56, 41, 35, 4, 2, 65]);
+  const full = products.filter(p => p.verdict === "完整通过");
+  assert.equal(full.filter(p => p.host === "CEF").length, 2);
+  assert.equal(full.filter(p => p.host.includes("QtWebEngine")).length, 3);
+  assert.equal(full.filter(p => p.engine === "Chromium").length, 29);
+  for (const file of ["music.json", "anki.json", "webkit.json", "recovery.json", "results.json", "matrix.csv", "report.html"])
+    assert.doesNotMatch(read("t135/" + file), /<script\s+src=|\/Users\/|127\.0\.0\.1|localhost:|file:\/\/|"(?:pid|port|password|token|secret)"\s*:/i);
+});

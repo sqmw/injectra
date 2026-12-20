@@ -1,0 +1,85 @@
+{
+  "baseline": "413213b",
+  "archive": "runs/t135-hCqhXv",
+  "products": [
+    {
+      "id": "M004",
+      "name": "Readest",
+      "version": "0.12.26",
+      "host": "Tauri（上游）",
+      "engine": "未动态确认",
+      "layer": "未定位",
+      "first": "未验证",
+      "launched": false,
+      "submitted": false,
+      "verdict": "未验证",
+      "kept": "QA 保留",
+      "evidence": "webkit.json"
+    },
+    {
+      "id": "M007",
+      "name": "Typora",
+      "version": "1.14.18",
+      "host": "系统 WebView（静态）",
+      "engine": "未动态确认",
+      "layer": "未定位",
+      "first": "未验证",
+      "launched": false,
+      "submitted": false,
+      "verdict": "未验证",
+      "kept": "QA 保留",
+      "evidence": "webkit.json"
+    },
+    {
+      "id": "M031",
+      "name": "Hoppscotch",
+      "version": "26.11.1",
+      "host": "Tauri（上游）",
+      "engine": "未动态确认",
+      "layer": "未定位",
+      "first": "未验证",
+      "launched": false,
+      "submitted": false,
+      "verdict": "未验证",
+      "kept": "QA 保留",
+      "evidence": "webkit.json"
+    },
+    {
+      "id": "M044",
+      "name": "Anki",
+      "version": "26.11",
+      "host": "PyQt6 / QtWebEngine 6.11.2",
+      "engine": "Chromium",
+      "layer": "牌组页主内容区",
+      "first": "未验证",
+      "launched": true,
+      "submitted": true,
+      "verdict": "完整通过",
+      "kept": "已回收",
+      "evidence": "anki.json"
+    },
+    {
+      "id": "M060",
+      "name": "网易云音乐 NeteaseMusic",
+      "version": "3.1.5",
+      "host": "CEF",
+      "engine": "Chromium",
+      "layer": "Orpheus 应用主界面",
+      "first": "完整通过",
+      "launched": true,
+      "submitted": true,
+      "verdict": "完整通过",
+      "kept": "原有应用或缓存",
+      "evidence": "music.json"
+    }
+  ],
+  "totals": {
+    "selected": 106,
+    "started": 56,
+    "submitted": 41,
+    "完整通过": 35,
+    "部分通过": 4,
+    "明确失败": 2,
+    "未验证": 65
+  }
+}
