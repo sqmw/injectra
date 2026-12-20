@@ -5,6 +5,10 @@
 
 这里仅定位证据，不重复维护应用状态或历史测试计数。
 
+## T-134 · 远端同步与主流宿主定向补验
+
+[定向补验](validation/t134/README.md) · [交互矩阵](validation/t134/report.html) · [逐产品表](validation/t134/matrix.csv) · [增量](validation/t134/results.json) · [浏览器首轮、补测与重启](validation/t134/browsers.json)
+
 ## T-133 · macOS 主流应用兼容性有限补测与收口
 
 [总体范围](validation/t133/README.md) · [准入检查](validation/t133/eligibility.json) · [交互矩阵](validation/t133/report.html) · [历史索引](validation/t133/history.json) · [集中复核](validation/t133/review.md)

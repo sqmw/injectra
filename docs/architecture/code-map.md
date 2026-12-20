@@ -5,6 +5,8 @@
 
 先读本页，按关键词进入对应模块；不要批量读取整个源码树。
 
+[Mac 兼容性定向补验](../validation/t134/README.md) · [独立页面、重启与增量核验](../../tests/validation/macos-priority.test.mjs)。针对原未验证产品逐 ID 对齐，不启动真实应用。
+
 [Mac 兼容性矩阵](../validation/t133/README.md) · [去重、历史隔离、准入和导出一致性](../../tests/validation/macos-closure.test.mjs)。仅核对静态归档，不访问应用、用户配置或外部服务。
 
 [普通发行版及重启复验](../validation/t132/README.md) · [跨轮身份、页面读回、样式和应用包差异回放](../../tests/validation/macos-release.test.mjs)。离线读取本批证据，不重新打开应用或影响用户配置。

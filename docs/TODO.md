@@ -158,43 +158,6 @@
 
 ## 当前执行
 
-<a id="t-134"></a>
-### T-134 · 远端同步与主流宿主定向补验
-
-```tracking-task
-{
-  "id": "T-134",
-  "name": "远端同步与主流宿主定向补验",
-  "version": "v1",
-  "mode": "lightweight",
-  "status": "in_progress",
-  "priority": "P0",
-  "unplanned_reason": "用户要求推送所有本地提交，并调整 69 款未验证产品的优先级以补充主流非 Electron 宿主。",
-  "goal": "核实远端同步，分层复查少样本宿主与实际应用，保留可核验增量。",
-  "scope": "从 21489b8 的 106 款出发，原配置和先前排除项不变。仅验证、归档及获准的回收，不改核心。",
-  "execution_ref": "TODO.md#t-134",
-  "acceptance": "本地全部分支提交在远端可达。69 个 ID 有明确取舍。可测产品有分轮回执，按宿主、引擎、页面归并，记录未测原因与回收。",
-  "acceptance_evidence": []
-}
-```
-
-```tracking-execution
-{
-  "id": "T-134/E-001",
-  "name": "推送核验、重排候选与实机补验",
-  "task_id": "T-134",
-  "task_version": "v1",
-  "status": "running",
-  "authorization": "用户要求全部未推送提交统一推送，继续补测主流不同框架和引擎，跳过低使用量和同类重复。",
-  "scope": "主线程负责分支、证据、文档及回收，指定 gpt-6.3-astra medium 负责实测。",
-  "steps": [],
-  "evidence": [],
-  "stop_reason": ""
-}
-```
-
-[范围](validation/t134/plan.md)
-
 <a id="t-122"></a>
 ### T-122 · 联想 Windows 交互桌面与六款应用复验
 
@@ -249,6 +212,32 @@
   "stop_reason": "Logseq 已单独通过。VS Code 在 T-124 取得独立证据，默认模式执行失败，声明式模式通过，不回填本批。Anytype、墨刀、ZCode、Folo 仍缺空白空间、设计区、无项目窗口或空订阅证据。"
 }
 ```
+
+<a id="t-134"></a>
+### T-134 · 远端同步与主流宿主定向补验
+
+```tracking-task
+{
+  "id": "T-134",
+  "name": "远端同步与主流宿主定向补验",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "done",
+  "priority": "P0",
+  "unplanned_reason": "用户要求推送所有本地提交，并调整 69 款未验证产品的优先级以补充主流非 Electron 宿主。",
+  "goal": "核实远端同步，分层复查少样本宿主与实际应用，保留可核验增量。",
+  "scope": "从 21489b8 的 106 款出发，原配置和先前排除项不变。仅验证、归档及获准的回收，不改核心。",
+  "execution_ref": "archive/T-134.md#t-134",
+  "acceptance": "本地全部分支提交在远端可达。69 个 ID 有明确取舍。可测产品有分轮回执，按宿主、引擎、页面归并，记录未测原因与回收。",
+  "acceptance_evidence": [
+    "推送原有 main 54 个提交及两个旧分支 7 和 28 个提交。三条同名引用逐项一致。53853e3 含本轮实测证据并已推送，核对时本地独有提交数为 0。",
+    "7af9db2 与 9141f96 登记定向范围。原 69 款分组完整，Chrome 同名页与 Edge 内嵌区 4 次正式提交完整通过，含各一次独立重启。Edge 首轮未提交另存。",
+    "106 款累计 55 启动、39 正式提交、33 完整、4 部分、2 明确失败、67 未验证。Anki 和网易云音乐仅静态核查，未获准的首次初始化和可能恢复播放不执行。无回收对象。"
+  ]
+}
+```
+
+[执行归档](archive/T-134.md#t-134) · [分层复验](validation/t134/README.md) · [交互矩阵](validation/t134/report.html)
 
 <a id="t-133"></a>
 ### T-133 · macOS 主流应用兼容性有限补测与收口
