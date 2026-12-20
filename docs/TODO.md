@@ -158,6 +158,43 @@
 
 ## 当前执行
 
+<a id="t-138"></a>
+### T-138 · 35 款已通过产品接入能力审计与独立复验
+
+```tracking-task
+{
+  "id": "T-138",
+  "name": "35 款已通过产品接入能力审计与独立复验",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "in_progress",
+  "priority": "P0",
+  "unplanned_reason": "用户暂停扩样，要求区分正式产品能力与外围脚本贡献。",
+  "goal": "审计固定 35 款历史链路，再用正式 CLI 及配置逐项独立复验，量化通用接入复用率与可核成本。",
+  "scope": "从 e4a74c6 开始。保留历史、原配置与安全约束，不改核心。",
+  "execution_ref": "TODO.md#t-138",
+  "acceptance": "35 项先审后测，保留每条路径和停止阶段，分开计算历史与独立 A/B、分层结果、额外配置和适配成本。",
+  "acceptance_evidence": []
+}
+```
+
+```tracking-execution
+{
+  "id": "T-138/E-001",
+  "name": "调用链分级、实机复验与适配成本核算",
+  "task_id": "T-138",
+  "task_version": "v1",
+  "status": "running",
+  "authorization": "用户指定暂停扩样，对 35 款先审计后用正式 CLI 和声明式配置复验并同步文档。",
+  "scope": "主线程审核和归档，指定 gpt-6.3-astra medium 离线协审和实测。",
+  "steps": [],
+  "evidence": [],
+  "stop_reason": ""
+}
+```
+
+[范围](validation/t138/plan.md)
+
 <a id="t-122"></a>
 ### T-122 · 联想 Windows 交互桌面与六款应用复验
 
