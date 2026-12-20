@@ -1,0 +1,563 @@
+{
+  "id": "M007",
+  "fileSha": "4f7062683e47d76bfcc3775825a0a26bd2a28619a62298aecd12f82a70bad7d9",
+  "runs": [
+    {
+      "file": "probe3.jsonl",
+      "observer": "probe.swift",
+      "recordSha": "a8018f5b200bf97f7579bcb8045c37dbe6efc873d6839e9132d4b6a952c7e0f2",
+      "observerSha": "065f12dc70c196def92cfc4a6cc955931f806414bdf895256b21a1e96b0388ae",
+      "emptyBefore": true,
+      "sha256": "4f7062683e47d76bfcc3775825a0a26bd2a28619a62298aecd12f82a70bad7d9",
+      "signature": true,
+      "utc": "2026-12-20T16:14:56Z",
+      "points": [
+        {
+          "ms": 0.015,
+          "sameInstance": true,
+          "documentMatched": false
+        },
+        {
+          "ms": 1132.599,
+          "sameInstance": true,
+          "documentMatched": false
+        },
+        {
+          "ms": 2174.496,
+          "sameInstance": true,
+          "documentMatched": false
+        },
+        {
+          "ms": 3208.361,
+          "sameInstance": true,
+          "documentMatched": false
+        },
+        {
+          "ms": 4244.016,
+          "sameInstance": true,
+          "documentMatched": false
+        },
+        {
+          "ms": 5275.576,
+          "sameInstance": true,
+          "documentMatched": false
+        },
+        {
+          "ms": 6314.551,
+          "sameInstance": true,
+          "documentMatched": false
+        },
+        {
+          "ms": 7348.729,
+          "sameInstance": true,
+          "documentMatched": false
+        }
+      ],
+      "segments": [],
+      "sampleMaxGapMs": 1133,
+      "markerMaxGapMs": null,
+      "normalQuit": true,
+      "attempted": false,
+      "emptyAfter": true,
+      "sha256After": "4f7062683e47d76bfcc3775825a0a26bd2a28619a62298aecd12f82a70bad7d9",
+      "signatureAfter": true
+    },
+    {
+      "file": "detail.jsonl",
+      "observer": "detail.swift",
+      "recordSha": "c371f588517e5933c33407917e414d183b7245cb9d01ce72e290c13504996d6c",
+      "observerSha": "317fa3cf0324abd5d3cf5e67c4cac91e294f5830d7a1e84e8df4c9800b25a1dc",
+      "emptyBefore": true,
+      "sha256": "4f7062683e47d76bfcc3775825a0a26bd2a28619a62298aecd12f82a70bad7d9",
+      "signature": true,
+      "utc": "2026-12-20T16:15:25Z",
+      "points": [
+        {
+          "ms": 0.018,
+          "sameInstance": true,
+          "active": true,
+          "firstWindow": true,
+          "windowCount": 1,
+          "webCount": 0,
+          "documentMatched": true,
+          "exactText": 0,
+          "exactStatic": 0
+        },
+        {
+          "ms": 1412.786,
+          "sameInstance": true,
+          "active": true,
+          "firstWindow": true,
+          "windowCount": 2,
+          "webCount": 1,
+          "documentMatched": true,
+          "firstWeb": true,
+          "exactText": 1,
+          "exactStatic": 1,
+          "actions": [
+            "AXPress",
+            "AXShowMenu",
+            "AXScrollToVisible"
+          ],
+          "rangeReadable": true,
+          "rangeWritable": true
+        },
+        {
+          "ms": 2042.52,
+          "sameInstance": true,
+          "active": true,
+          "firstWindow": true,
+          "windowCount": 2,
+          "webCount": 1,
+          "documentMatched": true,
+          "firstWeb": true,
+          "exactText": 1,
+          "exactStatic": 1,
+          "actions": [
+            "AXPress",
+            "AXShowMenu",
+            "AXScrollToVisible"
+          ],
+          "rangeReadable": true,
+          "rangeWritable": true
+        },
+        {
+          "ms": 2561.266,
+          "sameInstance": true,
+          "active": true,
+          "firstWindow": true,
+          "windowCount": 2,
+          "webCount": 1,
+          "documentMatched": true,
+          "firstWeb": true,
+          "exactText": 1,
+          "exactStatic": 1,
+          "actions": [
+            "AXPress",
+            "AXShowMenu",
+            "AXScrollToVisible"
+          ],
+          "rangeReadable": true,
+          "rangeWritable": true
+        },
+        {
+          "ms": 3073.759,
+          "sameInstance": true,
+          "windowCount": 0,
+          "documentMatched": false
+        },
+        {
+          "ms": 3585.308,
+          "sameInstance": true,
+          "windowCount": 0,
+          "documentMatched": false
+        },
+        {
+          "ms": 4098.425,
+          "sameInstance": true,
+          "windowCount": 0,
+          "documentMatched": false
+        },
+        {
+          "ms": 4609.846,
+          "sameInstance": true,
+          "windowCount": 0,
+          "documentMatched": false
+        },
+        {
+          "ms": 5126.611,
+          "sameInstance": true,
+          "windowCount": 0,
+          "documentMatched": false
+        },
+        {
+          "ms": 5643.327,
+          "sameInstance": true,
+          "active": true,
+          "firstWindow": true,
+          "windowCount": 2,
+          "webCount": 1,
+          "documentMatched": true,
+          "firstWeb": true,
+          "exactText": 1,
+          "exactStatic": 1,
+          "actions": [
+            "AXPress",
+            "AXShowMenu",
+            "AXScrollToVisible"
+          ],
+          "rangeReadable": true,
+          "rangeWritable": true
+        },
+        {
+          "ms": 6156.603,
+          "sameInstance": true,
+          "active": true,
+          "firstWindow": true,
+          "windowCount": 2,
+          "webCount": 1,
+          "documentMatched": true,
+          "firstWeb": true,
+          "exactText": 1,
+          "exactStatic": 1,
+          "actions": [
+            "AXPress",
+            "AXShowMenu",
+            "AXScrollToVisible"
+          ],
+          "rangeReadable": true,
+          "rangeWritable": true
+        },
+        {
+          "ms": 6673.436,
+          "sameInstance": true,
+          "active": true,
+          "firstWindow": true,
+          "windowCount": 2,
+          "webCount": 1,
+          "documentMatched": true,
+          "firstWeb": true,
+          "exactText": 1,
+          "exactStatic": 1,
+          "actions": [
+            "AXPress",
+            "AXShowMenu",
+            "AXScrollToVisible"
+          ],
+          "rangeReadable": true,
+          "rangeWritable": true
+        },
+        {
+          "ms": 7190.629,
+          "sameInstance": true,
+          "active": true,
+          "firstWindow": true,
+          "windowCount": 2,
+          "webCount": 1,
+          "documentMatched": true,
+          "firstWeb": true,
+          "exactText": 1,
+          "exactStatic": 1,
+          "actions": [
+            "AXPress",
+            "AXShowMenu",
+            "AXScrollToVisible"
+          ],
+          "rangeReadable": true,
+          "rangeWritable": true
+        },
+        {
+          "ms": 7712.122,
+          "sameInstance": true,
+          "active": true,
+          "firstWindow": true,
+          "windowCount": 2,
+          "webCount": 1,
+          "documentMatched": true,
+          "firstWeb": true,
+          "exactText": 1,
+          "exactStatic": 1,
+          "actions": [
+            "AXPress",
+            "AXShowMenu",
+            "AXScrollToVisible"
+          ],
+          "rangeReadable": true,
+          "rangeWritable": true
+        },
+        {
+          "ms": 8223.836,
+          "sameInstance": true,
+          "active": true,
+          "firstWindow": true,
+          "windowCount": 2,
+          "webCount": 1,
+          "documentMatched": true,
+          "firstWeb": true,
+          "exactText": 1,
+          "exactStatic": 1,
+          "actions": [
+            "AXPress",
+            "AXShowMenu",
+            "AXScrollToVisible"
+          ],
+          "rangeReadable": true,
+          "rangeWritable": true
+        },
+        {
+          "ms": 8740.805,
+          "sameInstance": true,
+          "windowCount": 0,
+          "documentMatched": false
+        },
+        {
+          "ms": 9252.3,
+          "sameInstance": true,
+          "windowCount": 0,
+          "documentMatched": false
+        },
+        {
+          "ms": 9763.035,
+          "sameInstance": true,
+          "windowCount": 0,
+          "documentMatched": false
+        },
+        {
+          "ms": 10275.811,
+          "sameInstance": true,
+          "windowCount": 0,
+          "documentMatched": false
+        }
+      ],
+      "segments": [
+        {
+          "points": 3,
+          "spanMs": 1148
+        },
+        {
+          "points": 6,
+          "spanMs": 2581
+        }
+      ],
+      "sampleMaxGapMs": 1413,
+      "markerMaxGapMs": 3082,
+      "normalQuit": true,
+      "attempted": false,
+      "emptyAfter": true,
+      "sha256After": "4f7062683e47d76bfcc3775825a0a26bd2a28619a62298aecd12f82a70bad7d9",
+      "signatureAfter": true
+    },
+    {
+      "file": "follow.jsonl",
+      "observer": "follow.swift",
+      "recordSha": "117d441f5c0d62d07b0126186f5a1b1212ad13dc5738b355a87396b5d766bbe6",
+      "observerSha": "4a184c487079bb60cac13ab67b60b182970d09bf18bc45144c9364439c351a79",
+      "emptyBefore": true,
+      "sha256": "4f7062683e47d76bfcc3775825a0a26bd2a28619a62298aecd12f82a70bad7d9",
+      "signature": true,
+      "utc": "2026-12-20T16:17:31Z",
+      "points": [
+        {
+          "ms": 624.195,
+          "sameInstance": true,
+          "axCode": 0,
+          "state": "nonempty",
+          "active": false,
+          "firstWindow": true,
+          "windowCount": 2,
+          "webCount": 0,
+          "modal": false,
+          "focused": false,
+          "documentMatched": true,
+          "exactText": 0,
+          "exactStatic": 0
+        },
+        {
+          "ms": 2025.03,
+          "sameInstance": true,
+          "axCode": 0,
+          "state": "nonempty",
+          "active": false,
+          "firstWindow": true,
+          "windowCount": 2,
+          "webCount": 1,
+          "modal": false,
+          "focused": false,
+          "documentMatched": true,
+          "firstWeb": true,
+          "exactText": 1,
+          "exactStatic": 1
+        },
+        {
+          "ms": 2855.013,
+          "sameInstance": true,
+          "axCode": 0,
+          "state": "empty",
+          "windowCount": 0,
+          "documentMatched": false
+        },
+        {
+          "ms": 3365.11,
+          "sameInstance": true,
+          "axCode": 0,
+          "state": "empty",
+          "windowCount": 0,
+          "documentMatched": false
+        },
+        {
+          "ms": 3893.481,
+          "sameInstance": true,
+          "axCode": 0,
+          "state": "empty",
+          "windowCount": 0,
+          "documentMatched": false
+        },
+        {
+          "ms": 4402.33,
+          "sameInstance": true,
+          "axCode": 0,
+          "state": "empty",
+          "windowCount": 0,
+          "documentMatched": false
+        },
+        {
+          "ms": 4910.838,
+          "sameInstance": true,
+          "axCode": 0,
+          "state": "empty",
+          "windowCount": 0,
+          "documentMatched": false
+        },
+        {
+          "ms": 5422.786,
+          "sameInstance": true,
+          "axCode": 0,
+          "state": "empty",
+          "windowCount": 0,
+          "documentMatched": false
+        },
+        {
+          "ms": 5934.825,
+          "sameInstance": true,
+          "axCode": 0,
+          "state": "empty",
+          "windowCount": 0,
+          "documentMatched": false
+        },
+        {
+          "ms": 6445.928,
+          "sameInstance": true,
+          "axCode": 0,
+          "state": "empty",
+          "windowCount": 0,
+          "documentMatched": false
+        },
+        {
+          "ms": 6988.264,
+          "sameInstance": true,
+          "axCode": 0,
+          "state": "empty",
+          "windowCount": 0,
+          "documentMatched": false
+        },
+        {
+          "ms": 7509.491,
+          "sameInstance": true,
+          "axCode": 0,
+          "state": "empty",
+          "windowCount": 0,
+          "documentMatched": false
+        },
+        {
+          "ms": 8021.061,
+          "sameInstance": true,
+          "axCode": 0,
+          "state": "empty",
+          "windowCount": 0,
+          "documentMatched": false
+        },
+        {
+          "ms": 8529.652,
+          "sameInstance": true,
+          "axCode": 0,
+          "state": "empty",
+          "windowCount": 0,
+          "documentMatched": false
+        },
+        {
+          "ms": 9036.386,
+          "sameInstance": true,
+          "axCode": 0,
+          "state": "empty",
+          "windowCount": 0,
+          "documentMatched": false
+        },
+        {
+          "ms": 9548.315,
+          "sameInstance": true,
+          "axCode": 0,
+          "state": "empty",
+          "windowCount": 0,
+          "documentMatched": false
+        },
+        {
+          "ms": 10059.589,
+          "sameInstance": true,
+          "axCode": 0,
+          "state": "empty",
+          "windowCount": 0,
+          "documentMatched": false
+        },
+        {
+          "ms": 10571.255,
+          "sameInstance": true,
+          "axCode": 0,
+          "state": "empty",
+          "windowCount": 0,
+          "documentMatched": false
+        },
+        {
+          "ms": 11083.107,
+          "sameInstance": true,
+          "axCode": 0,
+          "state": "empty",
+          "windowCount": 0,
+          "documentMatched": false
+        },
+        {
+          "ms": 11597.994,
+          "sameInstance": true,
+          "axCode": 0,
+          "state": "empty",
+          "windowCount": 0,
+          "documentMatched": false
+        },
+        {
+          "ms": 12109.759,
+          "sameInstance": true,
+          "axCode": 0,
+          "state": "empty",
+          "windowCount": 0,
+          "documentMatched": false
+        },
+        {
+          "ms": 12620.726,
+          "sameInstance": true,
+          "axCode": 0,
+          "state": "empty",
+          "windowCount": 0,
+          "documentMatched": false
+        },
+        {
+          "ms": 13128.74,
+          "sameInstance": true,
+          "axCode": 0,
+          "state": "empty",
+          "windowCount": 0,
+          "documentMatched": false
+        },
+        {
+          "ms": 13637.583,
+          "sameInstance": true,
+          "axCode": 0,
+          "state": "empty",
+          "windowCount": 0,
+          "documentMatched": false
+        }
+      ],
+      "segments": [
+        {
+          "points": 1,
+          "spanMs": 0
+        }
+      ],
+      "sampleMaxGapMs": 1401,
+      "markerMaxGapMs": null,
+      "normalQuit": true,
+      "attempted": false,
+      "emptyAfter": true,
+      "sha256After": "4f7062683e47d76bfcc3775825a0a26bd2a28619a62298aecd12f82a70bad7d9",
+      "signatureAfter": true
+    }
+  ]
+}

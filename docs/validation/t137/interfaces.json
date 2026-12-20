@@ -1,0 +1,175 @@
+{
+  "start": "8dcf93d",
+  "run": "runs/t137-Wb7Nji/qa",
+  "typora": {
+    "id": "M007",
+    "check": {
+      "axTrusted": true,
+      "build": "7793",
+      "bundle": "abnerworks.Typora",
+      "dictionaryDeclared": false,
+      "safariMenuObserved": false,
+      "safariMenuReason": "notRunningNoSessionRestore",
+      "safariRunning": false,
+      "safariStartedByProbe": false,
+      "scriptable": 1,
+      "sdefCount": 0,
+      "typoraRunning": false,
+      "utc": "2026-12-20T16:13:42Z",
+      "version": "1.14.18"
+    },
+    "checkSha": "c7810a8bd65e201d2781137f4032e4ea02c3dece8b58fb4067925357670d1ad7",
+    "exportSha": "b2c403972b3e39d973997d4ec95baeedeee7579b4eff781269e5f96c4e712ffb",
+    "exportExit": 0,
+    "commands": [
+      "close",
+      "count",
+      "delete",
+      "duplicate",
+      "exists",
+      "get",
+      "make",
+      "move",
+      "open",
+      "print",
+      "quit",
+      "save",
+      "set"
+    ],
+    "instanceBeforeDoc": [
+      {
+        "active": false,
+        "count": 0,
+        "hidden": false,
+        "sameBundle": true,
+        "startDelta": 1.8507790565490723
+      },
+      {
+        "normalQuitRequested": true
+      },
+      {
+        "emptyAfter": true,
+        "signatureAfter": true
+      }
+    ],
+    "guardedBeforeLaunch": [
+      {
+        "file": "probe.jsonl",
+        "bytes": 0
+      },
+      {
+        "file": "probe2.jsonl",
+        "bytes": 0
+      }
+    ],
+    "pageCommandDeclared": false
+  },
+  "safari": {
+    "command": "do JavaScript",
+    "target": [
+      "document",
+      "tab"
+    ],
+    "result": "any",
+    "staticDictionarySHA256": "a0a05c6e4a37f30e78545c3e715d57facd6217864b252bcd07fbfd579a62b049",
+    "sdefProcessStatus": null,
+    "source": "Safari.sdef",
+    "parseExit": 0,
+    "runningAfter": false,
+    "mode": "tool only"
+  },
+  "tauri": [
+    {
+      "id": "M004",
+      "CFBundleIdentifier": "com.bilingify.readest",
+      "CFBundleName": "Readest",
+      "CFBundleShortVersionString": "0.12.26",
+      "CFBundleVersion": "0.12.26",
+      "OSAScriptingDefinition": null,
+      "NSAppleScriptEnabled": null,
+      "metadataSHA256": "bd25b3f28495d663ff72e207cae739274c112c9c9b24d321a75d1d5c67eef84e",
+      "dictionaryFiles": [],
+      "codesignStrict": true,
+      "sdefProcessStatus": null,
+      "launchedThisRound": false
+    },
+    {
+      "id": "M031",
+      "CFBundleIdentifier": "io.hoppscotch.desktop",
+      "CFBundleName": "Hoppscotch",
+      "CFBundleShortVersionString": "26.11.1",
+      "CFBundleVersion": "26.11.1",
+      "OSAScriptingDefinition": null,
+      "NSAppleScriptEnabled": null,
+      "metadataSHA256": "9a2c24057221c2a3bd485cdc39ff9fd964b831fe0517f0e825311e64c44873f2",
+      "dictionaryFiles": [],
+      "codesignStrict": true,
+      "sdefProcessStatus": null,
+      "launchedThisRound": false
+    }
+  ],
+  "tauriSha": "4fd79e7894390cadb0c9972d52d591d9aef1082a1213cbbe693a40d5c920f9b6",
+  "devon": {
+    "id": "N146",
+    "name": "DEVONthink",
+    "recordSha": "1ade226fbbb0b3a3c437a006f5712af302e64e323c8dd03354c09fc675e558f1",
+    "bundle": {
+      "CFBundleIdentifier": "com.devon-technologies.think",
+      "CFBundleShortVersionString": "4.5",
+      "CFBundleVersion": "4.5",
+      "OSAScriptingDefinition": "DEVONthink.sdef"
+    },
+    "source": {
+      "url": "https://download.devontechnologies.com/download/devonthink/4.5/DEVONthink.app.zip",
+      "version": "4.5",
+      "sha256": "b7c6990ce7cad9e69071a8c7e0c2f9d6c18348cc11b839049163d73adcc3add7"
+    },
+    "channel": {
+      "number": 1473,
+      "cask": "devonthink",
+      "count": "1,242",
+      "percent": "0"
+    },
+    "bytes": 107964702,
+    "unpackedKiB": 228476,
+    "dictionarySha": "2975c82183f8304e90ab0a2ede22126e64eea7025fcfd24eaad732a3e763f1da",
+    "infoSha": "92083c7e2e4e210d4ae9d30d12aad678aad51a88f1f8e8cd90e462e50585b73f",
+    "signatureExit": 0,
+    "assessmentExit": 0,
+    "linkedWebKit": true,
+    "preflight": {
+      "applicationsRootsDepth3Matches": 0,
+      "exactNameProcessCount": 0
+    },
+    "contract": {
+      "command": "do JavaScript",
+      "lines": [
+        1871,
+        1884
+      ],
+      "input": "text",
+      "optionalIn": [
+        "think window",
+        "missing value"
+      ],
+      "result": [
+        "text",
+        "missing value"
+      ],
+      "windowSubclasses": [
+        "document window",
+        "main window"
+      ],
+      "windowProperties": [
+        "current tab",
+        "content record"
+      ],
+      "directDocumentOrTabArgument": false
+    },
+    "trial": "preserved",
+    "automationPermission": "unknown",
+    "installed": false,
+    "launched": false,
+    "submitted": false
+  }
+}
