@@ -1,0 +1,462 @@
+{
+  "summary": {
+    "file": "qa/web/summary.json",
+    "sha": "2d0564d660184b5b96dfda8d5239073e12ed17feab3130c5cc2ca0566b45877b"
+  },
+  "notes": {
+    "file": "qa/web/review.json",
+    "sha": "6dc1948d484e1c82b1777dde0bb0f55876c482a71ad759de0f59e0590b472bcf"
+  },
+  "rows": [
+    {
+      "id": "M003",
+      "version": "160.0",
+      "sourceVersion": "160.0",
+      "route": "gecko-bidi",
+      "record": {
+        "file": "qa/web/M003.final.json",
+        "sha": "9edb9022c66fb9d36aaf0ec17a66f4a84d95a75aa9b40800803dad13bcc821d7"
+      },
+      "trial": "通过",
+      "grade": "A",
+      "submitted": true,
+      "launch": true,
+      "configuration": 0,
+      "adapterLines": 0,
+      "minutes": null,
+      "filter": "自有静态页面 ff（顶层）",
+      "handles": {
+        "sessionUses": 5,
+        "targetUses": 4
+      },
+      "manual": "原样续用 CLI 唯一句柄；确认是本次无头进程后人工 TERM，进程、监听与配置均已释放，未获取退出码",
+      "reason": "原专用配置，无头自有页面",
+      "evidence": {
+        "initial": {
+          "points": 19,
+          "spanMs": 9108,
+          "maxGapMs": 595,
+          "over1500": []
+        },
+        "ops": [
+          "applied",
+          "updated",
+          "removed",
+          "absent"
+        ],
+        "sameId": true,
+        "colors": [
+          "rgb(76, 85, 213)",
+          "rgb(21, 120, 91)"
+        ],
+        "counts": [
+          0,
+          1,
+          1,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "sameDocument": true,
+        "restored": true,
+        "exited": true,
+        "controlPoints": 0,
+        "timing": {
+          "points": 51,
+          "spanMs": 25181,
+          "maxGapMs": 963,
+          "over1500": []
+        }
+      },
+      "exitMethod": "确认是本次无头进程后人工 TERM，进程、监听与配置均已释放，未获取退出码",
+      "profile": "T112 QA",
+      "round": 3,
+      "previous": [
+        {
+          "round": 1,
+          "sessionUses": 1,
+          "targetUses": 0,
+          "reason": "外层终端结束后无法连接，未投送",
+          "file": "qa/web/M003.attempt1.json",
+          "sha": "660544748e7a9c8070d3ce8d7b88d3c092c7be9203818dfe8f9695330dc78732"
+        },
+        {
+          "round": 2,
+          "sessionUses": 3,
+          "targetUses": 2,
+          "reason": "观察器误选样式节点，撤销后另开独立轮次",
+          "file": "qa/web/M003.attempt2.json",
+          "sha": "71722fc37cd03d39a081fd8f4877c4a45c88e07ed34569335a4dcce14344df2c"
+        }
+      ]
+    },
+    {
+      "id": "M072",
+      "version": "159.0.4402.72",
+      "sourceVersion": "159.0.4402.72",
+      "route": "cdp",
+      "record": {
+        "file": "qa/web/M072.json",
+        "sha": "c2e80635bbd51a49e80bee060a37becaf4c4773ab7800a4670d9c36df071ec3e"
+      },
+      "trial": "通过",
+      "grade": "A",
+      "submitted": true,
+      "launch": true,
+      "configuration": 0,
+      "adapterLines": 0,
+      "minutes": null,
+      "filter": "自有静态页面 child（子帧）",
+      "handles": {
+        "sessionUses": 5,
+        "targetUses": 4
+      },
+      "manual": "原样续用 CLI 唯一句柄；确认是本次无头进程后人工 TERM，进程、监听与配置均已释放，未获取退出码",
+      "reason": "原专用配置，无头自有页面，父文档对照无变化",
+      "evidence": {
+        "initial": {
+          "points": 15,
+          "spanMs": 7000,
+          "maxGapMs": 502,
+          "over1500": []
+        },
+        "ops": [
+          "applied",
+          "updated",
+          "removed",
+          "absent"
+        ],
+        "sameId": true,
+        "colors": [
+          "rgb(76, 85, 213)",
+          "rgb(21, 120, 91)"
+        ],
+        "counts": [
+          0,
+          1,
+          1,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "sameDocument": true,
+        "restored": true,
+        "exited": true,
+        "controlPoints": 48,
+        "timing": {
+          "points": 48,
+          "spanMs": 23500,
+          "maxGapMs": 502,
+          "over1500": []
+        }
+      },
+      "exitMethod": "确认是本次无头进程后人工 TERM，进程、监听与配置均已释放，未获取退出码",
+      "profile": "T120 QA",
+      "round": 1,
+      "previous": []
+    },
+    {
+      "id": "N006",
+      "version": "6.7.10（包 153.9.0）",
+      "sourceVersion": "6.7.10 (153.9.0)",
+      "route": "gecko-bidi",
+      "record": {
+        "file": "qa/web/N006.json",
+        "sha": "9a0ef0cf07b73c5e88709139be2ddfe0df8843ad6868d5ae5358120ac535d6e8"
+      },
+      "trial": "通过",
+      "grade": "A",
+      "submitted": true,
+      "launch": true,
+      "configuration": 0,
+      "adapterLines": 0,
+      "minutes": null,
+      "filter": "自有静态页面 water（顶层）",
+      "handles": {
+        "sessionUses": 5,
+        "targetUses": 4
+      },
+      "manual": "原样续用 CLI 唯一句柄；确认是本次无头进程后人工 TERM，进程、监听与配置均已释放，未获取退出码",
+      "reason": "原专用配置，无头自有页面",
+      "evidence": {
+        "initial": {
+          "points": 32,
+          "spanMs": 15614,
+          "maxGapMs": 506,
+          "over1500": []
+        },
+        "ops": [
+          "applied",
+          "updated",
+          "removed",
+          "absent"
+        ],
+        "sameId": true,
+        "colors": [
+          "rgb(76, 85, 213)",
+          "rgb(21, 120, 91)"
+        ],
+        "counts": [
+          0,
+          1,
+          1,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "sameDocument": true,
+        "restored": true,
+        "exited": true,
+        "controlPoints": 0,
+        "timing": {
+          "points": 53,
+          "spanMs": 26248,
+          "maxGapMs": 539,
+          "over1500": []
+        }
+      },
+      "exitMethod": "确认是本次无头进程后人工 TERM，进程、监听与配置均已释放，未获取退出码",
+      "profile": "T129 QA default",
+      "round": 1,
+      "install": {
+        "file": "qa/web/N006.install.json",
+        "sha": "c53864ea7286bd5606923d2db127436f91519a24098fb9a97e6a6da9e3effb58",
+        "source": "https://cdn1.waterfox.net/waterfox/releases/6.7.10/Darwin_x86_64-aarch64/Waterfox%206.7.10.dmg",
+        "media": "82c5cedbbd8903eb8575567468bc3b946a5383bef42b8d2384d39e609a9ba649",
+        "bundle": "net.waterfox.waterfox",
+        "version": "153.9.0",
+        "exclusive": true,
+        "signature": true,
+        "assessment": true,
+        "absentBefore": true,
+        "profileInterval": [
+          "14:43:52",
+          "14:44:07"
+        ]
+      },
+      "previous": []
+    },
+    {
+      "id": "N008",
+      "version": "162.0.1",
+      "sourceVersion": "162.0.1",
+      "route": "gecko-bidi",
+      "record": {
+        "file": "qa/web/N008.json",
+        "sha": "4d6cc123a56b646a6b5b6242db641d8f20cdea4fc0e92b8e1a0d39d36554b9e1"
+      },
+      "trial": "通过",
+      "grade": "A",
+      "submitted": true,
+      "launch": true,
+      "configuration": 0,
+      "adapterLines": 0,
+      "minutes": null,
+      "filter": "自有静态页面 wolf（顶层）",
+      "handles": {
+        "sessionUses": 5,
+        "targetUses": 4
+      },
+      "manual": "原样续用 CLI 唯一句柄；确认是本次无头进程后人工 TERM，进程、监听与配置均已释放，未获取退出码",
+      "reason": "原专用配置，无头自有页面",
+      "evidence": {
+        "initial": {
+          "points": 28,
+          "spanMs": 13683,
+          "maxGapMs": 583,
+          "over1500": []
+        },
+        "ops": [
+          "applied",
+          "updated",
+          "removed",
+          "absent"
+        ],
+        "sameId": true,
+        "colors": [
+          "rgb(76, 85, 213)",
+          "rgb(21, 120, 91)"
+        ],
+        "counts": [
+          0,
+          1,
+          1,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "sameDocument": true,
+        "restored": true,
+        "exited": true,
+        "controlPoints": 0,
+        "timing": {
+          "points": 47,
+          "spanMs": 23367,
+          "maxGapMs": 684,
+          "over1500": []
+        }
+      },
+      "exitMethod": "确认是本次无头进程后人工 TERM，进程、监听与配置均已释放，未获取退出码",
+      "profile": "T129 QA default",
+      "round": 1,
+      "install": {
+        "file": "qa/web/N008.install.json",
+        "sha": "12ef0ac7857d26814ff1424c9e2229035e3fbe90d5394b25e7a392fc98b6120e",
+        "source": "https://dl.librewolf.net/librewolf/162.0.1-1/librewolf-162.0.1-1-macos-arm64-package.dmg",
+        "media": "c9318e4501b371585ca6f927acbb7ba6fd55d9168e25803929ddad0df52e51e1",
+        "bundle": "net.librewolf.librewolf",
+        "version": "162.0.1",
+        "exclusive": true,
+        "signature": true,
+        "assessment": true,
+        "absentBefore": true,
+        "profileInterval": [
+          "14:49:53",
+          "14:50:07"
+        ]
+      },
+      "previous": []
+    },
+    {
+      "id": "M029",
+      "version": "12.21.6@162.0.1",
+      "sourceVersion": "12.21.6@162.0.1",
+      "route": "gecko-bidi",
+      "record": {
+        "file": "qa/web/M029.json",
+        "sha": "1f69ed5ca278a81da2e9cebcf4dd84190e9ab271418c42d0610265b23f6c66cb"
+      },
+      "trial": "通过",
+      "grade": "A",
+      "submitted": true,
+      "launch": true,
+      "configuration": 0,
+      "adapterLines": 0,
+      "minutes": null,
+      "filter": "自有静态页面 floorp（顶层）",
+      "handles": {
+        "sessionUses": 5,
+        "targetUses": 4
+      },
+      "manual": "原样续用 CLI 唯一句柄；确认是本次无头进程后人工 TERM，进程、监听与配置均已释放，未获取退出码",
+      "reason": "原专用配置，无头自有页面",
+      "evidence": {
+        "initial": {
+          "points": 23,
+          "spanMs": 11004,
+          "maxGapMs": 502,
+          "over1500": []
+        },
+        "ops": [
+          "applied",
+          "updated",
+          "removed",
+          "absent"
+        ],
+        "sameId": true,
+        "colors": [
+          "rgb(76, 85, 213)",
+          "rgb(21, 120, 91)"
+        ],
+        "counts": [
+          0,
+          1,
+          1,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "sameDocument": true,
+        "restored": true,
+        "exited": true,
+        "controlPoints": 0,
+        "timing": {
+          "points": 43,
+          "spanMs": 21034,
+          "maxGapMs": 527,
+          "over1500": []
+        }
+      },
+      "exitMethod": "确认是本次无头进程后人工 TERM，进程、监听与配置均已释放，未获取退出码",
+      "profile": "T128 QA default",
+      "round": 1,
+      "install": {
+        "file": "qa/web/M029.install.json",
+        "sha": "fadb954e9a8cb8776534449a4526612878920ae2a4ed868f36fdaebf1c48f3fc",
+        "source": "https://github.com/Floorp-Projects/Floorp/releases/download/v12.21.6/floorp-macOS-universal.dmg",
+        "media": "d6af3595f501371c2f4512abe0f985bc85b067ae8d8ec796da9f62be7e52501d",
+        "bundle": "app.floorp.Floorp",
+        "version": "12.21.6@162.0.1",
+        "exclusive": true,
+        "signature": true,
+        "assessment": true,
+        "absentBefore": true,
+        "profileInterval": [
+          "13:33:32",
+          "13:33:40"
+        ]
+      },
+      "previous": []
+    },
+    {
+      "id": "M071",
+      "version": "159.0.8154.110",
+      "route": "cdp",
+      "trial": "未提交",
+      "submitted": false,
+      "launch": true,
+      "grade": null,
+      "reason": "CLI 无头双地址启动被拒；单地址补测点击正常测试链接后没有匹配同名对照页，不能用单页替代。",
+      "record": {
+        "file": "qa/web/M071.attempt2.json",
+        "sha": "5e215767f5792e5c4155c739f43b38f20565ffcf27429bed106096e907d06b5b"
+      },
+      "previous": [
+        {
+          "file": "qa/web/M071.attempt1.json",
+          "sha": "508cb4fec42ff61721bfc811b4b3a47b0dca340da5fcde3131ee8534d481e8ec",
+          "reason": "双地址无头启动不支持"
+        }
+      ],
+      "handles": {
+        "sessionUses": 4,
+        "targetUses": 1
+      },
+      "configuration": 0,
+      "adapterLines": 0,
+      "minutes": null,
+      "exited": true,
+      "filter": "同名静态自有测试双页",
+      "manual": "测试链接点击与退出，保留原实例"
+    },
+    {
+      "id": "M009",
+      "version": "1.27.1b",
+      "route": "gecko-bidi",
+      "trial": "未启动",
+      "grade": null,
+      "launch": false,
+      "submitted": false,
+      "reason": "T-129 保留签名异常，未改变安装或启动",
+      "record": {
+        "file": "qa/web/M009.attempt0.json",
+        "sha": "ec2f4e115d78a2ea09b0ea4f567c00c56d0bc3a6827ee124bbdcdffe25cb6173"
+      }
+    }
+  ]
+}

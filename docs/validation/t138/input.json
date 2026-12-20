@@ -1,0 +1,39 @@
+{
+  "id": "owned.t138",
+  "cli": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+  "root": "runs/t138-zqs64G",
+  "inputs": [
+    {
+      "file": "input/A/counter.js",
+      "sha256": "9231af2f2b8b31ba0822bb46fe95c7c2bf444b0cca2caa0a96998a1cf0bff018"
+    },
+    {
+      "file": "input/A/manifest.json",
+      "sha256": "d58db4b992a67cb80f65059d2b783ff3fc6541350e9f5ecf30611f0219c414a0"
+    },
+    {
+      "file": "input/A/panel.html",
+      "sha256": "18887d797d406e2a4a1963ed7f9fd562f11ddd6d80243f7f610878efd95349e6"
+    },
+    {
+      "file": "input/A/style.css",
+      "sha256": "d5849fc51553ee14723ba46683d6537c49713c441e4d234a7b02706686cc95ed"
+    },
+    {
+      "file": "input/B/counter.js",
+      "sha256": "9231af2f2b8b31ba0822bb46fe95c7c2bf444b0cca2caa0a96998a1cf0bff018"
+    },
+    {
+      "file": "input/B/manifest.json",
+      "sha256": "d58db4b992a67cb80f65059d2b783ff3fc6541350e9f5ecf30611f0219c414a0"
+    },
+    {
+      "file": "input/B/panel.html",
+      "sha256": "06de499081f92ba620fc1066ae63871202ba1bb3394cc4e8c360b02183710840"
+    },
+    {
+      "file": "input/B/style.css",
+      "sha256": "f7d3c6ff096e28493d6721166bbb89b79aedc2b2f982f7e60d94a383ff679532"
+    }
+  ]
+}
