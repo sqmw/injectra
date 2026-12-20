@@ -89,3 +89,47 @@ test("cmux requires an initially script-free owned page, a real state transition
     assert.throws(() => checkExternal(copy), assert.AssertionError);
   }
 });
+
+test("bd board uses the unmodified upstream test binary and the same four Web SDK outputs", () => {
+  const board = read("bd-board");
+  assert.equal(board.releaseBuild, false);
+  assert.equal(board.formalCli, false);
+  assert.deepEqual(board.sdk, distribution.sdk.artifacts);
+  assert.equal(board.binary, distribution.items.find(item => item.id === board.id).built.program);
+  assert.equal(board.runs.length, 6);
+  assert.equal(board.runs[0].identityPassed, false);
+  assert.equal(board.runs[0].finalCheck.sessionOpened, false);
+  for (const run of board.runs) {
+    assert.match(run.sha, digest);
+    assert.ok(run.finalCheck.pidGone && run.finalCheck.listenerGone);
+    for (const { step, ms, quality } of run.groups) {
+      assert.deepEqual(ms, run.samples.filter(p => p.step === step).map(p => Math.round(p.ms)));
+      assert.deepEqual(quality, observationQuality(ms));
+    }
+  }
+  assert.ok(board.runs.slice(0, -1).every(r => r.stoppedAt && !r.submitted && !r.actions));
+  const r = board.runs.at(-1);
+  assert.ok(r.submitted && r.binaryMatch && r.unoccupied && r.verifiedListener && r.identityPassed && r.mainOnly);
+  assert.deepEqual(r.windowAfter, ["main"]);
+  assert.equal(r.exit.exit, 0);
+  assert.ok(r.input && r.actions.every(event => event.id === "t130-owned-panel"));
+  assert.deepEqual(r.actions.map(event => event.status), ["applied", "updated", "removed", "absent"]);
+  assert.deepEqual(r.lists.map(s => s.bundles.length), [0, 1, 0]);
+  const states = { initial: null, mounted: "A0", clicked: "A1", updated: "B0", removed: null, restored: null };
+  assert.deepEqual(r.groups.map(g => g.step), Object.keys(states));
+  assert.equal(r.samples.length, 26);
+  for (const { step, ms } of r.groups.slice(0, -1)) {
+    assert.ok(ms.length === 5 && ms.at(-1) - ms[0] >= 4000, step);
+  }
+  for (const p of r.samples) {
+    const present = states[p.step] !== null;
+    assert.ok(p.home && p.start && p.routeRoot && p.samePage && p.webkit && p.wk);
+    assert.equal(p.pageText, r.samples[0].pageText);
+    assert.equal(p.core, r.samples[0].core);
+    assert.equal(p.runtime, p.step !== "initial");
+    assert.deepEqual([p.styles, p.buttons, p.roots], Array(3).fill(+present));
+    assert.equal(p.text, states[p.step]);
+    assert.equal(p.layout, present);
+    if (present) assert.equal(p.bg, "rgb(76, 85, 213)");
+  }
+});

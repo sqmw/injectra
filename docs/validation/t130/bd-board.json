@@ -1,0 +1,1006 @@
+{
+  "id": "N133",
+  "product": "bd board",
+  "outcome": "上游 E2E 测试构建外部 SDK 通过",
+  "formalCli": false,
+  "releaseBuild": false,
+  "binary": "504e09f2f0dfc458f6f7d8a854d7abc1ba7ee6a12beea5397642e13f776fdade",
+  "sdk": {
+    "A.js": "e84b73d6e0b1287b4a455e36047d80b6d277d56c07562b038e8d9b35d51e7b17",
+    "B.js": "78302b3164b11752defc2656a54a974b019f775226853961a0cc435f8c44f7f2",
+    "remove.js": "4a016bbd661deb3a819f0ab88fb9c9fcb7ac47e5cdd7a20c43433821f76db956",
+    "list.js": "7df4ad65bb1a37b5e675475f9fd3cf07dd4624e03f28c74dee9385cd16fc9b42"
+  },
+  "runs": [
+    {
+      "index": 1,
+      "file": "first/bd/first.jsonl",
+      "sha": "f1a6ca996ba4c44372e24058733f76a27561abc83d59544eff4e2c7bffcb8736",
+      "start": "2026-12-20T07:51:11.772Z",
+      "end": "2026-12-20T07:51:33Z",
+      "binaryMatch": true,
+      "unoccupied": true,
+      "verifiedListener": false,
+      "identityPassed": false,
+      "webKitMappedInFileList": false,
+      "mainOnly": false,
+      "submitted": false,
+      "stoppedAt": "控制端误将描述符行计入端点记录",
+      "groups": [],
+      "samples": [],
+      "exit": {
+        "exit": null,
+        "signal": null,
+        "pidGone": false,
+        "listenerGone": false
+      },
+      "finalCheck": {
+        "pidGone": true,
+        "listenerGone": true,
+        "sessionOpened": false
+      }
+    },
+    {
+      "index": 2,
+      "file": "first/bd/retry.jsonl",
+      "sha": "b591b8a11f3df51fa5de9c0429f528382b6a63b12813c76fb3237eb84fa7216d",
+      "start": "2026-12-20T07:51:33.574Z",
+      "end": "2026-12-20T07:51:38.817Z",
+      "binaryMatch": true,
+      "unoccupied": true,
+      "verifiedListener": true,
+      "identityPassed": true,
+      "webKitMappedInFileList": false,
+      "mainOnly": true,
+      "submitted": false,
+      "stoppedAt": "初态定位条件不匹配",
+      "groups": [
+        {
+          "step": "initial",
+          "ms": [
+            3629
+          ],
+          "quality": {
+            "status": "single",
+            "maxGapMs": null,
+            "overLimit": null,
+            "gaps": []
+          }
+        }
+      ],
+      "samples": [
+        {
+          "step": "initial",
+          "ms": 3629.286875,
+          "home": false,
+          "routeRoot": false,
+          "start": true,
+          "pageText": "83bf764d7f2e51b6ca04839b2e6f26c8d8d850d066b25ac6362f531227bde4d2",
+          "webkit": true,
+          "styles": 0,
+          "roots": 0,
+          "buttons": 0,
+          "layout": false,
+          "text": null,
+          "bg": null,
+          "runtime": false,
+          "samePage": true
+        }
+      ],
+      "exit": {
+        "exit": 0,
+        "signal": null,
+        "pidGone": true,
+        "listenerGone": true
+      },
+      "finalCheck": {
+        "exit": 0,
+        "signal": null,
+        "pidGone": true,
+        "listenerGone": true
+      }
+    },
+    {
+      "index": 3,
+      "file": "first/bd/route.jsonl",
+      "sha": "d6ea8518b0f968560f48c825dd4f3e273eced52b01e7f5e4a82e1eb55034ac41",
+      "start": "2026-12-20T07:51:49.711Z",
+      "end": "2026-12-20T07:51:55.107Z",
+      "binaryMatch": true,
+      "unoccupied": true,
+      "verifiedListener": true,
+      "identityPassed": true,
+      "webKitMappedInFileList": false,
+      "mainOnly": true,
+      "submitted": false,
+      "stoppedAt": "首页地址与按钮条件需单独核对",
+      "groups": [
+        {
+          "step": "initial",
+          "ms": [
+            3741
+          ],
+          "quality": {
+            "status": "single",
+            "maxGapMs": null,
+            "overLimit": null,
+            "gaps": []
+          }
+        }
+      ],
+      "samples": [
+        {
+          "step": "initial",
+          "ms": 3740.853291,
+          "home": false,
+          "routeRoot": false,
+          "start": true,
+          "pageText": "83bf764d7f2e51b6ca04839b2e6f26c8d8d850d066b25ac6362f531227bde4d2",
+          "webkit": true,
+          "styles": 0,
+          "roots": 0,
+          "buttons": 0,
+          "layout": false,
+          "text": null,
+          "bg": null,
+          "runtime": false,
+          "samePage": true
+        }
+      ],
+      "exit": {
+        "exit": 0,
+        "signal": null,
+        "pidGone": true,
+        "listenerGone": true
+      },
+      "finalCheck": {
+        "exit": 0,
+        "signal": null,
+        "pidGone": true,
+        "listenerGone": true
+      }
+    },
+    {
+      "index": 4,
+      "file": "first/bd/verify.jsonl",
+      "sha": "a094262dcfb186b61eb935d35414e6bfd5434a07d5b0715f2d7b4d230ef40cca",
+      "start": "2026-12-20T07:52:02.715Z",
+      "end": "2026-12-20T07:52:09.941Z",
+      "binaryMatch": true,
+      "unoccupied": true,
+      "verifiedListener": true,
+      "identityPassed": true,
+      "webKitMappedInFileList": false,
+      "mainOnly": true,
+      "submitted": false,
+      "stoppedAt": "首页提示动态变化",
+      "groups": [
+        {
+          "step": "initial",
+          "ms": [
+            4556,
+            5618
+          ],
+          "quality": {
+            "status": "regular",
+            "maxGapMs": 1062,
+            "overLimit": 0,
+            "gaps": []
+          }
+        }
+      ],
+      "samples": [
+        {
+          "step": "initial",
+          "ms": 4555.611917,
+          "home": true,
+          "routeRoot": true,
+          "start": true,
+          "pageText": "83bf764d7f2e51b6ca04839b2e6f26c8d8d850d066b25ac6362f531227bde4d2",
+          "webkit": true,
+          "styles": 0,
+          "roots": 0,
+          "buttons": 0,
+          "layout": false,
+          "text": null,
+          "bg": null,
+          "runtime": false,
+          "samePage": true
+        },
+        {
+          "step": "initial",
+          "ms": 5617.935167,
+          "home": true,
+          "routeRoot": true,
+          "start": true,
+          "pageText": "e8de4a6ef3a1b704079a20961efee7ea8c234fae5af8fa63dc8dfe22adc1ab9f",
+          "webkit": true,
+          "styles": 0,
+          "roots": 0,
+          "buttons": 0,
+          "layout": false,
+          "text": null,
+          "bg": null,
+          "runtime": false,
+          "samePage": true
+        }
+      ],
+      "exit": {
+        "exit": 0,
+        "signal": null,
+        "pidGone": true,
+        "listenerGone": true
+      },
+      "finalCheck": {
+        "exit": 0,
+        "signal": null,
+        "pidGone": true,
+        "listenerGone": true
+      }
+    },
+    {
+      "index": 5,
+      "file": "first/bd/stable.jsonl",
+      "sha": "81b0fd7e21284ac3fa41ea42e5cef163d066739b41dd0ea60aae4f8762201e45",
+      "start": "2026-12-20T07:52:18.355Z",
+      "end": "2026-12-20T07:52:27.924Z",
+      "binaryMatch": true,
+      "unoccupied": true,
+      "verifiedListener": true,
+      "identityPassed": true,
+      "webKitMappedInFileList": false,
+      "mainOnly": true,
+      "submitted": false,
+      "stoppedAt": "诊断提示在交付前变化",
+      "groups": [
+        {
+          "step": "initial",
+          "ms": [
+            6844,
+            7938
+          ],
+          "quality": {
+            "status": "regular",
+            "maxGapMs": 1094,
+            "overLimit": 0,
+            "gaps": []
+          }
+        }
+      ],
+      "samples": [
+        {
+          "step": "initial",
+          "ms": 6844.22925,
+          "home": true,
+          "routeRoot": true,
+          "start": true,
+          "pageText": "ddc2562c8bd0ac18d3e2d74d8358d33c7b5568ed6619bf5051b04952830f153b",
+          "hasDiagnostic": true,
+          "webkit": true,
+          "wk": true,
+          "styles": 0,
+          "roots": 0,
+          "buttons": 0,
+          "layout": false,
+          "text": null,
+          "bg": null,
+          "runtime": false,
+          "samePage": true
+        },
+        {
+          "step": "initial",
+          "ms": 7937.93475,
+          "home": true,
+          "routeRoot": true,
+          "start": true,
+          "pageText": "c8d999a03c559f3a5b5a7268a98c5e855adba751c75515f5173072ceb629de8a",
+          "hasDiagnostic": false,
+          "webkit": true,
+          "wk": true,
+          "styles": 0,
+          "roots": 0,
+          "buttons": 0,
+          "layout": false,
+          "text": null,
+          "bg": null,
+          "runtime": false,
+          "samePage": true
+        }
+      ],
+      "exit": {
+        "exit": 0,
+        "signal": null,
+        "pidGone": true,
+        "listenerGone": true
+      },
+      "finalCheck": {
+        "exit": 0,
+        "signal": null,
+        "pidGone": true,
+        "listenerGone": true
+      }
+    },
+    {
+      "index": 6,
+      "file": "first/bd/core.jsonl",
+      "sha": "88dd61187194e67cf5c4fe739fd08768ffcd5f07257b8990a0f600b76c2fdc86",
+      "start": "2026-12-20T07:52:38.148Z",
+      "end": "2026-12-20T07:53:09.063Z",
+      "binaryMatch": true,
+      "unoccupied": true,
+      "verifiedListener": true,
+      "identityPassed": true,
+      "webKitMappedInFileList": false,
+      "mainOnly": true,
+      "submitted": true,
+      "stoppedAt": null,
+      "groups": [
+        {
+          "step": "initial",
+          "ms": [
+            7281,
+            8347,
+            9410,
+            10471,
+            11533
+          ],
+          "quality": {
+            "status": "regular",
+            "maxGapMs": 1066,
+            "overLimit": 0,
+            "gaps": []
+          }
+        },
+        {
+          "step": "mounted",
+          "ms": [
+            11695,
+            12756,
+            13824,
+            14887,
+            15954
+          ],
+          "quality": {
+            "status": "regular",
+            "maxGapMs": 1068,
+            "overLimit": 0,
+            "gaps": []
+          }
+        },
+        {
+          "step": "clicked",
+          "ms": [
+            16067,
+            17131,
+            18197,
+            19269,
+            20335
+          ],
+          "quality": {
+            "status": "regular",
+            "maxGapMs": 1072,
+            "overLimit": 0,
+            "gaps": []
+          }
+        },
+        {
+          "step": "updated",
+          "ms": [
+            20442,
+            21507,
+            22569,
+            23635,
+            24704
+          ],
+          "quality": {
+            "status": "regular",
+            "maxGapMs": 1069,
+            "overLimit": 0,
+            "gaps": []
+          }
+        },
+        {
+          "step": "removed",
+          "ms": [
+            24863,
+            25926,
+            26998,
+            28061,
+            29124
+          ],
+          "quality": {
+            "status": "regular",
+            "maxGapMs": 1072,
+            "overLimit": 0,
+            "gaps": []
+          }
+        },
+        {
+          "step": "restored",
+          "ms": [
+            29282
+          ],
+          "quality": {
+            "status": "single",
+            "maxGapMs": null,
+            "overLimit": null,
+            "gaps": []
+          }
+        }
+      ],
+      "samples": [
+        {
+          "step": "initial",
+          "ms": 7281.483334,
+          "home": true,
+          "routeRoot": true,
+          "start": true,
+          "core": "c8d999a03c559f3a5b5a7268a98c5e855adba751c75515f5173072ceb629de8a",
+          "pageText": "ddc2562c8bd0ac18d3e2d74d8358d33c7b5568ed6619bf5051b04952830f153b",
+          "hasDiagnostic": true,
+          "webkit": true,
+          "wk": true,
+          "styles": 0,
+          "roots": 0,
+          "buttons": 0,
+          "layout": false,
+          "text": null,
+          "bg": null,
+          "runtime": false,
+          "samePage": true
+        },
+        {
+          "step": "initial",
+          "ms": 8346.5555,
+          "home": true,
+          "routeRoot": true,
+          "start": true,
+          "core": "c8d999a03c559f3a5b5a7268a98c5e855adba751c75515f5173072ceb629de8a",
+          "pageText": "ddc2562c8bd0ac18d3e2d74d8358d33c7b5568ed6619bf5051b04952830f153b",
+          "hasDiagnostic": true,
+          "webkit": true,
+          "wk": true,
+          "styles": 0,
+          "roots": 0,
+          "buttons": 0,
+          "layout": false,
+          "text": null,
+          "bg": null,
+          "runtime": false,
+          "samePage": true
+        },
+        {
+          "step": "initial",
+          "ms": 9409.743667,
+          "home": true,
+          "routeRoot": true,
+          "start": true,
+          "core": "c8d999a03c559f3a5b5a7268a98c5e855adba751c75515f5173072ceb629de8a",
+          "pageText": "ddc2562c8bd0ac18d3e2d74d8358d33c7b5568ed6619bf5051b04952830f153b",
+          "hasDiagnostic": true,
+          "webkit": true,
+          "wk": true,
+          "styles": 0,
+          "roots": 0,
+          "buttons": 0,
+          "layout": false,
+          "text": null,
+          "bg": null,
+          "runtime": false,
+          "samePage": true
+        },
+        {
+          "step": "initial",
+          "ms": 10471.1185,
+          "home": true,
+          "routeRoot": true,
+          "start": true,
+          "core": "c8d999a03c559f3a5b5a7268a98c5e855adba751c75515f5173072ceb629de8a",
+          "pageText": "ddc2562c8bd0ac18d3e2d74d8358d33c7b5568ed6619bf5051b04952830f153b",
+          "hasDiagnostic": true,
+          "webkit": true,
+          "wk": true,
+          "styles": 0,
+          "roots": 0,
+          "buttons": 0,
+          "layout": false,
+          "text": null,
+          "bg": null,
+          "runtime": false,
+          "samePage": true
+        },
+        {
+          "step": "initial",
+          "ms": 11533.239167,
+          "home": true,
+          "routeRoot": true,
+          "start": true,
+          "core": "c8d999a03c559f3a5b5a7268a98c5e855adba751c75515f5173072ceb629de8a",
+          "pageText": "ddc2562c8bd0ac18d3e2d74d8358d33c7b5568ed6619bf5051b04952830f153b",
+          "hasDiagnostic": true,
+          "webkit": true,
+          "wk": true,
+          "styles": 0,
+          "roots": 0,
+          "buttons": 0,
+          "layout": false,
+          "text": null,
+          "bg": null,
+          "runtime": false,
+          "samePage": true
+        },
+        {
+          "step": "mounted",
+          "ms": 11694.889167,
+          "home": true,
+          "routeRoot": true,
+          "start": true,
+          "core": "c8d999a03c559f3a5b5a7268a98c5e855adba751c75515f5173072ceb629de8a",
+          "pageText": "ddc2562c8bd0ac18d3e2d74d8358d33c7b5568ed6619bf5051b04952830f153b",
+          "hasDiagnostic": true,
+          "webkit": true,
+          "wk": true,
+          "styles": 1,
+          "roots": 1,
+          "buttons": 1,
+          "layout": true,
+          "text": "A0",
+          "bg": "rgb(76, 85, 213)",
+          "runtime": true,
+          "samePage": true
+        },
+        {
+          "step": "mounted",
+          "ms": 12755.922209,
+          "home": true,
+          "routeRoot": true,
+          "start": true,
+          "core": "c8d999a03c559f3a5b5a7268a98c5e855adba751c75515f5173072ceb629de8a",
+          "pageText": "ddc2562c8bd0ac18d3e2d74d8358d33c7b5568ed6619bf5051b04952830f153b",
+          "hasDiagnostic": true,
+          "webkit": true,
+          "wk": true,
+          "styles": 1,
+          "roots": 1,
+          "buttons": 1,
+          "layout": true,
+          "text": "A0",
+          "bg": "rgb(76, 85, 213)",
+          "runtime": true,
+          "samePage": true
+        },
+        {
+          "step": "mounted",
+          "ms": 13823.724334,
+          "home": true,
+          "routeRoot": true,
+          "start": true,
+          "core": "c8d999a03c559f3a5b5a7268a98c5e855adba751c75515f5173072ceb629de8a",
+          "pageText": "ddc2562c8bd0ac18d3e2d74d8358d33c7b5568ed6619bf5051b04952830f153b",
+          "hasDiagnostic": true,
+          "webkit": true,
+          "wk": true,
+          "styles": 1,
+          "roots": 1,
+          "buttons": 1,
+          "layout": true,
+          "text": "A0",
+          "bg": "rgb(76, 85, 213)",
+          "runtime": true,
+          "samePage": true
+        },
+        {
+          "step": "mounted",
+          "ms": 14887.401167,
+          "home": true,
+          "routeRoot": true,
+          "start": true,
+          "core": "c8d999a03c559f3a5b5a7268a98c5e855adba751c75515f5173072ceb629de8a",
+          "pageText": "ddc2562c8bd0ac18d3e2d74d8358d33c7b5568ed6619bf5051b04952830f153b",
+          "hasDiagnostic": true,
+          "webkit": true,
+          "wk": true,
+          "styles": 1,
+          "roots": 1,
+          "buttons": 1,
+          "layout": true,
+          "text": "A0",
+          "bg": "rgb(76, 85, 213)",
+          "runtime": true,
+          "samePage": true
+        },
+        {
+          "step": "mounted",
+          "ms": 15954.192542,
+          "home": true,
+          "routeRoot": true,
+          "start": true,
+          "core": "c8d999a03c559f3a5b5a7268a98c5e855adba751c75515f5173072ceb629de8a",
+          "pageText": "ddc2562c8bd0ac18d3e2d74d8358d33c7b5568ed6619bf5051b04952830f153b",
+          "hasDiagnostic": true,
+          "webkit": true,
+          "wk": true,
+          "styles": 1,
+          "roots": 1,
+          "buttons": 1,
+          "layout": true,
+          "text": "A0",
+          "bg": "rgb(76, 85, 213)",
+          "runtime": true,
+          "samePage": true
+        },
+        {
+          "step": "clicked",
+          "ms": 16066.918834,
+          "home": true,
+          "routeRoot": true,
+          "start": true,
+          "core": "c8d999a03c559f3a5b5a7268a98c5e855adba751c75515f5173072ceb629de8a",
+          "pageText": "ddc2562c8bd0ac18d3e2d74d8358d33c7b5568ed6619bf5051b04952830f153b",
+          "hasDiagnostic": true,
+          "webkit": true,
+          "wk": true,
+          "styles": 1,
+          "roots": 1,
+          "buttons": 1,
+          "layout": true,
+          "text": "A1",
+          "bg": "rgb(76, 85, 213)",
+          "runtime": true,
+          "samePage": true
+        },
+        {
+          "step": "clicked",
+          "ms": 17131.238042,
+          "home": true,
+          "routeRoot": true,
+          "start": true,
+          "core": "c8d999a03c559f3a5b5a7268a98c5e855adba751c75515f5173072ceb629de8a",
+          "pageText": "ddc2562c8bd0ac18d3e2d74d8358d33c7b5568ed6619bf5051b04952830f153b",
+          "hasDiagnostic": true,
+          "webkit": true,
+          "wk": true,
+          "styles": 1,
+          "roots": 1,
+          "buttons": 1,
+          "layout": true,
+          "text": "A1",
+          "bg": "rgb(76, 85, 213)",
+          "runtime": true,
+          "samePage": true
+        },
+        {
+          "step": "clicked",
+          "ms": 18197.460375,
+          "home": true,
+          "routeRoot": true,
+          "start": true,
+          "core": "c8d999a03c559f3a5b5a7268a98c5e855adba751c75515f5173072ceb629de8a",
+          "pageText": "ddc2562c8bd0ac18d3e2d74d8358d33c7b5568ed6619bf5051b04952830f153b",
+          "hasDiagnostic": true,
+          "webkit": true,
+          "wk": true,
+          "styles": 1,
+          "roots": 1,
+          "buttons": 1,
+          "layout": true,
+          "text": "A1",
+          "bg": "rgb(76, 85, 213)",
+          "runtime": true,
+          "samePage": true
+        },
+        {
+          "step": "clicked",
+          "ms": 19269.091209,
+          "home": true,
+          "routeRoot": true,
+          "start": true,
+          "core": "c8d999a03c559f3a5b5a7268a98c5e855adba751c75515f5173072ceb629de8a",
+          "pageText": "ddc2562c8bd0ac18d3e2d74d8358d33c7b5568ed6619bf5051b04952830f153b",
+          "hasDiagnostic": true,
+          "webkit": true,
+          "wk": true,
+          "styles": 1,
+          "roots": 1,
+          "buttons": 1,
+          "layout": true,
+          "text": "A1",
+          "bg": "rgb(76, 85, 213)",
+          "runtime": true,
+          "samePage": true
+        },
+        {
+          "step": "clicked",
+          "ms": 20335.296167,
+          "home": true,
+          "routeRoot": true,
+          "start": true,
+          "core": "c8d999a03c559f3a5b5a7268a98c5e855adba751c75515f5173072ceb629de8a",
+          "pageText": "ddc2562c8bd0ac18d3e2d74d8358d33c7b5568ed6619bf5051b04952830f153b",
+          "hasDiagnostic": true,
+          "webkit": true,
+          "wk": true,
+          "styles": 1,
+          "roots": 1,
+          "buttons": 1,
+          "layout": true,
+          "text": "A1",
+          "bg": "rgb(76, 85, 213)",
+          "runtime": true,
+          "samePage": true
+        },
+        {
+          "step": "updated",
+          "ms": 20441.86675,
+          "home": true,
+          "routeRoot": true,
+          "start": true,
+          "core": "c8d999a03c559f3a5b5a7268a98c5e855adba751c75515f5173072ceb629de8a",
+          "pageText": "ddc2562c8bd0ac18d3e2d74d8358d33c7b5568ed6619bf5051b04952830f153b",
+          "hasDiagnostic": true,
+          "webkit": true,
+          "wk": true,
+          "styles": 1,
+          "roots": 1,
+          "buttons": 1,
+          "layout": true,
+          "text": "B0",
+          "bg": "rgb(76, 85, 213)",
+          "runtime": true,
+          "samePage": true
+        },
+        {
+          "step": "updated",
+          "ms": 21506.593125,
+          "home": true,
+          "routeRoot": true,
+          "start": true,
+          "core": "c8d999a03c559f3a5b5a7268a98c5e855adba751c75515f5173072ceb629de8a",
+          "pageText": "ddc2562c8bd0ac18d3e2d74d8358d33c7b5568ed6619bf5051b04952830f153b",
+          "hasDiagnostic": true,
+          "webkit": true,
+          "wk": true,
+          "styles": 1,
+          "roots": 1,
+          "buttons": 1,
+          "layout": true,
+          "text": "B0",
+          "bg": "rgb(76, 85, 213)",
+          "runtime": true,
+          "samePage": true
+        },
+        {
+          "step": "updated",
+          "ms": 22569.233209,
+          "home": true,
+          "routeRoot": true,
+          "start": true,
+          "core": "c8d999a03c559f3a5b5a7268a98c5e855adba751c75515f5173072ceb629de8a",
+          "pageText": "ddc2562c8bd0ac18d3e2d74d8358d33c7b5568ed6619bf5051b04952830f153b",
+          "hasDiagnostic": true,
+          "webkit": true,
+          "wk": true,
+          "styles": 1,
+          "roots": 1,
+          "buttons": 1,
+          "layout": true,
+          "text": "B0",
+          "bg": "rgb(76, 85, 213)",
+          "runtime": true,
+          "samePage": true
+        },
+        {
+          "step": "updated",
+          "ms": 23634.6365,
+          "home": true,
+          "routeRoot": true,
+          "start": true,
+          "core": "c8d999a03c559f3a5b5a7268a98c5e855adba751c75515f5173072ceb629de8a",
+          "pageText": "ddc2562c8bd0ac18d3e2d74d8358d33c7b5568ed6619bf5051b04952830f153b",
+          "hasDiagnostic": true,
+          "webkit": true,
+          "wk": true,
+          "styles": 1,
+          "roots": 1,
+          "buttons": 1,
+          "layout": true,
+          "text": "B0",
+          "bg": "rgb(76, 85, 213)",
+          "runtime": true,
+          "samePage": true
+        },
+        {
+          "step": "updated",
+          "ms": 24704.271709,
+          "home": true,
+          "routeRoot": true,
+          "start": true,
+          "core": "c8d999a03c559f3a5b5a7268a98c5e855adba751c75515f5173072ceb629de8a",
+          "pageText": "ddc2562c8bd0ac18d3e2d74d8358d33c7b5568ed6619bf5051b04952830f153b",
+          "hasDiagnostic": true,
+          "webkit": true,
+          "wk": true,
+          "styles": 1,
+          "roots": 1,
+          "buttons": 1,
+          "layout": true,
+          "text": "B0",
+          "bg": "rgb(76, 85, 213)",
+          "runtime": true,
+          "samePage": true
+        },
+        {
+          "step": "removed",
+          "ms": 24862.910584,
+          "home": true,
+          "routeRoot": true,
+          "start": true,
+          "core": "c8d999a03c559f3a5b5a7268a98c5e855adba751c75515f5173072ceb629de8a",
+          "pageText": "ddc2562c8bd0ac18d3e2d74d8358d33c7b5568ed6619bf5051b04952830f153b",
+          "hasDiagnostic": true,
+          "webkit": true,
+          "wk": true,
+          "styles": 0,
+          "roots": 0,
+          "buttons": 0,
+          "layout": false,
+          "text": null,
+          "bg": null,
+          "runtime": true,
+          "samePage": true
+        },
+        {
+          "step": "removed",
+          "ms": 25926.043375,
+          "home": true,
+          "routeRoot": true,
+          "start": true,
+          "core": "c8d999a03c559f3a5b5a7268a98c5e855adba751c75515f5173072ceb629de8a",
+          "pageText": "ddc2562c8bd0ac18d3e2d74d8358d33c7b5568ed6619bf5051b04952830f153b",
+          "hasDiagnostic": true,
+          "webkit": true,
+          "wk": true,
+          "styles": 0,
+          "roots": 0,
+          "buttons": 0,
+          "layout": false,
+          "text": null,
+          "bg": null,
+          "runtime": true,
+          "samePage": true
+        },
+        {
+          "step": "removed",
+          "ms": 26998.277917,
+          "home": true,
+          "routeRoot": true,
+          "start": true,
+          "core": "c8d999a03c559f3a5b5a7268a98c5e855adba751c75515f5173072ceb629de8a",
+          "pageText": "ddc2562c8bd0ac18d3e2d74d8358d33c7b5568ed6619bf5051b04952830f153b",
+          "hasDiagnostic": true,
+          "webkit": true,
+          "wk": true,
+          "styles": 0,
+          "roots": 0,
+          "buttons": 0,
+          "layout": false,
+          "text": null,
+          "bg": null,
+          "runtime": true,
+          "samePage": true
+        },
+        {
+          "step": "removed",
+          "ms": 28060.954417,
+          "home": true,
+          "routeRoot": true,
+          "start": true,
+          "core": "c8d999a03c559f3a5b5a7268a98c5e855adba751c75515f5173072ceb629de8a",
+          "pageText": "ddc2562c8bd0ac18d3e2d74d8358d33c7b5568ed6619bf5051b04952830f153b",
+          "hasDiagnostic": true,
+          "webkit": true,
+          "wk": true,
+          "styles": 0,
+          "roots": 0,
+          "buttons": 0,
+          "layout": false,
+          "text": null,
+          "bg": null,
+          "runtime": true,
+          "samePage": true
+        },
+        {
+          "step": "removed",
+          "ms": 29124.486125,
+          "home": true,
+          "routeRoot": true,
+          "start": true,
+          "core": "c8d999a03c559f3a5b5a7268a98c5e855adba751c75515f5173072ceb629de8a",
+          "pageText": "ddc2562c8bd0ac18d3e2d74d8358d33c7b5568ed6619bf5051b04952830f153b",
+          "hasDiagnostic": true,
+          "webkit": true,
+          "wk": true,
+          "styles": 0,
+          "roots": 0,
+          "buttons": 0,
+          "layout": false,
+          "text": null,
+          "bg": null,
+          "runtime": true,
+          "samePage": true
+        },
+        {
+          "step": "restored",
+          "ms": 29281.814875,
+          "home": true,
+          "routeRoot": true,
+          "start": true,
+          "core": "c8d999a03c559f3a5b5a7268a98c5e855adba751c75515f5173072ceb629de8a",
+          "pageText": "ddc2562c8bd0ac18d3e2d74d8358d33c7b5568ed6619bf5051b04952830f153b",
+          "hasDiagnostic": true,
+          "webkit": true,
+          "wk": true,
+          "styles": 0,
+          "roots": 0,
+          "buttons": 0,
+          "layout": false,
+          "text": null,
+          "bg": null,
+          "runtime": true,
+          "samePage": true
+        }
+      ],
+      "exit": {
+        "exit": 0,
+        "signal": null,
+        "pidGone": true,
+        "listenerGone": true
+      },
+      "finalCheck": {
+        "exit": 0,
+        "signal": null,
+        "pidGone": true,
+        "listenerGone": true
+      },
+      "actions": [
+        {
+          "id": "t130-owned-panel",
+          "status": "applied"
+        },
+        {
+          "id": "t130-owned-panel",
+          "status": "updated"
+        },
+        {
+          "id": "t130-owned-panel",
+          "status": "removed"
+        },
+        {
+          "id": "t130-owned-panel",
+          "status": "absent"
+        }
+      ],
+      "lists": [
+        {
+          "bundles": []
+        },
+        {
+          "bundles": [
+            {
+              "cleanups": 1,
+              "id": "t130-owned-panel",
+              "nodes": 2
+            }
+          ]
+        },
+        {
+          "bundles": []
+        }
+      ],
+      "input": true,
+      "windowAfter": [
+        "main"
+      ]
+    }
+  ]
+}
