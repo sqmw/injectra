@@ -158,6 +158,43 @@
 
 ## 当前执行
 
+<a id="t-131"></a>
+### T-131 · macOS 多宿主正式 CLI 外部注入复验
+
+```tracking-task
+{
+  "id": "T-131",
+  "name": "macOS 多宿主正式 CLI 外部注入复验",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "in_progress",
+  "priority": "P0",
+  "unplanned_reason": "用户明确要求 WebKit、Tauri 和 NW.js 以正式 Injectra CLI 验证，SDK 对照不计通过。",
+  "goal": "从进程外核实正式 CLI 在指定平台、宿主、页面和构建上的实际控件效果与边界。",
+  "scope": "Mac 本机获准的正常接口、自有控件，保留用户数据与配置，仅两份专用 QA 构建允许 CLI 自动创建临时 HOME。保持产品核心和历史证据不变。",
+  "execution_ref": "TODO.md#t-131",
+  "acceptance": "记录正式 CLI 身份、样本来源、主目标与对照、动作及独立读回、清理与退出。独立宿主、产品测试构建、普通发行版分别计数。回收确认通过且不再使用的 QA 软件，保留未验证项与不确定性。",
+  "acceptance_evidence": []
+}
+```
+
+[执行上下文](validation/t131/plan.md)
+
+```tracking-execution
+{
+  "id": "T-131/E-001",
+  "name": "入口核验、正式 CLI 实测与回收",
+  "task_id": "T-131",
+  "task_version": "v1",
+  "status": "running",
+  "authorization": "2026-12-20 用户要求继续 Mac 实机复验，只计正式 CLI，沿用既有分工和验证规则，另明确授权 CLI 仅为自有 WKWebView 宿主与 bd board 的本地专用测试构建使用临时 HOME。",
+  "scope": "主线程负责来源、构建、协调、核对与回收。实机由 gpt-6.3-astra medium 执行，测试桌面串行，同时最多两款。",
+  "steps": [],
+  "evidence": [],
+  "stop_reason": ""
+}
+```
+
 <a id="t-122"></a>
 ### T-122 · 联想 Windows 交互桌面与六款应用复验
 
