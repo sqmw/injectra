@@ -158,6 +158,43 @@
 
 ## 当前执行
 
+<a id="t-132"></a>
+### T-132 · macOS 普通发行版宿主覆盖与重启复验
+
+```tracking-task
+{
+  "id": "T-132",
+  "name": "macOS 普通发行版宿主覆盖与重启复验",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "in_progress",
+  "priority": "P0",
+  "unplanned_reason": "用户要求从 T-131 继续补齐普通发行版与独立产品证据。",
+  "goal": "按引擎和宿主缺口验证普通发行产品，分开统计初测和重启复验，核查四个已知异常。",
+  "scope": "Mac 自有控件与正常测试接口。优先 WebKit、Tauri 和 NW.js，另查 CEF、QtWebEngine 与非浏览器 Gecko。保留原配置和历史证据，不改核心。",
+  "execution_ref": "TODO.md#t-132",
+  "acceptance": "逐项记录来源、资格、实际界面与停止原因，新增正式路径条件允许时独立重启复验。保留首轮、盲区和清理证据，按产品复算历史及增量。",
+  "acceptance_evidence": []
+}
+```
+
+[执行上下文](validation/t132/plan.md)
+
+```tracking-execution
+{
+  "id": "T-132/E-001",
+  "name": "基线对账、分批实测与归因回收",
+  "task_id": "T-132",
+  "task_version": "v1",
+  "status": "running",
+  "authorization": "2026-12-20 用户授权延续普通发行版实测、集中复查与合格 QA 应用回收，既有例外不扩大。",
+  "scope": "主线程选样、安装回收、验证和归档。实测者用指定 gpt-6.3-astra medium，桌面串行，同时占用软件不超过两款。",
+  "steps": [],
+  "evidence": [],
+  "stop_reason": ""
+}
+```
+
 <a id="t-122"></a>
 ### T-122 · 联想 Windows 交互桌面与六款应用复验
 
