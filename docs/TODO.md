@@ -158,43 +158,6 @@
 
 ## 当前执行
 
-<a id="t-130"></a>
-### T-130 · macOS 外部注入覆盖与 Sigil 交互复核
-
-```tracking-task
-{
-  "id": "T-130",
-  "name": "macOS 外部注入覆盖与 Sigil 交互复核",
-  "version": "v1",
-  "mode": "lightweight",
-  "status": "in_progress",
-  "priority": "P0",
-  "unplanned_reason": "用户要求延续 T-129，优先补 WebKit、Tauri 和 NW.js 的实际外部注入，并排查 Sigil 点击。",
-  "goal": "核实能从独立控制端向已存在的明确目标交付控件的路径，复核 Sigil 交互缺口。",
-  "scope": "Mac 本机获准的正常测试接口和无副作用自有控件。沿用原配置，保护用户数据、在用实例、后台及安全设置，不改核心或回填历史。",
-  "execution_ref": "TODO.md#t-130",
-  "acceptance": "标明实际引擎和宿主、接入入口、页面归属与独立行为。区分正式 CLI、其他受支持的外部对照、内嵌和未执行。保留首轮、补测、退出、卸载或保留依据及已知限制。",
-  "acceptance_evidence": []
-}
-```
-
-[执行上下文](validation/t130/plan.md)
-
-```tracking-execution
-{
-  "id": "T-130/E-001",
-  "name": "核对接入条件、实机复验与回收",
-  "task_id": "T-130",
-  "task_version": "v1",
-  "status": "running",
-  "authorization": "2026-12-20 用户要求继续 Mac 实测和 Sigil 交互排查，分工、验证和测试安装回收约束沿用 T-129。",
-  "scope": "主线程选样、核对与文档。实测者指定 gpt-6.3-astra medium，全局同时最多两款，单一桌面目标。",
-  "steps": [],
-  "evidence": [],
-  "stop_reason": ""
-}
-```
-
 <a id="t-122"></a>
 ### T-122 · 联想 Windows 交互桌面与六款应用复验
 
@@ -249,6 +212,32 @@
   "stop_reason": "Logseq 已单独通过。VS Code 在 T-124 取得独立证据，默认模式执行失败，声明式模式通过，不回填本批。Anytype、墨刀、ZCode、Folo 仍缺空白空间、设计区、无项目窗口或空订阅证据。"
 }
 ```
+
+<a id="t-130"></a>
+### T-130 · macOS 外部注入覆盖与 Sigil 交互复核
+
+```tracking-task
+{
+  "id": "T-130",
+  "name": "macOS 外部注入覆盖与 Sigil 交互复核",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "done",
+  "priority": "P0",
+  "unplanned_reason": "用户要求延续 T-129，优先补 WebKit、Tauri 和 NW.js 的实际外部注入，并排查 Sigil 点击。",
+  "goal": "核实能从独立控制端向已存在的明确目标交付控件的路径，复核 Sigil 交互缺口。",
+  "scope": "Mac 本机获准的正常测试接口和无副作用自有控件。沿用原配置，保护用户数据、在用实例、后台及安全设置，不改核心或回填历史。",
+  "execution_ref": "archive/T-130.md#t-130",
+  "acceptance": "标明实际引擎和宿主、接入入口、页面归属与独立行为。区分正式 CLI、其他受支持的外部对照、内嵌和未执行。保留首轮、补测、退出、卸载或保留依据及已知限制。",
+  "acceptance_evidence": [
+    "8 款产品中 6 款新增，独立宿主分列。cmux 发行版和 bd board 的上游原生测试构建各有一条完整外部 SDK 对照，正式 CLI 本轮复测 Sigil，保留部分通过。",
+    "Sigil 按钮命中、对照控件、原预览的脚本媒体状态和 2.8.7 源码均已核对。Pinegrow 的 NW.js 页面发现和未提交原因独立留存。",
+    "已核实退出和安装回收。卸载 cmux，清理 bd board 专属构建产物。其他应用或安装介质按证据和授权边界保留。未改动核心、既有测试入口或历史记录。"
+  ]
+}
+```
+
+[执行归档](archive/T-130.md#t-130) · [实测报告](validation/t130/README.md) · [Sigil 交互原因](validation/t130/sigil.md)
 
 <a id="t-129"></a>
 ### T-129 · macOS 多引擎应用实测与测试安装回收

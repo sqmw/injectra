@@ -19,3 +19,5 @@ r1，主工作区 main，起点 `0029f53`，开始时干净。主线程统一选
 [来源、构建与 SDK 程序摘要](distribution.json) · [cmux 外部控制实测](cmux.md) · [应用层观测](cmux.json)
 
 [Tauri 真实应用测试构建](bd-board.md) · [WebDriver 对照回执](bd-board.json)
+
+[NW.js 选样与授权边界](sources.md) · [追加分发核对](additional.json) · [cmux 与 bd board 回收](recovery.json)

@@ -133,3 +133,76 @@ test("bd board uses the unmodified upstream test binary and the same four Web SD
     if (present) assert.equal(p.bg, "rgb(76, 85, 213)");
   }
 });
+
+test("NW.js discovery is timed separately from endpoint selection and never authorizes a license page", () => {
+  const p = read("pinegrow"), obs = p.initial.observations;
+  const single = obs.filter(v => v.local && v.pages?.length === 1);
+  assert.equal(obs.length, 12);
+  assert.equal(single.length, 7);
+  assert.ok(single.every(v => v.listener && v.chromium138 && v.pages[0].pinegrow && !v.pages[0].gate));
+  assert.deepEqual(p.allDiscovery, observationQuality(obs.map(v => v.elapsed)));
+  assert.deepEqual(p.oneCandidate, observationQuality(single.map(v => v.elapsed)));
+  assert.equal(p.oneCandidate.overLimit, p.exit.discoveryOnly.above1500);
+  assert.equal(p.oneCandidate.maxGapMs, p.exit.discoveryOnly.max);
+  assert.equal(p.exit.stage, "eligibility");
+  assert.ok(!p.initial.submitted && !p.exit.pageConnected && !p.exit.trialAction && !p.exit.cliSubmitted);
+  assert.ok(p.exit.loadedNwjsFramework && p.exit.listenerOwnerExited && !p.runningAfter);
+  assert.equal(p.exit.remainingBundleProcesses, 0);
+  assert.equal(p.exit.independentSocketRecheck, false);
+});
+
+test("SDK controls, installer wrappers and consent checks remain distinct from actual submissions", () => {
+  const { rows, synology, orion } = read("additional");
+  for (const { selection, actual, shaVerified } of rows) {
+    assert.equal(shaVerified, true);
+    assert.match(selection.sha256, digest);
+    if (selection.id !== "N134") assert.ok(actual.accepted && actual.signature && actual.detached);
+  }
+  const standalone = rows.find(row => row.id === "N134").actual;
+  assert.ok(standalone.nwjs && !standalone.accepted && !standalone.launched);
+  assert.ok(synology.launcherOnly && synology.authRoot && synology.hasScripts);
+  assert.ok(!synology.clientInstalled && !synology.pkgExecuted && !synology.rootRequested);
+  assert.ok(!orion.askUserIfNeeded && !orion.permissionRequested && !orion.submitted && orion.absent);
+  assert.equal(orion.runningCheck, -1744);
+});
+
+test("external product counts reconcile without promoting either SDK run to the formal CLI", () => {
+  const { totals, rows } = read("results");
+  assert.equal(new Set(rows.map(r => r.id)).size, 8);
+  assert.ok(!rows.some(r => r.id === "N134"));
+  assert.deepEqual(rows.filter(r => r.submitted).map(r => r.id), ["N130", "N133", "N005"]);
+  assert.deepEqual(rows.filter(r => r.cli !== "未提交").map(r => r.id), ["N005"]);
+  assert.equal(rows.find(r => r.id === "N005").outcome, read("sigil").result);
+  assert.equal(rows.find(r => r.id === "N135").observedMax, read("pinegrow").allDiscovery.maxGapMs);
+  const n = pred => rows.filter(pred).length;
+  assert.deepEqual(totals, {
+    products: rows.length, added: n(r => r.comparison === "新增"), started: n(r => r.launched),
+    external: n(r => r.submitted), cli: n(r => r.channel === "正式 CLI"),
+    externalSDK: n(r => r.submitted && r.channel.includes("SDK")),
+    complete: n(r => r.outcome === "完整通过"), partial: n(r => r.outcome === "部分通过"),
+    notVerified: n(r => r.outcome === "未验证"),
+  });
+  const old = JSON.parse(readFileSync(new URL("../../docs/validation/t129/results.json", import.meta.url))).combined;
+  assert.deepEqual([old.selected + totals.added, old.submitted + totals.externalSDK, old.complete], [97, 35, 29]);
+  assert.deepEqual([old.launched + n(r => r.launched && r.comparison === "新增"),
+    old.untested + n(r => r.outcome === "未验证" && r.comparison === "新增")], [50, 62]);
+});
+
+test("recovery covers the verified installation and the non-installed build separately", () => {
+  const { cmux, board } = read("recovery");
+  assert.ok(cmux.idle && cmux.installedForQA && !cmux.previouslyInstalled && cmux.noOtherCopy);
+  assert.equal(cmux.match.observed, cmux.match.files);
+  assert.ok(cmux.match.verified && cmux.match.unchangedInode && !cmux.match.differences && cmux.match.detached);
+  assert.ok(cmux.complete && cmux.gone && cmux.notRunning && cmux.exit === 0);
+  assert.equal(cmux.delta, cmux.after - cmux.before);
+  assert.equal(cmux.appBytes, cmux.match.allocated);
+  assert.ok(board.exited && !board.installed && board.packageOnly && board.gone && board.sourceUnchanged);
+  assert.equal(board.executable, read("bd-board").binary);
+  assert.equal(board.delta, board.after - board.before);
+  assert.equal(board.removedBytes, board.targetBefore - board.targetAfter);
+  const { presence, imagesAbsent } = read("end-state");
+  assert.ok(imagesAbsent && presence.length === 8 && presence.every(r => !r.running));
+  const present = presence.filter(r => r.packagePresent);
+  assert.ok(present.every(r => r.matches));
+  assert.deepEqual(present.map(r => r.id).sort(), ["N003", "N005", "N135", "N136"]);
+});

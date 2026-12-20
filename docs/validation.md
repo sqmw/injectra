@@ -5,6 +5,10 @@
 
 这里仅定位证据，不重复维护应用状态或历史测试计数。
 
+## T-130 · macOS 外部注入覆盖与 Sigil 交互复核
+
+[外部与内嵌判据](validation/t130/plan.md) · [实机结果](validation/t130/README.md) · [cmux 外部 SDK](validation/t130/cmux.md) · [Tauri 测试构建](validation/t130/bd-board.md) · [NW.js](validation/t130/sources.md) · [Sigil 回调与设置](validation/t130/sigil.md) · [恢复和清理](validation/t130/recovery.json)
+
 ## T-129 · macOS 多引擎应用实测与测试安装回收
 
 [报告和分层结果](validation/t129/README.md) · [逐款对照](validation/t129/results.csv) · [选样和实测口径](validation/t129/plan.md) · [正式 CLI 首轮](validation/t129/cli-first.json) · [CEF 正文子帧](validation/t129/frame.json) · [Sigil 对照](validation/t129/sigil.md) · [WebKit 文档内对照](validation/t129/webkit.json) · [安装对账](validation/t129/recovery.md)

@@ -5,6 +5,8 @@
 
 先读本页，按关键词进入对应模块；不要批量读取整个源码树。
 
+[外部 SDK 与正式 CLI 分列](../validation/t130/README.md) · [外部交付、初态和恢复核验](../../tests/validation/macos-external.test.mjs) · [Sigil 按钮与脚本状态](../../tests/validation/sigil-events.test.mjs)。仅读取脱敏的本机观察。原有 Web 程序生成仍在下方 `crates/web` 入口，没有增加自动化后端。
+
 [Mac 多引擎实测与回收](../validation/t129/plan.md) · [首批安装归属和回收](../../tests/validation/macos-recovery.test.mjs) · [实机回执、文档内对照和子帧边界](../../tests/validation/macos-engines.test.mjs)。两套检查仅回放脱敏证据，不执行卸载或启动应用。
 
 [macOS 分层实测](../validation/t128/README.md) · [候选与首轮校验](../../tests/validation/macos-pool.test.mjs) · [实测回执与覆盖复算](../../tests/validation/macos-coverage.test.mjs) · [采样质量](../../tests/validation/observation-quality.mjs) · [历史回查](../../tests/validation/history-quality.test.mjs)。当前选页使用下方 `reviewReadiness`，旧版间隔重置仅在 `reviewLegacyReadiness` 重放。

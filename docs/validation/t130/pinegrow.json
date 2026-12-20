@@ -1,0 +1,279 @@
+{
+  "id": "N135",
+  "source": "first/pinegrow/first.json",
+  "sha": "22d23d1f77b1987e79e8dd9ddd00eb917ce7f403c4b420118b1afce9a88067e5",
+  "endSource": "first/pinegrow/stop.json",
+  "endSha": "b01c2bcf6e0d3fce8f40b963f9398d5f2ead69f1cb7c90e646893dc8b1eb04ef",
+  "initial": {
+    "id": "N135",
+    "start": "2026-12-20T08:00:17.964Z",
+    "bundle": "com.pinegrow.pg",
+    "version": "10.2",
+    "framework": "nwjs Framework 138.0.7204.97",
+    "pre": 0,
+    "observations": [
+      {
+        "elapsed": 1817,
+        "main": 1,
+        "listener": false,
+        "local": false
+      },
+      {
+        "elapsed": 3415,
+        "main": 1,
+        "listener": false,
+        "local": false
+      },
+      {
+        "elapsed": 5003,
+        "main": 1,
+        "listener": false,
+        "local": false
+      },
+      {
+        "elapsed": 6634,
+        "main": 1,
+        "listener": false,
+        "local": false
+      },
+      {
+        "elapsed": 8582,
+        "main": 1,
+        "listener": true,
+        "local": true,
+        "chromium138": true,
+        "pages": []
+      },
+      {
+        "elapsed": 10260,
+        "main": 1,
+        "listener": true,
+        "local": true,
+        "chromium138": true,
+        "pages": [
+          {
+            "local": true,
+            "gate": false,
+            "pinegrow": true
+          }
+        ]
+      },
+      {
+        "elapsed": 12137,
+        "main": 1,
+        "listener": true,
+        "local": true,
+        "chromium138": true,
+        "pages": [
+          {
+            "local": true,
+            "gate": false,
+            "pinegrow": true
+          }
+        ]
+      },
+      {
+        "elapsed": 13843,
+        "main": 1,
+        "listener": true,
+        "local": true,
+        "chromium138": true,
+        "pages": [
+          {
+            "local": true,
+            "gate": false,
+            "pinegrow": true
+          }
+        ]
+      },
+      {
+        "elapsed": 15437,
+        "main": 1,
+        "listener": true,
+        "local": true,
+        "chromium138": true,
+        "pages": [
+          {
+            "local": true,
+            "gate": false,
+            "pinegrow": true
+          }
+        ]
+      },
+      {
+        "elapsed": 17024,
+        "main": 1,
+        "listener": true,
+        "local": true,
+        "chromium138": true,
+        "pages": [
+          {
+            "local": true,
+            "gate": false,
+            "pinegrow": true
+          }
+        ]
+      },
+      {
+        "elapsed": 18618,
+        "main": 1,
+        "listener": true,
+        "local": true,
+        "chromium138": true,
+        "pages": [
+          {
+            "local": true,
+            "gate": false,
+            "pinegrow": true
+          }
+        ]
+      },
+      {
+        "elapsed": 20216,
+        "main": 1,
+        "listener": true,
+        "local": true,
+        "chromium138": true,
+        "pages": [
+          {
+            "local": true,
+            "gate": false,
+            "pinegrow": true
+          }
+        ]
+      }
+    ],
+    "submitted": false,
+    "launch": 0
+  },
+  "exit": {
+    "id": "N135",
+    "at": "2026-12-20T08:03:17.035Z",
+    "status": "unverified",
+    "stage": "eligibility",
+    "source": "macOS accessibility tree",
+    "reason": "Only local editor page also contains the trial email validation, purchase and serial activation flow. No separate eligible page.",
+    "gateInFirstObservationMeans": "title/url keyword match only",
+    "pageConnected": false,
+    "trialAction": false,
+    "cliSubmitted": false,
+    "loadedNwjsFramework": true,
+    "discoveryOnly": {
+      "points": 7,
+      "gaps": [
+        1877,
+        1706,
+        1594,
+        1587,
+        1594,
+        1598
+      ],
+      "above1500": 6,
+      "max": 1877
+    },
+    "quit": "Command-Q",
+    "remainingBundleProcesses": 0,
+    "listenerOwnerExited": true,
+    "independentSocketRecheck": false
+  },
+  "allDiscovery": {
+    "status": "sparse",
+    "maxGapMs": 1948,
+    "overLimit": 11,
+    "gaps": [
+      {
+        "from": 1817,
+        "to": 3415,
+        "duration": 1598
+      },
+      {
+        "from": 3415,
+        "to": 5003,
+        "duration": 1588
+      },
+      {
+        "from": 5003,
+        "to": 6634,
+        "duration": 1631
+      },
+      {
+        "from": 6634,
+        "to": 8582,
+        "duration": 1948
+      },
+      {
+        "from": 8582,
+        "to": 10260,
+        "duration": 1678
+      },
+      {
+        "from": 10260,
+        "to": 12137,
+        "duration": 1877
+      },
+      {
+        "from": 12137,
+        "to": 13843,
+        "duration": 1706
+      },
+      {
+        "from": 13843,
+        "to": 15437,
+        "duration": 1594
+      },
+      {
+        "from": 15437,
+        "to": 17024,
+        "duration": 1587
+      },
+      {
+        "from": 17024,
+        "to": 18618,
+        "duration": 1594
+      },
+      {
+        "from": 18618,
+        "to": 20216,
+        "duration": 1598
+      }
+    ]
+  },
+  "oneCandidate": {
+    "status": "sparse",
+    "maxGapMs": 1877,
+    "overLimit": 6,
+    "gaps": [
+      {
+        "from": 10260,
+        "to": 12137,
+        "duration": 1877
+      },
+      {
+        "from": 12137,
+        "to": 13843,
+        "duration": 1706
+      },
+      {
+        "from": 13843,
+        "to": 15437,
+        "duration": 1594
+      },
+      {
+        "from": 15437,
+        "to": 17024,
+        "duration": 1587
+      },
+      {
+        "from": 17024,
+        "to": 18618,
+        "duration": 1594
+      },
+      {
+        "from": 18618,
+        "to": 20216,
+        "duration": 1598
+      }
+    ]
+  },
+  "runningAfter": false
+}
