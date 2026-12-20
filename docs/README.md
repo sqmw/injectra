@@ -5,6 +5,7 @@
 | 关键词 | 权威文档 |
 | --- | --- |
 | 产品定位、runtime/pre-runtime、责任边界、需求来源、非目标 | [需求](requirements.md) |
+| Mac 非 Electron 多引擎、CEF 文档子帧、XHTML、QA 安装回收 | [T-129 多引擎实测](validation/t129/README.md) · [覆盖和处置](validation/t129/results.csv) · [ONLYOFFICE 子帧](validation/t129/frame.json) · [Sigil](validation/t129/sigil.md) · [卸载对账](validation/t129/recovery.md) |
 | macOS 主流软件、引擎覆盖、采样间隔与实际行为 | [T-128 实机报告](validation/t128/README.md) · [逐产品结果](validation/t128/results.csv) · [新旧口径复核](validation/t128/sampling.md) · [D-027](DECISIONS.md#d-027) |
 | 原配置真实页面注入、Folo 重启 | [T-127 结果](archive/T-127.md#t-127) · [Mac 实测](validation/t127/mac.json) · [联想 Folo](archive/T-126.md#t-126) |
 | 剩余十项、VS Code 空白工作台模式对照 | [T-124 实机复验](validation/t124/README.md) · [十项结论与复查条件](validation/t124/results.csv) · [默认及声明式读回](validation/t124/facts.csv) |

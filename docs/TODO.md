@@ -158,43 +158,6 @@
 
 ## 当前执行
 
-<a id="t-129"></a>
-### T-129 · macOS 多引擎应用实测与测试安装回收
-
-```tracking-task
-{
-  "id": "T-129",
-  "name": "macOS 多引擎应用实测与测试安装回收",
-  "version": "v1",
-  "mode": "lightweight",
-  "status": "in_progress",
-  "priority": "P0",
-  "unplanned_reason": "用户要求补充非 Electron 实际应用，并优先回收 T-128 新装且已完整通过的应用。",
-  "goal": "增加 macOS 不同引擎和宿主内实效证据，回收符合条件的本批专用安装。",
-  "scope": "T-128 新装的 46 款及新选应用。保持原配置与用户资料、缓存、共享依赖和在用会话。只用获准的正常测试接口，验证自有面板。不改核心和旧批次。",
-  "execution_ref": "TODO.md#t-129",
-  "acceptance": "逐项记录身份、动作、恢复、卸载前后及空间测量。按产品、层级、宿主、实际引擎分列首轮、补测和未测原因。测试线与安装回收线合计同时最多两款。",
-  "acceptance_evidence": []
-}
-```
-
-[执行上下文](validation/t129/plan.md)
-
-```tracking-execution
-{
-  "id": "T-129/E-001",
-  "name": "安装对账、分批实测与卸载核验",
-  "task_id": "T-129",
-  "task_version": "v1",
-  "status": "running",
-  "authorization": "2026-12-20 用户授权 Mac 多引擎兼容性 QA 和逐款卸载确认仅为测试新装、已完整通过且无异常、无需再测、恢复已核实、证据已归档且不在使用的应用。",
-  "scope": "主线程负责选样、安装、卸载和归档。仅由指定 gpt-6.3-astra medium 实测，一次一个桌面目标。",
-  "steps": [],
-  "evidence": [],
-  "stop_reason": ""
-}
-```
-
 <a id="t-122"></a>
 ### T-122 · 联想 Windows 交互桌面与六款应用复验
 
@@ -249,6 +212,32 @@
   "stop_reason": "Logseq 已单独通过。VS Code 在 T-124 取得独立证据，默认模式执行失败，声明式模式通过，不回填本批。Anytype、墨刀、ZCode、Folo 仍缺空白空间、设计区、无项目窗口或空订阅证据。"
 }
 ```
+
+<a id="t-129"></a>
+### T-129 · macOS 多引擎应用实测与测试安装回收
+
+```tracking-task
+{
+  "id": "T-129",
+  "name": "macOS 多引擎应用实测与测试安装回收",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "done",
+  "priority": "P0",
+  "unplanned_reason": "用户要求补充非 Electron 实际应用，并优先回收 T-128 新装且已完整通过的应用。",
+  "goal": "增加 macOS 不同引擎和宿主内实效证据，回收符合条件的本批专用安装。",
+  "scope": "T-128 新装的 46 款及新选应用。保持原配置与用户资料、缓存、共享依赖和在用会话。只用获准的正常测试接口，验证自有面板。不改核心和旧批次。",
+  "execution_ref": "archive/T-129.md#t-129",
+  "acceptance": "逐项记录身份、动作、恢复、卸载前后及空间测量。按产品、层级、宿主、实际引擎分列首轮、补测和未测原因。测试线与安装回收线合计同时最多两款。",
+  "acceptance_evidence": [
+    "首轮见 873bad4，补查单列。8 款中 4 款实际提交正式 CLI 面板，完整通过 3、部分通过 1、明确失败 0、未验证 4。ONLYOFFICE 启动页、编辑器父页、正文子帧三层均通过，父页负对照见 91173e1。Waterfox、LibreWolf 为自有网页。Sigil 仅部分通过。",
+    "dbd75ac 对账原批 46 款并移除 17 款。连同后续回收共 20 款，QA 目录仍有 31 款。已核实各次回执、保留条件、测试文档与空间变动。",
+    "验证侧修正 XHTML 根节点读取，保留原始错误和交互读回。未变更核心或旧批次。"
+  ]
+}
+```
+
+[执行归档](archive/T-129.md#t-129) · [覆盖报告](validation/t129/README.md) · [回收记录](validation/t129/recovery.md)
 
 <a id="t-128"></a>
 ### T-128 · macOS 主流 Web UI 应用分层兼容性复验

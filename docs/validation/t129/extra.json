@@ -1,0 +1,138 @@
+{
+  "orionFinal": {
+    "file": "verify/orion/final.json",
+    "sha": "038df2e34f69e32145f71ba1114c7166827099dfe31cede247618e76f0cacc46",
+    "record": {
+      "id": "N003",
+      "matchedOriginalInstance": true,
+      "onlyOwnedLoopbackTabs": 2,
+      "afterFirstClose": 1,
+      "remainingOwnedMarker": true,
+      "lastTabCloseTriggeredQuitPrompt": true,
+      "promptWarnedOneTabWillRestoreOnReopen": true,
+      "warningPreferenceUnchanged": true,
+      "quitConfirmed": true,
+      "afterAbsent": true,
+      "forceQuit": false
+    }
+  },
+  "phoenixFinal": {
+    "file": "verify/phoenix/folder/result.json",
+    "sha": "07c1caf8ebf7b0ee80c0ab6b61727db5003c2065cea6e7ad89cbdf81ae2438cb",
+    "record": {
+      "id": "N004",
+      "before": "absent",
+      "entry": "Open Folder… from editor start page",
+      "nativePicker": true,
+      "ownedPathMatchedWhileTyping": true,
+      "afterReturn": "Go to field reverted to root, intended folder not confirmed",
+      "folderAccepted": false,
+      "unrelatedFolderOpened": false,
+      "pageVerified": false,
+      "samples": [],
+      "steps": [],
+      "ordinaryQuitRequested": true,
+      "afterAbsent": true,
+      "fixtureUnchanged": true
+    }
+  },
+  "wpsEvidence": {
+    "file": "verify/wps/qa/N007.json",
+    "sha": "f5149fdd1164850dc9a587159261e503f79081cd8802c7a025d3553c0fd9af79",
+    "record": {
+      "id": "N007",
+      "execution": "T-129/E-001 r2",
+      "at": "2026-12-20T07:19:36Z",
+      "product": "WPS Office 中国版",
+      "bundle": "com.kingsoft.wpsoffice.mac",
+      "version": "12.1.30324",
+      "build": "30324",
+      "installationEvidence": "direct.json",
+      "method": "Injectra inspect-app 与 Info.plist 只读核验",
+      "mainInspection": "Unsupported，顶层应用未识别 Web UI 架构。此诊断不足以推断加壳或不兼容。",
+      "helper": {
+        "bundle": "cn.wps.browserserver",
+        "version": "12.1.30324",
+        "host_family": "cef",
+        "engine": "chromium",
+        "exeSha256": "4cc8a8692f672108313b4bc37d0ce78f493076e8e1dbb008ac2412d51625d4da",
+        "staticRoute": "cdp",
+        "qualification": "通用 CEF 候选路径，依赖受支持的调试启动方式与已初始化页面，未证实 WPS 提供该接口。"
+      },
+      "component": {
+        "bundle": "org.cef.framework",
+        "reportedShortVersion": "104.0.0.0",
+        "locations": [
+          "browserserver 内嵌框架",
+          "office6 的 cef 组件"
+        ],
+        "dynamicEngine": null
+      },
+      "officialDocs": [
+        "https://open.wps.cn/documents/app-integration-dev/wps365/client/wpsoffice/wps-integration-mode/wps-addin-development/generate-the-first-wps-addin",
+        "https://open.wps.cn/documents/app-integration-dev/wps365/client/wpsoffice/jsapi/addin-api/wps-addin-availability"
+      ],
+      "stop": "未核实该 Mac 版本在默认配置下有公开支持的自有页面测试入口。官方示例加载加载项或修改配置，未尝试。",
+      "status": "skipped-before-launch",
+      "launched": false,
+      "connected": false,
+      "submitted": false,
+      "pageEvidence": null,
+      "sampling": null,
+      "cleanup": "未创建会话或面板，无需运行时清理。保留未验证的安装。"
+    }
+  },
+  "finalPresence": {
+    "time": "2026-12-20T07:20:30.546Z",
+    "snapshot": [
+      {
+        "id": "N001",
+        "present": false,
+        "running": false,
+        "matching": null
+      },
+      {
+        "id": "N002",
+        "present": false,
+        "running": false,
+        "matching": null
+      },
+      {
+        "id": "N003",
+        "present": true,
+        "running": false,
+        "matching": true
+      },
+      {
+        "id": "N004",
+        "present": true,
+        "running": false,
+        "matching": true
+      },
+      {
+        "id": "N005",
+        "present": true,
+        "running": false,
+        "matching": true
+      },
+      {
+        "id": "N006",
+        "present": false,
+        "running": false,
+        "matching": null
+      },
+      {
+        "id": "N007",
+        "present": true,
+        "running": false,
+        "matching": true
+      },
+      {
+        "id": "N008",
+        "present": false,
+        "running": false,
+        "matching": null
+      }
+    ]
+  }
+}

@@ -5,6 +5,10 @@
 
 这里仅定位证据，不重复维护应用状态或历史测试计数。
 
+## T-129 · macOS 多引擎应用实测与测试安装回收
+
+[报告和分层结果](validation/t129/README.md) · [逐款对照](validation/t129/results.csv) · [选样和实测口径](validation/t129/plan.md) · [正式 CLI 首轮](validation/t129/cli-first.json) · [CEF 正文子帧](validation/t129/frame.json) · [Sigil 对照](validation/t129/sigil.md) · [WebKit 文档内对照](validation/t129/webkit.json) · [安装对账](validation/t129/recovery.md)
+
 ## T-128 · macOS 主流 Web UI 应用分层兼容性复验
 
 [实机报告](validation/t128/README.md) · [来源与版本](validation/t128/distribution.csv) · [逐次行为](validation/t128/attempts.csv) · [采样质量与历史复核](validation/t128/sampling.md)

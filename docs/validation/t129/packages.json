@@ -1,0 +1,172 @@
+[
+  {
+    "id": "N001",
+    "distribution": "10.0.0",
+    "hash": "9095cc8c46f1206237d690c7e146fada0d72dbf7f40c035cd5fd218b680c2deb",
+    "source": "T-128",
+    "version": "10.0.0",
+    "bundle": "asc.onlyoffice.ONLYOFFICE",
+    "presentInitially": true,
+    "actualDigestMatched": true,
+    "installation": "1d562939fc4619b24e59882bb7a848e5b7e3dc45aee92f75a7a90e96928d90c9",
+    "installed": true
+  },
+  {
+    "id": "N002",
+    "distribution": "0.0.22",
+    "hash": "0b533f216c09216fec911d8a4608ff45d6e82b2ad19bb43cd845b23307a2d2a8",
+    "source": "上游",
+    "presentInitially": false,
+    "actualDigestMatched": true,
+    "accepted": false,
+    "installed": false,
+    "installation": "e87a946f00b52292eb62e5d7b89a6958c6f095be5d61836574bdf4e4b0a64de6"
+  },
+  {
+    "id": "N003",
+    "distribution": "1.1.5,154",
+    "hash": "c81e81386e8fc7c6a96c911c59d01a2de68ea36c1a80f4ea6d4be795aecc441f",
+    "source": "T-128",
+    "version": "1.1.5",
+    "bundle": "com.kagi.kagimacOS",
+    "presentInitially": true,
+    "actualDigestMatched": true,
+    "installation": "2918c1ac4a1edfa7682794bab1e0dc998c34f047c379533667f8c18a837a0f52",
+    "installed": true
+  },
+  {
+    "id": "N004",
+    "distribution": "5.5.13",
+    "hash": "7419ea32a4b1fbc92ad46407ce3dea6ac93655206a36e3a7c4a134b129434acf",
+    "source": "Homebrew",
+    "version": "5.5.13",
+    "bundle": "io.phcode",
+    "presentInitially": false,
+    "installation": "d5ee94c4f1b0e61c14ece71a24b36a4f8222642a67a1487dda37934337f061a8",
+    "installed": true,
+    "signature": true,
+    "accepted": true,
+    "notarized": true,
+    "actualDigestMatched": true
+  },
+  {
+    "id": "N005",
+    "distribution": "2.8.7",
+    "hash": "5e8d9679ad656b3b337324de41b9c5bf7c92aa06e359ad3f449fdbc2b6c44390",
+    "source": "Homebrew",
+    "version": "2.8.7",
+    "bundle": "com.sigil-ebook.Sigil.app",
+    "presentInitially": false,
+    "installation": "e7f0d073a67ea639f0fdb7de772f962903d8157a548687434b33acb7e5d1aeea",
+    "installed": true,
+    "signature": true,
+    "accepted": true,
+    "notarized": true,
+    "actualDigestMatched": true
+  },
+  {
+    "id": "N006",
+    "distribution": "6.7.10",
+    "hash": "82c5cedbbd8903eb8575567468bc3b946a5383bef42b8d2384d39e609a9ba649",
+    "source": "上游直接安装",
+    "version": "153.9.0",
+    "bundle": "net.waterfox.waterfox",
+    "presentInitially": false,
+    "installation": "2fe31e559bdce66b6c3d8ae09b3ae728101f870832b4f28e23e8e9299b8b7f68",
+    "installed": true,
+    "signature": true,
+    "accepted": true,
+    "notarized": true,
+    "actualDigestMatched": true
+  },
+  {
+    "id": "N007",
+    "distribution": "12.1.30324",
+    "hash": "bcc843fdbd0193bfde4d4b9825cd92fa2537806798e6273e1a30bef5bd801c2b",
+    "source": "Homebrew / 上游",
+    "presentInitially": false,
+    "actualDigestMatched": true,
+    "version": "12.1.30324",
+    "bundle": "com.kingsoft.wpsoffice.mac",
+    "brew": [
+      {
+        "id": "N007",
+        "token": "wpsoffice-cn",
+        "started": "2026-12-20T06:43:54.386Z",
+        "source": "Homebrew",
+        "originalAbsent": true,
+        "before": 39664361472,
+        "code": 1,
+        "end": "2026-12-20T06:48:14.562Z",
+        "after": 38003429376,
+        "installLogHash": "74aaaf018c170a009ca786e04e2eb32fff0160ca52921e76d7cca07dd6d6c9da",
+        "present": false
+      },
+      {
+        "id": "N007",
+        "token": "wpsoffice-cn",
+        "started": "2026-12-20T06:50:24.111Z",
+        "source": "Homebrew",
+        "originalAbsent": true,
+        "before": 37420998656,
+        "code": 1,
+        "end": "2026-12-20T07:00:51.280Z",
+        "after": 34487353344,
+        "installLogHash": "088b1997a386079680877aebc48453f01d729ecdb3f7b773371185dd946b3583",
+        "present": false
+      }
+    ],
+    "direct": {
+      "started": "2026-12-20T07:01:46.048Z",
+      "end": "2026-12-20T07:18:45.282Z",
+      "present": true,
+      "stage": "done",
+      "detached": true,
+      "original": {
+        "signed": true,
+        "accepted": true,
+        "notarized": true
+      },
+      "installed": {
+        "signed": true,
+        "accepted": true,
+        "notarized": true
+      },
+      "originalAbsent": true,
+      "code": 0
+    },
+    "installed": true,
+    "accepted": true,
+    "installation": "e8766d7e4a34e9f23b2864b5579adb6f0916d88eb62b926030d2944eef693555"
+  },
+  {
+    "id": "N008",
+    "distribution": "162.0.1,1",
+    "hash": "c9318e4501b371585ca6f927acbb7ba6fd55d9168e25803929ddad0df52e51e1",
+    "source": "上游直接安装",
+    "version": "162.0.1",
+    "bundle": "net.librewolf.librewolf",
+    "presentInitially": false,
+    "installation": "a3d590333da7e6f38bb9235b4b84a27c5497755a8b1a15ac1dfa5e0f545d6a62",
+    "installed": true,
+    "signature": true,
+    "accepted": true,
+    "notarized": true,
+    "actualDigestMatched": true,
+    "rechecked": {
+      "id": "N008",
+      "qaAtInstall": 497065984,
+      "check": "2026-12-20T07:02:07.323Z",
+      "originalMatched": true,
+      "files": 97,
+      "observed": 97,
+      "differences": 0,
+      "allocated": 484446208,
+      "running": false,
+      "unchangedInode": true,
+      "verified": true,
+      "detached": true,
+      "end": "2026-12-20T07:02:30.400Z"
+    }
+  }
+]
