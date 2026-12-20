@@ -158,43 +158,6 @@
 
 ## 当前执行
 
-<a id="t-136"></a>
-### T-136 · WebKit 与 Tauri 普通发行版接入归因
-
-```tracking-task
-{
-  "id": "T-136",
-  "name": "WebKit 与 Tauri 普通发行版接入归因",
-  "version": "v1",
-  "mode": "lightweight",
-  "status": "in_progress",
-  "priority": "P0",
-  "unplanned_reason": "用户要求分清 Injectra 与普通发行版宿主的限制，并核实通用方案。",
-  "goal": "对齐实际 Web 区、官方入口、正式 CLI 接入与面板证据，给出可复核的限制与通用方案。",
-  "scope": "从 cc1c1c8 开始。沿用原配置、安全和排除范围，仅验证和文档。",
-  "execution_ref": "TODO.md#t-136",
-  "acceptance": "按实际可用条件完成普通版准入和对照，区分自有控件、运行时观察、静态判定与未决问题，按 ID 对账，给出复验条件。",
-  "acceptance_evidence": []
-}
-```
-
-```tracking-execution
-{
-  "id": "T-136/E-001",
-  "name": "正式入口复核、对照验证与通用方案评估",
-  "task_id": "T-136",
-  "task_version": "v1",
-  "status": "running",
-  "authorization": "用户要求继续推进 WebKit、Tauri 普通版，核实归因与通用方法，能测直接测，保持核心不变。",
-  "scope": "主线程负责分析与文档，指定 gpt-6.3-astra medium 负责实机验证。",
-  "steps": [],
-  "evidence": [],
-  "stop_reason": ""
-}
-```
-
-[实测范围](validation/t136/plan.md)
-
 <a id="t-122"></a>
 ### T-122 · 联想 Windows 交互桌面与六款应用复验
 
@@ -249,6 +212,32 @@
   "stop_reason": "Logseq 已单独通过。VS Code 在 T-124 取得独立证据，默认模式执行失败，声明式模式通过，不回填本批。Anytype、墨刀、ZCode、Folo 仍缺空白空间、设计区、无项目窗口或空订阅证据。"
 }
 ```
+
+<a id="t-136"></a>
+### T-136 · WebKit 与 Tauri 普通发行版接入归因
+
+```tracking-task
+{
+  "id": "T-136",
+  "name": "WebKit 与 Tauri 普通发行版接入归因",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "done",
+  "priority": "P0",
+  "unplanned_reason": "用户要求分清 Injectra 与普通发行版宿主的限制，并核实通用方案。",
+  "goal": "对齐实际 Web 区、官方入口、正式 CLI 接入与面板证据，给出可复核的限制与通用方案。",
+  "scope": "从 cc1c1c8 开始。沿用原配置、安全和排除范围，仅验证和文档。",
+  "execution_ref": "archive/T-136.md#t-136",
+  "acceptance": "按实际可用条件完成普通版准入和对照，区分自有控件、运行时观察、静态判定与未决问题，按 ID 对账，给出复验条件。",
+  "acceptance_evidence": [
+    "0c2e444 登记普通版分层核查。fec4cc8 保存三款六轮观察、三组无连接 CLI 参数对照和四份历史回执的摘要核查。",
+    "Typora 自有文档区与 Readest 网页区域满足持续观察，Hoppscotch 未满足。三款因无获准的正式 WebKit 会话均未提交。启动记录由 56 增至 59，产品数 106 和正式判定保持。",
+    "区分发行包静态限制、会话能力和 CLI 提示问题。给出有宿主配合时的通用接口方案与复验条件，未修改产品和系统设置。"
+  ]
+}
+```
+
+[执行归档](archive/T-136.md#t-136) · [归因和方案](validation/t136/README.md) · [交互矩阵](validation/t136/report.html)
 
 <a id="t-135"></a>
 ### T-135 · 主流非浏览器宿主实机补验

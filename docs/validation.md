@@ -5,6 +5,10 @@
 
 这里仅定位证据，不重复维护应用状态或历史测试计数。
 
+## T-136 · WebKit 与 Tauri 普通发行版接入归因
+
+[归因与验收条件](validation/t136/README.md) · [交互矩阵](validation/t136/report.html) · [六轮普通版观察](validation/t136/observations.json) · [CLI 负对照](validation/t136/controls.json)
+
 ## T-135 · 主流非浏览器宿主实机补验
 
 [报告](validation/t135/README.md) · [交互矩阵](validation/t135/report.html) · [网易云音乐](validation/t135/music.json) · [Anki](validation/t135/anki.json) · [普通版 WebKit 准入](validation/t135/webkit.json) · [回收](validation/t135/recovery.json)

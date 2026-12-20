@@ -2,6 +2,10 @@
 
 更新时间：2026-12-20。历史应用矩阵来自[T-014](../TODO.md#t-014)（ee5640c）；后续 T-017、T-021、T-022、T-032、T-043/T-044、`M-002`、`T-088`、`M-004`、`M-005`（`T-098`）与 `M-006`（`T-105`）证据分别列在独立分节，不重算或回填历史普查。**以后查看兼容性以本表为入口；旧普查和单项报告仅承担证据职责，不再各自表示全项目最新状态。**
 
+## T-136 · WebKit 与 Tauri 普通发行版接入归因
+
+[实机观察与归因](../validation/t136/README.md) · [交互矩阵](../validation/t136/report.html) · [CSV](../validation/t136/matrix.csv)。Typora、Readest、Hoppscotch 三款普通版各有正常启动记录，未建立正式 CLI 会话，未提交页面操作。累计 106 款，59 款启动、41 款正式提交、35 完整、4 部分、2 明确失败、65 未验证。Tauri 专用构建与普通发行版分开计数。
+
 ## T-135 · 主流非浏览器宿主实机补验
 
 [报告与边界](../validation/t135/README.md) · [交互矩阵](../validation/t135/report.html) · [CSV](../validation/t135/matrix.csv) · [五项增量](../validation/t135/results.json)。106 款中 56 款启动过、41 款提交正式 CLI，35 完整、4 部分、2 明确失败、65 未验证。网易云音乐 CEF 主界面和 Anki QtWebEngine 牌组页通过并独立重启复验，CEF 完整增至 2 款，QtWebEngine 增至 3 款。Typora、Readest、Hoppscotch 仅完成静态准入检查，未提交。普通版 WebKit 完整仍为 0，专用构建 1。

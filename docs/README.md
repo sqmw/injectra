@@ -5,6 +5,7 @@
 | 关键词 | 权威文档 |
 | --- | --- |
 | 产品定位、runtime/pre-runtime、责任边界、需求来源、非目标 | [需求](requirements.md) |
+| 普通版 WebKit 与 Tauri 会话限制 | [归因与方案](validation/t136/README.md) · [交互矩阵](validation/t136/report.html) · [106 款 CSV](validation/t136/matrix.csv) |
 | Mac 非浏览器主界面与 WebKit 准入 | [T-135 实测](validation/t135/README.md) · [交互矩阵](validation/t135/report.html) · [106 款 CSV](validation/t135/matrix.csv) |
 | Mac 主流宿主定向补验 | [T-134 结果](validation/t134/README.md) · [交互矩阵](validation/t134/report.html) · [原 69 款取舍及累计 CSV](validation/t134/matrix.csv) |
 | Mac 主流应用兼容性收口与历史证据 | [T-133 报告](validation/t133/README.md) · [交互矩阵](validation/t133/report.html) · [产品 CSV](validation/t133/matrix.csv) · [归因与触发条件](validation/t133/review.md) |

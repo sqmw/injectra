@@ -5,6 +5,8 @@
 
 先读本页，按关键词进入对应模块；不要批量读取整个源码树。
 
+[普通版 WebKit 接入边界](../validation/t136/README.md) · [六轮界面观察、参数负对照和跨批次归并](../../tests/validation/macos-webkit-access.test.mjs)。离线核对，不连接应用或读取真实会话。
+
 [Mac 非浏览器主内容区验证](../validation/t135/README.md) · [CEF、QtWebEngine、WebKit 准入及回收归档复算](../../tests/validation/macos-business.test.mjs)。仅离线读取证据。
 
 [Mac 兼容性定向补验](../validation/t134/README.md) · [独立页面、重启与增量核验](../../tests/validation/macos-priority.test.mjs)。针对原未验证产品逐 ID 对齐，不启动真实应用。
