@@ -5,6 +5,8 @@
 
 先读本页，按关键词进入对应模块；不要批量读取整个源码树。
 
+[Mac 非浏览器主内容区验证](../validation/t135/README.md) · [CEF、QtWebEngine、WebKit 准入及回收归档复算](../../tests/validation/macos-business.test.mjs)。仅离线读取证据。
+
 [Mac 兼容性定向补验](../validation/t134/README.md) · [独立页面、重启与增量核验](../../tests/validation/macos-priority.test.mjs)。针对原未验证产品逐 ID 对齐，不启动真实应用。
 
 [Mac 兼容性矩阵](../validation/t133/README.md) · [去重、历史隔离、准入和导出一致性](../../tests/validation/macos-closure.test.mjs)。仅核对静态归档，不访问应用、用户配置或外部服务。

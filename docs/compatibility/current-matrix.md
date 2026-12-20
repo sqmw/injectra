@@ -2,9 +2,13 @@
 
 更新时间：2026-12-20。历史应用矩阵来自[T-014](../TODO.md#t-014)（ee5640c）；后续 T-017、T-021、T-022、T-032、T-043/T-044、`M-002`、`T-088`、`M-004`、`M-005`（`T-098`）与 `M-006`（`T-105`）证据分别列在独立分节，不重算或回填历史普查。**以后查看兼容性以本表为入口；旧普查和单项报告仅承担证据职责，不再各自表示全项目最新状态。**
 
+## T-135 · 主流非浏览器宿主实机补验
+
+[报告与边界](../validation/t135/README.md) · [交互矩阵](../validation/t135/report.html) · [CSV](../validation/t135/matrix.csv) · [五项增量](../validation/t135/results.json)。106 款中 56 款启动过、41 款提交正式 CLI，35 完整、4 部分、2 明确失败、65 未验证。网易云音乐 CEF 主界面和 Anki QtWebEngine 牌组页通过并独立重启复验，CEF 完整增至 2 款，QtWebEngine 增至 3 款。Typora、Readest、Hoppscotch 仅完成静态准入检查，未提交。普通版 WebKit 完整仍为 0，专用构建 1。
+
 ## T-134 · macOS 主流宿主定向补验
 
-[分层结果](../validation/t134/README.md) · [最新交互矩阵](../validation/t134/report.html) · [CSV](../validation/t134/matrix.csv) · [首轮与重启](../validation/t134/browsers.json)。106 款中 55 款有启动记录，39 款完成正式 CLI 提交，33 完整、4 部分、2 明确失败、67 未验证。相比 T-133 新增 Chrome 同名页及 Edge 同源子帧的无头自有文档完整通过，均有重启证据。CEF 和 QtWebEngine 仍为 1 和 2 款完整，普通版 WebKit 未补齐。
+[分层结果](../validation/t134/README.md) · [交互矩阵](../validation/t134/report.html) · [CSV](../validation/t134/matrix.csv) · [首轮与重启](../validation/t134/browsers.json)。106 款中 55 款有启动记录，39 款完成正式 CLI 提交，33 完整、4 部分、2 明确失败、67 未验证。相比 T-133 新增 Chrome 同名页及 Edge 同源子帧的无头自有文档完整通过，均有重启证据。CEF 和 QtWebEngine 仍为 1 和 2 款完整，普通版 WebKit 未补齐。
 
 ## T-133 · macOS 主流应用兼容性有限补测与收口
 
