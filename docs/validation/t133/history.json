@@ -1,0 +1,596 @@
+{
+  "history": [
+    {
+      "id": "M071",
+      "version": "156.0.8078.80",
+      "evidence": "历史 CDP",
+      "scope": "Google Chrome · 当时指定页面，原批基线载荷",
+      "source": "compatibility/macos-cdp-survey-attempts.csv"
+    },
+    {
+      "id": "M072",
+      "version": "156.0.4314.58",
+      "evidence": "历史 CDP",
+      "scope": "Microsoft Edge · 当时指定页面，原批基线载荷",
+      "source": "compatibility/macos-cdp-survey-attempts.csv"
+    },
+    {
+      "id": "M001",
+      "version": "30.3.14",
+      "evidence": "历史 CDP",
+      "scope": "draw.io · 当时指定页面，原批基线载荷",
+      "source": "compatibility/macos-cdp-survey-attempts.csv"
+    },
+    {
+      "id": "M013",
+      "version": "16.5.3",
+      "evidence": "历史 CDP",
+      "scope": "Super Productivity · 当时指定页面，原批基线载荷",
+      "source": "compatibility/macos-cdp-survey-attempts.csv"
+    },
+    {
+      "id": "M074",
+      "version": "7.35.0",
+      "evidence": "历史 CDP",
+      "scope": "Notion · 当时指定页面，原批基线载荷",
+      "source": "compatibility/macos-cdp-survey-attempts.csv"
+    },
+    {
+      "id": "M070",
+      "version": "0.3.3-beta.0",
+      "evidence": "历史 CDP",
+      "scope": "Follow · 当时指定页面，原批基线载荷",
+      "source": "compatibility/macos-cdp-survey-attempts.csv"
+    },
+    {
+      "id": "M042",
+      "version": "0.10.15",
+      "evidence": "历史 CDP",
+      "scope": "Logseq · 当时指定页面，原批基线载荷",
+      "source": "compatibility/macos-cdp-survey-attempts.csv"
+    },
+    {
+      "id": "M079",
+      "version": "2.24.0",
+      "evidence": "历史 CDP",
+      "scope": "Antigravity · 当时指定页面，原批基线载荷",
+      "source": "compatibility/macos-cdp-survey-attempts.csv"
+    },
+    {
+      "id": "M077",
+      "version": "3.4.11",
+      "evidence": "历史 CDP",
+      "scope": "Trae CN · 当时指定页面，原批基线载荷",
+      "source": "compatibility/macos-cdp-survey-attempts.csv"
+    },
+    {
+      "id": "M054",
+      "version": "3.1.0",
+      "evidence": "历史 CDP",
+      "scope": "ZCode · 当时指定页面，原批基线载荷",
+      "source": "compatibility/macos-cdp-survey-attempts.csv"
+    },
+    {
+      "id": "M039",
+      "version": "2.2.1",
+      "evidence": "历史 CDP",
+      "scope": "CocosDashboard · 当时指定页面，原批基线载荷",
+      "source": "compatibility/macos-cdp-survey-attempts.csv"
+    },
+    {
+      "id": "M048",
+      "version": "1.7.7",
+      "evidence": "历史 CDP",
+      "scope": "Manus · 当时指定页面，原批基线载荷",
+      "source": "compatibility/macos-cdp-survey-attempts.csv"
+    },
+    {
+      "id": "M030",
+      "version": "1.3.6",
+      "evidence": "历史 CDP",
+      "scope": "Mockitt · 当时指定页面，原批基线载荷",
+      "source": "compatibility/macos-cdp-survey-attempts.csv"
+    },
+    {
+      "id": "M082",
+      "version": "1.14.2",
+      "evidence": "历史 CDP",
+      "scope": "哔哩哔哩 · 当时指定页面，原批基线载荷",
+      "source": "compatibility/macos-cdp-survey-attempts.csv"
+    },
+    {
+      "id": "M033",
+      "version": "7.1.2.956",
+      "evidence": "历史 CDP",
+      "scope": "Quark · 当时指定页面，原批基线载荷",
+      "source": "compatibility/macos-cdp-survey-attempts.csv"
+    },
+    {
+      "id": "M017",
+      "version": "1.2.1",
+      "evidence": "历史 CDP",
+      "scope": "FlowUs · 当时指定页面，原批基线载荷",
+      "source": "compatibility/macos-cdp-survey-attempts.csv"
+    },
+    {
+      "id": "M078",
+      "version": "5.9.3",
+      "evidence": "历史 CDP",
+      "scope": "WorkBuddy · 当时指定页面，原批基线载荷",
+      "source": "compatibility/macos-cdp-followup-attempts.csv"
+    },
+    {
+      "id": "M083",
+      "version": "9.2.73",
+      "evidence": "历史 CDP",
+      "scope": "优酷 · 当时指定页面，原批基线载荷",
+      "source": "compatibility/macos-cdp-followup-attempts.csv"
+    },
+    {
+      "id": "M080",
+      "version": "8.2.7",
+      "evidence": "历史 CDP",
+      "scope": "百度网盘应用页",
+      "source": "validation/macos-ten-apps.md",
+      "receipt": {
+        "file": "live-kgi4Iz/result.json",
+        "sha": "af26f9b08a856dc28173c4a74fc030afe7e883d977b475398c893fe25ce5ef54",
+        "ops": [
+          "applied",
+          "updated",
+          "removed"
+        ],
+        "nodes": [
+          0,
+          2,
+          2,
+          2,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "colors": [
+          "rgb(76, 85, 213)",
+          "rgb(76, 85, 213)",
+          "rgb(76, 85, 213)"
+        ],
+        "sameID": true,
+        "cleaned": true
+      }
+    },
+    {
+      "id": "M027",
+      "version": "0.55.4",
+      "evidence": "历史 CDP",
+      "scope": "Anytype 标签壳",
+      "source": "validation/macos-ten-apps.md",
+      "receipt": {
+        "file": "live-emY5Bs/result.json",
+        "sha": "f4ba7cd254003a6bd04cc45d179e13eb7e6295f216a3e4c17e0cd52f4e093749",
+        "ops": [
+          "applied",
+          "updated",
+          "removed"
+        ],
+        "nodes": [
+          0,
+          2,
+          2,
+          2,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "colors": [
+          "rgb(76, 85, 213)",
+          "rgb(76, 85, 213)",
+          "rgb(76, 85, 213)"
+        ],
+        "sameID": true,
+        "cleaned": true
+      }
+    },
+    {
+      "id": "M045",
+      "version": "24.01.13311",
+      "evidence": "历史 CDP",
+      "scope": "Xmind 欢迎页",
+      "source": "validation/macos-ten-apps.md",
+      "receipt": {
+        "file": "live-Yxmns7/result.json",
+        "sha": "3b8b808aeccc5649ef5789aca0256eef20a876acc416c299b153da29be20a73f",
+        "ops": [
+          "applied",
+          "updated",
+          "removed"
+        ],
+        "nodes": [
+          0,
+          2,
+          2,
+          2,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "colors": [
+          "rgb(76, 85, 213)",
+          "rgb(76, 85, 213)",
+          "rgb(76, 85, 213)"
+        ],
+        "sameID": true,
+        "cleaned": true
+      }
+    },
+    {
+      "id": "M060",
+      "version": "3.1.5",
+      "evidence": "历史 CDP",
+      "scope": "网易云音乐应用页，旧启动条件，未测播放或账号",
+      "source": "validation/macos-ten-apps.md",
+      "receipt": {
+        "file": "live-5Kv77m/result.json",
+        "sha": "762c19e600b0682686fa672b814a6fda1ee5cbf9557d321e537d3f1fd1af4ab5",
+        "ops": [
+          "applied",
+          "updated",
+          "removed"
+        ],
+        "nodes": [
+          0,
+          2,
+          2,
+          2,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "colors": [
+          "rgb(76, 85, 213)",
+          "rgb(76, 85, 213)",
+          "rgb(76, 85, 213)"
+        ],
+        "sameID": true,
+        "cleaned": true
+      }
+    },
+    {
+      "id": "M075",
+      "version": "2.33.5",
+      "evidence": "历史 CDP",
+      "scope": "豆包真实聊天页",
+      "source": "compatibility/doubao.md",
+      "receipt": {
+        "file": "live-5yq0GM/result.json",
+        "sha": "c8d0ecc21ad419f2c2d305ff8b3e648d4c21ef710e0ad352a827d5e70f52c1e0",
+        "ops": [
+          "applied",
+          "updated",
+          "removed"
+        ],
+        "nodes": [
+          0,
+          2,
+          2,
+          2,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "colors": [
+          "rgb(76, 85, 213)",
+          "rgb(76, 85, 213)",
+          "rgb(76, 85, 213)"
+        ],
+        "sameID": true,
+        "cleaned": true
+      }
+    },
+    {
+      "id": "M073",
+      "version": "126.5.6",
+      "evidence": "历史局部",
+      "scope": "Figma 外壳显示和点击，未验完整生命周期",
+      "source": "compatibility/figma.md"
+    },
+    {
+      "id": "M084",
+      "version": "8.7.0",
+      "evidence": "历史专项",
+      "scope": "仅当时授权的专项页面",
+      "source": "compatibility/douyin-gadget.md"
+    },
+    {
+      "id": "M085",
+      "version": "6.9.3",
+      "evidence": "派生副本",
+      "scope": "阿里云盘登录壳",
+      "source": "compatibility/adrive-resource-patch.md"
+    },
+    {
+      "id": "M076",
+      "version": "4.23118.1",
+      "evidence": "派生副本",
+      "scope": "Claude 本地壳",
+      "source": "validation/cli-dev.md"
+    },
+    {
+      "id": "M081",
+      "version": "6.9.86",
+      "evidence": "派生副本",
+      "scope": "QQ 指定页面",
+      "source": "validation/qq-cli-dev.md"
+    },
+    {
+      "id": "M071",
+      "version": "159.0.8154.110",
+      "evidence": "T-112",
+      "scope": "无头自有网页，两轮不同临时配置",
+      "source": "validation/cross-app-recheck.md",
+      "browsers": [
+        {
+          "file": "t112-6nvLBg/owned-ci6Qwq/Chrome/result.json",
+          "sha": "db8fb4479f41f0bc8b0b46ebd485b4d008adba5e54f4ec9cf6c42c97ca63a3d3",
+          "version": "159.0.8154.110",
+          "ops": [
+            "applied",
+            "updated",
+            "removed"
+          ],
+          "counts": [
+            0,
+            2,
+            2,
+            0
+          ],
+          "click": "1",
+          "exited": true
+        },
+        {
+          "file": "t112-6nvLBg/owned-SjJBn7/Chrome/result.json",
+          "sha": "d7f4efda9a59f9f23536da2451790836b6a97b0a58ece5dadae8d23f9ab26f10",
+          "version": "159.0.8154.110",
+          "ops": [
+            "applied",
+            "updated",
+            "removed"
+          ],
+          "counts": [
+            0,
+            2,
+            2,
+            0
+          ],
+          "click": "1",
+          "exited": true
+        }
+      ]
+    },
+    {
+      "id": "M072",
+      "version": "159.0.4402.55",
+      "evidence": "T-112",
+      "scope": "无头自有网页，两轮不同临时配置",
+      "source": "validation/cross-app-recheck.md",
+      "browsers": [
+        {
+          "file": "t112-6nvLBg/owned-ci6Qwq/Edge/result.json",
+          "sha": "01ef2dadd265cfd7a165a87d84cf58260068ad3971ada83b4b14810fa3f73ab1",
+          "version": "159.0.4402.55",
+          "ops": [
+            "applied",
+            "updated",
+            "removed"
+          ],
+          "counts": [
+            0,
+            2,
+            2,
+            0
+          ],
+          "click": "1",
+          "exited": true
+        },
+        {
+          "file": "t112-6nvLBg/owned-SjJBn7/Edge/result.json",
+          "sha": "90059ec912be74c977f37c732607456993a358bdb56776f4457d0e8e434b7ca2",
+          "version": "159.0.4402.55",
+          "ops": [
+            "applied",
+            "updated",
+            "removed"
+          ],
+          "counts": [
+            0,
+            2,
+            2,
+            0
+          ],
+          "click": "1",
+          "exited": true
+        }
+      ]
+    },
+    {
+      "id": "M003",
+      "version": "160.0",
+      "evidence": "T-112",
+      "scope": "无头自有网页，两轮不同临时配置",
+      "source": "validation/cross-app-recheck.md",
+      "browsers": [
+        {
+          "file": "t112-6nvLBg/owned-ci6Qwq/Firefox/result.json",
+          "sha": "b77099c6bdd649f7b42849fd9b6892cff6f66eb8a3694f69bf489bf47bd681bd",
+          "version": "160.0",
+          "ops": [
+            "applied",
+            "updated",
+            "removed"
+          ],
+          "counts": [
+            0,
+            2,
+            2,
+            0
+          ],
+          "click": "1",
+          "exited": true
+        },
+        {
+          "file": "t112-6nvLBg/owned-SjJBn7/Firefox/result.json",
+          "sha": "52f8d2ddc709b17a9d4ca7345148809d36f241fc5bb2440e290ff4152fca6b7e",
+          "version": "160.0",
+          "ops": [
+            "applied",
+            "updated",
+            "removed"
+          ],
+          "counts": [
+            0,
+            2,
+            2,
+            0
+          ],
+          "click": "1",
+          "exited": true
+        }
+      ]
+    },
+    {
+      "id": "M075",
+      "version": "2.41.12",
+      "evidence": "M-008",
+      "scope": "空白主聊天页，Mac 首轮",
+      "source": "validation/m8-baseline/pairs.csv"
+    },
+    {
+      "id": "M001",
+      "version": "32.8.0",
+      "evidence": "M-008",
+      "scope": "空白图表编辑区，Mac 首轮",
+      "source": "validation/m8-baseline/pairs.csv"
+    },
+    {
+      "id": "M013",
+      "version": "16.5.3",
+      "evidence": "T-121",
+      "scope": "空任务列表，原配置独立补测",
+      "source": "validation/t121/results.csv"
+    },
+    {
+      "id": "M021",
+      "version": "159.0",
+      "evidence": "测试客户端",
+      "scope": "Thunderbird 的 Marionette 与替代装配，非正式 BiDi",
+      "source": "validation/thunderbird-html.md"
+    },
+    {
+      "id": "M075",
+      "version": "2.41.12",
+      "evidence": "T-120",
+      "scope": "空白主聊天页，早期隔离场景",
+      "source": "validation/t120/results.csv"
+    },
+    {
+      "id": "M001",
+      "version": "32.8.0",
+      "evidence": "T-120",
+      "scope": "空白图表编辑区，早期隔离场景",
+      "source": "validation/t120/results.csv"
+    },
+    {
+      "id": "M042",
+      "version": "0.10.15",
+      "evidence": "T-120",
+      "scope": "空白本地图谱主页，早期隔离场景",
+      "source": "validation/t120/results.csv"
+    },
+    {
+      "id": "M001",
+      "version": "32.8.8",
+      "evidence": "T-123",
+      "scope": "空白图表编辑区，原配置 2 轮",
+      "source": "validation/t123/results.csv"
+    },
+    {
+      "id": "M045",
+      "version": "24.01.13311",
+      "evidence": "T-123",
+      "scope": "空白思维导图编辑区，原配置 2 轮",
+      "source": "validation/t123/results.csv"
+    },
+    {
+      "id": "M013",
+      "version": "16.5.3",
+      "evidence": "T-123",
+      "scope": "空任务列表，原配置 2 轮",
+      "source": "validation/t123/results.csv"
+    },
+    {
+      "id": "M070",
+      "version": "1.19.0",
+      "evidence": "T-127",
+      "scope": "Folo 文章时间线正常重启两轮",
+      "source": "validation/t127/mac.json"
+    },
+    {
+      "id": "M027",
+      "version": "0.55.4",
+      "evidence": "T-127",
+      "scope": "标签栏及 Pages 主内容页",
+      "source": "validation/t127/mac.json"
+    },
+    {
+      "id": "M030",
+      "version": "1.3.6",
+      "evidence": "T-127",
+      "scope": "墨刀本机标签栏，非设计画布",
+      "source": "validation/t127/mac.json"
+    },
+    {
+      "id": "M054",
+      "version": "3.1.0",
+      "evidence": "T-127",
+      "scope": "工作台",
+      "source": "validation/t127/mac.json"
+    }
+  ],
+  "outside": [
+    {
+      "app": "TRAE SOLO CN",
+      "version": "0.1.19",
+      "source": "compatibility/macos-cdp-survey-attempts.csv"
+    },
+    {
+      "app": "Trae",
+      "version": "3.5.73",
+      "source": "compatibility/macos-cdp-survey-attempts.csv"
+    },
+    {
+      "app": "Cursor",
+      "version": "3.7.36",
+      "source": "compatibility/macos-cdp-survey-attempts.csv"
+    },
+    {
+      "app": "Devin",
+      "version": "3.10.35",
+      "source": "compatibility/macos-cdp-survey-attempts.csv"
+    }
+  ],
+  "scope": "择取 T-112 所列早期线索及 M-008、T-120、T-121、T-123、T-127 中可按产品关联的 Mac 成功记录。未关联产品和其他专项不进入分母。"
+}

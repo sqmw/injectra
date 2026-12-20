@@ -5,6 +5,10 @@
 
 这里仅定位证据，不重复维护应用状态或历史测试计数。
 
+## T-133 · macOS 主流应用兼容性有限补测与收口
+
+[总体范围](validation/t133/README.md) · [准入检查](validation/t133/eligibility.json) · [交互矩阵](validation/t133/report.html) · [历史索引](validation/t133/history.json) · [集中复核](validation/t133/review.md)
+
 ## T-132 · macOS 普通发行版宿主覆盖与重启复验
 
 [增量与首轮](validation/t132/README.md) · [审查依据](validation/t132/review.md) · [OpenBoard 两轮](validation/t132/openboard.json) · [应用包完整性](validation/t132/recovery.md) · [正式 CLI 结果](validation/t132/results.csv)

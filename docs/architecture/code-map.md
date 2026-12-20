@@ -5,6 +5,8 @@
 
 先读本页，按关键词进入对应模块；不要批量读取整个源码树。
 
+[Mac 兼容性矩阵](../validation/t133/README.md) · [去重、历史隔离、准入和导出一致性](../../tests/validation/macos-closure.test.mjs)。仅核对静态归档，不访问应用、用户配置或外部服务。
+
 [普通发行版及重启复验](../validation/t132/README.md) · [跨轮身份、页面读回、样式和应用包差异回放](../../tests/validation/macos-release.test.mjs)。离线读取本批证据，不重新打开应用或影响用户配置。
 
 [正式 CLI 实测](../validation/t131/README.md) · [WKWebView 双页、Tauri、NW.js、按产品去重与回收回放](../../tests/validation/macos-cli.test.mjs)。回放读取脱敏记录，未提供新的产品后端或启动路径。

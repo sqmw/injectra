@@ -1,0 +1,279 @@
+{
+  "start": "ae3ea0e",
+  "cli": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+  "candidates": [
+    {
+      "id": "N130",
+      "at": "2026-12-20T14:20:18.317Z",
+      "request": "https://github.com/manaflow-ai/cmux/releases/latest",
+      "previous": "v0.65.2.2",
+      "current": "v0.65.2.2",
+      "matched": true,
+      "code": 0,
+      "sha": "9d0ea22122e19cba405adebb09fa00ea3e0a5642be108e8fb3f45b7fd6b7fff5"
+    },
+    {
+      "id": "M004",
+      "at": "2026-12-20T14:20:19.761Z",
+      "request": "https://github.com/readest/readest/releases/latest",
+      "previous": "v0.12.26",
+      "current": "v0.12.26",
+      "matched": true,
+      "code": 0,
+      "sha": "d2b4d58052f75230d53bb859bedaec9258ba9b7dbe856d140cfdab29cb438623"
+    },
+    {
+      "id": "N135",
+      "at": "2026-12-20T14:20:20.986Z",
+      "request": "https://github.com/Pinegrow/PinegrowReleases/releases/latest",
+      "previous": "pg10.2",
+      "current": "pg10.2",
+      "matched": true,
+      "code": 0,
+      "sha": "a0d9dc99c5f499a5569ec8bd47513a65f54bdc3ed9d4b5971619b906607ad5b3"
+    },
+    {
+      "id": "N002",
+      "at": "2026-12-20T14:20:22.268Z",
+      "request": "https://github.com/TiddlyWiki/TiddlyDesktop/releases/latest",
+      "previous": "v0.0.22",
+      "current": "v0.0.22",
+      "matched": true,
+      "code": 0,
+      "sha": "e765fb6238e96f641ba0aae4cc5e46295e9f0a00894735efe9a694c4a9f83663"
+    }
+  ],
+  "single": [
+    {
+      "id": "M060",
+      "time": "2026-12-20T14:20:24.105Z",
+      "bundle": "com.netease.163music",
+      "version": "3.1.5",
+      "build": "3229",
+      "metadataExit": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "exactProcessNameMatched": false,
+      "pgrepExit": 1,
+      "cliSha256": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+      "command": "inspect-app --machine --app <bundle>",
+      "exit": 0,
+      "exeSha256": "8c7ee8693e3b934ebe51563d1fe686600f2232f2fa3936621b9b2b53c7ad89c4",
+      "host": "cef",
+      "engine": "chromium",
+      "components": [
+        "Chromium Embedded Framework.framework"
+      ],
+      "staticRoutes": [
+        "cdp"
+      ],
+      "launched": false,
+      "connected": false,
+      "submitted": false,
+      "verdict": "static-only",
+      "reason": "同版本曾有 CDP 页面证据。当前路线要求调试启动并初始化 CEF 页面，无法排除原会话恢复或自动播放。未确认当前入口。",
+      "receipt": "ceb424b7501095117e19a6f888ac61e6c4f58aa92d4a4b58636dd62cc60a1e28"
+    },
+    {
+      "id": "M021",
+      "time": "2026-12-20T14:20:29.545Z",
+      "bundle": "org.mozilla.thunderbird",
+      "version": "159.0",
+      "build": "15926.10.26",
+      "metadataExit": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "exactProcessNameMatched": false,
+      "pgrepExit": 1,
+      "cliSha256": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+      "command": "inspect-app --machine --app <bundle>",
+      "exit": 0,
+      "exeSha256": "51782c958ee1883e4a9a6983d026a951f5e23978e4cf3f046de01604a771c0be",
+      "host": "gecko",
+      "engine": "gecko",
+      "components": [
+        "XUL"
+      ],
+      "staticRoutes": [
+        "gecko-bidi"
+      ],
+      "launched": false,
+      "connected": false,
+      "submitted": false,
+      "verdict": "static-only",
+      "reason": "同版本旧 BiDi 会话未枚举标签，Marionette 属测试客户端。CLI 诊断要求独立配置，超出本轮授权。未确认当前入口。",
+      "receipt": "af4592660416974a8eeb7859ad3ef4540bc1f8866bfadd468951c9af07c3a57d"
+    }
+  ],
+  "storage": {
+    "initialKibFree": 21580720,
+    "observedAt": "2026-12-20T14:23:48.571Z",
+    "retained": [
+      {
+        "id": "M004",
+        "matched": true
+      },
+      {
+        "id": "M007",
+        "matched": true
+      },
+      {
+        "id": "M008",
+        "matched": true
+      },
+      {
+        "id": "M009",
+        "matched": true
+      },
+      {
+        "id": "M011",
+        "matched": true
+      },
+      {
+        "id": "M016",
+        "matched": true
+      },
+      {
+        "id": "M019",
+        "matched": true
+      },
+      {
+        "id": "M020",
+        "matched": true
+      },
+      {
+        "id": "M023",
+        "matched": true
+      },
+      {
+        "id": "M025",
+        "matched": true
+      },
+      {
+        "id": "M026",
+        "matched": true
+      },
+      {
+        "id": "M028",
+        "matched": true
+      },
+      {
+        "id": "M031",
+        "matched": true
+      },
+      {
+        "id": "M032",
+        "matched": true
+      },
+      {
+        "id": "M035",
+        "matched": true
+      },
+      {
+        "id": "M037",
+        "matched": true
+      },
+      {
+        "id": "M038",
+        "matched": true
+      },
+      {
+        "id": "M040",
+        "matched": true
+      },
+      {
+        "id": "M041",
+        "matched": true
+      },
+      {
+        "id": "M043",
+        "matched": true
+      },
+      {
+        "id": "M044",
+        "matched": true
+      },
+      {
+        "id": "M047",
+        "matched": true
+      },
+      {
+        "id": "M050",
+        "matched": true
+      },
+      {
+        "id": "M059",
+        "matched": true
+      },
+      {
+        "id": "M062",
+        "matched": true
+      },
+      {
+        "id": "M065",
+        "matched": true
+      },
+      {
+        "id": "M067",
+        "matched": true
+      },
+      {
+        "id": "M068",
+        "matched": true
+      },
+      {
+        "id": "N004",
+        "matched": true
+      },
+      {
+        "id": "N005",
+        "matched": true
+      },
+      {
+        "id": "N007",
+        "matched": true
+      },
+      {
+        "id": "N135",
+        "matched": true
+      },
+      {
+        "id": "N136",
+        "matched": true
+      },
+      {
+        "id": "N142",
+        "matched": true
+      },
+      {
+        "id": "N143",
+        "matched": true
+      },
+      {
+        "id": "N144",
+        "nameOnly": true
+      },
+      {
+        "id": "N145",
+        "matched": true
+      }
+    ],
+    "qaCount": 37,
+    "downloadedApps": 0,
+    "installed": 0,
+    "uninstalled": 0,
+    "recoveredBytes": 0,
+    "freeKiB": 21582916
+  },
+  "launchCondition": {
+    "source": "crates/frida/helper/session_ops.py",
+    "digest": "a50ce6bf7849d7963b1f3e3e084880be5160e76af3b545f4ed5a900cad8238d1",
+    "homeOverrideRequired": true
+  }
+}

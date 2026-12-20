@@ -20,8 +20,6 @@
 
 ## 当前任务
 
-[T-133 · macOS 主流应用兼容性有限补测与收口 @v1](TODO.md#t-133) · [有限名单](validation/t133/plan.md)
-
 [T-122 · 联想 Windows 交互桌面与六款应用复验 @v1](TODO.md#t-122) · [VS Code 欢迎窗口与写入边界](validation/t122/vscode/README.md) · [Logseq 重启复验已通过](validation/t122/logseq/README.md) · [其余五款页面身份复核与停点](validation/t122/five/README.md)。
 
 [T-072 · README 中英文状态段落全历史清理 @v2](TODO.md#t-072)：受控历史已清理并推送；GitHub旧SHA保留对象仍可读，见执行证据。
@@ -44,6 +42,7 @@
 
 | 任务 | 标准名称 | 定义版本 |
 | --- | --- | --- |
+| <a id="t-133"></a>[T-133](TODO.md#t-133) | [macOS 主流应用兼容性有限补测与收口](archive/T-133.md#t-133) | v1 |
 | <a id="t-132"></a>[T-132](TODO.md#t-132) | [macOS 普通发行版宿主覆盖与重启复验](archive/T-132.md#t-132) | v1 |
 | <a id="t-131"></a>[T-131](TODO.md#t-131) | [macOS 多宿主正式 CLI 外部注入复验](archive/T-131.md#t-131) | v1 |
 | <a id="t-130"></a>[T-130](TODO.md#t-130) | [macOS 外部注入覆盖与 Sigil 交互复核](archive/T-130.md#t-130) | v1 |
