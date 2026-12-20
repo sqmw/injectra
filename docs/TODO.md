@@ -158,6 +158,43 @@
 
 ## 当前执行
 
+<a id="t-135"></a>
+### T-135 · 主流非浏览器宿主实机补验
+
+```tracking-task
+{
+  "id": "T-135",
+  "name": "主流非浏览器宿主实机补验",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "in_progress",
+  "priority": "P0",
+  "unplanned_reason": "用户明确允许网易云音乐恢复播放及 Anki 默认首次初始化，要求重点推进四类宿主。",
+  "goal": "验证 CEF 和 QtWebEngine 实际应用行为，核对普通版 WebKit 与 Tauri 正式 CLI 的可用条件。",
+  "scope": "以 413213b 为基线，原配置、原 CLI，保留历史排除项。不扩展浏览器与 Electron，不改核心。",
+  "execution_ref": "TODO.md#t-135",
+  "acceptance": "按原行为合同执行可测项，分离静态、首轮、补测、独立重启与恢复，按产品归并并记录回收。",
+  "acceptance_evidence": []
+}
+```
+
+```tracking-execution
+{
+  "id": "T-135/E-001",
+  "name": "应用主界面实测与正式入口复核",
+  "task_id": "T-135",
+  "task_version": "v1",
+  "status": "running",
+  "authorization": "用户接受网易云音乐恢复播放，允许 Anki 完成首次初始化，要求沿用其余边界继续实测、跳过阻塞并同步文档。",
+  "scope": "主线程负责核验归档和回收，指定 gpt-6.3-astra medium 负责串行实测。",
+  "steps": [],
+  "evidence": [],
+  "stop_reason": ""
+}
+```
+
+[实测范围](validation/t135/plan.md)
+
 <a id="t-122"></a>
 ### T-122 · 联想 Windows 交互桌面与六款应用复验
 
