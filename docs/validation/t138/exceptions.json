@@ -1,0 +1,220 @@
+{
+  "rows": [
+    {
+      "id": "N001",
+      "version": "10.0.0",
+      "grade": null,
+      "trial": "未完整",
+      "submitted": true,
+      "launch": true,
+      "configuration": 0,
+      "adapterLines": 0,
+      "minutes": null,
+      "handles": {
+        "sessionUses": 9,
+        "targetUses": 4
+      },
+      "reason": "启动壳 A 级完整，编辑器父页和正文子帧均未匹配，不用壳替代正文。",
+      "manual": "按原自有 DOCX 启动；两组正常退出；原样续用 CLI 句柄",
+      "record": {
+        "file": "qa/desktop/N001/result.json",
+        "sha": "e6175c3ea9cbce6d75b96591fd62cb0f4baaadf85d1643a4945ae4b6b5cb630e"
+      },
+      "stage": "文档页定位",
+      "shell": {
+        "id": "N001",
+        "version": "10.0.0",
+        "sourceVersion": "10.0.0",
+        "route": "cdp",
+        "record": {
+          "file": "qa/desktop/N001/shell/result.json",
+          "sha": "5f84a5460d73e7de830b5c7aa2c7cecaa6453931af4be92db62184bdec4a14a7"
+        },
+        "trial": "通过",
+        "grade": "A",
+        "submitted": true,
+        "launch": true,
+        "configuration": 0,
+        "adapterLines": 0,
+        "minutes": null,
+        "filter": "onlyoffice://*/login/index.html* --title-contains ONLYOFFICE",
+        "handles": {
+          "sessionUses": 5,
+          "targetUses": 4
+        },
+        "manual": "按原样续用正式回执；正常退出",
+        "reason": "启动壳",
+        "extraActivation": 0,
+        "identity": true,
+        "candidates": 1,
+        "exited": true,
+        "evidence": {
+          "initial": {
+            "points": 5,
+            "spanMs": 4210,
+            "maxGapMs": 1053,
+            "over1500": []
+          },
+          "ops": [
+            "applied",
+            "updated",
+            "removed",
+            "absent"
+          ],
+          "sameId": true,
+          "sameDocument": true,
+          "visibleAfter": true,
+          "exited": true,
+          "steps": [
+            [
+              "A",
+              true,
+              2,
+              1,
+              "A",
+              "0",
+              "rgb(76, 85, 213)",
+              true
+            ],
+            [
+              "A",
+              true,
+              2,
+              1,
+              "A",
+              "1",
+              "rgb(76, 85, 213)",
+              true
+            ],
+            [
+              "B",
+              true,
+              2,
+              1,
+              "B",
+              "0",
+              "rgb(21, 120, 91)",
+              true
+            ],
+            [
+              "B",
+              true,
+              2,
+              1,
+              "B",
+              "1",
+              "rgb(21, 120, 91)",
+              true
+            ],
+            [
+              "remove",
+              true,
+              0,
+              0,
+              null,
+              null,
+              null,
+              null
+            ],
+            [
+              "absent",
+              true,
+              0,
+              0,
+              null,
+              null,
+              null,
+              null
+            ]
+          ],
+          "preliminary": [
+            [
+              0,
+              true,
+              0
+            ],
+            [
+              1053,
+              true,
+              0
+            ],
+            [
+              2105,
+              true,
+              0
+            ],
+            [
+              3158,
+              true,
+              0
+            ],
+            [
+              4210,
+              true,
+              0
+            ]
+          ]
+        }
+      },
+      "paths": [
+        {
+          "path": "editor",
+          "record": {
+            "file": "qa/desktop/N001/editor/result.json",
+            "sha": "6ff3cc2443001c6ba8717ad497189ba341825c2501a909da955c52a8e4e8f891"
+          },
+          "error": {
+            "file": "qa/desktop/N001/editor/retry.machine",
+            "sha": "09a3809ab982ae0e6a176066bc9640e4f8905e926339f0ea96a0f3c79d1df39e"
+          },
+          "outcome": "同版 CLI session launch --arg 原自有 DOCX，原页面过滤无匹配，未调用外部打开程序",
+          "filter": "*://*/apps/api/documents/index.html*",
+          "phase": "Discover",
+          "kind": "TargetNotFound",
+          "certainty": "NotExecuted",
+          "sessionUses": 2,
+          "docSha": "058e0ef59111a9aa23651568f0e938fc2040fb4497dc783f01bd32e3a25d87ad",
+          "exited": true
+        },
+        {
+          "path": "frame",
+          "record": {
+            "file": "qa/desktop/N001/frame/result.json",
+            "sha": "403ead9d687be125bb166d0889baeacf5f32c5875bdfe8ee49de20b852b647c2"
+          },
+          "error": {
+            "file": "qa/desktop/N001/frame/retry.machine",
+            "sha": "49a9a71d7da9d140b21cf8e3c575bd0f60f1fa2b36d1734eb93bd8335e787b8a"
+          },
+          "outcome": "同版 CLI session launch --arg 原自有 DOCX，原页面过滤无匹配，未调用外部打开程序",
+          "filter": "--include-frames file:…*/documenteditor/main/index.html*",
+          "phase": "Discover",
+          "kind": "TargetNotFound",
+          "certainty": "NotExecuted",
+          "sessionUses": 2,
+          "docSha": "058e0ef59111a9aa23651568f0e938fc2040fb4497dc783f01bd32e3a25d87ad",
+          "exited": true
+        }
+      ],
+      "install": {
+        "file": "installs/N001.json",
+        "sha": "37f5a686016344f0ccbe03d68b3a631039d08fb0dc42858c6f48bc5574f01b4c",
+        "signature": true,
+        "assessed": true,
+        "sha256": "9095cc8c46f1206237d690c7e146fada0d72dbf7f40c035cd5fd218b680c2deb",
+        "stage": "ready"
+      }
+    },
+    {
+      "id": "N144",
+      "version": "1.7.7",
+      "trial": "未启动",
+      "grade": null,
+      "submitted": false,
+      "launch": false,
+      "reason": "T-132 包内资源变化与签名异常，保留停用。未操作该应用。",
+      "priorRecord": "t132/openboard-audit.json",
+      "priorSha": "9ce78f535bcd107a16fdc35554f072b58d93b6998b3704fb8ffcf28bb4764d41"
+    }
+  ]
+}
