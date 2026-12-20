@@ -1,0 +1,438 @@
+{
+  "id": "N135",
+  "pinegrow": [
+    {
+      "file": "nw/N135/result.json",
+      "sha": "86659b74f22150753dfa49db2fbc7b32314333e8c5b2bf264e95edd2af7cfbfd",
+      "record": {
+        "id": "N135",
+        "start": "2026-12-20T08:39:11.173Z",
+        "bundle": "com.pinegrow.pg",
+        "version": "10.2",
+        "identity": true,
+        "unique": true,
+        "signature": true,
+        "framework138": true,
+        "cliSha": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+        "inspection": {
+          "family": "nwjs",
+          "engine": "chromium",
+          "cdpRoute": true,
+          "exactExecutable": true
+        },
+        "before": 0,
+        "points": [],
+        "attached": false,
+        "submitted": false,
+        "eligibility": "No independent eligible target established. Activation flow documented in T-130. Page content not inspected.",
+        "launch": 0,
+        "frameworkLoaded": true,
+        "quitAt": "2026-12-20T08:39:19.443Z",
+        "normalQuitRequested": true,
+        "remaining": 0,
+        "listenerGone": true,
+        "recheckedGone": true,
+        "end": "2026-12-20T08:39:21.405Z"
+      },
+      "quality": {
+        "status": "missing",
+        "maxGapMs": null,
+        "overLimit": null,
+        "gaps": []
+      },
+      "oneTargetQuality": {
+        "status": "missing",
+        "maxGapMs": null,
+        "overLimit": null,
+        "gaps": []
+      },
+      "oneTargetSpan": null
+    },
+    {
+      "file": "nw/N135/recheck.json",
+      "sha": "f969754b00ee30bad0936f6578e7ebeeb54727237e7db41dd73f908412c972a3",
+      "record": {
+        "id": "N135",
+        "start": "2026-12-20T08:39:33.701Z",
+        "bundle": "com.pinegrow.pg",
+        "version": "10.2",
+        "identity": true,
+        "unique": true,
+        "signature": true,
+        "framework138": true,
+        "cliSha": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+        "inspection": {
+          "family": "nwjs",
+          "engine": "chromium",
+          "cdpRoute": true,
+          "exactExecutable": true
+        },
+        "before": 0,
+        "points": [
+          {
+            "elapsedMs": 1143,
+            "exit": 0,
+            "sameOwner": true,
+            "count": 0
+          },
+          {
+            "elapsedMs": 2391,
+            "exit": 0,
+            "sameOwner": true,
+            "count": 1,
+            "sameTarget": true,
+            "local": true,
+            "product": true
+          },
+          {
+            "elapsedMs": 3671,
+            "exit": 0,
+            "sameOwner": true,
+            "count": 1,
+            "sameTarget": true,
+            "local": true,
+            "product": true
+          },
+          {
+            "elapsedMs": 4807,
+            "exit": 0,
+            "sameOwner": true,
+            "count": 1,
+            "sameTarget": true,
+            "local": true,
+            "product": true
+          },
+          {
+            "elapsedMs": 5961,
+            "exit": 0,
+            "sameOwner": true,
+            "count": 1,
+            "sameTarget": true,
+            "local": true,
+            "product": true
+          },
+          {
+            "elapsedMs": 7087,
+            "exit": 0,
+            "sameOwner": true,
+            "count": 1,
+            "sameTarget": true,
+            "local": true,
+            "product": true
+          },
+          {
+            "elapsedMs": 8215,
+            "exit": 0,
+            "sameOwner": true,
+            "count": 1,
+            "sameTarget": true,
+            "local": true,
+            "product": true
+          }
+        ],
+        "attached": false,
+        "submitted": false,
+        "eligibility": "No independent eligible target established. Activation flow documented in T-130. Page content not inspected.",
+        "launch": 0,
+        "frameworkLoaded": true,
+        "quitAt": "2026-12-20T08:39:45.243Z",
+        "normalQuitRequested": true,
+        "remaining": 0,
+        "listenerGone": true,
+        "recheckedGone": true,
+        "end": "2026-12-20T08:39:47.877Z"
+      },
+      "quality": {
+        "status": "regular",
+        "maxGapMs": 1280,
+        "overLimit": 0,
+        "gaps": []
+      },
+      "oneTargetQuality": {
+        "status": "regular",
+        "maxGapMs": 1280,
+        "overLimit": 0,
+        "gaps": []
+      },
+      "oneTargetSpan": 5824
+    }
+  ],
+  "others": [
+    {
+      "id": "N137",
+      "name": "Purr Data",
+      "version": "2.20.1",
+      "source": "https://github.com/agraef/purr-data/releases/tag/2.20.1",
+      "artifact": "https://github.com/agraef/purr-data/releases/download/2.20.1/purr-data-2.20.1-macos-x86_64.zip",
+      "expected": "65c1c41a0eb4eaa1b439785fcfa0ccc7698a1b95c29277b2179d941ec9afad05",
+      "observed": "65c1c41a0eb4eaa1b439785fcfa0ccc7698a1b95c29277b2179d941ec9afad05",
+      "bytes": 220662548,
+      "preexisting": false,
+      "bundle": "net.purrdata.nwjs",
+      "arch": "x86_64",
+      "componentCount": 1,
+      "signatureExit": 1,
+      "assessmentExit": 1,
+      "explicitRejection": false,
+      "accepted": false,
+      "inspection": {
+        "id": "N137",
+        "version": "2.20.1",
+        "staticOnly": true,
+        "installed": false,
+        "launched": false,
+        "submitted": false,
+        "stop": "System execution assessment did not pass. Runtime unverified.",
+        "detached": true,
+        "cli": "inspect-app --machine",
+        "cliSHA256": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+        "exitCode": 0,
+        "ok": true,
+        "host_family": "nwjs",
+        "engine": "chromium",
+        "detected_components": [
+          "nwjs Framework.framework"
+        ],
+        "supported_routes": [
+          "cdp"
+        ],
+        "routeVerified": false,
+        "summary_hash": "49615a2bcc7c3f6bba9b1adc3f241ff4ce1b70c92b033ebb197f83353b734849"
+      },
+      "sourceRecords": {
+        "selection": "84c8121d040b0b99cf5a417ab9fdc91e54956c123aad529e91b4dc032a6fce7c",
+        "first": "4ad5e138694623756c5f3f99a71ff5f0eab25bc0bdb81eb5707ea1e1319ba667",
+        "inspection": "0f69d15b9cdc9e399a0fa6b324b26191c9438154a7feac6915f6e3a608785a0c",
+        "review": "c82741e645575f48a3a817bf31c4701b99253ce3cff624017196449013f0e436"
+      },
+      "firstStage": "identify",
+      "firstIssue": "AssertionError",
+      "innerSHA": "79d349c0ab587163b1e07653e19dfab16fdec0f571ee2b583aadfc67cca847b4"
+    },
+    {
+      "id": "N138",
+      "name": "Streamlink Twitch GUI",
+      "version": "2.5.3",
+      "source": "https://github.com/streamlink/streamlink-twitch-gui/releases/tag/v2.5.3",
+      "artifact": "https://github.com/streamlink/streamlink-twitch-gui/releases/download/v2.5.3/streamlink-twitch-gui-v2.5.3-macOS.tar.gz",
+      "expected": "164179e26ef07cc821e718a9a965ed58815de22be080d0fe32e90356a9b850fe",
+      "observed": "164179e26ef07cc821e718a9a965ed58815de22be080d0fe32e90356a9b850fe",
+      "bytes": 137034071,
+      "preexisting": false,
+      "bundle": "streamlink-twitch-gui",
+      "arch": "x86_64",
+      "componentCount": 1,
+      "signatureExit": 1,
+      "assessmentExit": 3,
+      "explicitRejection": true,
+      "accepted": false,
+      "inspection": {
+        "id": "N138",
+        "version": "2.5.3",
+        "staticOnly": true,
+        "installed": false,
+        "launched": false,
+        "submitted": false,
+        "stop": "System execution assessment did not pass. Runtime unverified.",
+        "detached": null,
+        "cli": "inspect-app --machine",
+        "cliSHA256": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+        "exitCode": 0,
+        "ok": true,
+        "host_family": "nwjs",
+        "engine": "chromium",
+        "detected_components": [
+          "nwjs Framework.framework"
+        ],
+        "supported_routes": [
+          "cdp"
+        ],
+        "routeVerified": false,
+        "summary_hash": "49615a2bcc7c3f6bba9b1adc3f241ff4ce1b70c92b033ebb197f83353b734849"
+      },
+      "sourceRecords": {
+        "selection": "b0472e46ab99d3b8e1ff62855f62aa619d6368df287d9febfd1d9ce1e97e7535",
+        "first": "d735adb200c95a018064a9674687b6620108613015b7ecc19a443a437f4f2756",
+        "inspection": "14bec4610437e16a712e724e35dd25ca19f294fc377b82a87b9a86958fa2f869"
+      },
+      "firstStage": "system",
+      "firstIssue": null
+    },
+    {
+      "id": "N139",
+      "name": "Pd-L2Ork",
+      "version": "20261105-rev.2dd3c23a",
+      "source": "https://github.com/pd-l2ork/pd-l2ork/releases/tag/20261105-rev.2dd3c23a",
+      "artifact": "https://github.com/pd-l2ork/pd-l2ork/releases/download/20261105-rev.2dd3c23a/Pd-L2Ork-AppleSilicon-20261105-rev.2dd3c23a.dmg",
+      "expected": "3eab2899494b1d00ceb81faaa20ec59dde9424b304e74325b8f46cbb0c7e7471",
+      "observed": "3eab2899494b1d00ceb81faaa20ec59dde9424b304e74325b8f46cbb0c7e7471",
+      "bytes": 270764980,
+      "preexisting": false,
+      "bundle": "net.pd-l2ork.nwjs",
+      "arch": "x86_64",
+      "componentCount": 1,
+      "signatureExit": 0,
+      "assessmentExit": 3,
+      "explicitRejection": true,
+      "accepted": false,
+      "inspection": {
+        "id": "N139",
+        "version": "20261105-rev.2dd3c23a",
+        "bundleVersion": "20261006",
+        "arch": "x86_64",
+        "filenameLabel": "AppleSilicon",
+        "frameworks": [
+          "nwjs Framework.framework"
+        ],
+        "staticOnly": true,
+        "installed": false,
+        "launched": false,
+        "submitted": false,
+        "stop": "System execution assessment did not pass. Runtime unverified.",
+        "detached": true,
+        "cli": "inspect-app --machine",
+        "cliSHA256": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+        "exitCode": 0,
+        "ok": true,
+        "host_family": "nwjs",
+        "engine": "chromium",
+        "detected_components": [
+          "nwjs Framework.framework"
+        ],
+        "supported_routes": [
+          "cdp"
+        ],
+        "routeVerified": false,
+        "summary_hash": "49615a2bcc7c3f6bba9b1adc3f241ff4ce1b70c92b033ebb197f83353b734849"
+      },
+      "sourceRecords": {
+        "selection": "e4071a9dbec1cf539530482d3b496b9bf1dab3904122db43efce6809da1b46d9",
+        "first": "8e40f960f491df5c533c72384628c67b8bbd720fef50908b8af65a4da2195f99",
+        "inspection": "3a1c57bc1cd3dc01ca9bdc7cbcf1f417c1c1f49c1e0d76c245a7a5841da27078"
+      },
+      "firstStage": "system",
+      "firstIssue": null
+    },
+    {
+      "id": "N140",
+      "name": "Fontmin",
+      "version": "0.2.0",
+      "source": "https://github.com/ecomfe/fontmin-app/releases/tag/v0.2.0",
+      "artifact": "https://github.com/ecomfe/fontmin-app/releases/download/v0.2.0/Fontmin-v0.2.0-osx64.zip",
+      "expected": null,
+      "observed": "18360223033d122e78ad22ba591d086ac371a6aa2b29f5a395a568c9fcc51265",
+      "bytes": 38831701,
+      "preexisting": false,
+      "bundle": "com.node-webkit-builder.fontmin",
+      "arch": "x86_64",
+      "componentCount": 1,
+      "signatureExit": 1,
+      "assessmentExit": 3,
+      "explicitRejection": true,
+      "accepted": false,
+      "inspection": {
+        "id": "N140",
+        "version": "0.2.0",
+        "bundleVersion": "Version 0.2.0",
+        "arch": "x86_64",
+        "filenameLabel": "osx64",
+        "frameworks": [
+          "nwjs Framework.framework"
+        ],
+        "staticOnly": true,
+        "installed": false,
+        "launched": false,
+        "submitted": false,
+        "stop": "System execution assessment did not pass. Runtime unverified.",
+        "detached": null,
+        "cli": "inspect-app --machine",
+        "cliSHA256": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+        "exitCode": 0,
+        "ok": true,
+        "host_family": "nwjs",
+        "engine": "chromium",
+        "detected_components": [
+          "nwjs Framework.framework"
+        ],
+        "supported_routes": [
+          "cdp"
+        ],
+        "routeVerified": false,
+        "summary_hash": "49615a2bcc7c3f6bba9b1adc3f241ff4ce1b70c92b033ebb197f83353b734849"
+      },
+      "sourceRecords": {
+        "selection": "c13507f57d1b7b1fc9659fe432909480013e183691aa100c5b881457a1ab7ad5",
+        "first": "0209e275136842f5db5790d33641abbb569a56cc21d32d36ed5390ad35bc3fbf",
+        "inspection": "9a0264df0945ea6f2abded659fe6a7cc3764b7526df6d9b206f546ae579abcf7"
+      },
+      "firstStage": "system",
+      "firstIssue": null
+    },
+    {
+      "id": "N141",
+      "name": "小书匠",
+      "version": "8.16.0",
+      "source": "https://github.com/suziwen/markdownxiaoshujiang/releases/tag/v8.16.0",
+      "artifact": "https://github.com/suziwen/markdownxiaoshujiang/releases/download/v8.16.0/Story-writer-osxarm.zip",
+      "expected": "96852ab443020e46c7e1b0aea202f81604bb1fc9441587eb53e9689c8ea51ca0",
+      "observed": "96852ab443020e46c7e1b0aea202f81604bb1fc9441587eb53e9689c8ea51ca0",
+      "bytes": 191871995,
+      "preexisting": false,
+      "bundle": "com.nw-builder.story-writer",
+      "arch": "arm64",
+      "componentCount": 1,
+      "signatureExit": 1,
+      "assessmentExit": 1,
+      "explicitRejection": false,
+      "accepted": false,
+      "inspection": {
+        "id": "N141",
+        "version": "8.16.0",
+        "bundleVersion": "Version 8.16.0",
+        "arch": "arm64",
+        "filenameLabel": "osxarm",
+        "frameworks": [
+          "nwjs Framework.framework"
+        ],
+        "staticOnly": true,
+        "installed": false,
+        "launched": false,
+        "submitted": false,
+        "stop": "System execution assessment did not pass. Runtime unverified.",
+        "detached": null,
+        "cli": "inspect-app --machine",
+        "cliSHA256": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+        "exitCode": 0,
+        "ok": true,
+        "host_family": "nwjs",
+        "engine": "chromium",
+        "detected_components": [
+          "nwjs Framework.framework"
+        ],
+        "supported_routes": [
+          "cdp"
+        ],
+        "routeVerified": false,
+        "summary_hash": "49615a2bcc7c3f6bba9b1adc3f241ff4ce1b70c92b033ebb197f83353b734849"
+      },
+      "sourceRecords": {
+        "selection": "adf26cc8c0f5d147890fb38cd30353033b69862712db013c0319a0424181bdf0",
+        "first": "fb6c41d3a709df3ab139906422a8f8012738ef8a7190ee40e93860747fb5f483",
+        "inspection": "3b70df7f5c754a53669eb2b6e62395039fa8dd4d00cb9d2537dfb63cc575a3e0"
+      },
+      "firstStage": "system",
+      "firstIssue": null
+    }
+  ],
+  "after": {
+    "at": "2026-12-20T08:45:51.727Z",
+    "mountedImagesGone": true,
+    "spaceBefore": 31450513408,
+    "spaceNow": 30158061568,
+    "qaCountBefore": 33,
+    "qaCountAfter": 33,
+    "qaBuildsRemoved": true,
+    "externalMedia": 2035728384,
+    "closed": true
+  }
+}

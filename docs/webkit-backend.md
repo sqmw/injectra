@@ -24,6 +24,8 @@ make setup-frida准备锁定Python3.13/Frida17.25.2及frida-objc-bridge8.0.6源�
 
 ## 当前证据
 
+2026-12-20 的 [T-131 正式 CLI 复验](validation/t131/webkit.md)使用同一 CLI 在自有 Swift 双页程序及 bd board 0.2.0 的 Tauri 原生测试构建上完成挂载、程序点击、同 ID 更新、两次移除与恢复。用户只对本次这两个专用构建批准启动器使用临时 HOME。bd board 的该次读回没有经过其 WebDriver 通道，不代表普通发行版已接入。
+
 独立Swift/AppKit/WKWebView宿主的两个非持久页面通过共享合同（run webkit-i07adzl2）；正式CLI的apply/update/remove与控制端退出后清理通过（run webkit-lg0f0zoc）。覆盖JS/CSS/HTML、真实页面计算样式、程序触发自有按钮点击读回、Promise/异常、循环结果编码失败、另页不变、精确目标拒绝、超时Unknown及恢复。
 
 首次native completion空值适配错误保留于webkit-8e_qlir7，已按frida-objc-bridge的null语义修正，不把失败run改写为成功。

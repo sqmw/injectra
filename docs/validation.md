@@ -5,6 +5,10 @@
 
 这里仅定位证据，不重复维护应用状态或历史测试计数。
 
+## T-131 · macOS 多宿主正式 CLI 外部注入复验
+
+[口径及汇总](validation/t131/README.md) · [自有双页宿主](validation/t131/webkit.json) · [Tauri 原生测试构建](validation/t131/tauri.json) · [NW.js 识别与发现](validation/t131/nwjs.json) · [专用构建回收](validation/t131/cleanup.json)
+
 ## T-130 · macOS 外部注入覆盖与 Sigil 交互复核
 
 [外部与内嵌判据](validation/t130/plan.md) · [实机结果](validation/t130/README.md) · [cmux 外部 SDK](validation/t130/cmux.md) · [Tauri 测试构建](validation/t130/bd-board.md) · [NW.js](validation/t130/sources.md) · [Sigil 回调与设置](validation/t130/sigil.md) · [恢复和清理](validation/t130/recovery.json)

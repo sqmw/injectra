@@ -115,3 +115,94 @@ test("the Tauri application has a distinct CLI run on the same upstream source, 
     assert.throws(() => checkHome(copy), assert.AssertionError);
   }
 });
+
+test("NW.js supports static identification here, independent of the system execution assessment", () => {
+  const { others } = load("t131/nwjs");
+  assert.equal(others.length, 5);
+  assert.equal(new Set(others.map(r => r.bundle)).size, 5);
+  for (const app of others) {
+    const p = app.inspection;
+    assert.equal(p.cliSHA256, cli);
+    assert.equal(p.exitCode, 0);
+    assert.ok(p.ok && p.staticOnly && !p.installed && !p.launched && !p.submitted);
+    assert.deepEqual([p.host_family, p.engine], ["nwjs", "chromium"]);
+    assert.ok(p.supported_routes.includes("cdp") && !p.routeVerified);
+    assert.ok(!app.accepted && app.assessmentExit !== 0);
+    assert.match(app.observed, digest);
+    if (app.expected) assert.equal(app.observed, app.expected);
+    for (const hash of Object.values(app.sourceRecords)) assert.match(hash, digest);
+  }
+  assert.deepEqual(others.filter(a => !a.expected).map(a => a.id), ["N140"]);
+  const pd = others.find(a => a.id === "N139");
+  assert.equal(pd.signatureExit, 0);
+  assert.ok(pd.explicitRejection && pd.inspection.detached);
+  assert.equal(pd.inspection.filenameLabel, "AppleSilicon");
+  assert.equal(pd.arch, "x86_64");
+  const purr = others.find(a => a.id === "N137");
+  assert.ok(purr.firstIssue && purr.inspection.detached && purr.sourceRecords.review);
+});
+
+test("six consecutive Pinegrow discoveries do not constitute a submitted panel", () => {
+  const { pinegrow: [a, b] } = load("t131/nwjs");
+  for (const row of [a, b]) {
+    const r = row.record;
+    assert.equal(r.cliSha, cli);
+    assert.ok(r.unique && r.identity && r.signature && r.frameworkLoaded && r.inspection.exactExecutable);
+    assert.equal(r.inspection.family, "nwjs");
+    assert.equal(r.inspection.engine, "chromium");
+    assert.ok(!r.attached && !r.submitted && r.normalQuitRequested && r.listenerGone && r.recheckedGone);
+    assert.equal(r.remaining, 0);
+    assert.deepEqual(row.quality, observationQuality(r.points.map(p => p.elapsedMs)));
+  }
+  assert.equal(a.quality.status, "missing");
+  assert.equal(a.record.points.length, 0);
+  const [first, ...steady] = b.record.points;
+  assert.equal(first.count, 0);
+  assert.ok(first.sameOwner && first.exit === 0);
+  assert.equal(steady.length, 6);
+  assert.ok(steady.every(p => p.exit === 0 && p.sameOwner && p.count === 1 && p.sameTarget && p.local && p.product));
+  assert.deepEqual(b.oneTargetQuality, observationQuality(steady.map(p => p.elapsedMs)));
+  assert.equal(b.oneTargetSpan, steady.at(-1).elapsedMs - steady[0].elapsedMs);
+});
+
+test("recovery covers both owned fixture builds and exactly one upstream application build", () => {
+  const cleanup = load("t131/cleanup");
+  assert.ok(cleanup.exited && cleanup.gone && !cleanup.installed && cleanup.sourceUnchanged &&
+    cleanup.oldCacheKept && cleanup.finalSourceUnchanged);
+  assert.deepEqual(cleanup.packages.map(p => p.digest),
+    [...swift.runs.map(r => r.record.fixtureSha256), board.record.executableSha256]);
+  const [one, two] = cleanup.packages;
+  assert.equal(cleanup.buildBytesReclaimed, one.bytes + two.bytes + cleanup.targetBefore - cleanup.targetAfter);
+  assert.equal(cleanup.net, cleanup.afterFree - cleanup.beforeFree);
+  const { after } = load("t131/nwjs");
+  assert.ok(after.closed && after.mountedImagesGone && after.qaBuildsRemoved);
+  assert.equal(after.qaCountBefore, after.qaCountAfter);
+});
+
+test("bd board advances from SDK-only to formal CLI once, excluding the standalone fixture", () => {
+  const { products, separateFixtures, rows, acrossBatches } = load("t131/results");
+  const appRows = rows.filter(r => r.kind !== "独立测试宿主");
+  const added = appRows.filter(r => !r.prior);
+  const prior = load("t130/results").rows;
+  const base = load("t129/results").combined;
+  const formerNew = prior.filter(r => r.comparison === "新增");
+  const earlierSubmitted = base.submitted + formerNew.filter(r => r.cli !== "未提交").length;
+  assert.equal(rows.length - appRows.length, separateFixtures);
+  assert.deepEqual(appRows.filter(r => r.submitted).map(r => r.id), ["N133"]);
+  assert.equal(prior.find(r => r.id === "N133").cli, "未提交");
+  assert.equal(prior.find(r => r.id === "N133").submitted, 1);
+  assert.ok(added.every(a => !prior.some(p => p.id === a.id) && !a.submitted));
+  assert.deepEqual(added.map(r => r.id), load("t131/nwjs").others.map(r => r.id));
+  assert.equal(products.added, added.length);
+  assert.equal(products.selected, appRows.length);
+  for (const prop of ["launched", "submitted", "passed"]) {
+    assert.equal(products[prop], appRows.filter(r => r[prop]).length);
+  }
+  assert.equal(products.notVerified, appRows.filter(r => !r.submitted).length);
+  assert.equal(acrossBatches.selected, base.selected + formerNew.length + added.length);
+  assert.equal(acrossBatches.launched, base.launched + formerNew.filter(r => r.launched).length);
+  assert.equal(acrossBatches.submitted, earlierSubmitted + 1);
+  assert.equal(acrossBatches.passed, base.complete + 1);
+  assert.equal(acrossBatches.partial + acrossBatches.passed + acrossBatches.failed, acrossBatches.submitted);
+  assert.equal(acrossBatches.notVerified, acrossBatches.selected - acrossBatches.submitted);
+});

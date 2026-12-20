@@ -5,6 +5,7 @@
 | 关键词 | 权威文档 |
 | --- | --- |
 | 产品定位、runtime/pre-runtime、责任边界、需求来源、非目标 | [需求](requirements.md) |
+| 正式 CLI、WebKit 双页、Tauri 应用、NW.js 发现 | [T-131 实测与计数](validation/t131/README.md) · [两份 WebKit 读回](validation/t131/webkit.md) · [NW.js 实机与五个发行包](validation/t131/nwjs.md) · [逐项表](validation/t131/results.csv) |
 | Mac 外部投送、WebKit、Tauri、NW.js 与 Sigil 事件 | [T-130 报告](validation/t130/README.md) · [分层结果](validation/t130/results.csv) · [cmux](validation/t130/cmux.md) · [bd board](validation/t130/bd-board.md) · [Sigil 原因](validation/t130/sigil.md) |
 | Mac 非 Electron 多引擎、CEF 文档子帧、XHTML、QA 安装回收 | [T-129 多引擎实测](validation/t129/README.md) · [覆盖和处置](validation/t129/results.csv) · [ONLYOFFICE 子帧](validation/t129/frame.json) · [Sigil](validation/t129/sigil.md) · [卸载对账](validation/t129/recovery.md) |
 | macOS 主流软件、引擎覆盖、采样间隔与实际行为 | [T-128 实机报告](validation/t128/README.md) · [逐产品结果](validation/t128/results.csv) · [新旧口径复核](validation/t128/sampling.md) · [D-027](DECISIONS.md#d-027) |

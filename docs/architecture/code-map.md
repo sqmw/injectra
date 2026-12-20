@@ -5,6 +5,8 @@
 
 先读本页，按关键词进入对应模块；不要批量读取整个源码树。
 
+[正式 CLI 实测](../validation/t131/README.md) · [WKWebView 双页、Tauri、NW.js、按产品去重与回收回放](../../tests/validation/macos-cli.test.mjs)。回放读取脱敏记录，未提供新的产品后端或启动路径。
+
 [外部 SDK 与正式 CLI 分列](../validation/t130/README.md) · [外部交付、初态和恢复核验](../../tests/validation/macos-external.test.mjs) · [Sigil 按钮与脚本状态](../../tests/validation/sigil-events.test.mjs)。仅读取脱敏的本机观察。原有 Web 程序生成仍在下方 `crates/web` 入口，没有增加自动化后端。
 
 [Mac 多引擎实测与回收](../validation/t129/plan.md) · [首批安装归属和回收](../../tests/validation/macos-recovery.test.mjs) · [实机回执、文档内对照和子帧边界](../../tests/validation/macos-engines.test.mjs)。两套检查仅回放脱敏证据，不执行卸载或启动应用。

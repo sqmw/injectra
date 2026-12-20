@@ -1,0 +1,37 @@
+{
+  "archive": {
+    "webkit": "9aac4510e8fa7c7c6a56d7a2412785e2d38f8c64feb1aa1541b1366b986d6352",
+    "tauri": "cef76e1c368688bdc1b0d5e300a78c0f228c72b7d5949c14a99bef5583105664"
+  },
+  "before": "2026-12-20T08:39:33.431Z",
+  "installed": false,
+  "sourceUnchanged": true,
+  "exited": true,
+  "packages": [
+    {
+      "key": "W131-first",
+      "bytes": 98304,
+      "digest": "8cf890fd1005596647943c84ce0308c22ce748eb74f778836516085aed0f914f"
+    },
+    {
+      "key": "W131-follow",
+      "bytes": 98304,
+      "digest": "8cf890fd1005596647943c84ce0308c22ce748eb74f778836516085aed0f914f"
+    },
+    {
+      "key": "N133",
+      "bytes": 31334400,
+      "digest": "4f69c8f15a62dfa8fde7041932949a72a9126e11e1ad1a1111507a0b36153f6a"
+    }
+  ],
+  "beforeFree": 29962653696,
+  "targetBefore": 1567637504,
+  "after": "2026-12-20T08:39:33.975Z",
+  "afterFree": 30217367552,
+  "net": 254713856,
+  "targetAfter": 1265979392,
+  "buildBytesReclaimed": 301854720,
+  "gone": true,
+  "oldCacheKept": true,
+  "finalSourceUnchanged": true
+}
