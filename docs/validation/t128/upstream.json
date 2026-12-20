@@ -1,0 +1,78 @@
+[
+  {
+    "file": "M009.json",
+    "sha": "b97b63fed67d7ea54db8a2197907d3f21d46a818627bb6888e5d285e42395fba",
+    "id": "M009",
+    "source": "https://github.com/zen-browser/desktop/releases/download/1.27.1b/zen.macos-universal.dmg",
+    "start": "2026-12-20T05:36:37.773Z",
+    "installed": false,
+    "stage": "signature",
+    "hash": "b8fe12337a940662ce647684bb012dc11fcac5b2643163ded81d393ae9e47cdd",
+    "version": "1.27.1b",
+    "bundle": "app.zen-browser.zen",
+    "issue": "codesign failed",
+    "detached": true,
+    "end": "2026-12-20T05:36:53.094Z"
+  },
+  {
+    "file": "M018.json",
+    "sha": "7d5a25d7285bf06f2a5e0dc57a2e26dbfe29423e80505c40b369ea151bc858e1",
+    "id": "M018",
+    "source": "https://download.calibre-ebook.com/9.21.0/calibre-9.21.0.dmg",
+    "start": "2026-12-20T05:36:53.135Z",
+    "installed": true,
+    "stage": "done",
+    "hash": "43e5f3991a8800ad390463b479c3162334d1ccb895ae9276fe92d2f2b715c59e",
+    "version": "9.21.0",
+    "bundle": "net.kovidgoyal.calibre",
+    "signature": true,
+    "assessment": true,
+    "detached": true,
+    "end": "2026-12-20T05:38:53.137Z"
+  },
+  {
+    "file": "assessment.json",
+    "sha": "e6201758bd479f3bda267abb9be5e470bba9561c279ebe3d364947a97a0869da",
+    "id": "M009",
+    "started": "2026-12-20T05:42:32.947Z",
+    "hash": "b8fe12337a940662ce647684bb012dc11fcac5b2643163ded81d393ae9e47cdd",
+    "normal": {
+      "result": 0,
+      "accepted": false,
+      "notarized": false,
+      "rejected": false,
+      "attrs": false
+    },
+    "strict": {
+      "result": 1,
+      "accepted": false,
+      "notarized": false,
+      "rejected": false,
+      "attrs": true
+    },
+    "system": {
+      "result": 0,
+      "accepted": true,
+      "notarized": true,
+      "rejected": false,
+      "attrs": false
+    },
+    "detached": true,
+    "end": "2026-12-20T05:42:39.332Z"
+  },
+  {
+    "file": "M009-official.json",
+    "sha": "6ee32215bd2e942ca84ee8ceaae280b63fd9aa9749f8e3095f1754c5183a0637",
+    "id": "M009",
+    "started": "2026-12-20T05:43:01.776Z",
+    "hash": "b8fe12337a940662ce647684bb012dc11fcac5b2643163ded81d393ae9e47cdd",
+    "installed": true,
+    "bundle": "app.zen-browser.zen",
+    "version": "1.27.1b",
+    "system": true,
+    "strict": 1,
+    "stage": "done",
+    "detached": true,
+    "end": "2026-12-20T05:43:11.249Z"
+  }
+]
