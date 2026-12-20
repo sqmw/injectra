@@ -1,0 +1,54 @@
+{
+  "id": "N144",
+  "check": {
+    "id": "N144",
+    "qaAtInstall": 1045516288,
+    "check": "2026-12-20T09:45:13.853Z",
+    "originalMatched": true,
+    "files": 2823,
+    "observed": 2823,
+    "differences": [
+      "/Contents/Resources/etc/OpenBoard.config"
+    ],
+    "originalValid": true,
+    "allocated": 1045516288,
+    "running": false,
+    "unchangedInode": true,
+    "verified": false,
+    "exeSHA": "03c42024bcdf4e2f8eeb18f4fec1741e06d2960d5ce8ba5cbda3852bd7174376",
+    "exeSame": true,
+    "config": {
+      "before": "189bf8e881bccf4e418f1e27e12617417ab4157508a3e7c8ba65d3f698391a6b",
+      "after": "12677b30787e69405a42cbda8c686166da92a4d885ccf999ecb671f368d7d4d3",
+      "mtime": "2026-12-20T09:38:28.855Z",
+      "keysOld": 135,
+      "keysNow": 147,
+      "added": [
+        "[General]StartupHintsDirectory",
+        "[App]SupportEmail",
+        "[Board]PageBackground",
+        "[Document]ShowBrokenDocumentWarning",
+        "[Export]LastExportDirPath",
+        "[Export]LastExportFilePath",
+        "[Import]LastImportFilePath",
+        "[Import]LastImportFolderPath",
+        "[Library]LastImportToLibraryPath",
+        "[Library]LastPicturePath",
+        "[Library]LastVideoPath",
+        "[Library]LastWidgetPath"
+      ],
+      "removed": [],
+      "changed": [
+        "[Web]SearchEngineUrl"
+      ]
+    },
+    "detached": true,
+    "end": "2026-12-20T09:45:19.668Z"
+  },
+  "firstPanelPreparedAt": "2026-12-20T09:39:56.769Z",
+  "predatesPanel": true,
+  "source": "ca74dc375bd47abdabf7356b4161c442a8a0df14",
+  "sourceHash": "d73ec788bc9f2b7f84f9e20a8bf3cde835f4345c1e6b278c8df2f58db617fedf",
+  "log": "0d748e940db197d8d94eabde17a4c240c3d31397c41147bc980928145f4fd5f1",
+  "removed": false
+}

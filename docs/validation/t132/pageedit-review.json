@@ -1,0 +1,339 @@
+{
+  "review": {
+    "file": "qa/pageedit/review/review.json",
+    "sha": "39a108a6f971419bfa9c398e57192d575358bc41738d52bcf1cdab7b0a6b28b8",
+    "record": {
+      "id": "N142",
+      "name": "PageEdit",
+      "version": "2.7.6",
+      "start": "2026-12-20T09:46:10.731Z",
+      "host": "QtWebEngine",
+      "engine": "Chromium",
+      "basis": "QtWebEngineCore.framework",
+      "launched": true,
+      "submitted": true,
+      "status": "partial",
+      "stage": "panel",
+      "restored": true,
+      "fixture": "b24c26412df39b419b5e8f813f1f06ccf0441af8f4bc7064a395d2bd83f70669",
+      "bundle": "com.sigil-ebook.PageEdit.app",
+      "versionBasis": "official release + installed executable SHA256",
+      "exeHash": "03b4162014712f32232cc51f2fd4244e30039094440aa809fa976e5f5b27742c",
+      "cliHash": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+      "owner": true,
+      "chromium": "Chrome/134.0.0.0",
+      "qtVersion": "QtWebEngine/6.10.2",
+      "qt": true,
+      "instance": "5f34072b13af28db",
+      "samples": [
+        59,
+        1081,
+        2215,
+        3229,
+        4258
+      ],
+      "quality": {
+        "max": 1134,
+        "gaps": []
+      },
+      "receipt": "runs/live-ywJXHA/result.json",
+      "cleaned": true,
+      "checks": {
+        "before": {
+          "nodes": 0,
+          "clicks": null,
+          "background": null,
+          "buttons": 0,
+          "enabled": false,
+          "none": true,
+          "centerHit": null,
+          "owned": true
+        },
+        "apply": {
+          "id": "injectra.verify.1797759986190",
+          "status": "applied"
+        },
+        "mounted": {
+          "nodes": 2,
+          "clicks": "0",
+          "background": "rgb(76, 85, 213)",
+          "buttons": 1,
+          "enabled": false,
+          "none": true,
+          "disabled": false,
+          "connected": true,
+          "centerHit": true,
+          "label": "验证交互 · 0",
+          "owned": true
+        },
+        "interaction": {
+          "nodes": 2,
+          "clicks": "0",
+          "background": "rgb(76, 85, 213)",
+          "buttons": 1,
+          "enabled": false,
+          "none": true,
+          "disabled": false,
+          "connected": true,
+          "centerHit": true,
+          "label": "验证交互 · 0",
+          "owned": true
+        },
+        "later": {
+          "nodes": 2,
+          "clicks": "0",
+          "background": "rgb(76, 85, 213)",
+          "buttons": 1,
+          "enabled": false,
+          "none": true,
+          "disabled": false,
+          "connected": true,
+          "centerHit": true,
+          "label": "验证交互 · 0",
+          "owned": true
+        },
+        "delayMs": 703,
+        "update": {
+          "id": "injectra.verify.1797759986190",
+          "status": "updated"
+        },
+        "updated": {
+          "nodes": 2,
+          "clicks": "0",
+          "background": "rgb(76, 85, 213)",
+          "buttons": 1,
+          "enabled": false,
+          "none": true,
+          "disabled": false,
+          "connected": true,
+          "centerHit": true,
+          "label": "验证交互 · 0",
+          "owned": true
+        },
+        "remove": {
+          "id": "injectra.verify.1797759986190",
+          "status": "removed"
+        },
+        "after": {
+          "nodes": 0,
+          "clicks": null,
+          "background": null,
+          "buttons": 0,
+          "enabled": false,
+          "none": true,
+          "centerHit": null,
+          "owned": true
+        },
+        "again": {
+          "id": "injectra.verify.1797759986190",
+          "status": "absent"
+        }
+      },
+      "panelPassed": false,
+      "after": {
+        "pages": 1,
+        "views": [
+          {
+            "scheme": "file:",
+            "titleMatch": true,
+            "urlMatch": true,
+            "blank": false,
+            "view": {
+              "blocked": false,
+              "complete": true,
+              "contentType": "application/xhtml+xml",
+              "editable": true,
+              "empty": false,
+              "focus": false,
+              "frames": 0,
+              "nav": false,
+              "none": true,
+              "panels": 0,
+              "scripting": false,
+              "structure": true,
+              "visible": true
+            }
+          }
+        ],
+        "candidates": 1,
+        "role": "owned XHTML document",
+        "view": {
+          "blocked": false,
+          "complete": true,
+          "contentType": "application/xhtml+xml",
+          "editable": true,
+          "empty": false,
+          "focus": false,
+          "frames": 0,
+          "nav": false,
+          "none": true,
+          "panels": 0,
+          "scripting": false,
+          "structure": true,
+          "visible": true
+        },
+        "token": "14dfb7687dd3ffed"
+      },
+      "same": true,
+      "closedWithoutSaving": false,
+      "exit": 0,
+      "gone": true,
+      "closed": true,
+      "unchanged": true,
+      "end": "2026-12-20T09:46:32.610Z"
+    },
+    "phases": [
+      {
+        "at": 59,
+        "pages": 1,
+        "candidates": 1,
+        "role": "owned XHTML document",
+        "identity": "14dfb7687dd3ffed",
+        "view": {
+          "blocked": false,
+          "complete": true,
+          "contentType": "application/xhtml+xml",
+          "editable": true,
+          "empty": false,
+          "focus": false,
+          "frames": 0,
+          "nav": false,
+          "none": true,
+          "panels": 0,
+          "scripting": false,
+          "structure": true,
+          "visible": true
+        }
+      },
+      {
+        "at": 1081,
+        "pages": 1,
+        "candidates": 1,
+        "role": "owned XHTML document",
+        "identity": "14dfb7687dd3ffed",
+        "view": {
+          "blocked": false,
+          "complete": true,
+          "contentType": "application/xhtml+xml",
+          "editable": true,
+          "empty": false,
+          "focus": false,
+          "frames": 0,
+          "nav": false,
+          "none": true,
+          "panels": 0,
+          "scripting": false,
+          "structure": true,
+          "visible": true
+        }
+      },
+      {
+        "at": 2215,
+        "pages": 1,
+        "candidates": 1,
+        "role": "owned XHTML document",
+        "identity": "14dfb7687dd3ffed",
+        "view": {
+          "blocked": false,
+          "complete": true,
+          "contentType": "application/xhtml+xml",
+          "editable": true,
+          "empty": false,
+          "focus": false,
+          "frames": 0,
+          "nav": false,
+          "none": true,
+          "panels": 0,
+          "scripting": false,
+          "structure": true,
+          "visible": true
+        }
+      },
+      {
+        "at": 3229,
+        "pages": 1,
+        "candidates": 1,
+        "role": "owned XHTML document",
+        "identity": "14dfb7687dd3ffed",
+        "view": {
+          "blocked": false,
+          "complete": true,
+          "contentType": "application/xhtml+xml",
+          "editable": true,
+          "empty": false,
+          "focus": false,
+          "frames": 0,
+          "nav": false,
+          "none": true,
+          "panels": 0,
+          "scripting": false,
+          "structure": true,
+          "visible": true
+        }
+      },
+      {
+        "at": 4258,
+        "pages": 1,
+        "candidates": 1,
+        "role": "owned XHTML document",
+        "identity": "14dfb7687dd3ffed",
+        "view": {
+          "blocked": false,
+          "complete": true,
+          "contentType": "application/xhtml+xml",
+          "editable": true,
+          "empty": false,
+          "focus": false,
+          "frames": 0,
+          "nav": false,
+          "none": true,
+          "panels": 0,
+          "scripting": false,
+          "structure": true,
+          "visible": true
+        }
+      }
+    ],
+    "quality": {
+      "status": "regular",
+      "maxGapMs": 1134,
+      "overLimit": 0,
+      "gaps": []
+    },
+    "cli": {
+      "file": "qa/pageedit/review/runs/live-ywJXHA/result.json",
+      "sha": "8ac57898be31c4bd135be734d41846a329467c8fe8a70ae39fc1c88b388979c4",
+      "cleaned": true,
+      "passed": false
+    }
+  },
+  "before": {
+    "file": "qa/pageedit/review/before.json",
+    "sha": "9f4a74f7501ae223ad7adcf03545760defa736adabe3ee6db4367e525965b678",
+    "record": {
+      "at": "2026-12-20T09:46:05.809Z",
+      "signed": true,
+      "accepted": true,
+      "notarized": true,
+      "noInstance": true,
+      "executableSame": true,
+      "fileSame": true,
+      "firstSHA": "ecdf204101fc45ed2d1c1601c849e5b447ea6f5c5c28ba8b2de5778dc36a564d"
+    }
+  },
+  "after": {
+    "file": "qa/pageedit/review/after.json",
+    "sha": "670c7a3d09f4fbf8adb253c615567491ba155630ea364e33f5be5a69f859c52d",
+    "record": {
+      "at": "2026-12-20T09:46:33.232Z",
+      "signed": true,
+      "accepted": true,
+      "notarized": true,
+      "noInstance": true,
+      "executableSame": true,
+      "fileSame": true,
+      "firstSHA": "ecdf204101fc45ed2d1c1601c849e5b447ea6f5c5c28ba8b2de5778dc36a564d"
+    }
+  },
+  "source": "7fc325df6d2f3b81703aad7f506928e81ba5bc19"
+}

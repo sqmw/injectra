@@ -158,43 +158,6 @@
 
 ## 当前执行
 
-<a id="t-132"></a>
-### T-132 · macOS 普通发行版宿主覆盖与重启复验
-
-```tracking-task
-{
-  "id": "T-132",
-  "name": "macOS 普通发行版宿主覆盖与重启复验",
-  "version": "v1",
-  "mode": "lightweight",
-  "status": "in_progress",
-  "priority": "P0",
-  "unplanned_reason": "用户要求从 T-131 继续补齐普通发行版与独立产品证据。",
-  "goal": "按引擎和宿主缺口验证普通发行产品，分开统计初测和重启复验，核查四个已知异常。",
-  "scope": "Mac 自有控件与正常测试接口。优先 WebKit、Tauri 和 NW.js，另查 CEF、QtWebEngine 与非浏览器 Gecko。保留原配置和历史证据，不改核心。",
-  "execution_ref": "TODO.md#t-132",
-  "acceptance": "逐项记录来源、资格、实际界面与停止原因，新增正式路径条件允许时独立重启复验。保留首轮、盲区和清理证据，按产品复算历史及增量。",
-  "acceptance_evidence": []
-}
-```
-
-[执行上下文](validation/t132/plan.md)
-
-```tracking-execution
-{
-  "id": "T-132/E-001",
-  "name": "基线对账、分批实测与归因回收",
-  "task_id": "T-132",
-  "task_version": "v1",
-  "status": "running",
-  "authorization": "2026-12-20 用户授权延续普通发行版实测、集中复查与合格 QA 应用回收，既有例外不扩大。",
-  "scope": "主线程选样、安装回收、验证和归档。实测者用指定 gpt-6.3-astra medium，桌面串行，同时占用软件不超过两款。",
-  "steps": [],
-  "evidence": [],
-  "stop_reason": ""
-}
-```
-
 <a id="t-122"></a>
 ### T-122 · 联想 Windows 交互桌面与六款应用复验
 
@@ -249,6 +212,32 @@
   "stop_reason": "Logseq 已单独通过。VS Code 在 T-124 取得独立证据，默认模式执行失败，声明式模式通过，不回填本批。Anytype、墨刀、ZCode、Folo 仍缺空白空间、设计区、无项目窗口或空订阅证据。"
 }
 ```
+
+<a id="t-132"></a>
+### T-132 · macOS 普通发行版宿主覆盖与重启复验
+
+```tracking-task
+{
+  "id": "T-132",
+  "name": "macOS 普通发行版宿主覆盖与重启复验",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "done",
+  "priority": "P0",
+  "unplanned_reason": "用户要求从 T-131 继续补齐普通发行版与独立产品证据。",
+  "goal": "按引擎和宿主缺口验证普通发行产品，分开统计初测和重启复验，核查四个已知异常。",
+  "scope": "Mac 自有控件与正常测试接口。优先 WebKit、Tauri 和 NW.js，另查 CEF、QtWebEngine 与非浏览器 Gecko。保留原配置和历史证据，不改核心。",
+  "execution_ref": "archive/T-132.md#t-132",
+  "acceptance": "逐项记录来源、资格、实际界面与停止原因，新增正式路径条件允许时独立重启复验。保留首轮、盲区和清理证据，按产品复算历史及增量。",
+  "acceptance_evidence": [
+    "以 0f3681d 的 102 款为起点，新产品 4 款，新提交 3 款，正式 CLI 完整通过净增 1 款。OpenBoard 内置浏览器首轮与重启完整通过，PageEdit 部分通过，Brackets 正式应用失败，EdrawMind 未验证。",
+    "核实旧 4 项、Firefox PDF 阅读器、Zotero 和群晖新版。SDK、特殊构建和静态证据没有冒充普通发行版完整通过。未补齐的入口与重测条件逐项保留。",
+    "fa6170d 先归档 OpenBoard 两次退出和恢复。卸载前比对官方镜像发现包内配置差异，停止卸载。原 33 个包与新增 4 个均在盘，未处理共享依赖、原缓存或用户资料。"
+  ]
+}
+```
+
+[执行归档](archive/T-132.md#t-132) · [实测报告](validation/t132/README.md) · [归因和限制](validation/t132/review.md) · [安装与回收](validation/t132/recovery.md)
 
 <a id="t-131"></a>
 ### T-131 · macOS 多宿主正式 CLI 外部注入复验

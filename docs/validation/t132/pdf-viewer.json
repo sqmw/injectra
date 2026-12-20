@@ -1,0 +1,409 @@
+{
+  "id": "M003",
+  "priorVersion": "160.0",
+  "sameConfiguration": false,
+  "prerequisites": {
+    "noNewProfile": true,
+    "noHomeOverride": true,
+    "priorConditionChanged": true,
+    "profileAStateAfter": false,
+    "profileBStateBefore": true,
+    "checkHashes": [
+      "d892df881aba0fc9c076df2b75ed6535bafeb9049f2184a9d33d1aa4a3bf6c19",
+      "1115c8c8c01c24884ec8971059d97440bfcfc3cce9fe1be40decdb26a19e974e"
+    ]
+  },
+  "result": "部分通过",
+  "runs": [
+    {
+      "file": "qa/firefox/first/result.json",
+      "sha": "f9d168da2c14719cf5d465e95ed34d95f13c3896ac54f6f7a976f4bd56bcf07d",
+      "round": "首轮",
+      "profile": "历史专用 A",
+      "quality": {
+        "status": "regular",
+        "maxGapMs": 1046,
+        "overLimit": 0,
+        "gaps": []
+      },
+      "record": {
+        "id": "M003",
+        "run": "first",
+        "start": "2026-12-20T09:53:00.387Z",
+        "backend": "gecko-bidi",
+        "steps": [
+          "targets",
+          "eval",
+          "eval",
+          "eval",
+          "eval",
+          "eval",
+          "apply",
+          "eval",
+          "eval",
+          "remove"
+        ],
+        "reads": [
+          {
+            "buttons": 0,
+            "canvas": true,
+            "color": "",
+            "count": 0,
+            "marker": true,
+            "pages": 1,
+            "text": "",
+            "url": true,
+            "viewer": true
+          },
+          {
+            "buttons": 0,
+            "canvas": true,
+            "color": "",
+            "count": 0,
+            "marker": true,
+            "pages": 1,
+            "text": "",
+            "url": true,
+            "viewer": true
+          },
+          {
+            "buttons": 0,
+            "canvas": true,
+            "color": "",
+            "count": 0,
+            "marker": true,
+            "pages": 1,
+            "text": "",
+            "url": true,
+            "viewer": true
+          },
+          {
+            "buttons": 0,
+            "canvas": true,
+            "color": "",
+            "count": 0,
+            "marker": true,
+            "pages": 1,
+            "text": "",
+            "url": true,
+            "viewer": true
+          },
+          {
+            "buttons": 0,
+            "canvas": true,
+            "color": "",
+            "count": 0,
+            "marker": true,
+            "pages": 1,
+            "text": "",
+            "url": true,
+            "viewer": true
+          },
+          {
+            "buttons": 1,
+            "canvas": true,
+            "color": "rgb(43, 42, 51)",
+            "count": 2,
+            "marker": true,
+            "pages": 1,
+            "text": "0",
+            "url": true,
+            "viewer": true
+          },
+          {
+            "buttons": 1,
+            "canvas": true,
+            "color": "rgb(43, 42, 51)",
+            "count": 2,
+            "marker": true,
+            "pages": 1,
+            "text": "0",
+            "url": true,
+            "viewer": true
+          }
+        ],
+        "samples": [
+          18,
+          1060,
+          2106,
+          3145,
+          4185
+        ],
+        "submitted": true,
+        "served": 1,
+        "sha": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+        "CFBundleIdentifier": "org.mozilla.firefox",
+        "CFBundleShortVersionString": "160.0",
+        "owner": true,
+        "exactTarget": true,
+        "first": "applied",
+        "fallback": "removed",
+        "code": null,
+        "signal": "SIGTERM",
+        "exited": true,
+        "closed": true,
+        "passed": false,
+        "end": "2026-12-20T09:53:08.304Z"
+      }
+    },
+    {
+      "file": "qa/firefox/review/result.json",
+      "sha": "626d1d520a4a9f4b9bf58810527da3ccd756a4bba0f66550212df6b10b196dc5",
+      "round": "独立诊断",
+      "profile": "历史专用 B",
+      "quality": {
+        "status": "regular",
+        "maxGapMs": 1041,
+        "overLimit": 0,
+        "gaps": []
+      },
+      "record": {
+        "id": "M003",
+        "run": "review",
+        "start": "2026-12-20T09:54:30.305Z",
+        "backend": "gecko-bidi",
+        "steps": [
+          "targets",
+          "eval",
+          "eval",
+          "eval",
+          "eval",
+          "eval",
+          "apply",
+          "eval",
+          "eval",
+          "eval",
+          "eval",
+          "eval",
+          "eval",
+          "apply",
+          "eval",
+          "eval",
+          "eval",
+          "eval",
+          "list",
+          "remove",
+          "eval",
+          "list",
+          "remove",
+          "eval"
+        ],
+        "reads": [
+          {
+            "buttons": 0,
+            "canvas": true,
+            "color": "",
+            "count": 0,
+            "marker": true,
+            "pages": 1,
+            "text": "",
+            "url": true,
+            "viewer": true
+          },
+          {
+            "buttons": 0,
+            "canvas": true,
+            "color": "",
+            "count": 0,
+            "marker": true,
+            "pages": 1,
+            "text": "",
+            "url": true,
+            "viewer": true
+          },
+          {
+            "buttons": 0,
+            "canvas": true,
+            "color": "",
+            "count": 0,
+            "marker": true,
+            "pages": 1,
+            "text": "",
+            "url": true,
+            "viewer": true
+          },
+          {
+            "buttons": 0,
+            "canvas": true,
+            "color": "",
+            "count": 0,
+            "marker": true,
+            "pages": 1,
+            "text": "",
+            "url": true,
+            "viewer": true
+          },
+          {
+            "buttons": 0,
+            "canvas": true,
+            "color": "",
+            "count": 0,
+            "marker": true,
+            "pages": 1,
+            "text": "",
+            "url": true,
+            "viewer": true
+          },
+          {
+            "buttons": 1,
+            "canvas": true,
+            "color": "rgb(43, 42, 51)",
+            "count": 2,
+            "marker": true,
+            "pages": 1,
+            "text": "0",
+            "url": true,
+            "viewer": true
+          },
+          {
+            "buttons": 1,
+            "canvas": true,
+            "color": "rgb(43, 42, 51)",
+            "count": 2,
+            "marker": true,
+            "pages": 1,
+            "text": "0",
+            "url": true,
+            "viewer": true
+          },
+          {
+            "buttons": 1,
+            "canvas": true,
+            "color": "rgb(43, 42, 51)",
+            "count": 2,
+            "marker": true,
+            "pages": 1,
+            "text": "1",
+            "url": true,
+            "viewer": true
+          },
+          {
+            "buttons": 1,
+            "canvas": true,
+            "color": "rgb(43, 42, 51)",
+            "count": 2,
+            "marker": true,
+            "pages": 1,
+            "text": "0",
+            "url": true,
+            "viewer": true
+          },
+          {
+            "buttons": 1,
+            "canvas": true,
+            "color": "rgb(43, 42, 51)",
+            "count": 2,
+            "marker": true,
+            "pages": 1,
+            "text": "0",
+            "url": true,
+            "viewer": true
+          },
+          {
+            "buttons": 0,
+            "canvas": true,
+            "color": "",
+            "count": 0,
+            "marker": true,
+            "pages": 1,
+            "text": "",
+            "url": true,
+            "viewer": true
+          },
+          {
+            "buttons": 0,
+            "canvas": true,
+            "color": "",
+            "count": 0,
+            "marker": true,
+            "pages": 1,
+            "text": "",
+            "url": true,
+            "viewer": true
+          }
+        ],
+        "samples": [
+          35,
+          1067,
+          2108,
+          3139,
+          4178
+        ],
+        "submitted": true,
+        "served": 1,
+        "sha": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+        "CFBundleIdentifier": "org.mozilla.firefox",
+        "CFBundleShortVersionString": "160.0",
+        "engine": "Gecko",
+        "loopbackOnly": true,
+        "owner": true,
+        "binaryMatched": true,
+        "exactTarget": true,
+        "first": "applied",
+        "expectedColor": "rgb(17, 24, 39)",
+        "styles": [
+          {
+            "stage": "initial",
+            "actual": "rgb(43, 42, 51)",
+            "declared": null,
+            "match": null,
+            "node": true,
+            "rules": null,
+            "sheet": false,
+            "source": true,
+            "ms": 4233,
+            "correct": false
+          },
+          {
+            "stage": "settled",
+            "actual": "rgb(43, 42, 51)",
+            "declared": null,
+            "match": null,
+            "node": true,
+            "rules": null,
+            "sheet": false,
+            "source": true,
+            "ms": 5359,
+            "correct": false
+          },
+          {
+            "stage": "update",
+            "actual": "rgb(43, 42, 51)",
+            "declared": null,
+            "match": null,
+            "node": true,
+            "rules": null,
+            "sheet": false,
+            "source": true,
+            "ms": 5412,
+            "correct": false
+          },
+          {
+            "stage": "updateSettled",
+            "actual": "rgb(43, 42, 51)",
+            "declared": null,
+            "match": null,
+            "node": true,
+            "rules": null,
+            "sheet": false,
+            "source": true,
+            "ms": 6548,
+            "correct": false
+          }
+        ],
+        "click": "1",
+        "update": "updated",
+        "remove": "removed",
+        "absent": "absent",
+        "cleaned": true,
+        "code": null,
+        "signal": "SIGTERM",
+        "exited": true,
+        "closed": true,
+        "stylePass": false,
+        "passed": false,
+        "end": "2026-12-20T09:54:40.323Z"
+      }
+    }
+  ]
+}

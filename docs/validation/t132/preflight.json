@@ -1,0 +1,138 @@
+{
+  "zotero": {
+    "file": "qa/zotero/inspection.json",
+    "sha": "6664e9fd7abdfa655d65b31b0ecc91b85bf9abcb6622aca9f069c80ccd2bf298",
+    "record": {
+      "id": "M019",
+      "product": "Zotero",
+      "stage": "static",
+      "installation": "QA/Zotero.app",
+      "plist": {
+        "CFBundleIdentifier": "org.zotero.zotero",
+        "CFBundleName": "Zotero",
+        "CFBundleShortVersionString": "10.0.11",
+        "CFBundleVersion": "10.0.11"
+      },
+      "inspectApp": {
+        "cliSha256": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+        "host_family": "gecko",
+        "engine": "gecko",
+        "detected_components": [
+          "XUL"
+        ],
+        "routes": [
+          {
+            "route": "gecko-bidi",
+            "supported": true,
+            "requiresIsolatedProfile": true
+          }
+        ]
+      },
+      "sources": [
+        [
+          "https://www.zotero.org/support/dev/zotero_10_for_developers",
+          "Zotero 10 uses Firefox 140 ESR."
+        ],
+        [
+          "https://www.zotero.org/support/dev/client_coding/building_the_desktop_app",
+          "Launcher documentation describes Browser Toolbox, not a documented WebDriver BiDi document target."
+        ],
+        [
+          "https://www.zotero.org/support/dev/client_coding/developer_tools",
+          "Firefox DevTools examples cover beta and source builds."
+        ],
+        [
+          "https://forums.zotero.org/discussion/128136/how-to-debug-plugins-from-zotero-release-version-using-devtools-on-windows",
+          "A 2025 team comment describes a preference change for production Browser Toolbox. This is not confirmation of macOS 10 BiDi."
+        ]
+      ],
+      "stop": "Generic route prescribes isolated profile outside scope. No upstream confirmation found for standard BiDi access to an owned document in a release build with existing settings.",
+      "launched": false,
+      "submitted": false,
+      "actualPageEngine": null,
+      "result": "unverified",
+      "retain": true
+    }
+  },
+  "edraw": {
+    "file": "qa/edraw/inspection.json",
+    "sha": "2c329347c6c2d1cb2bcdcd1259cc99884756ef5ccc853cd5c54aa7be606cb831",
+    "record": {
+      "id": "N145",
+      "product": "EdrawMind",
+      "stage": "static",
+      "installation": "QA/EdrawMind.app",
+      "sourceVersionFromParent": "13.0.16",
+      "plist": {
+        "CFBundleIdentifier": "com.edrawsoft.mindmaster",
+        "CFBundleName": "EdrawMind",
+        "CFBundleShortVersionString": "12.2.5",
+        "CFBundleVersion": "1204"
+      },
+      "frameworks": [
+        "Chromium Embedded Framework.framework",
+        "QtWebEngineCore.framework",
+        "QtWebEngineWidgets.framework"
+      ],
+      "inspectApp": {
+        "cliSha256": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+        "host_family": "cef",
+        "engine": "chromium",
+        "detected_components": [
+          "Chromium Embedded Framework.framework"
+        ]
+      },
+      "stop": "Source and bundle versions differ. No vendor-supported page test interface established by these static checks.",
+      "launched": false,
+      "submitted": false,
+      "actualPageEngine": null,
+      "result": "unverified",
+      "retain": true
+    }
+  },
+  "synology": {
+    "file": "new/N136-result.json",
+    "sha": "3ea3f51e2809ee794ee8945bb85354e4ed5a1a480c088ff887d229808bc31895",
+    "record": {
+      "id": "N136",
+      "date": "2026-12-20T09:47:56.649Z",
+      "version": "3.0.0-930",
+      "source": "https://archive.synology.com/download/Utility/NoteStationClientV2/3.0.0-930",
+      "url": "https://global.synologydownload.com/download/Utility/NoteStationClientV2/3.0.0-930/Mac/Installer/synology-note-station-client-v2-3.0.0-930-mac-universal.dmg",
+      "scope": "installer metadata only",
+      "installed": false,
+      "launched": false,
+      "submitted": false,
+      "downloadExit": 0,
+      "hash": "10b8b41e72315265ee061d49df65bbd3859c0f55b6f91667a29a5c05bd4db7f5",
+      "size": 241370227,
+      "mounted": true,
+      "apps": [
+        "Synology Note Station Client.app"
+      ],
+      "detached": true,
+      "end": "2026-12-20T09:48:18.446Z"
+    }
+  },
+  "synPackage": {
+    "file": "new/N136-static.json",
+    "sha": "b46cc97eba346a437b130a95bf5d81cc6e6416321ba4fa2c6348462095ca47d8",
+    "record": {
+      "id": "N136",
+      "at": "2026-12-20T09:48:57.740Z",
+      "installed": false,
+      "launched": false,
+      "bundle": "com.synology.NoteStationClient",
+      "version": "3.0.0-930",
+      "arch": "x86_64 arm64",
+      "frameworks": [
+        "Electron Framework.framework"
+      ],
+      "workflow": false,
+      "signature": 0,
+      "accepted": true,
+      "notarized": true,
+      "detached": true
+    }
+  }
+}

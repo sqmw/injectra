@@ -5,6 +5,10 @@
 
 这里仅定位证据，不重复维护应用状态或历史测试计数。
 
+## T-132 · macOS 普通发行版宿主覆盖与重启复验
+
+[增量与首轮](validation/t132/README.md) · [审查依据](validation/t132/review.md) · [OpenBoard 两轮](validation/t132/openboard.json) · [应用包完整性](validation/t132/recovery.md) · [正式 CLI 结果](validation/t132/results.csv)
+
 ## T-131 · macOS 多宿主正式 CLI 外部注入复验
 
 [口径及汇总](validation/t131/README.md) · [自有双页宿主](validation/t131/webkit.json) · [Tauri 原生测试构建](validation/t131/tauri.json) · [NW.js 识别与发现](validation/t131/nwjs.json) · [专用构建回收](validation/t131/cleanup.json)

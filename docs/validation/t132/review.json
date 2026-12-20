@@ -1,0 +1,580 @@
+{
+  "prior": [
+    {
+      "id": "M008",
+      "phase": "首轮",
+      "version": "1.151.1",
+      "receipt": "qa/M008.json",
+      "sha": "23e9334dc2abedb597bfd201296c48bcc27f365c69583aa24f09db37d34574e7",
+      "raw": "qa/runs/live-fEJHqZ/result.json",
+      "digest": "e50601dfc76dd26157690db7ce86f1086791db61b625648cf92ddb8db0990c9e",
+      "outcome": "failure",
+      "mode": "html-string",
+      "cleaned": true,
+      "policy": true,
+      "trustedHTML": true,
+      "htmlMount": true
+    },
+    {
+      "id": "M037",
+      "phase": "首轮",
+      "version": "3.203.0",
+      "receipt": "qa/M037.json",
+      "sha": "a74ba30accdf937a6e96297f893c67cc3cee5ced898c158bfadbac8b4a676974",
+      "raw": "qa/runs/live-mjt22D/result.json",
+      "digest": "4b83aa7b894f20608cb7a4482073ee0e5ae7a3a64a51b704bd118060aa8c4f51",
+      "outcome": "partial",
+      "mode": "html-string",
+      "cleaned": true,
+      "style": "rgba(0, 0, 0, 0)",
+      "policy": false,
+      "trustedHTML": false,
+      "htmlMount": false
+    },
+    {
+      "id": "M047",
+      "phase": "首轮",
+      "version": "6.4.3",
+      "receipt": "qa/M047.json",
+      "sha": "4b975627cff0d2585c260d396c9610a3a4f7911a745f71199a769466445f8e68",
+      "raw": "qa/runs/live-oBJva4/result.json",
+      "digest": "a2332ab9927e38dc5962fb5775201d635b43a771e6180cee4aa420a99d140ba2",
+      "outcome": "partial",
+      "mode": "html-string",
+      "cleaned": true,
+      "style": "rgb(239, 239, 239)",
+      "policy": false,
+      "trustedHTML": false,
+      "htmlMount": false
+    },
+    {
+      "id": "M037",
+      "phase": "补测",
+      "version": "3.203.0",
+      "receipt": "other/M037.json",
+      "sha": "59c0103fa642f9dddb2c4b5521529f795606b8db20b960ce9b6f34c76c4ee7ff",
+      "raw": "other/runs/live-4YWiDj/result.json",
+      "digest": "68f585ef87b26783d60edad66e13c24ea45bd18383a481fbc705d7e9df09361e",
+      "outcome": "partial",
+      "mode": "html-string",
+      "cleaned": true,
+      "style": "rgba(0, 0, 0, 0)",
+      "policy": false,
+      "trustedHTML": false,
+      "htmlMount": false
+    },
+    {
+      "id": "M047",
+      "phase": "补测",
+      "version": "6.4.3",
+      "receipt": "other/M047.json",
+      "sha": "e7dfba3123ce63e630e3fe079f499ba881c438938074a45c9223e5efed753d6f",
+      "raw": "other/runs/live-wfrGhd/result.json",
+      "digest": "5d235516cd8bb8eef6ef7c19aff35d31efedcc130a0ec9ef6b2f0713d11db383",
+      "outcome": "partial",
+      "mode": "html-string",
+      "cleaned": true,
+      "style": "rgb(239, 239, 239)",
+      "policy": false,
+      "trustedHTML": false,
+      "htmlMount": false
+    }
+  ],
+  "styles": [
+    {
+      "file": "qa/style/M037.json",
+      "sha": "86e35bbdf0771a4921afc6632f1fc32f7b893fd15ac40cfed4ef6ced0d649d1d",
+      "record": {
+        "mode": "T132 readback",
+        "id": "M037",
+        "name": "Standard Notes",
+        "version": "3.203.0",
+        "start": "2026-12-20T09:48:06.413Z",
+        "host": "Electron",
+        "engine": "Chromium",
+        "basis": "Electron Framework.framework",
+        "launched": true,
+        "submitted": true,
+        "status": "partial",
+        "stage": "verify",
+        "restored": true,
+        "bundle": "org.standardnotes.standardnotes",
+        "cliHash": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+        "qa": true,
+        "signature": true,
+        "assessed": true,
+        "noPriorInstance": true,
+        "owner": true,
+        "chromium": "Chrome/134.0.6998.205",
+        "before": {
+          "auth": false,
+          "empty": false,
+          "focus": false,
+          "modal": false,
+          "ready": true,
+          "visible": true
+        },
+        "selected": 0,
+        "role": "local UI",
+        "target": "cea9a1cc8d14192b",
+        "samples": [
+          83,
+          1187,
+          2297,
+          3418,
+          4543
+        ],
+        "stable": 4460,
+        "gaps": [
+          1104,
+          1110,
+          1121,
+          1125
+        ],
+        "max": 1125,
+        "over": 0,
+        "raw": "runs/live-jgNeFn/result.json",
+        "code": 0,
+        "nodes": [
+          0,
+          2,
+          2,
+          0
+        ],
+        "clicks": [
+          "0",
+          "1",
+          "0"
+        ],
+        "style": "rgba(0, 0, 0, 0)",
+        "updated": "updated",
+        "cleaned": true,
+        "absent": true,
+        "samePage": true,
+        "after": {
+          "auth": false,
+          "empty": false,
+          "focus": false,
+          "modal": false,
+          "ready": true,
+          "visible": true
+        },
+        "interfaceRestored": true,
+        "actionsComplete": true,
+        "stylePass": false,
+        "exit": 0,
+        "noListener": true,
+        "noProcess": true,
+        "signatureAfter": true,
+        "end": "2026-12-20T09:48:33.385Z"
+      },
+      "quality": {
+        "status": "regular",
+        "maxGapMs": 1125,
+        "overLimit": 0,
+        "gaps": []
+      },
+      "cli": {
+        "file": "qa/style/runs/live-jgNeFn/result.json",
+        "sha": "a8ed56d169c8486598194a92373c79849d00ab22439af141923245f602def95d",
+        "id": "injectra.verify.1797760104451",
+        "platform": "darwin",
+        "mode": "html-string",
+        "checks": {
+          "before": {
+            "style": false,
+            "sheet": false,
+            "enabled": false,
+            "ruleCount": null,
+            "parsed": false,
+            "matched": false,
+            "expectedDeclaration": false,
+            "nodes": 0,
+            "clicks": null,
+            "background": null
+          },
+          "apply": {
+            "id": "injectra.verify.1797760104451",
+            "status": "applied"
+          },
+          "mounted": {
+            "style": true,
+            "sheet": false,
+            "enabled": false,
+            "ruleCount": null,
+            "parsed": false,
+            "matched": false,
+            "expectedDeclaration": false,
+            "nodes": 2,
+            "clicks": "0",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "later": {
+            "style": true,
+            "sheet": false,
+            "enabled": false,
+            "ruleCount": null,
+            "parsed": false,
+            "matched": false,
+            "expectedDeclaration": false,
+            "nodes": 2,
+            "clicks": "0",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "interaction": {
+            "style": true,
+            "sheet": false,
+            "enabled": false,
+            "ruleCount": null,
+            "parsed": false,
+            "matched": false,
+            "expectedDeclaration": false,
+            "nodes": 2,
+            "clicks": "1",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "update": {
+            "id": "injectra.verify.1797760104451",
+            "status": "updated"
+          },
+          "updated": {
+            "style": true,
+            "sheet": false,
+            "enabled": false,
+            "ruleCount": null,
+            "parsed": false,
+            "matched": false,
+            "expectedDeclaration": false,
+            "nodes": 2,
+            "clicks": "0",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "updatedLater": {
+            "style": true,
+            "sheet": false,
+            "enabled": false,
+            "ruleCount": null,
+            "parsed": false,
+            "matched": false,
+            "expectedDeclaration": false,
+            "nodes": 2,
+            "clicks": "0",
+            "background": "rgba(0, 0, 0, 0)"
+          },
+          "remove": {
+            "id": "injectra.verify.1797760104451",
+            "status": "removed"
+          },
+          "after": {
+            "style": false,
+            "sheet": false,
+            "enabled": false,
+            "ruleCount": null,
+            "parsed": false,
+            "matched": false,
+            "expectedDeclaration": false,
+            "nodes": 0,
+            "clicks": null,
+            "background": null
+          },
+          "again": {
+            "id": "injectra.verify.1797760104451",
+            "status": "absent"
+          },
+          "final": {
+            "style": false,
+            "sheet": false,
+            "enabled": false,
+            "ruleCount": null,
+            "parsed": false,
+            "matched": false,
+            "expectedDeclaration": false,
+            "nodes": 0,
+            "clicks": null,
+            "background": null
+          }
+        },
+        "cleaned": true,
+        "policy": {
+          "audit": true,
+          "logEnabled": true,
+          "blockedOwnNode": true,
+          "ownStyleHashInRejection": true
+        },
+        "stylePass": false,
+        "screenshot": "not-requested",
+        "updatePolicy": {
+          "audit": true,
+          "logEnabled": true,
+          "blockedOwnNode": true,
+          "ownStyleHashInRejection": true
+        },
+        "actionsComplete": true,
+        "passed": false
+      }
+    },
+    {
+      "file": "qa/style/M047.json",
+      "sha": "786beb7df8e29c0a734a587f867dbc64923f13cb75cdaf66affd6142ddca77f8",
+      "record": {
+        "mode": "T132 readback",
+        "id": "M047",
+        "name": "Mattermost",
+        "version": "6.4.3",
+        "start": "2026-12-20T09:48:36.496Z",
+        "host": "Electron",
+        "engine": "Chromium",
+        "basis": "Electron Framework.framework",
+        "launched": true,
+        "submitted": false,
+        "status": "unverified",
+        "stage": "unstable",
+        "restored": true,
+        "bundle": "Mattermost.Desktop",
+        "cliHash": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+        "qa": true,
+        "signature": true,
+        "assessed": true,
+        "noPriorInstance": true,
+        "owner": true,
+        "chromium": "Chrome/156.0.8078.75",
+        "before": {
+          "auth": false,
+          "empty": false,
+          "focus": false,
+          "modal": false,
+          "ready": true,
+          "visible": true
+        },
+        "selected": 1,
+        "role": "local UI",
+        "target": "cdfa16b00095fcea",
+        "samples": [
+          88,
+          1184,
+          2287,
+          3384
+        ],
+        "exit": 0,
+        "noListener": true,
+        "noProcess": true,
+        "signatureAfter": true,
+        "end": "2026-12-20T09:49:01.373Z"
+      },
+      "quality": {
+        "status": "regular",
+        "maxGapMs": 1103,
+        "overLimit": 0,
+        "gaps": []
+      }
+    },
+    {
+      "file": "qa/style/review/M047.json",
+      "sha": "2692ca0781b7d7416e1e433b7b6ce75e839e4385252b06d7a03b44b26dc16ead",
+      "record": {
+        "mode": "T132 readback",
+        "id": "M047",
+        "name": "Mattermost",
+        "version": "6.4.3",
+        "start": "2026-12-20T09:49:48.626Z",
+        "host": "Electron",
+        "engine": "Chromium",
+        "basis": "Electron Framework.framework",
+        "launched": true,
+        "submitted": false,
+        "status": "unverified",
+        "stage": "page",
+        "restored": true,
+        "bundle": "Mattermost.Desktop",
+        "cliHash": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+        "qa": true,
+        "signature": true,
+        "assessed": true,
+        "noPriorInstance": true,
+        "owner": true,
+        "chromium": "Chrome/156.0.8078.75",
+        "before": {
+          "auth": false,
+          "empty": false,
+          "focus": false,
+          "modal": false,
+          "ready": true,
+          "visible": false
+        },
+        "exit": 0,
+        "noListener": true,
+        "noProcess": true,
+        "signatureAfter": true,
+        "end": "2026-12-20T09:50:08.824Z"
+      },
+      "quality": {
+        "status": "missing",
+        "maxGapMs": null,
+        "overLimit": null,
+        "gaps": []
+      }
+    },
+    {
+      "file": "qa/style/front/M047.json",
+      "sha": "4ff625cadc8c2840bbf9bd74b36c4d6d1b71d995294e5fc117bac1f0ff9ab661",
+      "record": {
+        "mode": "T132 readback",
+        "id": "M047",
+        "name": "Mattermost",
+        "version": "6.4.3",
+        "start": "2026-12-20T09:50:59.326Z",
+        "host": "Electron",
+        "engine": "Chromium",
+        "basis": "Electron Framework.framework",
+        "launched": true,
+        "submitted": false,
+        "status": "unverified",
+        "stage": "view gate",
+        "restored": true,
+        "bundle": "Mattermost.Desktop",
+        "cliHash": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+        "qa": true,
+        "signature": true,
+        "assessed": true,
+        "noPriorInstance": true,
+        "owner": true,
+        "chromium": "Chrome/156.0.8078.75",
+        "initial": {
+          "auth": false,
+          "empty": false,
+          "focus": false,
+          "modal": false,
+          "ready": true,
+          "visible": false
+        },
+        "selected": 1,
+        "role": "local UI",
+        "target": "68e2525c347eccca",
+        "samples": [
+          1605,
+          2717
+        ],
+        "activation": {
+          "alreadyActive": false,
+          "accepted": true,
+          "active": true
+        },
+        "visibilityWait": [
+          {
+            "auth": false,
+            "empty": false,
+            "focus": false,
+            "modal": false,
+            "ready": true,
+            "visible": true
+          }
+        ],
+        "before": {
+          "auth": false,
+          "empty": false,
+          "focus": false,
+          "modal": false,
+          "ready": true,
+          "visible": true
+        },
+        "probes": [
+          {
+            "processMapped": true,
+            "listener": true,
+            "targetPresent": true,
+            "sameURL": true,
+            "login": false,
+            "readable": true,
+            "visible": true,
+            "ready": true,
+            "auth": false,
+            "modal": false,
+            "empty": false,
+            "blocked": false,
+            "accepted": true,
+            "focus": false,
+            "at": 1605
+          },
+          {
+            "processMapped": true,
+            "listener": true,
+            "targetPresent": true,
+            "sameURL": true,
+            "login": false,
+            "readable": true,
+            "visible": true,
+            "ready": true,
+            "auth": false,
+            "modal": false,
+            "empty": false,
+            "blocked": false,
+            "accepted": true,
+            "focus": false,
+            "at": 2717
+          },
+          {
+            "processMapped": true,
+            "listener": true,
+            "targetPresent": true,
+            "sameURL": true,
+            "login": false,
+            "readable": true,
+            "visible": false,
+            "ready": true,
+            "auth": false,
+            "modal": false,
+            "empty": false,
+            "blocked": false,
+            "accepted": false,
+            "focus": false,
+            "at": 3955
+          }
+        ],
+        "observedGaps": [
+          1112,
+          1238
+        ],
+        "observedMax": 1238,
+        "observedOver": 0,
+        "exit": 0,
+        "noListener": true,
+        "noProcess": true,
+        "signatureAfter": true,
+        "end": "2026-12-20T09:51:23.206Z"
+      },
+      "quality": {
+        "status": "regular",
+        "maxGapMs": 1238,
+        "overLimit": 0,
+        "gaps": []
+      }
+    }
+  ],
+  "hidden": {
+    "file": "qa/style/review/gate.json",
+    "sha": "44414a59e344fa23f8deba8cff76c365be49825088aea7cb4d094e43a0ad2e28",
+    "record": {
+      "id": "M047",
+      "initialGate": {
+        "processMapped": true,
+        "listenerOwned": true,
+        "uniqueTarget": true,
+        "ready": true,
+        "visible": false,
+        "blocked": false,
+        "empty": false
+      },
+      "samples": [],
+      "maxGapMs": null,
+      "over1500": null,
+      "reason": "Initial local renderer was hidden. No sampling or apply. Previous fifth observation cause unknown."
+    }
+  },
+  "sigil": {
+    "source": "t130/sigil.json",
+    "sha": "c37cfab8e044295b18dbbe14eacda40ed59f3822559289ff107627b9c537648a",
+    "samples": 6,
+    "allNone": true,
+    "receiptsMatched": true
+  }
+}

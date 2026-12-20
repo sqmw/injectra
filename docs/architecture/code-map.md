@@ -5,6 +5,8 @@
 
 先读本页，按关键词进入对应模块；不要批量读取整个源码树。
 
+[普通发行版及重启复验](../validation/t132/README.md) · [跨轮身份、页面读回、样式和应用包差异回放](../../tests/validation/macos-release.test.mjs)。离线读取本批证据，不重新打开应用或影响用户配置。
+
 [正式 CLI 实测](../validation/t131/README.md) · [WKWebView 双页、Tauri、NW.js、按产品去重与回收回放](../../tests/validation/macos-cli.test.mjs)。回放读取脱敏记录，未提供新的产品后端或启动路径。
 
 [外部 SDK 与正式 CLI 分列](../validation/t130/README.md) · [外部交付、初态和恢复核验](../../tests/validation/macos-external.test.mjs) · [Sigil 按钮与脚本状态](../../tests/validation/sigil-events.test.mjs)。仅读取脱敏的本机观察。原有 Web 程序生成仍在下方 `crates/web` 入口，没有增加自动化后端。

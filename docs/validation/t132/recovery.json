@@ -1,0 +1,66 @@
+{
+  "time": "2026-12-20T09:54:35.574Z",
+  "before": 28764585984,
+  "retained": [
+    {
+      "id": "N142",
+      "bundle": "com.sigil-ebook.PageEdit.app",
+      "ver": "",
+      "sameInode": true,
+      "versionSame": true,
+      "exe": "03b4162014712f32232cc51f2fd4244e30039094440aa809fa976e5f5b27742c",
+      "signedNow": true,
+      "idle": true,
+      "noOther": true,
+      "bytes": 386531328
+    },
+    {
+      "id": "N143",
+      "bundle": "io.brackets.appshell",
+      "ver": "1.14.2",
+      "sameInode": true,
+      "versionSame": true,
+      "exe": "f45640ac2cdf7168845e9e8115a03c2c99c3d2082a78357690bf2637f47c13bf",
+      "signedNow": true,
+      "idle": true,
+      "noOther": true,
+      "bytes": 418713600
+    },
+    {
+      "id": "N144",
+      "bundle": "org.oe-f.OpenBoard",
+      "ver": "1.7.7",
+      "sameInode": true,
+      "versionSame": true,
+      "exe": "03c42024bcdf4e2f8eeb18f4fec1741e06d2960d5ce8ba5cbda3852bd7174376",
+      "signedNow": false,
+      "idle": true,
+      "noOther": true,
+      "bytes": 1033293824
+    },
+    {
+      "id": "N145",
+      "bundle": "com.edrawsoft.mindmaster",
+      "ver": "12.2.5",
+      "sameInode": true,
+      "versionSame": true,
+      "exe": "6744df625fab5da6c544b755bdddea81c8f0c15ee08ad089ef5b64a0da628766",
+      "signedNow": true,
+      "idle": true,
+      "noOther": true,
+      "bytes": 995758080
+    }
+  ],
+  "priorCount": 33,
+  "removed": [],
+  "reclaimBytes": 0,
+  "after": 21935300608,
+  "delta": -6829285376,
+  "qaCount": 37,
+  "checked": true,
+  "noMount": true,
+  "confirmedAt": "2026-12-20T09:55:37.434Z",
+  "freeAtCheck": 21929136128,
+  "qaFolderMatches": true,
+  "intactCLI": true
+}

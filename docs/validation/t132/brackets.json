@@ -1,0 +1,365 @@
+{
+  "id": "N143",
+  "outcome": "明确失败",
+  "runs": [
+    {
+      "file": "qa/brackets/first.json",
+      "sha": "52d6cb95a98fa2a8a3f15a698dfc7704eb1ca2ef317c3d5bfefc68d40c795551",
+      "start": "2026-12-20T09:36:50.977Z",
+      "round": "first",
+      "noInstance": true,
+      "portFree": true,
+      "version": "2.2.0-17942",
+      "cefBuild": "1547",
+      "documentSHA": "0c4d3860dfe1bebc0c6121d2e1eff32eaeab3ca84b279bb44e9d579554047301",
+      "launch": 0,
+      "single": true,
+      "instance": "7d33366c9a9eb682faabc4b8e103f67abfaceb0b5f07d5d43fe22bef965c8e4e",
+      "local": false,
+      "issue": "AssertionError",
+      "line": "28:17",
+      "documentSame": true,
+      "quit": 0,
+      "gone": true,
+      "listenerGone": true,
+      "end": "2026-12-20T09:37:14.590Z",
+      "cliSHA": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+      "samples": [],
+      "quality": {
+        "status": "missing",
+        "maxGapMs": null,
+        "overLimit": null,
+        "gaps": []
+      }
+    },
+    {
+      "file": "qa/brackets/review.json",
+      "sha": "3460eba13e87e2ad1066ec97f45f5cda430652d6ddbe7e6c10b6cc915c67ff78",
+      "start": "2026-12-20T09:41:41.055Z",
+      "round": "review",
+      "control": {
+        "descriptor": true,
+        "match": true,
+        "mismatchRejected": true
+      },
+      "noInstance": true,
+      "portFree": true,
+      "version": "2.2.0-17942",
+      "cefBuild": "1547",
+      "documentSHA": "0c4d3860dfe1bebc0c6121d2e1eff32eaeab3ca84b279bb44e9d579554047301",
+      "launch": "direct",
+      "polls": 5,
+      "exitDuringWait": null,
+      "samePid": true,
+      "observed": true,
+      "single": true,
+      "instance": "cd30195e8f2bec5e7434024353af1d50ec20b8ceda80abd6243122c6fb97eb2b",
+      "local": true,
+      "match": 1,
+      "intervals": [
+        1103,
+        1137,
+        1131,
+        1123
+      ],
+      "max": 1137,
+      "gaps": [],
+      "layer": "app-workspace",
+      "cliStatus": 1,
+      "restored": {
+        "time": 1797759735411,
+        "loaded": true,
+        "workspace": true,
+        "own": false,
+        "visible": true,
+        "nodes": 0,
+        "chromium": "Chrome/51.0.2704.103"
+      },
+      "documentSame": true,
+      "quit": 1,
+      "gone": true,
+      "listenerGone": true,
+      "end": "2026-12-20T09:42:16.236Z",
+      "cliSHA": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+      "samples": [
+        {
+          "time": 1797759730773,
+          "loaded": true,
+          "workspace": true,
+          "own": false,
+          "visible": true,
+          "nodes": 0,
+          "chromium": "Chrome/51.0.2704.103"
+        },
+        {
+          "time": 1797759731876,
+          "loaded": true,
+          "workspace": true,
+          "own": false,
+          "visible": true,
+          "nodes": 0,
+          "chromium": "Chrome/51.0.2704.103"
+        },
+        {
+          "time": 1797759733013,
+          "loaded": true,
+          "workspace": true,
+          "own": false,
+          "visible": true,
+          "nodes": 0,
+          "chromium": "Chrome/51.0.2704.103"
+        },
+        {
+          "time": 1797759734144,
+          "loaded": true,
+          "workspace": true,
+          "own": false,
+          "visible": true,
+          "nodes": 0,
+          "chromium": "Chrome/51.0.2704.103"
+        },
+        {
+          "time": 1797759735267,
+          "loaded": true,
+          "workspace": true,
+          "own": false,
+          "visible": true,
+          "nodes": 0,
+          "chromium": "Chrome/51.0.2704.103"
+        }
+      ],
+      "quality": {
+        "status": "regular",
+        "maxGapMs": 1137,
+        "overLimit": 0,
+        "gaps": []
+      }
+    },
+    {
+      "file": "qa/brackets/serial.json",
+      "sha": "0f7f1976751526aa57e9c96d248c883015de30347a99b93c7e680f5d7aa635ae",
+      "start": "2026-12-20T09:43:11.864Z",
+      "round": "serial",
+      "control": {
+        "descriptor": true,
+        "match": true,
+        "mismatchRejected": true
+      },
+      "noInstance": true,
+      "portFree": true,
+      "version": "2.2.0-17942",
+      "cefBuild": "1547",
+      "documentSHA": "0c4d3860dfe1bebc0c6121d2e1eff32eaeab3ca84b279bb44e9d579554047301",
+      "launch": "direct",
+      "polls": 1,
+      "exitDuringWait": null,
+      "samePid": true,
+      "observed": true,
+      "single": true,
+      "instance": "7cb3937e0dc2cf0ba68141249c75a8ccee55189f0b4b29b18ebcc84579d82e76",
+      "local": true,
+      "match": 1,
+      "discovery": true,
+      "intervals": [
+        1119,
+        1124,
+        1123,
+        1121
+      ],
+      "max": 1124,
+      "gaps": [],
+      "layer": "app-workspace",
+      "issue": "AssertionError",
+      "line": "66:85",
+      "documentSame": true,
+      "quit": 0,
+      "gone": true,
+      "listenerGone": true,
+      "end": "2026-12-20T09:43:41.769Z",
+      "samples": [
+        {
+          "time": 1797759816291,
+          "loaded": true,
+          "workspace": true,
+          "own": false,
+          "visible": false,
+          "nodes": 0,
+          "chromium": "Chrome/51.0.2704.103"
+        },
+        {
+          "time": 1797759817410,
+          "loaded": true,
+          "workspace": true,
+          "own": false,
+          "visible": false,
+          "nodes": 0,
+          "chromium": "Chrome/51.0.2704.103"
+        },
+        {
+          "time": 1797759818534,
+          "loaded": true,
+          "workspace": true,
+          "own": false,
+          "visible": false,
+          "nodes": 0,
+          "chromium": "Chrome/51.0.2704.103"
+        },
+        {
+          "time": 1797759819657,
+          "loaded": true,
+          "workspace": true,
+          "own": false,
+          "visible": false,
+          "nodes": 0,
+          "chromium": "Chrome/51.0.2704.103"
+        },
+        {
+          "time": 1797759820778,
+          "loaded": true,
+          "workspace": true,
+          "own": false,
+          "visible": false,
+          "nodes": 0,
+          "chromium": "Chrome/51.0.2704.103"
+        }
+      ],
+      "quality": {
+        "status": "regular",
+        "maxGapMs": 1124,
+        "overLimit": 0,
+        "gaps": []
+      },
+      "actions": [
+        {
+          "op": "targets",
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "file": "qa/brackets/foreground.json",
+      "sha": "1d908658eda10b33a8e128f289893aeb8051e6c6b71b953012203d940a803e3a",
+      "start": "2026-12-20T09:43:48.090Z",
+      "round": "foreground",
+      "control": {
+        "descriptor": true,
+        "match": true,
+        "mismatchRejected": true
+      },
+      "noInstance": true,
+      "portFree": true,
+      "version": "2.2.0-17942",
+      "cefBuild": "1547",
+      "documentSHA": "0c4d3860dfe1bebc0c6121d2e1eff32eaeab3ca84b279bb44e9d579554047301",
+      "launch": "direct",
+      "polls": 1,
+      "exitDuringWait": null,
+      "samePid": true,
+      "observed": true,
+      "single": true,
+      "instance": "8a76cdb32c676e25437cda7c738854e7500e27f8f3ee631b3fb1afa59bfbeec1",
+      "local": true,
+      "match": 1,
+      "cliSHA": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+      "activate": 0,
+      "discovery": true,
+      "intervals": [
+        1199,
+        1176,
+        1130,
+        1187
+      ],
+      "max": 1199,
+      "gaps": [],
+      "layer": "app-workspace",
+      "mounted": {
+        "state": {
+          "time": 1797759858618,
+          "loaded": true,
+          "workspace": true,
+          "own": false,
+          "visible": true,
+          "nodes": 0,
+          "chromium": "Chrome/51.0.2704.103"
+        },
+        "nodes": 0,
+        "clicks": null,
+        "background": null
+      },
+      "issue": "AssertionError",
+      "documentSame": true,
+      "quit": 0,
+      "gone": true,
+      "listenerGone": true,
+      "end": "2026-12-20T09:44:20.193Z",
+      "samples": [
+        {
+          "time": 1797759853266,
+          "loaded": true,
+          "workspace": true,
+          "own": false,
+          "visible": true,
+          "nodes": 0,
+          "chromium": "Chrome/51.0.2704.103"
+        },
+        {
+          "time": 1797759854465,
+          "loaded": true,
+          "workspace": true,
+          "own": false,
+          "visible": true,
+          "nodes": 0,
+          "chromium": "Chrome/51.0.2704.103"
+        },
+        {
+          "time": 1797759855641,
+          "loaded": true,
+          "workspace": true,
+          "own": false,
+          "visible": true,
+          "nodes": 0,
+          "chromium": "Chrome/51.0.2704.103"
+        },
+        {
+          "time": 1797759856771,
+          "loaded": true,
+          "workspace": true,
+          "own": false,
+          "visible": true,
+          "nodes": 0,
+          "chromium": "Chrome/51.0.2704.103"
+        },
+        {
+          "time": 1797759857958,
+          "loaded": true,
+          "workspace": true,
+          "own": false,
+          "visible": true,
+          "nodes": 0,
+          "chromium": "Chrome/51.0.2704.103"
+        }
+      ],
+      "quality": {
+        "status": "regular",
+        "maxGapMs": 1199,
+        "overLimit": 0,
+        "gaps": []
+      },
+      "actions": [
+        {
+          "op": "targets",
+          "exit": 0
+        },
+        {
+          "op": "apply",
+          "exit": 1,
+          "message": "Uncaught SyntaxError: Unexpected token function",
+          "line": 1,
+          "column": 7
+        }
+      ]
+    }
+  ],
+  "sourcePrefix": "(async function injectraRuntime",
+  "sourceSHA": "d3fd157fe24bbd86302f65e5ebc182e6dbacfdbfd9bc371b25e8a660aa71e113"
+}

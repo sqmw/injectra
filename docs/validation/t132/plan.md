@@ -13,3 +13,9 @@ r1，主工作区 main 起点 `0f3681d`，开始时干净。主线程写仓库�
 3. 不重写首轮。每个新增通过方向在应用正常退出后独立启动重试，要求上一轮已清理、实例独立、同版本和同一受测角色。失败或中断不自动重放，先确认状态。回收仅限测试新装、完整通过、恢复和证据已确认、无需再测、无异常且无人使用的产品。保留用户数据、原缓存、共享依赖和历次证据。
 
 [安装和起点](installs.json) · [OpenBoard 两轮读回](openboard.json) · [PageEdit 首轮](pageedit-first.json) · [普通发行版验收复算](../../../tests/validation/macos-release.test.mjs)
+
+## r2 · 复查范围
+
+首轮结束后单列 Brackets 的监听和目标复查、PageEdit 点击延后读回、两款旧样式案例的归因与 Firefox 自有 PDF 场景。只增加观察，不改变首轮结果或产品门槛。Firefox 补查因 PDF 处理状态发生变化使用另一份此前在盘的专用 QA 配置，不改变 HOME，不作为同条件重启。
+
+[最终报告](README.md) · [诊断与原判](review.md) · [安装和包状态](recovery.md)
