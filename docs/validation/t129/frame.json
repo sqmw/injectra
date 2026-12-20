@@ -1,0 +1,405 @@
+{
+  "id": "N001",
+  "file": "verify/onlyoffice/frame/N001.json",
+  "sha": "03f1abaa010023659496c0dc95cbf5ea56231025abcfb33cdab792f3239e6e64",
+  "outcome": "完整通过",
+  "verified": true,
+  "restored": true,
+  "last": "2026-12-20T07:10:21.959Z",
+  "quality": {
+    "status": "regular",
+    "maxGapMs": 1451,
+    "overLimit": 0,
+    "gaps": []
+  },
+  "run": {
+    "id": "N001",
+    "name": "ONLYOFFICE",
+    "version": "10.0.0",
+    "start": "2026-12-20T07:09:54.281Z",
+    "host": "CEF component",
+    "engine": "Chromium",
+    "basis": "Chromium Embedded Framework.framework",
+    "launched": true,
+    "submitted": true,
+    "status": "panel passed",
+    "stage": "panel",
+    "restored": true,
+    "fixture": "058e0ef59111a9aa23651568f0e938fc2040fb4497dc783f01bd32e3a25d87ad",
+    "bundle": "asc.onlyoffice.ONLYOFFICE",
+    "owner": true,
+    "method": "NSWorkspace PID + bundle and executable URL + ps path or mapped executable inode + loopback listener",
+    "chromium": "Chrome/109.0.0.0",
+    "cef": true,
+    "onlyShellBefore": true,
+    "open": 0,
+    "sequence": [
+      {
+        "ms": 508,
+        "pages": 2,
+        "targets": [
+          {
+            "editor": true,
+            "local": true,
+            "shell": false,
+            "title": false,
+            "role": true
+          },
+          {
+            "editor": false,
+            "local": true,
+            "shell": true,
+            "title": false,
+            "role": false
+          }
+        ],
+        "window": false,
+        "role": "documenteditor subframe",
+        "token": "92ee542dc95ff158",
+        "view": {
+          "blocked": false,
+          "canvases": 9,
+          "complete": true,
+          "focus": true,
+          "own": true,
+          "structure": true,
+          "visible": true
+        },
+        "frameCount": 1,
+        "bound": true
+      },
+      {
+        "ms": 1736,
+        "pages": 2,
+        "targets": [
+          {
+            "editor": true,
+            "local": true,
+            "shell": false,
+            "title": false,
+            "role": true
+          },
+          {
+            "editor": false,
+            "local": true,
+            "shell": true,
+            "title": false,
+            "role": false
+          }
+        ],
+        "window": false,
+        "role": "documenteditor subframe",
+        "token": "92ee542dc95ff158",
+        "view": {
+          "blocked": false,
+          "canvases": 9,
+          "complete": true,
+          "focus": true,
+          "own": true,
+          "structure": true,
+          "visible": true
+        },
+        "frameCount": 1,
+        "bound": true
+      },
+      {
+        "ms": 2989,
+        "pages": 2,
+        "targets": [
+          {
+            "editor": true,
+            "local": true,
+            "shell": false,
+            "title": false,
+            "role": true
+          },
+          {
+            "editor": false,
+            "local": true,
+            "shell": true,
+            "title": false,
+            "role": false
+          }
+        ],
+        "window": false,
+        "role": "documenteditor subframe",
+        "token": "92ee542dc95ff158",
+        "view": {
+          "blocked": false,
+          "canvases": 9,
+          "complete": true,
+          "focus": true,
+          "own": true,
+          "structure": true,
+          "visible": true
+        },
+        "frameCount": 1,
+        "bound": true
+      },
+      {
+        "ms": 4247,
+        "pages": 2,
+        "targets": [
+          {
+            "editor": true,
+            "local": true,
+            "shell": false,
+            "title": false,
+            "role": true
+          },
+          {
+            "editor": false,
+            "local": true,
+            "shell": true,
+            "title": false,
+            "role": false
+          }
+        ],
+        "window": false,
+        "role": "documenteditor subframe",
+        "token": "92ee542dc95ff158",
+        "view": {
+          "blocked": false,
+          "canvases": 9,
+          "complete": true,
+          "focus": true,
+          "own": true,
+          "structure": true,
+          "visible": true
+        },
+        "frameCount": 1,
+        "bound": true
+      },
+      {
+        "ms": 5698,
+        "pages": 2,
+        "targets": [
+          {
+            "editor": true,
+            "local": true,
+            "shell": false,
+            "title": false,
+            "role": true
+          },
+          {
+            "editor": false,
+            "local": true,
+            "shell": true,
+            "title": false,
+            "role": false
+          }
+        ],
+        "window": false,
+        "role": "documenteditor subframe",
+        "token": "92ee542dc95ff158",
+        "view": {
+          "blocked": false,
+          "canvases": 9,
+          "complete": true,
+          "focus": true,
+          "own": true,
+          "structure": true,
+          "visible": true
+        },
+        "frameCount": 1,
+        "bound": true
+      }
+    ],
+    "preliminary": [
+      {
+        "pages": 1,
+        "targets": [
+          {
+            "editor": false,
+            "local": true,
+            "shell": true,
+            "title": false,
+            "role": false
+          }
+        ]
+      },
+      {
+        "pages": 2,
+        "targets": [
+          {
+            "editor": true,
+            "local": true,
+            "shell": false,
+            "title": false,
+            "role": true
+          },
+          {
+            "editor": false,
+            "local": true,
+            "shell": true,
+            "title": false,
+            "role": false
+          }
+        ],
+        "window": false,
+        "role": "owned document editor parent with confirmed documenteditor frame",
+        "token": "6f624138f45cb25f",
+        "view": {
+          "blocked": true,
+          "canvases": 0,
+          "complete": true,
+          "focus": false,
+          "own": false,
+          "structure": false,
+          "visible": true
+        }
+      },
+      {
+        "pages": 2,
+        "targets": [
+          {
+            "editor": true,
+            "local": true,
+            "shell": false,
+            "title": false,
+            "role": true
+          },
+          {
+            "editor": false,
+            "local": true,
+            "shell": true,
+            "title": false,
+            "role": false
+          }
+        ],
+        "window": false,
+        "role": "documenteditor subframe",
+        "token": "92ee542dc95ff158",
+        "view": {
+          "blocked": false,
+          "canvases": 7,
+          "complete": true,
+          "focus": true,
+          "own": true,
+          "structure": true,
+          "visible": true
+        },
+        "frameCount": 1,
+        "bound": true
+      }
+    ],
+    "samples": [
+      508,
+      1736,
+      2989,
+      4247,
+      5698
+    ],
+    "quality": {
+      "max": 1451,
+      "gaps": []
+    },
+    "checks": {
+      "before": {
+        "background": null,
+        "buttons": 0,
+        "clicks": null,
+        "nodes": 0,
+        "own": true,
+        "parent": 0
+      },
+      "apply": {
+        "id": "injectra.verify.frame84fc7a",
+        "status": "applied"
+      },
+      "mounted": {
+        "background": "rgb(76, 85, 213)",
+        "buttons": 1,
+        "clicks": "0",
+        "nodes": 2,
+        "own": true,
+        "parent": 0
+      },
+      "clicked": true,
+      "interaction": {
+        "background": "rgb(76, 85, 213)",
+        "buttons": 1,
+        "clicks": "1",
+        "nodes": 2,
+        "own": true,
+        "parent": 0
+      },
+      "update": {
+        "id": "injectra.verify.frame84fc7a",
+        "status": "updated"
+      },
+      "updated": {
+        "background": "rgb(76, 85, 213)",
+        "buttons": 1,
+        "clicks": "0",
+        "nodes": 2,
+        "own": true,
+        "parent": 0
+      },
+      "remove": {
+        "id": "injectra.verify.frame84fc7a",
+        "status": "removed"
+      },
+      "after": {
+        "background": null,
+        "buttons": 0,
+        "clicks": null,
+        "nodes": 0,
+        "own": true,
+        "parent": 0
+      },
+      "absent": {
+        "id": "injectra.verify.frame84fc7a",
+        "status": "absent"
+      },
+      "final": {
+        "background": null,
+        "buttons": 0,
+        "clicks": null,
+        "nodes": 0,
+        "own": true,
+        "parent": 0
+      }
+    },
+    "cleaned": true,
+    "after": {
+      "pages": 2,
+      "targets": [
+        {
+          "editor": true,
+          "local": true,
+          "shell": false,
+          "title": false,
+          "role": true
+        },
+        {
+          "editor": false,
+          "local": true,
+          "shell": true,
+          "title": false,
+          "role": false
+        }
+      ],
+      "window": false,
+      "role": "documenteditor subframe",
+      "token": "92ee542dc95ff158",
+      "view": {
+        "blocked": false,
+        "canvases": 9,
+        "complete": true,
+        "focus": true,
+        "own": true,
+        "structure": true,
+        "visible": true
+      },
+      "frameCount": 1,
+      "bound": true
+    },
+    "same": true,
+    "exit": 0,
+    "gone": true,
+    "closed": true,
+    "unchanged": true,
+    "end": "2026-12-20T07:10:21.959Z"
+  }
+}

@@ -181,3 +181,30 @@ test("ONLYOFFICE editor parent needs a separate document identity and own result
   assert.ok(steps.every(step => step.id && step.id === steps[0].id));
   assert.deepEqual(steps.map(step => step.status), ["applied", "updated", "removed"]);
 });
+
+test("the separate document frame operation leaves the parent free of test nodes at each check", () => {
+  const f = load("frame.json"), a = f.run, c = a.checks;
+  assert.equal(a.bundle, load("onlyoffice.json").editor.raw.bundle);
+  assert.ok(a.start > load("onlyoffice.json").editor.raw.end);
+  assert.equal(f.last, a.end);
+  assert.ok(a.submitted && a.owner && a.same && a.unchanged && a.gone && a.closed && a.restored && a.cleaned);
+  assert.equal(a.exit, 0);
+  assert.deepEqual(a.sequence.map(p => p.ms), a.samples);
+  assert.deepEqual(observationQuality(a.samples), f.quality);
+  assert.ok(a.samples.length >= 5 && a.samples.at(-1) - a.samples[0] >= 4000);
+  for (const point of [...a.sequence, a.after]) {
+    assert.equal(point.role, "documenteditor subframe");
+    assert.equal(point.frameCount, 1);
+    assert.ok(point.bound && point.token === a.after.token);
+    const v = point.view;
+    assert.ok(v.own && v.complete && v.visible && v.focus && v.structure && v.canvases > 0 && !v.blocked);
+  }
+  const states = [c.before, c.mounted, c.interaction, c.updated, c.after, c.final];
+  assert.ok(states.every(p => p.own && p.parent === 0));
+  assert.deepEqual(states.map(p => p.nodes), [0, 2, 2, 2, 0, 0]);
+  assert.deepEqual(states.map(p => p.clicks), [null, "0", "1", "0", null, null]);
+  assert.ok(states.slice(1, 4).every(p => p.buttons === 1 && p.background === "rgb(76, 85, 213)"));
+  const actions = [c.apply, c.update, c.remove, c.absent];
+  assert.ok(c.clicked && actions.every(v => v.id && v.id === c.apply.id));
+  assert.deepEqual(actions.map(v => v.status), ["applied", "updated", "removed", "absent"]);
+});
