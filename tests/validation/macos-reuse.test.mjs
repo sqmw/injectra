@@ -75,3 +75,64 @@ test("cost ranges count a physical line once per distinct source snapshot", () =
   assert.deepEqual([unique.size, scopes.共享.size, scopes.专用.size],
     [summary.uniqueLines, summary.sharedLines, summary.specificLines]);
 });
+
+const web = load("web").rows;
+const desktop = load("desktop").rows;
+const fixed = load("input");
+const operations = ["applied", "updated", "removed", "absent"];
+const colors = ["rgb(76, 85, 213)", "rgb(21, 120, 91)"];
+
+function verifyComplete(r) {
+  const ev = r.evidence;
+  assert.equal(r.trial, "通过");
+  assert.equal(r.adapterLines, 0);
+  assert.equal(r.submitted, true);
+  assert.deepEqual(ev.ops, operations);
+  assert.ok(ev.sameId && ev.sameDocument && ev.exited);
+  assert.ok(ev.initial.points >= 5 && ev.initial.spanMs >= 4000);
+  assert.match(r.record.sha, digest);
+  if (ev.steps) {
+    assert.ok(ev.visibleAfter && r.identity && r.candidates === 1);
+    const valid = ev.steps.filter(s => s[1] && s[2] === 2 && s[3] === 1 && s[7]);
+    assert.ok(valid.some(s => s[4] === "A" && s[5] === "0" && s[6] === colors[0]));
+    assert.ok(valid.some(s => s[4] === "A" && s[5] === "1"));
+    assert.ok(valid.some(s => s[4] === "B" && s[5] === "0" && s[6] === colors[1]));
+    for (const end of ["remove", "absent"])
+      assert.ok(ev.steps.some(s => s[0] === end && s[1] && s[2] === 0 && s[3] === 0));
+  } else {
+    assert.ok(ev.restored);
+    assert.deepEqual(ev.colors, colors);
+    assert.deepEqual(ev.counts, [0, 1, 1, 0]);
+    assert.deepEqual(ev.clicks, ["0", "1", "0"]);
+  }
+}
+
+test("fixed manifests, distinct revisions and unchanged click handler", () => {
+  assert.equal(fixed.id, "owned.t138");
+  assert.equal(fixed.cli, JSON.parse(read("t136/controls.json")).cli);
+  const input = new Map(fixed.inputs.map(s => [s.file, s.sha256]));
+  assert.equal(input.size, 8);
+  for (const hash of input.values()) assert.match(hash, digest);
+  for (const name of ["manifest.json", "counter.js"])
+    assert.equal(input.get("input/A/" + name), input.get("input/B/" + name));
+  for (const name of ["panel.html", "style.css"])
+    assert.notEqual(input.get("input/A/" + name), input.get("input/B/" + name));
+});
+
+test("browser and initial desktop runs retain unsubmitted and incomplete outcomes", () => {
+  assert.equal(web.length, 7);
+  assert.equal(desktop.length, 8);
+  for (const run of [...web, ...desktop]) {
+    assert.equal(run.version, products.find(p => p.id === run.id).version);
+    if (run.trial !== "通过") {
+      assert.equal(run.grade, null);
+      continue;
+    }
+    verifyComplete(run);
+    assert.deepEqual(run.handles, { sessionUses: 5, targetUses: 4 });
+  }
+  assert.equal(web.find(p => p.id === "M071").submitted, false);
+  assert.equal(web.find(p => p.id === "M009").launch, false);
+  assert.ok(web.find(p => p.id === "M072").evidence.controlPoints > 0);
+  assert.equal(desktop.find(p => p.id === "M001").evidence.visibleAfter, false);
+});

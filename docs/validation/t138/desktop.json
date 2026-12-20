@@ -1,0 +1,1297 @@
+{
+  "rows": [
+    {
+      "id": "M001",
+      "version": "32.8.8",
+      "sourceVersion": "32.8.8",
+      "route": "cdp",
+      "record": {
+        "file": "qa/desktop/M001/result.json",
+        "sha": "582565fdfa1456d92e52674584de56c34f653288974b66f49ab081e4331eee63"
+      },
+      "trial": "未完整",
+      "grade": null,
+      "submitted": true,
+      "launch": true,
+      "configuration": 0,
+      "adapterLines": 0,
+      "minutes": null,
+      "filter": "file:…*/index.html* --title-contains Blank-M8",
+      "handles": {
+        "sessionUses": 5,
+        "targetUses": 4
+      },
+      "manual": "正常激活测试进程；按原样续用正式回执；正常退出；原自有文件作为启动输入",
+      "reason": "原图页临时隐藏，激活后复采，移除后同文档无面板但隐藏",
+      "extraActivation": 1,
+      "identity": true,
+      "candidates": 1,
+      "exited": true,
+      "evidence": {
+        "initial": {
+          "points": 5,
+          "spanMs": 4213,
+          "maxGapMs": 1054,
+          "over1500": []
+        },
+        "ops": [
+          "applied",
+          "updated",
+          "removed",
+          "absent"
+        ],
+        "sameId": true,
+        "sameDocument": true,
+        "visibleAfter": false,
+        "exited": true,
+        "steps": [
+          [
+            "A",
+            true,
+            2,
+            1,
+            "A",
+            "0",
+            "rgb(76, 85, 213)",
+            true
+          ],
+          [
+            "A",
+            true,
+            2,
+            1,
+            "A",
+            "1",
+            "rgb(76, 85, 213)",
+            true
+          ],
+          [
+            "B",
+            true,
+            2,
+            1,
+            "B",
+            "0",
+            "rgb(21, 120, 91)",
+            true
+          ],
+          [
+            "B",
+            true,
+            2,
+            1,
+            "B",
+            "1",
+            "rgb(21, 120, 91)",
+            true
+          ],
+          [
+            "remove",
+            false,
+            0,
+            0,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "absent",
+            false,
+            0,
+            0,
+            null,
+            null,
+            null,
+            null
+          ]
+        ],
+        "preliminary": [
+          [
+            0,
+            true,
+            0
+          ],
+          [
+            1053,
+            true,
+            0
+          ],
+          [
+            2111,
+            false,
+            0
+          ],
+          [
+            5120,
+            true,
+            0
+          ],
+          [
+            6174,
+            false,
+            0
+          ],
+          [
+            14307,
+            false,
+            0
+          ],
+          [
+            18074,
+            true,
+            0
+          ],
+          [
+            19127,
+            true,
+            0
+          ],
+          [
+            20181,
+            true,
+            0
+          ],
+          [
+            21234,
+            true,
+            0
+          ],
+          [
+            22287,
+            true,
+            0
+          ]
+        ]
+      },
+      "raw": [
+        {
+          "file": "qa/desktop/M001/launch.json",
+          "sha": "e57e81b431e2a1eb1dece61c67e5c3460b20c5ec4854c90c26635942ca7e6af5"
+        },
+        {
+          "file": "qa/desktop/M001/targets.json",
+          "sha": "269e904fe3c2ab42f6c8096d07fd3954ed2af518b208aa75fe930645b3e51080"
+        },
+        {
+          "file": "qa/desktop/M001/observations.jsonl",
+          "sha": "8f55cecae3d19ab9901155c27ccf9f1c6424f2f3da04a66f914748e354c7fc06"
+        },
+        {
+          "file": "qa/desktop/M001/listener",
+          "sha": "945659b89dc6130270dd6d0e068cb956aa0d3ef5ab3971cc249aa1c43409fc25"
+        },
+        {
+          "file": "qa/desktop/M001/A.json",
+          "sha": "fe94eb663948a230ec8692bacc8a51f14e1fc4c0da32a78572b411ca3fb31855"
+        },
+        {
+          "file": "qa/desktop/M001/B.json",
+          "sha": "c49f9213cdd63b3238e39852979394c0cf1703bb2e0d18855420354d081cbe01"
+        },
+        {
+          "file": "qa/desktop/M001/remove.json",
+          "sha": "fc7f9f91a07a59ed7a2ed15e6e24d1a9fe0cb10c190e47fad5eae7757be8f0ad"
+        },
+        {
+          "file": "qa/desktop/M001/absent.json",
+          "sha": "e70c75677c9931524910ab15a08c1b5305832b91cd710dedd255f1e2030bb324"
+        }
+      ],
+      "prior": [
+        {
+          "round": 2,
+          "records": [
+            {
+              "file": "qa/desktop/M001/second/launch.json",
+              "sha": "7bede3c31a9fcf99d1cafcacd2ac45237dc89cde6c7f3d2537bbf5bb866b6da7"
+            },
+            {
+              "file": "qa/desktop/M001/second/targets.json",
+              "sha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            }
+          ],
+          "submitted": false,
+          "stage": "连接",
+          "reason": "外层终端结束后失联"
+        },
+        {
+          "round": 3,
+          "records": [
+            {
+              "file": "qa/desktop/M001/third/launch.json",
+              "sha": "8bb5ad77065d10c19e106ae205c30ab55843f63815143bbe11f3d98326fec8c9"
+            },
+            {
+              "file": "qa/desktop/M001/third/observations.jsonl",
+              "sha": "954403eec24ded1fe2e15614d21874022390d326d61937124223c1e922e715c5"
+            },
+            {
+              "file": "qa/desktop/M001/third/result.json",
+              "sha": "36061e0d16c6ed5fd9d55b56f51df70f59a163f3c91f427d24be75caf1285623"
+            },
+            {
+              "file": "qa/desktop/M001/third/targets.json",
+              "sha": "e4281c6beedd9407ad4d3b47a7cc82b692a0e08426af045682d8a9c889a7a941"
+            }
+          ],
+          "submitted": false,
+          "stage": "稳定性",
+          "reason": "激活后仍未保持稳定可见"
+        }
+      ],
+      "stage": "恢复待核"
+    },
+    {
+      "id": "M013",
+      "version": "16.5.3",
+      "sourceVersion": "16.5.3",
+      "route": "cdp",
+      "record": {
+        "file": "qa/desktop/M013/result.json",
+        "sha": "7cce09f1dcd7b5364e4a9108acd0f7f55f45a7803a9290242a0d0ff00b4c84f6"
+      },
+      "trial": "通过",
+      "grade": "A",
+      "submitted": true,
+      "launch": true,
+      "configuration": 0,
+      "adapterLines": 0,
+      "minutes": null,
+      "filter": "file:…*/index.html*",
+      "handles": {
+        "sessionUses": 5,
+        "targetUses": 4
+      },
+      "manual": "按原样续用正式回执；正常退出；另经应用退出快捷键确认关闭",
+      "reason": "两次正常退出请求后仍存活，应用内 Cmd-Q 正常退出",
+      "extraActivation": 0,
+      "identity": true,
+      "candidates": 1,
+      "exited": true,
+      "evidence": {
+        "initial": {
+          "points": 5,
+          "spanMs": 4210,
+          "maxGapMs": 1053,
+          "over1500": []
+        },
+        "ops": [
+          "applied",
+          "updated",
+          "removed",
+          "absent"
+        ],
+        "sameId": true,
+        "sameDocument": true,
+        "visibleAfter": true,
+        "exited": true,
+        "steps": [
+          [
+            "A",
+            true,
+            2,
+            1,
+            "A",
+            "0",
+            "rgb(76, 85, 213)",
+            true
+          ],
+          [
+            "A",
+            true,
+            2,
+            1,
+            "A",
+            "1",
+            "rgb(76, 85, 213)",
+            true
+          ],
+          [
+            "B",
+            true,
+            2,
+            1,
+            "B",
+            "0",
+            "rgb(21, 120, 91)",
+            true
+          ],
+          [
+            "B",
+            true,
+            2,
+            1,
+            "B",
+            "1",
+            "rgb(21, 120, 91)",
+            true
+          ],
+          [
+            "remove",
+            true,
+            0,
+            0,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "absent",
+            true,
+            0,
+            0,
+            null,
+            null,
+            null,
+            null
+          ]
+        ],
+        "preliminary": [
+          [
+            0,
+            true,
+            0
+          ],
+          [
+            1053,
+            true,
+            0
+          ],
+          [
+            2105,
+            true,
+            0
+          ],
+          [
+            3157,
+            true,
+            0
+          ],
+          [
+            4210,
+            true,
+            0
+          ]
+        ]
+      },
+      "raw": [
+        {
+          "file": "qa/desktop/M013/launch.json",
+          "sha": "975656a4c9a38e2f36f33f84b892f48915536dcc488aa28796de5535102df41d"
+        },
+        {
+          "file": "qa/desktop/M013/targets.json",
+          "sha": "10d7648ee8b6a1a1eb263870a24be89c48112f13a93d2996ba88125aa56d03e1"
+        },
+        {
+          "file": "qa/desktop/M013/observations.jsonl",
+          "sha": "61e8a7983c3e8c2681feb30aa4f1292d591b21bed5b014eae59f556cebcb5fa4"
+        },
+        {
+          "file": "qa/desktop/M013/listener",
+          "sha": "00a0985f3cdf82bd9ace846f63d2ff7e77ada3db3356d6cbbec671daf0657505"
+        },
+        {
+          "file": "qa/desktop/M013/A.json",
+          "sha": "fe94eb663948a230ec8692bacc8a51f14e1fc4c0da32a78572b411ca3fb31855"
+        },
+        {
+          "file": "qa/desktop/M013/B.json",
+          "sha": "c49f9213cdd63b3238e39852979394c0cf1703bb2e0d18855420354d081cbe01"
+        },
+        {
+          "file": "qa/desktop/M013/remove.json",
+          "sha": "fc7f9f91a07a59ed7a2ed15e6e24d1a9fe0cb10c190e47fad5eae7757be8f0ad"
+        },
+        {
+          "file": "qa/desktop/M013/absent.json",
+          "sha": "e70c75677c9931524910ab15a08c1b5305832b91cd710dedd255f1e2030bb324"
+        }
+      ],
+      "prior": [],
+      "stage": "恢复确认"
+    },
+    {
+      "id": "M027",
+      "version": "0.55.4",
+      "sourceVersion": "0.55.4",
+      "route": "cdp",
+      "record": {
+        "file": "qa/desktop/M027/result.json",
+        "sha": "f1fbf1f5f139e0a590d839e000fe5aa365ce357aaa1d4514153907b9dc6dfdc9"
+      },
+      "trial": "未提交",
+      "grade": null,
+      "submitted": false,
+      "launch": true,
+      "configuration": 0,
+      "adapterLines": 0,
+      "minutes": null,
+      "filter": "file:…*/tabs.html*",
+      "handles": {
+        "sessionUses": 1,
+        "targetUses": 0
+      },
+      "manual": "正常激活测试进程；按原样续用正式回执；正常退出",
+      "reason": "应用激活后标签页仍反复隐藏，未满足稳定可见前提",
+      "extraActivation": 1,
+      "identity": true,
+      "candidates": 1,
+      "exited": true,
+      "evidence": {
+        "initial": {
+          "points": 0,
+          "spanMs": null,
+          "maxGapMs": null,
+          "over1500": []
+        },
+        "ops": [],
+        "sameId": false,
+        "sameDocument": true,
+        "visibleAfter": false,
+        "exited": true,
+        "steps": [],
+        "preliminary": [
+          [
+            0,
+            false,
+            0
+          ],
+          [
+            6564,
+            false,
+            0
+          ],
+          [
+            11097,
+            true,
+            0
+          ],
+          [
+            12152,
+            false,
+            0
+          ]
+        ]
+      },
+      "raw": [
+        {
+          "file": "qa/desktop/M027/launch.json",
+          "sha": "78444dae835e0133fd0e6885fc4b0120a19e412da46e851dfdc39c05fb17ea03"
+        },
+        {
+          "file": "qa/desktop/M027/targets.json",
+          "sha": "daee734778c02017b0fd8bb2b7e43ce5577ab7003f9cbe8f2d82ef8f00de8b0f"
+        },
+        {
+          "file": "qa/desktop/M027/observations.jsonl",
+          "sha": "f511ba07ca4b865be0253fb997a490723087133331c974cc0b19d47982c3598c"
+        },
+        {
+          "file": "qa/desktop/M027/listener",
+          "sha": "cfa588ca830a19e9be8956bee754b52dbecccdefec4da446111e5d0d52e690b5"
+        }
+      ],
+      "prior": [],
+      "stage": "初态"
+    },
+    {
+      "id": "M030",
+      "version": "1.6.6",
+      "sourceVersion": "1.6.6",
+      "route": "cdp",
+      "record": {
+        "file": "qa/desktop/M030/result.json",
+        "sha": "16b39459fd4708c9e42027a3416626f452499608643871834c6aee7a65ec34b5"
+      },
+      "trial": "通过",
+      "grade": "A",
+      "submitted": true,
+      "launch": true,
+      "configuration": 0,
+      "adapterLines": 0,
+      "minutes": null,
+      "filter": "file:…*/tab-bar.html*",
+      "handles": {
+        "sessionUses": 5,
+        "targetUses": 4
+      },
+      "manual": "按原样续用正式回执；正常退出；另经应用退出快捷键确认关闭",
+      "reason": "标签栏页面，正常退出请求后仍运行，应用内 Cmd-Q 正常退出",
+      "extraActivation": 0,
+      "identity": true,
+      "candidates": 1,
+      "exited": true,
+      "evidence": {
+        "initial": {
+          "points": 5,
+          "spanMs": 4209,
+          "maxGapMs": 1053,
+          "over1500": []
+        },
+        "ops": [
+          "applied",
+          "updated",
+          "removed",
+          "absent"
+        ],
+        "sameId": true,
+        "sameDocument": true,
+        "visibleAfter": true,
+        "exited": true,
+        "steps": [
+          [
+            "A",
+            true,
+            2,
+            1,
+            "A",
+            "0",
+            "rgb(76, 85, 213)",
+            true
+          ],
+          [
+            "A",
+            true,
+            2,
+            1,
+            "A",
+            "1",
+            "rgb(76, 85, 213)",
+            true
+          ],
+          [
+            "B",
+            true,
+            2,
+            1,
+            "B",
+            "0",
+            "rgb(21, 120, 91)",
+            true
+          ],
+          [
+            "B",
+            true,
+            2,
+            1,
+            "B",
+            "1",
+            "rgb(21, 120, 91)",
+            true
+          ],
+          [
+            "remove",
+            true,
+            0,
+            0,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "absent",
+            true,
+            0,
+            0,
+            null,
+            null,
+            null,
+            null
+          ]
+        ],
+        "preliminary": [
+          [
+            0,
+            true,
+            0
+          ],
+          [
+            1052,
+            true,
+            0
+          ],
+          [
+            2104,
+            true,
+            0
+          ],
+          [
+            3157,
+            true,
+            0
+          ],
+          [
+            4209,
+            true,
+            0
+          ]
+        ]
+      },
+      "raw": [
+        {
+          "file": "qa/desktop/M030/launch.json",
+          "sha": "842d053239579ffc2544158d896914157267a9ec2d103e5734b681000e722ec1"
+        },
+        {
+          "file": "qa/desktop/M030/targets.json",
+          "sha": "d1394e708665cc9d1f35d995871f10e6e4064338d2a02658d94d20a3dc51bc0b"
+        },
+        {
+          "file": "qa/desktop/M030/observations.jsonl",
+          "sha": "a2268b16a3259a776d7de8d7b70a069f2d63e05ddd832646cbaf7848be958596"
+        },
+        {
+          "file": "qa/desktop/M030/listener",
+          "sha": "76b60e6060e53cb2988c90365932b31fc226bd9ed2348419b5a9f914c3d2647e"
+        },
+        {
+          "file": "qa/desktop/M030/A.json",
+          "sha": "fe94eb663948a230ec8692bacc8a51f14e1fc4c0da32a78572b411ca3fb31855"
+        },
+        {
+          "file": "qa/desktop/M030/B.json",
+          "sha": "c49f9213cdd63b3238e39852979394c0cf1703bb2e0d18855420354d081cbe01"
+        },
+        {
+          "file": "qa/desktop/M030/remove.json",
+          "sha": "fc7f9f91a07a59ed7a2ed15e6e24d1a9fe0cb10c190e47fad5eae7757be8f0ad"
+        },
+        {
+          "file": "qa/desktop/M030/absent.json",
+          "sha": "e70c75677c9931524910ab15a08c1b5305832b91cd710dedd255f1e2030bb324"
+        }
+      ],
+      "prior": [],
+      "stage": "恢复确认"
+    },
+    {
+      "id": "M039",
+      "version": "2.2.2",
+      "sourceVersion": "2.2.2",
+      "route": "cdp",
+      "record": {
+        "file": "qa/desktop/M039/result.json",
+        "sha": "9da791a0041cc3800a23168f0a35944aab0b6395c3309fcc3179a38289f4fd2e"
+      },
+      "trial": "通过",
+      "grade": "A",
+      "submitted": true,
+      "launch": true,
+      "configuration": 0,
+      "adapterLines": 0,
+      "minutes": null,
+      "filter": "file:…*/main.html*",
+      "handles": {
+        "sessionUses": 5,
+        "targetUses": 4
+      },
+      "manual": "按原样续用正式回执；正常退出",
+      "reason": "主页面",
+      "extraActivation": 0,
+      "identity": true,
+      "candidates": 1,
+      "exited": true,
+      "evidence": {
+        "initial": {
+          "points": 5,
+          "spanMs": 4215,
+          "maxGapMs": 1055,
+          "over1500": []
+        },
+        "ops": [
+          "applied",
+          "updated",
+          "removed",
+          "absent"
+        ],
+        "sameId": true,
+        "sameDocument": true,
+        "visibleAfter": true,
+        "exited": true,
+        "steps": [
+          [
+            "A",
+            true,
+            2,
+            1,
+            "A",
+            "0",
+            "rgb(76, 85, 213)",
+            true
+          ],
+          [
+            "A",
+            true,
+            2,
+            1,
+            "A",
+            "1",
+            "rgb(76, 85, 213)",
+            true
+          ],
+          [
+            "B",
+            true,
+            2,
+            1,
+            "B",
+            "0",
+            "rgb(21, 120, 91)",
+            true
+          ],
+          [
+            "B",
+            true,
+            2,
+            1,
+            "B",
+            "1",
+            "rgb(21, 120, 91)",
+            true
+          ],
+          [
+            "remove",
+            true,
+            0,
+            0,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "absent",
+            true,
+            0,
+            0,
+            null,
+            null,
+            null,
+            null
+          ]
+        ],
+        "preliminary": [
+          [
+            0,
+            true,
+            0
+          ],
+          [
+            1054,
+            true,
+            0
+          ],
+          [
+            2107,
+            true,
+            0
+          ],
+          [
+            3160,
+            true,
+            0
+          ],
+          [
+            4215,
+            true,
+            0
+          ]
+        ]
+      },
+      "raw": [
+        {
+          "file": "qa/desktop/M039/launch.json",
+          "sha": "b92a8bd9c66e919f67b761bc4752817698af5d359e1c380f6c8dd5145f367d74"
+        },
+        {
+          "file": "qa/desktop/M039/targets.json",
+          "sha": "b3cf975502946b5fc6fb1eebc2e3d00bfc1e1e4a9589c11b463da13aa84f7d02"
+        },
+        {
+          "file": "qa/desktop/M039/observations.jsonl",
+          "sha": "e0ba8be9fdf255fbe82750d347ac9e158ef2c89709955e86d25e54abcbba2fff"
+        },
+        {
+          "file": "qa/desktop/M039/listener",
+          "sha": "b2f0983ced1d9139f5a3ed53992ba02264447e42b3f2fff2a089a72648e1330d"
+        },
+        {
+          "file": "qa/desktop/M039/A.json",
+          "sha": "fe94eb663948a230ec8692bacc8a51f14e1fc4c0da32a78572b411ca3fb31855"
+        },
+        {
+          "file": "qa/desktop/M039/B.json",
+          "sha": "c49f9213cdd63b3238e39852979394c0cf1703bb2e0d18855420354d081cbe01"
+        },
+        {
+          "file": "qa/desktop/M039/remove.json",
+          "sha": "fc7f9f91a07a59ed7a2ed15e6e24d1a9fe0cb10c190e47fad5eae7757be8f0ad"
+        },
+        {
+          "file": "qa/desktop/M039/absent.json",
+          "sha": "e70c75677c9931524910ab15a08c1b5305832b91cd710dedd255f1e2030bb324"
+        }
+      ],
+      "prior": [],
+      "stage": "恢复确认"
+    },
+    {
+      "id": "M041",
+      "version": "1.143.17232",
+      "sourceVersion": "1.143.17232",
+      "route": "cdp",
+      "record": {
+        "file": "qa/desktop/M041/result.json",
+        "sha": "46482b9019a1031baadca864503220b6e576264ee7692885b68bef24251e0566"
+      },
+      "trial": "未提交",
+      "grade": null,
+      "submitted": false,
+      "launch": true,
+      "configuration": 0,
+      "adapterLines": 0,
+      "minutes": null,
+      "filter": "vscode-file:…*/workbench.html*",
+      "handles": {
+        "sessionUses": 1,
+        "targetUses": 0
+      },
+      "manual": "正常激活测试进程；按原样续用正式回执；正常退出",
+      "reason": "激活后显示短暂，无法满足持续可见前提。历史成功使用 DOM 构造载荷，本轮未进入挂载，不能判定模式差异。",
+      "extraActivation": 1,
+      "identity": true,
+      "candidates": 1,
+      "exited": true,
+      "evidence": {
+        "initial": {
+          "points": 0,
+          "spanMs": null,
+          "maxGapMs": null,
+          "over1500": []
+        },
+        "ops": [],
+        "sameId": false,
+        "sameDocument": true,
+        "visibleAfter": false,
+        "exited": true,
+        "steps": [],
+        "preliminary": [
+          [
+            0,
+            false,
+            0
+          ],
+          [
+            5563,
+            true,
+            0
+          ],
+          [
+            6616,
+            false,
+            0
+          ],
+          [
+            10037,
+            false,
+            0
+          ]
+        ]
+      },
+      "raw": [
+        {
+          "file": "qa/desktop/M041/launch.json",
+          "sha": "d83beae500e9ea8f04c21c74509fc10a66b4ff8071987bc0845ccdedadee0586"
+        },
+        {
+          "file": "qa/desktop/M041/targets.json",
+          "sha": "d6b7f4c2675fd0c511271f5d66ba16420405ac85b192e8040ecddf4b1d29730c"
+        },
+        {
+          "file": "qa/desktop/M041/observations.jsonl",
+          "sha": "6030c8bd4cc2241b65cac11a0024ec941d66c8e59f829722c344bfc568884b51"
+        },
+        {
+          "file": "qa/desktop/M041/listener",
+          "sha": "4f87e219b12b766198bd7a87f815046d0330b31102c6d9801f9624686185d3ab"
+        }
+      ],
+      "prior": [],
+      "stage": "初态"
+    },
+    {
+      "id": "M054",
+      "version": "3.1.0",
+      "sourceVersion": "3.1.0",
+      "route": "cdp",
+      "record": {
+        "file": "qa/desktop/M054/result.json",
+        "sha": "b6da28f450f1510f8328dc074aa3b9eb499fd5f670fb4fb649a528d9fb6c7050"
+      },
+      "trial": "通过",
+      "grade": "A",
+      "submitted": true,
+      "launch": true,
+      "configuration": 0,
+      "adapterLines": 0,
+      "minutes": null,
+      "filter": "file:…*/index.html* --title-contains ZCode",
+      "handles": {
+        "sessionUses": 5,
+        "targetUses": 4
+      },
+      "manual": "正常激活测试进程；按原样续用正式回执；正常退出",
+      "reason": "初次页面未就绪，激活后完整复采",
+      "extraActivation": 1,
+      "identity": true,
+      "candidates": 1,
+      "exited": true,
+      "evidence": {
+        "initial": {
+          "points": 5,
+          "spanMs": 4213,
+          "maxGapMs": 1055,
+          "over1500": []
+        },
+        "ops": [
+          "applied",
+          "updated",
+          "removed",
+          "absent"
+        ],
+        "sameId": true,
+        "sameDocument": true,
+        "visibleAfter": true,
+        "exited": true,
+        "steps": [
+          [
+            "A",
+            true,
+            2,
+            1,
+            "A",
+            "0",
+            "rgb(76, 85, 213)",
+            true
+          ],
+          [
+            "A",
+            true,
+            2,
+            1,
+            "A",
+            "1",
+            "rgb(76, 85, 213)",
+            true
+          ],
+          [
+            "B",
+            true,
+            2,
+            1,
+            "B",
+            "0",
+            "rgb(21, 120, 91)",
+            true
+          ],
+          [
+            "B",
+            true,
+            2,
+            1,
+            "B",
+            "1",
+            "rgb(21, 120, 91)",
+            true
+          ],
+          [
+            "remove",
+            true,
+            0,
+            0,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "absent",
+            true,
+            0,
+            0,
+            null,
+            null,
+            null,
+            null
+          ]
+        ],
+        "preliminary": [
+          [
+            0,
+            false,
+            0
+          ],
+          [
+            9368,
+            true,
+            0
+          ],
+          [
+            10421,
+            true,
+            0
+          ],
+          [
+            11476,
+            true,
+            0
+          ],
+          [
+            12529,
+            true,
+            0
+          ],
+          [
+            13581,
+            true,
+            0
+          ]
+        ]
+      },
+      "raw": [
+        {
+          "file": "qa/desktop/M054/launch.json",
+          "sha": "4e9d7873f237a280b4bd7247b29d456b5ec8b94b6eba797d0a2ebd922b5b4376"
+        },
+        {
+          "file": "qa/desktop/M054/targets.json",
+          "sha": "cc1461b22d6739da825633b03d8ba973ad85a26e63ed4b85006381cbc67dd5f2"
+        },
+        {
+          "file": "qa/desktop/M054/observations.jsonl",
+          "sha": "9a23e3657cbbf78fce54cee21d3131b062f0bf5e775249a37326bc2856f33dd9"
+        },
+        {
+          "file": "qa/desktop/M054/listener",
+          "sha": "5c39eceee1de4373dcf6945181bf127f94f7675dec53b3ec4acf723fe9ce18cd"
+        },
+        {
+          "file": "qa/desktop/M054/A.json",
+          "sha": "fe94eb663948a230ec8692bacc8a51f14e1fc4c0da32a78572b411ca3fb31855"
+        },
+        {
+          "file": "qa/desktop/M054/B.json",
+          "sha": "c49f9213cdd63b3238e39852979394c0cf1703bb2e0d18855420354d081cbe01"
+        },
+        {
+          "file": "qa/desktop/M054/remove.json",
+          "sha": "fc7f9f91a07a59ed7a2ed15e6e24d1a9fe0cb10c190e47fad5eae7757be8f0ad"
+        },
+        {
+          "file": "qa/desktop/M054/absent.json",
+          "sha": "e70c75677c9931524910ab15a08c1b5305832b91cd710dedd255f1e2030bb324"
+        }
+      ],
+      "prior": [],
+      "stage": "恢复确认"
+    },
+    {
+      "id": "M060",
+      "version": "3.1.5",
+      "sourceVersion": "3.1.5",
+      "route": "cdp",
+      "record": {
+        "file": "qa/desktop/M060/result.json",
+        "sha": "c1555ba787ccabe4723486d28d18ebb7743a095ce9bd6deaec553f0672b6e672"
+      },
+      "trial": "通过",
+      "grade": "A",
+      "submitted": true,
+      "launch": true,
+      "configuration": 0,
+      "adapterLines": 0,
+      "minutes": null,
+      "filter": "orpheus://orpheus/app.html*",
+      "handles": {
+        "sessionUses": 5,
+        "targetUses": 4
+      },
+      "manual": "按原样续用正式回执；正常退出",
+      "reason": "前次 shell 结束后断连；保留终端重启。A 首读统计包含 style，修正根节点选择器后原目标重读，无重复投送。",
+      "extraActivation": 0,
+      "identity": true,
+      "candidates": 1,
+      "exited": true,
+      "evidence": {
+        "initial": {
+          "points": 5,
+          "spanMs": 4211,
+          "maxGapMs": 1053,
+          "over1500": []
+        },
+        "ops": [
+          "applied",
+          "updated",
+          "removed",
+          "absent"
+        ],
+        "sameId": true,
+        "sameDocument": true,
+        "visibleAfter": true,
+        "exited": true,
+        "steps": [
+          [
+            "A",
+            true,
+            null,
+            2,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "A",
+            true,
+            2,
+            1,
+            "A",
+            "0",
+            "rgb(76, 85, 213)",
+            true
+          ],
+          [
+            "A",
+            true,
+            2,
+            1,
+            "A",
+            "1",
+            "rgb(76, 85, 213)",
+            true
+          ],
+          [
+            "B",
+            true,
+            2,
+            1,
+            "B",
+            "0",
+            "rgb(21, 120, 91)",
+            true
+          ],
+          [
+            "B",
+            true,
+            2,
+            1,
+            "B",
+            "1",
+            "rgb(21, 120, 91)",
+            true
+          ],
+          [
+            "remove",
+            true,
+            0,
+            0,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "absent",
+            true,
+            0,
+            0,
+            null,
+            null,
+            null,
+            null
+          ]
+        ],
+        "preliminary": [
+          [
+            0,
+            true,
+            0
+          ],
+          [
+            1053,
+            true,
+            0
+          ],
+          [
+            2106,
+            true,
+            0
+          ],
+          [
+            3158,
+            true,
+            0
+          ],
+          [
+            4211,
+            true,
+            0
+          ]
+        ]
+      },
+      "raw": [
+        {
+          "file": "qa/desktop/M060/second/launch.json",
+          "sha": "911e8c87ca2327c52f455a9fddaa25d400291c5e846a0681ca7be6d3f098f22b"
+        },
+        {
+          "file": "qa/desktop/M060/second/targets.json",
+          "sha": "df2f3ae1f93fa458e873efb9002986559a6d24b9f83396c4efc3308035e97267"
+        },
+        {
+          "file": "qa/desktop/M060/second/observations.jsonl",
+          "sha": "26d01f30f201ce0bd563d498cff7d86de016f5135234c8a42aeee0e0bdca2256"
+        },
+        {
+          "file": "qa/desktop/M060/second/listener",
+          "sha": "2a81bc7d7b11a85055522342ef60809b7ab9122995a494de623053730374f858"
+        },
+        {
+          "file": "qa/desktop/M060/second/A.json",
+          "sha": "fe94eb663948a230ec8692bacc8a51f14e1fc4c0da32a78572b411ca3fb31855"
+        },
+        {
+          "file": "qa/desktop/M060/second/B.json",
+          "sha": "c49f9213cdd63b3238e39852979394c0cf1703bb2e0d18855420354d081cbe01"
+        },
+        {
+          "file": "qa/desktop/M060/second/remove.json",
+          "sha": "fc7f9f91a07a59ed7a2ed15e6e24d1a9fe0cb10c190e47fad5eae7757be8f0ad"
+        },
+        {
+          "file": "qa/desktop/M060/second/absent.json",
+          "sha": "e70c75677c9931524910ab15a08c1b5305832b91cd710dedd255f1e2030bb324"
+        }
+      ],
+      "prior": [
+        {
+          "round": 1,
+          "record": {
+            "file": "qa/desktop/M060/first.json",
+            "sha": "5e174d59521494e64a15d3af074f1762d64888df7c42d6b8257d4f4c4d08dbb6"
+          },
+          "stage": "发现",
+          "submitted": false,
+          "sessionUses": 1,
+          "targetUses": 0,
+          "reason": "外层终端结束后连接被拒，进程与监听已消失。复测保留终端。"
+        }
+      ],
+      "stage": "恢复确认"
+    }
+  ]
+}
