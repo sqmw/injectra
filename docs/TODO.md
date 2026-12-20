@@ -158,6 +158,43 @@
 
 ## 当前执行
 
+<a id="t-128"></a>
+### T-128 · macOS 主流 Web UI 应用分层兼容性复验
+
+```tracking-task
+{
+  "id": "T-128",
+  "name": "macOS 主流 Web UI 应用分层兼容性复验",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "in_progress",
+  "priority": "P0",
+  "unplanned_reason": "用户要求在 T-127 之外扩大真实应用和引擎覆盖，按产品去重，不设通过数量目标。",
+  "goal": "扩大受控应用内扩展验证的产品、类别、框架与实际引擎覆盖，区分行为结果和测试入口限制。",
+  "scope": "仅 macOS 原安装或可信来源安装，使用已有支持接口与自有测试控件。全局并行应用不超过两款，不改核心或历史结果。",
+  "execution_ref": "TODO.md#t-128",
+  "acceptance": "全部候选均有版本、来源、首轮处置。逐次记录可验证的层级、动作和恢复。分开统计首轮与补测并汇总不确定性。",
+  "acceptance_evidence": []
+}
+```
+
+[选样规则](validation/t128/plan.md) · [清单](validation/t128/pool.csv)
+
+```tracking-execution
+{
+  "id": "T-128/E-001",
+  "name": "候选盘点、实机调度与证据归档",
+  "task_id": "T-128",
+  "task_version": "v1",
+  "status": "running",
+  "authorization": "2026-12-20 用户授权获取安装可信软件和无副作用本机 QA，由指定 gpt-6.3-astra medium 子线程执行实测。保护原有配置、账号、文件、后台与安全设置。",
+  "scope": "基线 b9591c7。主线程维护清单、安装、核验、归档，子线程仅使用分配的仓库外测试目录。首轮完成再复核。",
+  "steps": [],
+  "evidence": [],
+  "stop_reason": ""
+}
+```
+
 <a id="t-122"></a>
 ### T-122 · 联想 Windows 交互桌面与六款应用复验
 
