@@ -1,0 +1,636 @@
+{
+  "scope": "T-128@v2/E-002 offline review T120–T127; records are historical runs/observations, not distinct products. No T128 samples, fixtures, engine controls, API-only inspections, version inventories or repeated carry-forward counts. docs and tests paths relative to repository, runs relative to Injectra cache.",
+  "method": "Adjacent monotonic timestamps within the same phase only, >1500 ms. Exclude first delay, total time, manual event times and CLI durations. Over tuples [fromMs,toMs,gapMs]. Selection includes descriptive pre-T121 traces; nativePrecheck kept separate. actionGuard = elapsed times between recorded page checks around actions, not command duration.",
+  "total": {
+    "records": 176,
+    "timed": 137,
+    "pass": 36,
+    "passWithSelection": 27,
+    "maxPassedSelectionMs": 1250,
+    "selectionOverAndPassed": 0,
+    "preparationOverAndPassed": 1,
+    "affectedByGapOnly": 0,
+    "selectionOverOtherBlocker": 2
+  },
+  "summary": {
+    "t120": {
+      "total": 31,
+      "timed": 13,
+      "pass": 9,
+      "passedSelectionTimed": 0,
+      "over": []
+    },
+    "t121": {
+      "total": 18,
+      "timed": 17,
+      "pass": 1,
+      "passedSelectionTimed": 1,
+      "over": [
+        "P04-MAC-doc-53aef342",
+        "P05-MAC-today-fda78c17"
+      ]
+    },
+    "t122": {
+      "total": 58,
+      "timed": 51,
+      "pass": 2,
+      "passedSelectionTimed": 2,
+      "over": []
+    },
+    "t123": {
+      "total": 37,
+      "timed": 30,
+      "pass": 14,
+      "passedSelectionTimed": 14,
+      "over": [
+        "P05-MAC-43cde2fd-e6f6238d"
+      ]
+    },
+    "t124": {
+      "total": 21,
+      "timed": 16,
+      "pass": 2,
+      "passedSelectionTimed": 2,
+      "over": []
+    },
+    "t125": {
+      "total": 2,
+      "timed": 1,
+      "pass": 0,
+      "passedSelectionTimed": 0,
+      "over": []
+    },
+    "t126": {
+      "total": 2,
+      "timed": 2,
+      "pass": 2,
+      "passedSelectionTimed": 2,
+      "over": []
+    },
+    "t127": {
+      "total": 7,
+      "timed": 7,
+      "pass": 6,
+      "passedSelectionTimed": 6,
+      "over": []
+    }
+  },
+  "phases": {
+    "selection": {
+      "series": 54,
+      "points": 627,
+      "maximum": 2474,
+      "over": [
+        "P04-MAC-doc-53aef342",
+        "P05-MAC-today-fda78c17"
+      ]
+    },
+    "preparation": {
+      "series": 20,
+      "points": 226,
+      "maximum": 1526,
+      "over": [
+        "P05-MAC-43cde2fd-e6f6238d"
+      ]
+    },
+    "actionGuard": {
+      "series": 19,
+      "points": 126,
+      "maximum": 265,
+      "over": []
+    },
+    "native": {
+      "series": 84,
+      "points": 1224,
+      "maximum": 1217,
+      "over": []
+    },
+    "nativePrecheck": {
+      "series": 4,
+      "points": 28,
+      "maximum": 1043,
+      "over": []
+    }
+  },
+  "exceedances": [
+    {
+      "t": "t121",
+      "id": "P04-MAC-doc-53aef342",
+      "source": "runs/t121-549syF/P04-MAC-doc.json",
+      "outcome": "incomplete-set",
+      "series": {
+        "selection": {
+          "points": 14,
+          "maxMs": 1513,
+          "over": [
+            [
+              4014,
+              5527,
+              1513
+            ]
+          ]
+        }
+      },
+      "affected": false,
+      "reason": "All frames incomplete, no qualified sequence."
+    },
+    {
+      "t": "t121",
+      "id": "P05-MAC-today-fda78c17",
+      "source": "runs/t121-549syF/P05-MAC-today.json",
+      "outcome": "short-window",
+      "series": {
+        "selection": {
+          "points": 16,
+          "maxMs": 2474,
+          "over": [
+            [
+              32,
+              2506,
+              2474
+            ]
+          ]
+        }
+      },
+      "affected": false,
+      "reason": "First two frames lack candidates. Blocked through 9595 ms. Five valid observations at 10378–13704 ms span only 3326 ms."
+    },
+    {
+      "t": "t123",
+      "id": "P05-MAC-43cde2fd-e6f6238d",
+      "source": [
+        "runs/t123-xMvsLD/P05-MAC-43cde2fd.json",
+        "docs/validation/t123/proof.json"
+      ],
+      "outcome": "pass",
+      "series": {
+        "selection": {
+          "points": 7,
+          "maxMs": 784,
+          "over": []
+        },
+        "preparation": {
+          "points": 12,
+          "maxMs": 1526,
+          "over": [
+            [
+              8,
+              1534,
+              1526
+            ]
+          ]
+        },
+        "actionGuard": {
+          "points": 5,
+          "maxMs": 59,
+          "over": []
+        }
+      },
+      "affected": false,
+      "reason": "Preparation only. Selection passed in seven points over 4665 ms; behaviour passed."
+    }
+  ],
+  "replay": {
+    "sources": [
+      "docs/validation/t121/traces.json",
+      "tests/validation/readiness.mjs"
+    ],
+    "method": "Re-evaluated ten actual selections in memory using reviewLegacyReadiness and reviewReadiness. Other checks unchanged.",
+    "results": [
+      {
+        "id": "P04-MAC-doc-53aef342",
+        "before": {
+          "qualified": false,
+          "reason": "incomplete-set"
+        },
+        "withoutGap": {
+          "qualified": false,
+          "reason": "incomplete-set"
+        }
+      },
+      {
+        "id": "P04-MAC-r1-XCQA5n",
+        "before": {
+          "qualified": false,
+          "reason": "unknown-role"
+        },
+        "withoutGap": {
+          "qualified": false,
+          "reason": "unknown-role"
+        }
+      },
+      {
+        "id": "P05-MAC-prepared-529e4aa0",
+        "before": {
+          "qualified": true,
+          "reason": "stable",
+          "count": 7,
+          "span": 4680
+        },
+        "withoutGap": {
+          "qualified": true,
+          "reason": "stable",
+          "count": 7,
+          "span": 4680
+        }
+      },
+      {
+        "id": "P05-MAC-today-fda78c17",
+        "before": {
+          "qualified": false,
+          "reason": "short-window",
+          "count": 5,
+          "span": 3326
+        },
+        "withoutGap": {
+          "qualified": false,
+          "reason": "short-window",
+          "count": 5,
+          "span": 3326
+        }
+      },
+      {
+        "id": "P04-WIN-doc-24a1eeb5",
+        "before": {
+          "qualified": false,
+          "reason": "incomplete-set"
+        },
+        "withoutGap": {
+          "qualified": false,
+          "reason": "incomplete-set"
+        }
+      },
+      {
+        "id": "P04-WIN-r1-c2LpeA",
+        "before": {
+          "qualified": false,
+          "reason": "unknown-role"
+        },
+        "withoutGap": {
+          "qualified": false,
+          "reason": "unknown-role"
+        }
+      },
+      {
+        "id": "P06-WIN-r1-rkEG9R",
+        "before": {
+          "qualified": false,
+          "reason": "unknown-role"
+        },
+        "withoutGap": {
+          "qualified": false,
+          "reason": "unknown-role"
+        }
+      },
+      {
+        "id": "P08-WIN-r1-VHruKQ",
+        "before": {
+          "qualified": false,
+          "reason": "incomplete-set"
+        },
+        "withoutGap": {
+          "qualified": false,
+          "reason": "incomplete-set"
+        }
+      },
+      {
+        "id": "P14-WIN-r1-7YrSIA",
+        "before": {
+          "qualified": false,
+          "reason": "unknown-role"
+        },
+        "withoutGap": {
+          "qualified": false,
+          "reason": "unknown-role"
+        }
+      },
+      {
+        "id": "P16-WIN-r1-WoRlnE",
+        "before": {
+          "qualified": false,
+          "reason": "unknown-role"
+        },
+        "withoutGap": {
+          "qualified": false,
+          "reason": "unknown-role"
+        }
+      }
+    ]
+  },
+  "durationsOver1500NotGaps": [
+    [
+      "P01-MAC-r1-lfLrT4",
+      "eval",
+      4986
+    ],
+    [
+      "P05-MAC-today-fda78c17",
+      "targets",
+      1723
+    ]
+  ],
+  "manualOnly": [
+    {
+      "id": "P16-MAC-follow-01",
+      "clock": [
+        "00:17:32",
+        "00:17:32/00:18:16",
+        "00:18:39",
+        "00:19:10/00:19:27"
+      ],
+      "maxApproxBetweenEventsSec": 31
+    },
+    {
+      "id": "P06-MAC-space-01",
+      "clock": [
+        "00:19:39",
+        "00:19:51"
+      ],
+      "maxApproxBetweenEventsSec": 12
+    },
+    {
+      "id": "P08-MAC-design-01",
+      "clock": [
+        "00:21:15",
+        "00:21:30",
+        "00:21:46"
+      ],
+      "maxApproxBetweenEventsSec": 16
+    },
+    {
+      "id": "P16-MAC-folo-02",
+      "clock": [
+        "00:22:12",
+        "00:22:30",
+        "00:22:37"
+      ],
+      "maxApproxBetweenEventsSec": 18
+    },
+    {
+      "id": "P14-MAC-workspaces-01",
+      "clock": [
+        "00:23:21",
+        "00:23:42",
+        "00:24:00/00:24:32"
+      ],
+      "maxApproxBetweenEventsSec": 21
+    },
+    {
+      "id": "Folo-MAC (no run id)",
+      "clock": [
+        "01:10:39",
+        "01:10:49"
+      ],
+      "maxApproxBetweenEventsSec": 10
+    }
+  ],
+  "missing": {
+    "notes": [
+      [
+        "lgmeasure-f3a14e73",
+        "actionGuard",
+        "no individual timestamps"
+      ],
+      [
+        "lgconfirmed-988ae7f0",
+        "actionGuard",
+        "no individual timestamps"
+      ],
+      [
+        "lgverify-43f4f4a5",
+        "actionGuard",
+        "no individual timestamps"
+      ],
+      [
+        "lgrepeat-2ec7291f",
+        "actionGuard",
+        "no individual timestamps"
+      ]
+    ],
+    "untimed": [
+      "P01-MAC-r1-lfLrT4",
+      "P01-WIN-r1-tdigN5",
+      "P01-WIN-r2-7pPmEF",
+      "P01-MAC-r2-xyFrAx",
+      "P02-WIN-r1-dRvNB3",
+      "P02-MAC-r1-0C7Wcm",
+      "P03-WIN-extra1-QkQ2j9",
+      "P03-MAC-extra2-40GSbl",
+      "P03-WIN-r1-g6UgrZ",
+      "P03-MAC-extra2-JdQzYM",
+      "P05-WIN-r1-37xaDj",
+      "P03-MAC-r1-WOwWUq",
+      "P16-MAC-r1-xWbb3J",
+      "P03-WIN-extra1-PzBRPL",
+      "P05-MAC-setup-wWzXQI",
+      "P03-WIN-supp2-ow0IaW",
+      "P03-WIN-inplace-O1NIaE",
+      "P14-MAC-setup-t4Xs0h",
+      "P04-MAC-prep1-rGyA32",
+      "W04-WIN-sidecheck-0ff9da78",
+      "P05-MAC-native-01",
+      "P04-MAC-native-6bad3e43",
+      "P05-WIN-native-bcec2739",
+      "P04-WIN-window-08148156",
+      "P04-WIN-verify-a0f454be",
+      "P10-MAC-native-01",
+      "P09-MAC-native-01",
+      "P16-MAC-follow-01",
+      "P06-MAC-space-01",
+      "P08-MAC-design-01",
+      "P16-MAC-folo-02",
+      "P14-MAC-workspaces-01",
+      "lgstart-042e11d8",
+      "lgloaded-4d970820",
+      "lglabels-12362981",
+      "lgstructure-d61765ee",
+      "lgmenu-7b713310",
+      "lgcreate-06f64505",
+      "Folo-MAC (no run id)"
+    ],
+    "limits": [
+      "T120 nine passed runs have no consecutive selection timestamps; no inference from selection duration. T120 had no 1500 ms gate.",
+      "No per-action timestamps for T120, four Logseq passes or T127. T127 selection sample timestamps available. T127 Windows reuses T126 without new execution. T125 MAC has no run ID.",
+      "T124 MAC and T125 MAC clock entries describe manual transitions, not regular sampling. If an entry is a range, compare the end to the next start. T123 MAC opening/closing records are not a polling series.",
+      "No evidence of a gap-only change within available records; missing timestamps cannot exclude unobserved gaps."
+    ]
+  },
+  "rows": [
+    {"t":"t120","id":"P01-MAC-r1-lfLrT4","source":"runs/t120-4BaJeX/P01-MAC-r1.json","outcome":"pass","series":{}},
+    {"t":"t120","id":"P01-WIN-r1-tdigN5","source":"runs/t120-4BaJeX/win/P01-WIN-r1.json","outcome":"pass","series":{}},
+    {"t":"t120","id":"P01-WIN-r2-7pPmEF","source":"runs/t120-4BaJeX/win/P01-WIN-r2.json","outcome":"pass","series":{}},
+    {"t":"t120","id":"P01-MAC-r2-xyFrAx","source":"runs/t120-4BaJeX/P01-MAC-r2.json","outcome":"pass","series":{}},
+    {"t":"t120","id":"P02-WIN-r1-dRvNB3","source":"runs/t120-4BaJeX/win/P02-WIN-r1.json","outcome":"pass","series":{}},
+    {"t":"t120","id":"P02-MAC-r1-0C7Wcm","source":"runs/t120-4BaJeX/P02-MAC-r1.json","outcome":"pass","series":{}},
+    {"t":"t120","id":"P03-WIN-extra1-QkQ2j9","source":"runs/t120-4BaJeX/win/P03-WIN-extra1.json","outcome":"other","series":{}},
+    {"t":"t120","id":"P03-MAC-extra2-40GSbl","source":"runs/t120-4BaJeX/P03-MAC-extra2.json","outcome":"other","series":{}},
+    {"t":"t120","id":"P03-WIN-r1-g6UgrZ","source":"runs/t120-4BaJeX/win/P03-WIN-r1.json","outcome":"other","series":{}},
+    {"t":"t120","id":"P03-MAC-extra2-JdQzYM","source":"runs/t120-4BaJeX/graph2/P03-MAC-extra2.json","outcome":"other","series":{}},
+    {"t":"t120","id":"P05-WIN-r1-37xaDj","source":"runs/t120-4BaJeX/win/P05-WIN-r1.json","outcome":"pass","series":{}},
+    {"t":"t120","id":"P03-MAC-r1-WOwWUq","source":"runs/t120-4BaJeX/graph2/P03-MAC-r1.json","outcome":"pass","series":{}},
+    {"t":"t120","id":"P05-MAC-r1-C4MFOX","source":"runs/t120-4BaJeX/P05-MAC-r1.json","outcome":"other","series":{"selection":{"points":15,"maxMs":1357,"over":[]}}},
+    {"t":"t120","id":"P04-WIN-r1-c24Elc","source":"runs/t120-4BaJeX/win/P04-WIN-r1.json","outcome":"other","series":{"selection":{"points":14,"maxMs":1306,"over":[]}}},
+    {"t":"t120","id":"P06-WIN-r1-ghUOgr","source":"runs/t120-4BaJeX/win/P06-WIN-r1.json","outcome":"other","series":{"selection":{"points":15,"maxMs":964,"over":[]}}},
+    {"t":"t120","id":"P06-MAC-r1-bgTMP4","source":"runs/t120-4BaJeX/P06-MAC-r1.json","outcome":"other","series":{"selection":{"points":16,"maxMs":896,"over":[]}}},
+    {"t":"t120","id":"P08-WIN-r1-DB3Srn","source":"runs/t120-4BaJeX/win/P08-WIN-r1.json","outcome":"other","series":{"selection":{"points":15,"maxMs":968,"over":[]}}},
+    {"t":"t120","id":"P08-MAC-r1-DHMNh7","source":"runs/t120-4BaJeX/P08-MAC-r1.json","outcome":"other","series":{"selection":{"points":16,"maxMs":894,"over":[]}}},
+    {"t":"t120","id":"P14-WIN-r1-T8GveF","source":"runs/t120-4BaJeX/win/P14-WIN-r1.json","outcome":"other","series":{"selection":{"points":15,"maxMs":973,"over":[]}}},
+    {"t":"t120","id":"P16-WIN-r1-Wty0Y7","source":"runs/t120-4BaJeX/win/P16-WIN-r1.json","outcome":"other","series":{"selection":{"points":15,"maxMs":978,"over":[]}}},
+    {"t":"t120","id":"P14-MAC-r1-5XoQc8","source":"runs/t120-4BaJeX/P14-MAC-r1.json","outcome":"other","series":{"selection":{"points":16,"maxMs":895,"over":[]}}},
+    {"t":"t120","id":"W04-WIN-r1-GBBVB9","source":"runs/t120-4BaJeX/win/W04-WIN-r1.json","outcome":"other","series":{"selection":{"points":14,"maxMs":1306,"over":[]}}},
+    {"t":"t120","id":"P16-MAC-r1-xWbb3J","source":"runs/t120-4BaJeX/P16-MAC-r1.json","outcome":"other","series":{}},
+    {"t":"t120","id":"P03-WIN-supp1-M0aBQI","source":"runs/t120-4BaJeX/win/P03-WIN-supp1.json","outcome":"other","series":{"preparation":{"points":20,"maxMs":804,"over":[]}}},
+    {"t":"t120","id":"P03-WIN-extra1-PzBRPL","source":"runs/t120-4BaJeX/win/winprep/P03-WIN-extra1.json","outcome":"other","series":{}},
+    {"t":"t120","id":"P05-MAC-setup-wWzXQI","source":"runs/t120-4BaJeX/P05-MAC-setup.json","outcome":"other","series":{}},
+    {"t":"t120","id":"P03-WIN-supp2-ow0IaW","source":"runs/t120-4BaJeX/win/winprep/P03-WIN-supp2.json","outcome":"other","series":{}},
+    {"t":"t120","id":"P05-MAC-supp1-iiAGO1","source":"runs/t120-4BaJeX/P05-MAC-supp1.json","outcome":"other","series":{"selection":{"points":16,"maxMs":1254,"over":[]}}},
+    {"t":"t120","id":"P03-WIN-inplace-O1NIaE","source":"runs/t120-4BaJeX/win/winlive/P03-WIN-inplace.json","outcome":"pass","series":{}},
+    {"t":"t120","id":"P05-MAC-inplace-cW3CJ9","source":"runs/t120-4BaJeX/P05-MAC-inplace.json","outcome":"other","series":{"selection":{"points":16,"maxMs":896,"over":[]}}},
+    {"t":"t120","id":"P14-MAC-setup-t4Xs0h","source":"runs/t120-4BaJeX/P14-MAC-setup.json","outcome":"other","series":{}},
+    {"t":"t121","id":"P04-MAC-doc-53aef342","source":"runs/t121-549syF/P04-MAC-doc.json","outcome":"incomplete-set","series":{"selection":{"points":14,"maxMs":1513,"over":[[4014,5527,1513]]}}},
+    {"t":"t121","id":"P04-MAC-prep1-rGyA32","source":"runs/t121-549syF/P04-MAC-prep1.json","outcome":"prep ended","series":{}},
+    {"t":"t121","id":"P04-MAC-r1-XCQA5n","source":"runs/t121-549syF/P04-MAC-r1.json","outcome":"unknown-role","series":{"selection":{"points":18,"maxMs":1089,"over":[]}}},
+    {"t":"t121","id":"P05-MAC-prepared-529e4aa0","source":"runs/t121-549syF/P05-MAC-prepared.json","outcome":"pass","series":{"selection":{"points":7,"maxMs":786,"over":[]},"preparation":{"points":13,"maxMs":1337,"over":[]},"actionGuard":{"points":5,"maxMs":84,"over":[]}}},
+    {"t":"t121","id":"P05-MAC-today-fda78c17","source":"runs/t121-549syF/P05-MAC-today.json","outcome":"short-window","series":{"selection":{"points":16,"maxMs":2474,"over":[[32,2506,2474]]}}},
+    {"t":"t121","id":"P03-WIN-ui-6203cae9","source":"runs/t121-549syF/win/P03-WIN-ui.json","outcome":"会话 0 无可核验主窗口","series":{"native":{"points":8,"maxMs":865,"over":[]}}},
+    {"t":"t121","id":"P04-WIN-doc-24a1eeb5","source":"runs/t121-549syF/win/P04-WIN-doc.json","outcome":"incomplete-set","series":{"selection":{"points":18,"maxMs":799,"over":[]}}},
+    {"t":"t121","id":"P04-WIN-r1-c2LpeA","source":"runs/t121-549syF/win/P04-WIN-r1.json","outcome":"unknown-role","series":{"selection":{"points":17,"maxMs":960,"over":[]}}},
+    {"t":"t121","id":"P06-WIN-r1-rkEG9R","source":"runs/t121-549syF/win/P06-WIN-r1.json","outcome":"unknown-role","series":{"selection":{"points":17,"maxMs":865,"over":[]}}},
+    {"t":"t121","id":"P06-WIN-ui-188a4989","source":"runs/t121-549syF/win/P06-WIN-ui.json","outcome":"会话 0 无可核验主窗口","series":{"native":{"points":8,"maxMs":854,"over":[]}}},
+    {"t":"t121","id":"P08-WIN-r1-VHruKQ","source":"runs/t121-549syF/win/P08-WIN-r1.json","outcome":"incomplete-set","series":{"selection":{"points":17,"maxMs":855,"over":[]}}},
+    {"t":"t121","id":"P08-WIN-ui-92d84a80","source":"runs/t121-549syF/win/P08-WIN-ui.json","outcome":"会话 0 无可核验主窗口","series":{"native":{"points":8,"maxMs":845,"over":[]}}},
+    {"t":"t121","id":"P14-WIN-r1-7YrSIA","source":"runs/t121-549syF/win/P14-WIN-r1.json","outcome":"unknown-role","series":{"selection":{"points":17,"maxMs":838,"over":[]}}},
+    {"t":"t121","id":"P14-WIN-ui-3eba7697","source":"runs/t121-549syF/win/P14-WIN-ui.json","outcome":"会话 0 无可核验主窗口","series":{"native":{"points":8,"maxMs":852,"over":[]}}},
+    {"t":"t121","id":"P16-WIN-r1-WoRlnE","source":"runs/t121-549syF/win/P16-WIN-r1.json","outcome":"unknown-role","series":{"selection":{"points":17,"maxMs":834,"over":[]}}},
+    {"t":"t121","id":"P16-WIN-ui-c82ec6ce","source":"runs/t121-549syF/win/P16-WIN-ui.json","outcome":"会话 0 无可核验主窗口","series":{"native":{"points":8,"maxMs":858,"over":[]}}},
+    {"t":"t121","id":"W04-WIN-ui-141401d7","source":"runs/t121-549syF/win/W04-WIN-ui.json","outcome":"会话 0 无可核验主窗口","series":{"native":{"points":8,"maxMs":843,"over":[]}}},
+    {"t":"t123","id":"P05-MAC-6996b637-39df9dd0","source":["runs/t123-xMvsLD/P05-MAC-6996b637.json","docs/validation/t123/proof.json"],"outcome":"pass","series":{"selection":{"points":7,"maxMs":771,"over":[]},"preparation":{"points":13,"maxMs":1391,"over":[]},"actionGuard":{"points":5,"maxMs":40,"over":[]}}},
+    {"t":"t123","id":"P02-MAC-d547f278-423731c1","source":["runs/t123-xMvsLD/P02-MAC-d547f278.json","docs/validation/t123/proof.json"],"outcome":"pass","series":{"selection":{"points":7,"maxMs":785,"over":[]},"preparation":{"points":4,"maxMs":1149,"over":[]},"actionGuard":{"points":5,"maxMs":82,"over":[]}}},
+    {"t":"t123","id":"P04-MAC-80e52abb-9847aeac","source":["runs/t123-xMvsLD/P04-MAC-80e52abb.json","docs/validation/t123/proof.json"],"outcome":"incomplete-set","series":{"selection":{"points":18,"maxMs":827,"over":[]}}},
+    {"t":"t123","id":"lgmeasure-f3a14e73","source":["runs/t123-xMvsLD/win/lgmeasure-f3a14e73-assertions.json","docs/validation/t123/proof.json"],"outcome":"pass","series":{"native":{"points":7,"maxMs":964,"over":[]},"selection":{"points":6,"maxMs":870,"over":[]}},"additional":"runs/t123-xMvsLD/win/lgmeasure.json"},
+    {"t":"t123","id":"P02-WIN-f217caec-d0967146","source":["runs/t123-xMvsLD/win/P02-WIN-f217caec.json","docs/validation/t123/proof.json"],"outcome":"pass","series":{"selection":{"points":6,"maxMs":830,"over":[]},"preparation":{"points":3,"maxMs":875,"over":[]},"actionGuard":{"points":5,"maxMs":251,"over":[]}}},
+    {"t":"t123","id":"P02-MAC-73f02d8a-b89a7688","source":["runs/t123-xMvsLD/P02-MAC-73f02d8a.json","docs/validation/t123/proof.json"],"outcome":"pass","series":{"selection":{"points":7,"maxMs":768,"over":[]},"preparation":{"points":4,"maxMs":833,"over":[]},"actionGuard":{"points":5,"maxMs":47,"over":[]}}},
+    {"t":"t123","id":"P02-WIN-1e04eb9f-9888083a","source":["runs/t123-xMvsLD/win/P02-WIN-1e04eb9f.json","docs/validation/t123/proof.json"],"outcome":"pass","series":{"selection":{"points":6,"maxMs":831,"over":[]},"preparation":{"points":3,"maxMs":879,"over":[]},"actionGuard":{"points":5,"maxMs":235,"over":[]}}},
+    {"t":"t123","id":"P04-MAC-de258dd6-05fd23f3","source":["runs/t123-xMvsLD/P04-MAC-de258dd6.json","docs/validation/t123/proof.json"],"outcome":"incomplete-set","series":{"selection":{"points":18,"maxMs":780,"over":[]}}},
+    {"t":"t123","id":"P04-MAC-4ca7a49b-b4817c72","source":["runs/t123-xMvsLD/P04-MAC-4ca7a49b.json","docs/validation/t123/proof.json"],"outcome":"blocked","series":{"selection":{"points":18,"maxMs":791,"over":[]}}},
+    {"t":"t123","id":"P04-MAC-9a5b135d-60464586","source":["runs/t123-xMvsLD/P04-MAC-9a5b135d.json","docs/validation/t123/proof.json"],"outcome":"pass","series":{"selection":{"points":7,"maxMs":777,"over":[]},"actionGuard":{"points":12,"maxMs":64,"over":[]}}},
+    {"t":"t123","id":"P04-MAC-248f4fea-86e3c892","source":["runs/t123-xMvsLD/P04-MAC-248f4fea.json","docs/validation/t123/proof.json"],"outcome":"pass","series":{"selection":{"points":7,"maxMs":786,"over":[]},"actionGuard":{"points":12,"maxMs":76,"over":[]}}},
+    {"t":"t123","id":"P05-MAC-43cde2fd-e6f6238d","source":["runs/t123-xMvsLD/P05-MAC-43cde2fd.json","docs/validation/t123/proof.json"],"outcome":"pass","series":{"selection":{"points":7,"maxMs":784,"over":[]},"preparation":{"points":12,"maxMs":1526,"over":[[8,1534,1526]]},"actionGuard":{"points":5,"maxMs":59,"over":[]}}},
+    {"t":"t123","id":"P05-WIN-31693b91-489ae3d3","source":["runs/t123-xMvsLD/win/P05-WIN-31693b91.json","docs/validation/t123/proof.json"],"outcome":"pass","series":{"selection":{"points":6,"maxMs":826,"over":[]},"preparation":{"points":12,"maxMs":887,"over":[]},"actionGuard":{"points":5,"maxMs":265,"over":[]}}},
+    {"t":"t123","id":"P05-WIN-087a1968-273b4306","source":["runs/t123-xMvsLD/win/P05-WIN-087a1968.json","docs/validation/t123/proof.json"],"outcome":"pass","series":{"selection":{"points":6,"maxMs":817,"over":[]},"preparation":{"points":12,"maxMs":974,"over":[]},"actionGuard":{"points":5,"maxMs":224,"over":[]}}},
+    {"t":"t123","id":"W08-WIN-67e73b59-1aa286ed","source":["runs/t123-xMvsLD/win/W08-WIN-67e73b59.json","docs/validation/t123/proof.json"],"outcome":"pass","series":{"selection":{"points":6,"maxMs":826,"over":[]},"preparation":{"points":9,"maxMs":879,"over":[]},"actionGuard":{"points":5,"maxMs":216,"over":[]}}},
+    {"t":"t123","id":"lgconfirmed-988ae7f0","source":["runs/t123-xMvsLD/win/lgconfirmed-988ae7f0-assertions.json","docs/validation/t123/proof.json"],"outcome":"pass","series":{"native":{"points":7,"maxMs":966,"over":[]},"selection":{"points":6,"maxMs":877,"over":[]}},"additional":"runs/t123-xMvsLD/win/lgconfirmed.json"},
+    {"t":"t123","id":"W08-WIN-36300e27-7b5d9068","source":["runs/t123-xMvsLD/win/W08-WIN-36300e27.json","docs/validation/t123/proof.json"],"outcome":"pass","series":{"selection":{"points":6,"maxMs":828,"over":[]},"preparation":{"points":9,"maxMs":882,"over":[]},"actionGuard":{"points":5,"maxMs":217,"over":[]}}},
+    {"t":"t121","id":"T121-Xmind-native-01","source":"runs/t121-549syF/T121-Xmind-native-01.json","outcome":"observation","series":{"native":{"points":7,"maxMs":891,"over":[]}}},
+    {"t":"t122","id":"P03-WIN-first-638bd2d1","source":"docs/validation/t122/observations.json","outcome":"observation","series":{"native":{"points":17,"maxMs":821,"over":[]}}},
+    {"t":"t122","id":"P03-WIN-follow-e3a4e05b","source":"docs/validation/t122/observations.json","outcome":"observation","series":{"native":{"points":17,"maxMs":860,"over":[]}}},
+    {"t":"t122","id":"P06-WIN-first-68972a97","source":"docs/validation/t122/observations.json","outcome":"observation","series":{"native":{"points":17,"maxMs":852,"over":[]}}},
+    {"t":"t122","id":"P06-WIN-follow-7c1b7d88","source":"docs/validation/t122/observations.json","outcome":"observation","series":{"native":{"points":17,"maxMs":863,"over":[]}}},
+    {"t":"t122","id":"P08-WIN-first-7829ee9c","source":"docs/validation/t122/observations.json","outcome":"observation","series":{"native":{"points":17,"maxMs":822,"over":[]}}},
+    {"t":"t122","id":"P08-WIN-follow-b92d1016","source":"docs/validation/t122/observations.json","outcome":"observation","series":{"native":{"points":17,"maxMs":836,"over":[]}}},
+    {"t":"t122","id":"P14-WIN-first-41ad933f","source":"docs/validation/t122/observations.json","outcome":"observation","series":{"native":{"points":17,"maxMs":852,"over":[]}}},
+    {"t":"t122","id":"P14-WIN-follow-b9093c02","source":"docs/validation/t122/observations.json","outcome":"observation","series":{"native":{"points":17,"maxMs":836,"over":[]}}},
+    {"t":"t122","id":"P16-WIN-first-9c309440","source":"docs/validation/t122/observations.json","outcome":"observation","series":{"native":{"points":17,"maxMs":853,"over":[]}}},
+    {"t":"t122","id":"P16-WIN-follow-9b95e719","source":"docs/validation/t122/observations.json","outcome":"observation","series":{"native":{"points":17,"maxMs":861,"over":[]}}},
+    {"t":"t122","id":"W04-WIN-first-5d74abd0","source":"docs/validation/t122/observations.json","outcome":"observation","series":{"native":{"points":16,"maxMs":872,"over":[]}}},
+    {"t":"t122","id":"W04-WIN-follow-336dfd08","source":"docs/validation/t122/observations.json","outcome":"observation","series":{"native":{"points":16,"maxMs":862,"over":[]}}},
+    {"t":"t122","id":"P03-WIN-business-70b7c1fe","source":"docs/validation/t122/roles/observations.json","outcome":"observation","series":{"native":{"points":16,"maxMs":890,"over":[]}}},
+    {"t":"t122","id":"P03-WIN-roles-44b1f070","source":"docs/validation/t122/roles/observations.json","outcome":"observation","series":{"native":{"points":17,"maxMs":863,"over":[]}}},
+    {"t":"t122","id":"W04-WIN-roles-ff80b5ed","source":"docs/validation/t122/roles/observations.json","outcome":"observation","series":{"native":{"points":15,"maxMs":1003,"over":[]}}},
+    {"t":"t122","id":"P16-WIN-roles-a9ec9de3","source":"docs/validation/t122/roles/observations.json","outcome":"observation","series":{"native":{"points":16,"maxMs":875,"over":[]}}},
+    {"t":"t122","id":"P06-WIN-roles-776d8f4e","source":"docs/validation/t122/roles/observations.json","outcome":"observation","series":{"native":{"points":16,"maxMs":878,"over":[]}}},
+    {"t":"t122","id":"P08-WIN-roles-770da692","source":"docs/validation/t122/roles/observations.json","outcome":"observation","series":{"native":{"points":16,"maxMs":920,"over":[]}}},
+    {"t":"t122","id":"P14-WIN-roles-f3d9c475","source":"docs/validation/t122/roles/observations.json","outcome":"observation","series":{"native":{"points":16,"maxMs":911,"over":[]}}},
+    {"t":"t122","id":"P03-WIN-alternate-87a38631","source":"docs/validation/t122/roles/observations.json","outcome":"observation","series":{"native":{"points":16,"maxMs":904,"over":[]}}},
+    {"t":"t122","id":"P16-WIN-alternate-34d87bda","source":"docs/validation/t122/roles/observations.json","outcome":"observation","series":{"native":{"points":17,"maxMs":877,"over":[]}}},
+    {"t":"t122","id":"W04-WIN-alternate-7c64c251","source":"docs/validation/t122/roles/observations.json","outcome":"observation","series":{"native":{"points":15,"maxMs":1005,"over":[]}}},
+    {"t":"t122","id":"W04-WIN-regions-3211d2b5","source":"docs/validation/t122/roles/observations.json","outcome":"observation","series":{"native":{"points":14,"maxMs":1099,"over":[]}}},
+    {"t":"t122","id":"P03-WIN-regions-63cfed5f","source":"docs/validation/t122/roles/observations.json","outcome":"observation","series":{"native":{"points":16,"maxMs":894,"over":[]}}},
+    {"t":"t122","id":"P16-WIN-regions-101797c2","source":"docs/validation/t122/roles/observations.json","outcome":"observation","series":{"native":{"points":16,"maxMs":892,"over":[]}}},
+    {"t":"t122","id":"P06-WIN-regions-de94c276","source":"docs/validation/t122/roles/observations.json","outcome":"observation","series":{"native":{"points":16,"maxMs":903,"over":[]}}},
+    {"t":"t122","id":"P08-WIN-regions-b103cd64","source":"docs/validation/t122/roles/observations.json","outcome":"observation","series":{"native":{"points":15,"maxMs":1042,"over":[]}}},
+    {"t":"t122","id":"P14-WIN-regions-b9be03d1","source":"docs/validation/t122/roles/observations.json","outcome":"observation","series":{"native":{"points":16,"maxMs":981,"over":[]}}},
+    {"t":"t122","id":"P06-WIN-markers-cc49f72f","source":"docs/validation/t122/five/observations.json","outcome":"observation","series":{"native":{"points":20,"maxMs":704,"over":[]}}},
+    {"t":"t122","id":"P08-WIN-markers-bebec29b","source":"docs/validation/t122/five/observations.json","outcome":"observation","series":{"native":{"points":20,"maxMs":725,"over":[]}}},
+    {"t":"t122","id":"P14-WIN-markers-c61f479c","source":"docs/validation/t122/five/observations.json","outcome":"observation","series":{"native":{"points":20,"maxMs":713,"over":[]}}},
+    {"t":"t122","id":"P16-WIN-markers-05d9f9a9","source":"docs/validation/t122/five/observations.json","outcome":"observation","series":{"native":{"points":20,"maxMs":738,"over":[]}}},
+    {"t":"t122","id":"W04-WIN-markers-b81c7e73","source":"docs/validation/t122/five/observations.json","outcome":"observation","series":{"native":{"points":17,"maxMs":957,"over":[]}}},
+    {"t":"t122","id":"P06-WIN-bounds-583dc444","source":"docs/validation/t122/five/observations.json","outcome":"observation","series":{"native":{"points":19,"maxMs":746,"over":[]}}},
+    {"t":"t122","id":"P08-WIN-bounds-61f147af","source":"docs/validation/t122/five/observations.json","outcome":"observation","series":{"native":{"points":19,"maxMs":740,"over":[]}}},
+    {"t":"t122","id":"P14-WIN-bounds-ed3fc3dc","source":"docs/validation/t122/five/observations.json","outcome":"observation","series":{"native":{"points":19,"maxMs":748,"over":[]}}},
+    {"t":"t122","id":"P16-WIN-bounds-6d2c44a8","source":"docs/validation/t122/five/observations.json","outcome":"observation","series":{"native":{"points":19,"maxMs":870,"over":[]}}},
+    {"t":"t122","id":"W04-WIN-bounds-8c53b5d9","source":"docs/validation/t122/five/observations.json","outcome":"observation","series":{"native":{"points":16,"maxMs":1027,"over":[]}}},
+    {"t":"t122","id":"W04-WIN-editorcheck-1a3eb1fb","source":"docs/validation/t122/five/observations.json","outcome":"observation","series":{"native":{"points":14,"maxMs":1140,"over":[]}}},
+    {"t":"t122","id":"W04-WIN-explorercheck-aef57d80","source":"docs/validation/t122/five/observations.json","outcome":"observation","series":{"native":{"points":15,"maxMs":960,"over":[]}}},
+    {"t":"t122","id":"W04-WIN-foldercheck-1fa5f8e7","source":"docs/validation/t122/five/observations.json","outcome":"observation","series":{"native":{"points":15,"maxMs":978,"over":[]}}},
+    {"t":"t122","id":"W04-WIN-sidecheck-0ff9da78","source":"docs/validation/t122/five/observations.json","outcome":"observation","series":{}},
+    {"t":"t122","id":"W04-WIN-sideverify-675f8cb5","source":"docs/validation/t122/five/observations.json","outcome":"observation","series":{"native":{"points":14,"maxMs":1007,"over":[]}}},
+    {"t":"t122","id":"W04-WIN-stableview-0655b55a","source":"docs/validation/t122/five/observations.json","outcome":"observation","series":{"native":{"points":14,"maxMs":1069,"over":[]},"nativePrecheck":{"points":7,"maxMs":983,"over":[]}}},
+    {"t":"t122","id":"W04-WIN-restoreview-4fa60e5b","source":"docs/validation/t122/five/observations.json","outcome":"observation","series":{"native":{"points":14,"maxMs":1041,"over":[]}}},
+    {"t":"t122","id":"W04-WIN-boundcheck-762cee3f","source":"docs/validation/t122/vscode/observations.json","outcome":"observation","series":{"native":{"points":15,"maxMs":964,"over":[]},"nativePrecheck":{"points":7,"maxMs":1030,"over":[]}}},
+    {"t":"t122","id":"W04-WIN-boundary-ba11747e","source":"docs/validation/t122/vscode/observations.json","outcome":"observation","series":{"native":{"points":17,"maxMs":881,"over":[]},"nativePrecheck":{"points":7,"maxMs":966,"over":[]}}},
+    {"t":"t122","id":"W04-WIN-cleantab-fe4dd30f","source":"docs/validation/t122/vscode/observations.json","outcome":"observation","series":{"native":{"points":18,"maxMs":800,"over":[]},"nativePrecheck":{"points":7,"maxMs":1043,"over":[]}}},
+    {"t":"t122","id":"W04-WIN-layoutproof-b8b9fc52","source":"docs/validation/t122/vscode/observations.json","outcome":"observation","series":{"native":{"points":14,"maxMs":1207,"over":[]}}},
+    {"t":"t123","id":"P02-MAC-native-01","source":"docs/validation/t123/native.json","outcome":"observation","series":{"native":{"points":2,"maxMs":247,"over":[]}},"additional":"runs/t123-xMvsLD/original-receipts/drawing-native.jsonl"},
+    {"t":"t123","id":"P05-MAC-native-01","source":"docs/validation/t123/native.json","outcome":"observation","series":{}},
+    {"t":"t123","id":"P04-MAC-native-6bad3e43","source":"docs/validation/t123/native.json","outcome":"observation","series":{}},
+    {"t":"t123","id":"P02-WIN-native-b8f95c19","source":"docs/validation/t123/native.json","outcome":"observation","series":{"native":{"points":12,"maxMs":938,"over":[]}}},
+    {"t":"t123","id":"P05-WIN-native-bcec2739","source":"docs/validation/t123/native.json","outcome":"observation","series":{}},
+    {"t":"t123","id":"P02-WIN-window-9b79338a","source":"docs/validation/t123/native.json","outcome":"observation","series":{"native":{"points":12,"maxMs":969,"over":[]}}},
+    {"t":"t123","id":"P05-WIN-window-cbe0b713","source":"docs/validation/t123/native.json","outcome":"observation","series":{"native":{"points":12,"maxMs":994,"over":[]}}},
+    {"t":"t123","id":"P04-WIN-window-08148156","source":"docs/validation/t123/native.json","outcome":"observation","series":{}},
+    {"t":"t123","id":"P04-WIN-verify-a0f454be","source":"docs/validation/t123/native.json","outcome":"observation","series":{}},
+    {"t":"t123","id":"P04-WIN-second-40d48f69","source":"docs/validation/t123/native.json","outcome":"observation","series":{"native":{"points":12,"maxMs":1076,"over":[]}}},
+    {"t":"t123","id":"P04-WIN-review-cd3d3197","source":"docs/validation/t123/native.json","outcome":"observation","series":{"native":{"points":5,"maxMs":1077,"over":[]}}},
+    {"t":"t123","id":"W08-WIN-shelf-740b6a21","source":"docs/validation/t123/native.json","outcome":"observation","series":{"native":{"points":15,"maxMs":1017,"over":[]}}},
+    {"t":"t123","id":"P10-MAC-native-01","source":"docs/validation/t123/native.json","outcome":"observation","series":{}},
+    {"t":"t123","id":"P09-MAC-native-01","source":"docs/validation/t123/native.json","outcome":"observation","series":{}},
+    {"t":"t123","id":"W08-WIN-labels-35fa1d18","source":"docs/validation/t123/native.json","outcome":"observation","series":{"native":{"points":10,"maxMs":1141,"over":[]}}},
+    {"t":"t123","id":"P05-WIN-labels-9eb51aae","source":"docs/validation/t123/native.json","outcome":"observation","series":{"native":{"points":10,"maxMs":1072,"over":[]}}},
+    {"t":"t123","id":"W08-WIN-library-a26ffd0a","source":"docs/validation/t123/native.json","outcome":"observation","series":{"native":{"points":10,"maxMs":1132,"over":[]}}},
+    {"t":"t123","id":"P10-WIN-extra-02d37e2d","source":"docs/validation/t123/native.json","outcome":"observation","series":{"native":{"points":8,"maxMs":913,"over":[]}}},
+    {"t":"t123","id":"W09-WIN-extra-b7c9ede3","source":"docs/validation/t123/native.json","outcome":"observation","series":{"native":{"points":10,"maxMs":1217,"over":[]}}},
+    {"t":"t123","id":"P09-WIN-extra-cffc7c74","source":"docs/validation/t123/native.json","outcome":"observation","series":{"native":{"points":9,"maxMs":964,"over":[]}}},
+    {"t":"t124","id":"P16-MAC-follow-01","source":"docs/validation/t124/native.json","outcome":"observation","series":{},"manualClock":["00:17:32","00:17:32/00:18:16","00:18:39","00:19:10/00:19:27"]},
+    {"t":"t124","id":"P06-MAC-space-01","source":"docs/validation/t124/native.json","outcome":"observation","series":{},"manualClock":["00:19:39","00:19:51"]},
+    {"t":"t124","id":"P08-MAC-design-01","source":"docs/validation/t124/native.json","outcome":"observation","series":{},"manualClock":["00:21:15","00:21:30","00:21:46"]},
+    {"t":"t124","id":"P16-MAC-folo-02","source":"docs/validation/t124/native.json","outcome":"observation","series":{},"manualClock":["00:22:12","00:22:30","00:22:37"]},
+    {"t":"t124","id":"P14-MAC-workspaces-01","source":"docs/validation/t124/native.json","outcome":"observation","series":{},"manualClock":["00:23:21","00:23:42","00:24:00/00:24:32"]},
+    {"t":"t124","id":"P16-WIN-business-64237ceb","source":"docs/validation/t124/native.json","outcome":"observation","series":{"native":{"points":20,"maxMs":747,"over":[]}}},
+    {"t":"t124","id":"P04-WIN-business-66b92df3","source":"docs/validation/t124/native.json","outcome":"observation","series":{"native":{"points":17,"maxMs":999,"over":[]}}},
+    {"t":"t124","id":"P06-WIN-business-189f0fe9","source":"docs/validation/t124/native.json","outcome":"observation","series":{"native":{"points":20,"maxMs":713,"over":[]}}},
+    {"t":"t124","id":"P08-WIN-business-3bb3b48e","source":"docs/validation/t124/native.json","outcome":"observation","series":{"native":{"points":20,"maxMs":721,"over":[]}}},
+    {"t":"t124","id":"P14-WIN-business-af0ca510","source":"docs/validation/t124/native.json","outcome":"observation","series":{"native":{"points":20,"maxMs":762,"over":[]}}},
+    {"t":"t124","id":"W04-WIN-welcome124-686effd0","source":"docs/validation/t124/native.json","outcome":"observation","series":{"native":{"points":18,"maxMs":848,"over":[]}}},
+    {"t":"t124","id":"W04-WIN-layout124-76cfcb43","source":"docs/validation/t124/native.json","outcome":"observation","series":{"native":{"points":14,"maxMs":1042,"over":[]}}},
+    {"t":"t124","id":"P14-WIN-extra124-c40d9ae5","source":"docs/validation/t124/native.json","outcome":"observation","series":{"native":{"points":19,"maxMs":765,"over":[]}}},
+    {"t":"t124","id":"P16-WIN-extra124-3a70793c","source":"docs/validation/t124/native.json","outcome":"observation","series":{"native":{"points":19,"maxMs":760,"over":[]}}},
+    {"t":"t124","id":"P08-WIN-extra124-bb25b63e","source":"docs/validation/t124/native.json","outcome":"observation","series":{"native":{"points":20,"maxMs":771,"over":[]}}},
+    {"t":"t122","id":"lgstart-042e11d8","source":"docs/validation/t122/logseq/receipts.csv","outcome":"manual-preparation","series":{}},
+    {"t":"t122","id":"lgloaded-4d970820","source":"docs/validation/t122/logseq/receipts.csv","outcome":"manual-preparation","series":{}},
+    {"t":"t122","id":"lglabels-12362981","source":"docs/validation/t122/logseq/receipts.csv","outcome":"manual-preparation","series":{}},
+    {"t":"t122","id":"lgstructure-d61765ee","source":"docs/validation/t122/logseq/receipts.csv","outcome":"manual-preparation","series":{}},
+    {"t":"t122","id":"lgmenu-7b713310","source":"docs/validation/t122/logseq/receipts.csv","outcome":"manual-preparation","series":{}},
+    {"t":"t122","id":"lgcreate-06f64505","source":"docs/validation/t122/logseq/receipts.csv","outcome":"manual-preparation","series":{}},
+    {"t":"t122","id":"lgauto-1704b356","source":"docs/validation/t122/logseq/proof.json","outcome":"observation","series":{"native":{"points":15,"maxMs":895,"over":[]}}},
+    {"t":"t122","id":"lgverify-43f4f4a5","source":"docs/validation/t122/logseq/proof.json","outcome":"pass","series":{"native":{"points":7,"maxMs":970,"over":[]},"selection":{"points":6,"maxMs":864,"over":[]}}},
+    {"t":"t122","id":"lgrepeat-2ec7291f","source":"docs/validation/t122/logseq/proof.json","outcome":"pass","series":{"native":{"points":7,"maxMs":955,"over":[]},"selection":{"points":6,"maxMs":872,"over":[]}}},
+    {"t":"t124","id":"W04-WIN-9b69ee44-7ba8c7fe","source":"docs/validation/t124/welcome.json","outcome":"preparation not confirmed","series":{"preparation":{"points":27,"maxMs":882,"over":[]}}},
+    {"t":"t124","id":"W04-WIN-23806875-d21ccb93","source":"docs/validation/t124/welcome.json","outcome":"preparation not confirmed","series":{"preparation":{"points":16,"maxMs":879,"over":[]}}},
+    {"t":"t124","id":"W04-WIN-2238241e-145fb12e","source":"docs/validation/t124/welcome.json","outcome":"receipt 4","series":{"preparation":{"points":11,"maxMs":907,"over":[]},"selection":{"points":6,"maxMs":831,"over":[]},"actionGuard":{"points":4,"maxMs":155,"over":[]}}},
+    {"t":"t124","id":"W04-WIN-0e7ccf6b-d5039e15","source":"docs/validation/t124/welcome.json","outcome":"receipt 4","series":{"preparation":{"points":11,"maxMs":877,"over":[]},"selection":{"points":6,"maxMs":823,"over":[]},"actionGuard":{"points":7,"maxMs":158,"over":[]}}},
+    {"t":"t124","id":"W04-WIN-36d9b4b4-4b740ab9","source":"docs/validation/t124/welcome.json","outcome":"pass","series":{"preparation":{"points":12,"maxMs":883,"over":[]},"selection":{"points":6,"maxMs":835,"over":[]},"actionGuard":{"points":12,"maxMs":220,"over":[]}}},
+    {"t":"t124","id":"W04-WIN-81a7ab53-74abd282","source":"docs/validation/t124/welcome.json","outcome":"pass","series":{"preparation":{"points":12,"maxMs":899,"over":[]},"selection":{"points":6,"maxMs":820,"over":[]},"actionGuard":{"points":12,"maxMs":177,"over":[]}}},
+    {"t":"t125","id":"P16-WIN-revisit-84f2ea3d","source":"runs/t124-Y7gAjj/P16-WIN-revisit.json","outcome":"observation","series":{"native":{"points":18,"maxMs":786,"over":[]}}},
+    {"t":"t125","id":"Folo-MAC (no run id)","source":"docs/archive/T-125.md","outcome":"manual-observation","series":{},"manualClock":["01:10:39","01:10:49"]},
+    {"t":"t126","id":"P16-WIN-1321d754-4f73cb67","source":"runs/t124-Y7gAjj/P16-WIN-1321d754.json","outcome":"pass","series":{"selection":{"points":6,"maxMs":827,"over":[]},"preparation":{"points":11,"maxMs":876,"over":[]},"actionGuard":{"points":6,"maxMs":208,"over":[]}}},
+    {"t":"t126","id":"P16-WIN-11de8ec3-c09cb786","source":"runs/t124-Y7gAjj/P16-WIN-11de8ec3.json","outcome":"pass","series":{"selection":{"points":6,"maxMs":838,"over":[]},"preparation":{"points":12,"maxMs":880,"over":[]},"actionGuard":{"points":6,"maxMs":214,"over":[]}}},
+    {"t":"t127","id":"folo1","source":"docs/validation/t127/mac.json","outcome":"pass","series":{"selection":{"points":11,"maxMs":1169,"over":[]}}},
+    {"t":"t127","id":"folo2","source":"docs/validation/t127/mac.json","outcome":"pass","series":{"selection":{"points":12,"maxMs":840,"over":[]}}},
+    {"t":"t127","id":"any1","source":"docs/validation/t127/mac.json","outcome":"pass","series":{"selection":{"points":12,"maxMs":945,"over":[]}}},
+    {"t":"t127","id":"any-main","source":"docs/validation/t127/mac.json","outcome":"pass","series":{"selection":{"points":12,"maxMs":870,"over":[]}}},
+    {"t":"t127","id":"mockitt","source":"docs/validation/t127/mac.json","outcome":"pass","series":{"selection":{"points":10,"maxMs":1250,"over":[]}}},
+    {"t":"t127","id":"zcode","source":"docs/validation/t127/mac.json","outcome":"owner-unconfirmed","series":{"selection":{"points":26,"maxMs":969,"over":[]}}},
+    {"t":"t127","id":"zcode2","source":"docs/validation/t127/mac.json","outcome":"pass","series":{"selection":{"points":11,"maxMs":844,"over":[]}}}
+  ]
+}

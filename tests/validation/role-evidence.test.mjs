@@ -48,7 +48,8 @@ test("extra windows, missing observations and lost ownership invalidate the tail
 });
 
 test("timing limits, new handles, and loss of continuity cannot be bridged", () => {
-  for (const last of [point(4000), point(15001), point(5501), point(5000, { key: "b" })]) {
+  assert.ok(reviewNativeRoles("P03-WIN", [...regular, point(5501)]).steadySignal);
+  for (const last of [point(4000), point(15001), point(5000, { key: "b" })]) {
     assert.equal(reviewNativeRoles("P03-WIN", [...regular, last]).steadySignal, false);
   }
   assert.equal(reviewNativeRoles("P03-WIN", regular.slice(1)).steadySignal, false);

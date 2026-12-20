@@ -1,5 +1,7 @@
 // Offline review of recorded lab observations. No application or network access.
-const limits = { samples: 5, span: 4000, gap: 1500, budget: 15000 };
+import { observationGapMs } from "./observation-quality.mjs";
+
+const limits = { samples: 5, span: 4000, budget: 15000 };
 
 function inspect(frame, restart) {
   const views = frame.views;
@@ -24,8 +26,11 @@ function inspect(frame, restart) {
   return null;
 }
 
-// Only the last continuous interval can qualify. A new frame can revoke readiness.
-export function reviewReadiness(frames, { restart } = {}) {
+// Keep the old rule solely for reproducing historical decisions.
+export const reviewLegacyReadiness = (frames, options) => assess(frames, options, true);
+export const reviewReadiness = (frames, options) => assess(frames, options, false);
+
+function assess(frames, { restart } = {}, legacy) {
   let previous = -1;
   let start = 0;
   let key;
@@ -49,7 +54,7 @@ export function reviewReadiness(frames, { restart } = {}) {
     }
     const next = JSON.stringify(frame.views.map(v =>
       [v.id, v.role, v.resource ?? null]).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0));
-    if (key !== next || gap > limits.gap) {
+    if (key !== next || (legacy && gap > observationGapMs)) {
       count = 0;
       start = at;
     }

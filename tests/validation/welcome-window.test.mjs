@@ -45,7 +45,7 @@ function tail(points) {
   let last = -1, previous, count = 0, start;
   for (const [at, key] of points) {
     assert.ok(Number.isFinite(at) && at >= 0 && at > last && at <= 15000);
-    if (!key || previous !== key || at - last > 1500) {
+    if (!key || previous !== key) {
       count = 0;
       start = at;
     }
@@ -111,7 +111,7 @@ test("reject split labels, a second tab, missing evidence, or a detached documen
   }
 });
 
-test("reordering preserves identity while a new tab ID or late gap restarts the interval", () => {
+test("reordering and gaps preserve identity while a new tab ID restarts the interval", () => {
   const frames = expand(repeat);
   frames.at(-1).views[0].areas.reverse();
   frames.at(-1).views[0].tree.reverse();
@@ -120,5 +120,5 @@ test("reordering preserves identity while a new tab ID or late gap restarts the 
   assert.equal(review(frames).count, 1);
   const delayed = expand(first);
   delayed.at(-1).at = 14999;
-  assert.equal(review(delayed).count, 1);
+  assert.equal(review(delayed).count, delayed.length);
 });

@@ -59,7 +59,7 @@ export function reviewPageIdentity(sample, frames) {
       return { stable: false, state: "invalid-time", count: 0, span: 0 };
     }
     const current = inspect(sample, frame);
-    if (!current || previous < 0 || at - previous > 1500 || last?.signature !== current.signature) {
+    if (!current || previous < 0 || last?.signature !== current.signature) {
       count = 0;
       start = at;
     }

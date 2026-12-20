@@ -20,7 +20,7 @@ function verify(run, selected) {
   assert.ok(run.own && run.verified === 15 && run.readyMs <= 60000);
   const t = run.track;
   assert.ok(t.length >= 5 && t[0] >= 0 && t.at(-1) <= 15000 && t.at(-1) - t[0] >= 4000);
-  assert.ok(t.slice(1).every((at, i) => at > t[i] && at - t[i] <= 1500));
+  assert.ok(t.slice(1).every((at, i) => at > t[i]));
   assert.deepEqual(run.negative, ["TargetNotFound", "NotExecuted", 3]);
   assert.deepEqual([run.apply, run.update, run.remove], ["applied", "updated", "removed"]);
   assert.deepEqual(run.steps.map(s => s.name), Object.keys(expected));

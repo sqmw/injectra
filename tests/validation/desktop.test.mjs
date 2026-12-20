@@ -17,14 +17,13 @@ function visibleTail(frames) {
   let last = -1;
   for (const frame of frames) {
     assert.ok(Number.isFinite(frame.at) && frame.at >= 0 && frame.at > last);
-    const gap = frame.at - last;
     last = frame.at;
     if (!frame.window || frame.visible !== true || frame.owned !== true) {
       count = 0;
       previous = undefined;
       continue;
     }
-    if (previous !== frame.window || gap > 1500) {
+    if (previous !== frame.window) {
       count = 0;
       start = frame.at;
     }
@@ -92,5 +91,5 @@ test("a missing, unowned or intermittently visible window invalidates earlier sa
     assert.equal(visibleTail(cut).count, 1);
   }
   const end = frames.at(-1);
-  assert.equal(visibleTail([...frames, { ...end, at: end.at + 1501 }]).count, 1);
+  assert.equal(visibleTail([...frames, { ...end, at: end.at + 1501 }]).count, visibleTail(frames).count + 1);
 });

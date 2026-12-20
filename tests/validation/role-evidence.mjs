@@ -58,8 +58,7 @@ export function reviewNativeRoles(sample, frames) {
   const final = points.at(-1);
   const usable = p => p && !["incomplete", "unobserved"].includes(p.state);
   let start = points.length - 1;
-  while (start > 0 && points[start - 1].identity === final.identity &&
-         points[start].at - points[start - 1].at <= 1500) start--;
+  while (start > 0 && points[start - 1].identity === final.identity) start--;
   const count = usable(final) ? points.length - start : 0;
   const span = count ? final.at - points[start].at : 0;
   const timing = points.every((p, i) => Number.isFinite(p.at) && p.at >= 0 &&

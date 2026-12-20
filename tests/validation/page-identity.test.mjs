@@ -93,10 +93,11 @@ test("order changes are harmless but a replacement region, extra window, late sa
     point => { point.views[0].owned = false; },
     point => { point.surfaces = 2; },
     point => { point.at = 15001; },
-    point => { point.at = frames.at(-2).at + 1501; },
   ]) {
     const changed = structuredClone(frames);
     mutate(changed.at(-1));
     assert.equal(inspect(changed).stable, false);
   }
+  frames.at(-1).at = frames.at(-2).at + 1501;
+  assert.ok(inspect(frames).stable);
 });

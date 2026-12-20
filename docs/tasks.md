@@ -20,7 +20,7 @@
 
 ## 当前任务
 
-[T-128 · macOS 主流 Web UI 应用分层兼容性复验 @v1](TODO.md#t-128) · [候选与判据](validation/t128/plan.md)
+[T-128 · macOS 主流 Web UI 应用分层兼容性复验 @v2](TODO.md#t-128) · [候选与判据](validation/t128/plan.md)
 
 [T-122 · 联想 Windows 交互桌面与六款应用复验 @v1](TODO.md#t-122) · [VS Code 欢迎窗口与写入边界](validation/t122/vscode/README.md) · [Logseq 重启复验已通过](validation/t122/logseq/README.md) · [其余五款页面身份复核与停点](validation/t122/five/README.md)。
 

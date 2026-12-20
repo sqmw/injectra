@@ -165,7 +165,7 @@
 {
   "id": "T-128",
   "name": "macOS 主流 Web UI 应用分层兼容性复验",
-  "version": "v1",
+  "version": "v2",
   "mode": "lightweight",
   "status": "in_progress",
   "priority": "P0",
@@ -173,22 +173,27 @@
   "goal": "扩大受控应用内扩展验证的产品、类别、框架与实际引擎覆盖，区分行为结果和测试入口限制。",
   "scope": "仅 macOS 原安装或可信来源安装，使用已有支持接口与自有测试控件。全局并行应用不超过两款，不改核心或历史结果。",
   "execution_ref": "TODO.md#t-128",
-  "acceptance": "全部候选均有版本、来源、首轮处置。逐次记录可验证的层级、动作和恢复。分开统计首轮与补测并汇总不确定性。",
-  "acceptance_evidence": []
+  "acceptance": "全部候选均有版本、来源、首轮处置。逐次记录可验证的层级、动作和恢复。分开统计首轮与补测并汇总不确定性。 v2 按独立行为证据判定，采样间隔仅作质量数据，复核既有超限项，保留 v1 结果。",
+  "acceptance_evidence": [],
+  "previous_versions": [
+    "v1"
+  ]
 }
 ```
 
 [选样规则](validation/t128/plan.md) · [清单](validation/t128/pool.csv)
 
+[v1 执行记录](archive/T-128.md#t-128)
+
 ```tracking-execution
 {
-  "id": "T-128/E-001",
-  "name": "候选盘点、实机调度与证据归档",
+  "id": "T-128/E-002",
+  "name": "行为判定与采样质量分列复核",
   "task_id": "T-128",
-  "task_version": "v1",
+  "task_version": "v2",
   "status": "running",
-  "authorization": "2026-12-20 用户授权获取安装可信软件和无副作用本机 QA，由指定 gpt-6.3-astra medium 子线程执行实测。保护原有配置、账号、文件、后台与安全设置。",
-  "scope": "基线 b9591c7。主线程维护清单、安装、核验、归档，子线程仅使用分配的仓库外测试目录。首轮完成再复核。",
+  "authorization": "2026-12-20 用户明确相邻采样间隔不作为注入成功硬门槛，要求统一复核历史受影响记录、继续测试其他软件，分工及并发上限不变。",
+  "scope": "复用 v1 已有证据，另列 v2 新判与观测质量；按原授权继续补测。不修改核心或旧批次。",
   "steps": [],
   "evidence": [],
   "stop_reason": ""

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { reviewReadiness } from "./readiness.mjs";
+import { reviewReadiness, reviewLegacyReadiness } from "./readiness.mjs";
+import { observationQuality } from "./observation-quality.mjs";
 
 const primary = { id: "p", role: "main", isolated: true, ready: true, blocked: false };
 const other = { ...primary, id: "s", role: "other" };
@@ -33,22 +34,35 @@ test("a late blocker revokes readiness and a new full window is required", () =>
   assert.equal(reviewReadiness([...trace, ...recovery]).qualified, true);
 });
 
-test("target, peer, resource changes and missed samples reset the interval", () => {
+test("observed target, peer or resource changes reset the interval", () => {
   for (const end of [
     sample(5000, [primary]),
     sample(5000, [primary, { ...other, id: "replaced" }]),
     sample(5000, [other, { ...primary, resource: "another" }]),
     sample(5000, [{ ...primary, role: "other" }, { ...other, role: "main" }]),
-    sample(5501),
   ]) assert.equal(reviewReadiness([...series(), end]).count, 1);
 });
 
-test("sample count, span, gap and deadline are all binding", () => {
+test("sample count, span and deadline are still binding", () => {
   assert.equal(reviewReadiness(series(500)).qualified, false);
   assert.equal(reviewReadiness(series(1500, 4)).qualified, false);
   assert.equal(reviewReadiness(series(1500, 11)).qualified, true);
   for (const at of [4000, 3999, 15001, NaN]) {
     assert.equal(reviewReadiness([...series(), sample(at)]).reason, "invalid-time");
+  }
+});
+
+test("report long gaps separately without discarding matching observations", () => {
+  const trace = [0, 1500, 3065, 4065, 5633].map(at => sample(at));
+  assert.equal(reviewLegacyReadiness(trace).qualified, false);
+  assert.equal(reviewReadiness(trace).qualified, true);
+  assert.deepEqual(observationQuality(trace.map(f => f.at)), {
+    status: "sparse", maxGapMs: 1568, overLimit: 2,
+    gaps: [{ from: 1500, to: 3065, duration: 1565 }, { from: 4065, to: 5633, duration: 1568 }],
+  });
+  assert.equal(reviewReadiness([...trace, sample(9000, [other])]).qualified, false);
+  for (const times of [[], [0], [0, 0], [1, NaN], [500, 400], [null, 2000]]) {
+    assert.equal(observationQuality(times).maxGapMs, null);
   }
 });
 
