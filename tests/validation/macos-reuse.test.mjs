@@ -136,3 +136,18 @@ test("browser and initial desktop runs retain unsubmitted and incomplete outcome
   assert.ok(web.find(p => p.id === "M072").evidence.controlPoints > 0);
   assert.equal(desktop.find(p => p.id === "M001").evidence.visibleAfter, false);
 });
+
+test("special build keeps the upstream revision, tracks binary drift and counts CLI handles", () => {
+  const { detail, row } = load("board");
+  const old = JSON.parse(read("t131/tauri.json"));
+  assert.equal(detail.commit, old.build.commit);
+  assert.equal(detail.version, old.build.version);
+  assert.notEqual(detail.sha256, old.build.binary);
+  assert.ok(detail.cliTemporaryHomeException && !detail.release && !detail.webDriverUsed);
+  assert.equal(detail.cliSha256, fixed.cli);
+  assert.ok(detail.verified && detail.unique && detail.sameProcess && detail.sameTarget);
+  assert.equal(new Set(detail.observations.map(s => s.digest)).size, 1);
+  assert.ok(detail.normalQuitAccepted && detail.processGone && detail.listenersGone);
+  assert.deepEqual(row.handles, {sessionUses: 23, targetUses: 20});
+  verifyComplete(row);
+});
