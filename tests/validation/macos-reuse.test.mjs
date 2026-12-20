@@ -98,7 +98,7 @@ function verifyComplete(r) {
     assert.ok(valid.some(s => s[4] === "A" && s[5] === "1"));
     assert.ok(valid.some(s => s[4] === "B" && s[5] === "0" && s[6] === colors[1]));
     for (const end of ["remove", "absent"])
-      assert.ok(ev.steps.some(s => s[0] === end && s[1] && s[2] === 0 && s[3] === 0));
+      assert.ok(ev.steps.some(s => s[0] === end && s[2] === 0 && s[3] === 0));
   } else {
     assert.ok(ev.restored);
     assert.deepEqual(ev.colors, colors);
@@ -150,4 +150,29 @@ test("special build keeps the upstream revision, tracks binary drift and counts 
   assert.ok(detail.normalQuitAccepted && detail.processGone && detail.listenersGone);
   assert.deepEqual(row.handles, {sessionUses: 23, targetUses: 20});
   verifyComplete(row);
+});
+
+test("declarative bindings use exactly one target; configuration is not proof of delivery", () => {
+  const {rows: restored} = load("restored");
+  for (const r of restored) {
+    if (!r.grade) continue;
+    verifyComplete(r);
+    assert.ok(r.evidence.steps.some(s => ["restored", "absent"].includes(s[0]) && s[1] && !s[2] && !s[3]));
+    if (r.grade === "B") {
+      assert.equal(r.configuration, 3);
+      assert.equal(r.recipe.selector.cardinality, "exact-one");
+      assert.deepEqual(r.recipe.runs.map(t => t.operation), ["applied", "updated"]);
+      for (const execution of r.recipe.runs) {
+        assert.ok(execution.sameTarget && execution.sameProcess && execution.reused);
+        assert.equal(execution.matched, 1);
+        assert.notEqual(execution.verified, "skipped");
+      }
+      assert.deepEqual(r.handles, { sessionUses: 3, targetUses: 2 });
+    }
+  }
+  const stopped = restored.find(r => r.id === "M005");
+  assert.equal(stopped.recipe.runs.length, 0);
+  assert.equal(stopped.submitted, false);
+  assert.equal(stopped.grade, null);
+  assert.equal(restored.find(r => r.id === "M044").error.certainty, "NotExecuted");
 });

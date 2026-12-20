@@ -1693,7 +1693,7 @@
         }
       ],
       "prior": [],
-      "stage": "初态",
+      "stage": "弹窗",
       "recipe": {
         "config": [
           {
@@ -2183,6 +2183,655 @@
         "stage": "ready",
         "signature": true,
         "assessed": true
+      }
+    },
+    {
+      "id": "M058",
+      "version": "4.11.1",
+      "sourceVersion": "4.11.1",
+      "route": "cdp",
+      "record": {
+        "file": "qa/desktop/M058/result.json",
+        "sha": "52ac49565e8e1111edc3b855bd14a8cc40e3de1e6a75c30ee7352f3c11145fef"
+      },
+      "trial": "通过",
+      "grade": "B",
+      "submitted": true,
+      "launch": true,
+      "configuration": 3,
+      "adapterLines": 0,
+      "minutes": null,
+      "filter": "file:…*/index.html*",
+      "handles": {
+        "sessionUses": 3,
+        "targetUses": 2
+      },
+      "manual": "按原样续用正式回执；正常退出",
+      "reason": "启动壳",
+      "extraActivation": 0,
+      "identity": true,
+      "candidates": 1,
+      "exited": true,
+      "evidence": {
+        "initial": {
+          "points": 5,
+          "spanMs": 4210,
+          "maxGapMs": 1053,
+          "over1500": []
+        },
+        "ops": [
+          "applied",
+          "updated",
+          "removed",
+          "absent"
+        ],
+        "sameId": true,
+        "sameDocument": true,
+        "visibleAfter": true,
+        "exited": true,
+        "steps": [
+          [
+            "A",
+            true,
+            2,
+            1,
+            "A",
+            "0",
+            "rgb(76, 85, 213)",
+            true
+          ],
+          [
+            "A",
+            true,
+            2,
+            1,
+            "A",
+            "1",
+            "rgb(76, 85, 213)",
+            true
+          ],
+          [
+            "B",
+            true,
+            2,
+            1,
+            "B",
+            "0",
+            "rgb(21, 120, 91)",
+            true
+          ],
+          [
+            "B",
+            true,
+            2,
+            1,
+            "B",
+            "1",
+            "rgb(21, 120, 91)",
+            true
+          ],
+          [
+            "remove",
+            true,
+            0,
+            0,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "absent",
+            true,
+            0,
+            0,
+            null,
+            null,
+            null,
+            null
+          ]
+        ],
+        "preliminary": [
+          [
+            0,
+            true,
+            0
+          ],
+          [
+            1053,
+            true,
+            0
+          ],
+          [
+            2105,
+            true,
+            0
+          ],
+          [
+            3157,
+            true,
+            0
+          ],
+          [
+            4210,
+            true,
+            0
+          ]
+        ]
+      },
+      "raw": [
+        {
+          "file": "qa/desktop/M058/launch.json",
+          "sha": "d24fb4ff501229aeae08c143ac4a973e4a356275960de24aa4496fc5b56b2d58"
+        },
+        {
+          "file": "qa/desktop/M058/targets.json",
+          "sha": "7d10fc79ef6d295518cf317c4b2c5ebaa542ede6e3964c973c9eaa9b4222d35c"
+        },
+        {
+          "file": "qa/desktop/M058/observations.jsonl",
+          "sha": "14efe239abe59c56de5f5879f89b6db1bd5fd44e787acc93f249be5fb319880f"
+        },
+        {
+          "file": "qa/desktop/M058/listener",
+          "sha": "4445eb9cc242f02e5ca08d3fae5169fed1a253314dba3e84a1080293e0a7445f"
+        },
+        {
+          "file": "qa/desktop/M058/remove.json",
+          "sha": "fc7f9f91a07a59ed7a2ed15e6e24d1a9fe0cb10c190e47fad5eae7757be8f0ad"
+        },
+        {
+          "file": "qa/desktop/M058/absent.json",
+          "sha": "e70c75677c9931524910ab15a08c1b5305832b91cd710dedd255f1e2030bb324"
+        },
+        {
+          "file": "qa/desktop/M058/recipeA.json",
+          "sha": "fafed6c2c2e031a001ca85211bfac705a20e88a26193a74cff70572d39478c67"
+        },
+        {
+          "file": "qa/desktop/M058/recipeB.json",
+          "sha": "fc782f2fabacca9a6b8459c209602e3fa21f1ff6b16c49286b3f781b2027cb1f"
+        }
+      ],
+      "prior": [],
+      "stage": "恢复确认",
+      "recipe": {
+        "config": [
+          {
+            "file": "qa/desktop/M058/host.json",
+            "sha": "77ff454d441f0cceb55d9da3576a687e59112c12cbf21c204cf3bcd2c27c01e0"
+          },
+          {
+            "file": "qa/desktop/M058/bindingA.json",
+            "sha": "4f5d7dcb33dc8a7cbdafc74914cb959eadc636c1b01fa1d1cd89ca306b74331e"
+          },
+          {
+            "file": "qa/desktop/M058/bindingB.json",
+            "sha": "471e146717ab62687e1cd3700c33451acb92a1c0ae723aff582fe25a4c205673"
+          }
+        ],
+        "route": "loopback-cdp",
+        "mode": "user-profile",
+        "selector": {
+          "url_glob": "file:…*/index.html*",
+          "cardinality": "exact-one",
+          "context": "main-frame"
+        },
+        "runs": [
+          {
+            "file": "qa/desktop/M058/recipeA.json",
+            "sha": "fafed6c2c2e031a001ca85211bfac705a20e88a26193a74cff70572d39478c67",
+            "mode": "apply",
+            "matched": 1,
+            "reused": true,
+            "sameProcess": true,
+            "sameTarget": true,
+            "operation": "applied",
+            "verified": "fast-hit"
+          },
+          {
+            "file": "qa/desktop/M058/recipeB.json",
+            "sha": "fc782f2fabacca9a6b8459c209602e3fa21f1ff6b16c49286b3f781b2027cb1f",
+            "mode": "apply",
+            "matched": 1,
+            "reused": true,
+            "sameProcess": true,
+            "sameTarget": true,
+            "operation": "updated",
+            "verified": "fast-hit"
+          }
+        ]
+      },
+      "install": {
+        "file": "installs/M058.json",
+        "sha": "1ed3960f0af92883b78c19bdfa73aa7b3af0504f834e982681aedaefca352b0a",
+        "originalAbsent": true,
+        "installer": "Homebrew",
+        "sha256": "279f9f690f676e95a655078f549af779a6e1cf26a5deac0dbd944b9886990b48",
+        "stage": "ready",
+        "signature": true,
+        "assessed": true
+      }
+    },
+    {
+      "id": "M061",
+      "version": "13.5.0",
+      "sourceVersion": "13.5.0",
+      "route": "cdp",
+      "record": {
+        "file": "qa/desktop/M061/result.json",
+        "sha": "f0d5006fd6d95e8cbc17a7c34859b43542a723a61e9e8dfe3318a0d0eb2bdc4e"
+      },
+      "trial": "通过",
+      "grade": "B",
+      "submitted": true,
+      "launch": true,
+      "configuration": 3,
+      "adapterLines": 0,
+      "minutes": null,
+      "filter": "file:…*/Insomnia.app/Contents/Resources/app.asar/*",
+      "handles": {
+        "sessionUses": 3,
+        "targetUses": 2
+      },
+      "manual": "按原样续用正式回执；正常退出",
+      "reason": "本地 plugin-window.html，仅限该窗口文档；不含 HTTPS 主内容区，历史仅记 file:// 及 packaged 匹配",
+      "extraActivation": 0,
+      "identity": true,
+      "candidates": 1,
+      "exited": true,
+      "evidence": {
+        "initial": {
+          "points": 5,
+          "spanMs": 4214,
+          "maxGapMs": 1055,
+          "over1500": []
+        },
+        "ops": [
+          "applied",
+          "updated",
+          "removed",
+          "absent"
+        ],
+        "sameId": true,
+        "sameDocument": true,
+        "visibleAfter": true,
+        "exited": true,
+        "steps": [
+          [
+            "A",
+            true,
+            2,
+            1,
+            "A",
+            "0",
+            "rgb(76, 85, 213)",
+            true
+          ],
+          [
+            "A",
+            true,
+            2,
+            1,
+            "A",
+            "1",
+            "rgb(76, 85, 213)",
+            true
+          ],
+          [
+            "B",
+            true,
+            2,
+            1,
+            "B",
+            "0",
+            "rgb(21, 120, 91)",
+            true
+          ],
+          [
+            "B",
+            true,
+            2,
+            1,
+            "B",
+            "1",
+            "rgb(21, 120, 91)",
+            true
+          ],
+          [
+            "remove",
+            true,
+            0,
+            0,
+            null,
+            null,
+            null,
+            null
+          ],
+          [
+            "absent",
+            true,
+            0,
+            0,
+            null,
+            null,
+            null,
+            null
+          ]
+        ],
+        "preliminary": [
+          [
+            0,
+            true,
+            0
+          ],
+          [
+            1055,
+            true,
+            0
+          ],
+          [
+            2108,
+            true,
+            0
+          ],
+          [
+            3160,
+            true,
+            0
+          ],
+          [
+            4214,
+            true,
+            0
+          ]
+        ]
+      },
+      "raw": [
+        {
+          "file": "qa/desktop/M061/launch.json",
+          "sha": "904e271b9059f9ca02488c15d71987262c3d0433d2e4adcb81e0ab754c778c71"
+        },
+        {
+          "file": "qa/desktop/M061/targets.json",
+          "sha": "916e78f7e1e8a5c657464013eda992a0024bb2d8fb3a1469adfe2955e13b173a"
+        },
+        {
+          "file": "qa/desktop/M061/observations.jsonl",
+          "sha": "a1003c9200d544ad2047726bd82bd5cdbb2edbe84f9abe5967baeb523cd7a8a8"
+        },
+        {
+          "file": "qa/desktop/M061/listener",
+          "sha": "1dda6f5f0a5cc8504898756a0212943e7191dfd097448bef2dbb307e3937015e"
+        },
+        {
+          "file": "qa/desktop/M061/remove.json",
+          "sha": "fc7f9f91a07a59ed7a2ed15e6e24d1a9fe0cb10c190e47fad5eae7757be8f0ad"
+        },
+        {
+          "file": "qa/desktop/M061/absent.json",
+          "sha": "e70c75677c9931524910ab15a08c1b5305832b91cd710dedd255f1e2030bb324"
+        },
+        {
+          "file": "qa/desktop/M061/recipeA.json",
+          "sha": "80a91cf3683f9377511d9a7ca0fd54033a99e87067ce6dbe64d095d50841bb3d"
+        },
+        {
+          "file": "qa/desktop/M061/recipeB.json",
+          "sha": "724f28f456355a13bf9970793140779936882f149805458df5181800fbafa235"
+        }
+      ],
+      "prior": [],
+      "stage": "恢复确认",
+      "recipe": {
+        "config": [
+          {
+            "file": "qa/desktop/M061/host.json",
+            "sha": "88ce8e8f42feeb347cb92719ce92c65fee8828b091db9ed0f01abec88c397d73"
+          },
+          {
+            "file": "qa/desktop/M061/bindingA.json",
+            "sha": "013a095890b75aaa03ff47a317e250ade7a620661970817aed380b903e5b04ae"
+          },
+          {
+            "file": "qa/desktop/M061/bindingB.json",
+            "sha": "cf7274303728a78f582cffd95b6bd3e790c6411491413110f9fba6d7922933a6"
+          }
+        ],
+        "route": "loopback-cdp",
+        "mode": "user-profile",
+        "selector": {
+          "url_glob": "file:…*/Insomnia.app/Contents/Resources/app.asar/*",
+          "cardinality": "exact-one",
+          "context": "main-frame"
+        },
+        "runs": [
+          {
+            "file": "qa/desktop/M061/recipeA.json",
+            "sha": "80a91cf3683f9377511d9a7ca0fd54033a99e87067ce6dbe64d095d50841bb3d",
+            "mode": "apply",
+            "matched": 1,
+            "reused": true,
+            "sameProcess": true,
+            "sameTarget": true,
+            "operation": "applied",
+            "verified": "fast-hit"
+          },
+          {
+            "file": "qa/desktop/M061/recipeB.json",
+            "sha": "724f28f456355a13bf9970793140779936882f149805458df5181800fbafa235",
+            "mode": "apply",
+            "matched": 1,
+            "reused": true,
+            "sameProcess": true,
+            "sameTarget": true,
+            "operation": "updated",
+            "verified": "fast-hit"
+          }
+        ]
+      },
+      "install": {
+        "file": "installs/M061.json",
+        "sha": "14bbb28bb5834ef2c1eebddfde7981e430aeb371a4a2ed233271abab3ec52e6b",
+        "originalAbsent": true,
+        "installer": "Homebrew",
+        "sha256": "bf10dc8e0bd59636938b9122fc957632f74e5a8843b6f511101c9083c3a73337",
+        "stage": "ready",
+        "signature": true,
+        "assessed": true
+      },
+      "roleLimit": "只覆盖唯一包内 plugin-window.html，非 HTTPS 内容；旧记录只保留包内层级。"
+    },
+    {
+      "id": "M064",
+      "version": "7.4.0",
+      "sourceVersion": "7.4.0",
+      "route": "cdp",
+      "record": {
+        "file": "qa/desktop/M064/result.json",
+        "sha": "dad3bfc8949e9dc7c89434070451cbb8cd2f35e6b72161a2b6cead5751221225"
+      },
+      "trial": "未提交",
+      "grade": null,
+      "submitted": false,
+      "launch": true,
+      "configuration": 3,
+      "adapterLines": 0,
+      "minutes": null,
+      "filter": "file:…*/index.html*",
+      "handles": {
+        "sessionUses": 1,
+        "targetUses": 0
+      },
+      "manual": "按原样续用正式回执；正常退出",
+      "reason": "窗口未持续可见",
+      "extraActivation": 0,
+      "identity": true,
+      "candidates": 1,
+      "exited": true,
+      "evidence": {
+        "initial": {
+          "points": 0,
+          "spanMs": null,
+          "maxGapMs": null,
+          "over1500": []
+        },
+        "ops": [],
+        "sameId": false,
+        "sameDocument": true,
+        "visibleAfter": false,
+        "exited": true,
+        "steps": [],
+        "preliminary": [
+          [
+            0,
+            false,
+            0
+          ],
+          [
+            1057,
+            false,
+            0
+          ],
+          [
+            2110,
+            false,
+            0
+          ],
+          [
+            3162,
+            false,
+            0
+          ],
+          [
+            4214,
+            false,
+            0
+          ],
+          [
+            5265,
+            false,
+            0
+          ],
+          [
+            6317,
+            false,
+            0
+          ],
+          [
+            7369,
+            false,
+            0
+          ],
+          [
+            8421,
+            false,
+            0
+          ],
+          [
+            9473,
+            false,
+            0
+          ],
+          [
+            10526,
+            false,
+            0
+          ]
+        ]
+      },
+      "raw": [
+        {
+          "file": "qa/desktop/M064/launch.json",
+          "sha": "f0db7a8094ba1e334963032e2f22c89909fea692aa7e65e56a63f93fb496dc29"
+        },
+        {
+          "file": "qa/desktop/M064/targets.json",
+          "sha": "b44b8200331fbd0603c985e30ca51c027772b4e911e64e9f5069ef5036869143"
+        },
+        {
+          "file": "qa/desktop/M064/observations.jsonl",
+          "sha": "77341d304eee47f411a23a569c7a7619b9cb1f26f37ac26198291f1134d500c3"
+        },
+        {
+          "file": "qa/desktop/M064/listener",
+          "sha": "12c4fd2342b136e7e64109fccb322738db542138fc471983467d23bb104d2637"
+        }
+      ],
+      "prior": [],
+      "stage": "初态",
+      "recipe": {
+        "config": [
+          {
+            "file": "qa/desktop/M064/host.json",
+            "sha": "2f886e0fdd782ddcf6cd27e3ee86831af5f8024684a90ae264fa973c14df6283"
+          },
+          {
+            "file": "qa/desktop/M064/bindingA.json",
+            "sha": "4f5d7dcb33dc8a7cbdafc74914cb959eadc636c1b01fa1d1cd89ca306b74331e"
+          },
+          {
+            "file": "qa/desktop/M064/bindingB.json",
+            "sha": "471e146717ab62687e1cd3700c33451acb92a1c0ae723aff582fe25a4c205673"
+          }
+        ],
+        "route": "loopback-cdp",
+        "mode": "user-profile",
+        "selector": {
+          "url_glob": "file:…*/index.html*",
+          "cardinality": "exact-one",
+          "context": "main-frame"
+        },
+        "runs": []
+      },
+      "install": {
+        "file": "installs/M064.json",
+        "sha": "0ae9afeb4448eb49c36f9a53c62b85d6e5761194fddf850533985597a15d63f2",
+        "originalAbsent": true,
+        "installer": "Homebrew",
+        "sha256": "ad9ebbc808ac102b0e9bed61328406281c28facbc2a7d80836397ee8e5cd7945",
+        "stage": "ready",
+        "signature": true,
+        "assessed": true
+      }
+    },
+    {
+      "id": "M044",
+      "version": "26.11",
+      "grade": null,
+      "trial": "未启动",
+      "submitted": false,
+      "record": {
+        "file": "qa/desktop/M044/result.json",
+        "sha": "69246387902aa1a7fc6dc01a38c31f3e771463e5f23b20273d57bfae571b2823"
+      },
+      "launch": false,
+      "stage": "CLI 识别",
+      "reason": "正式 inspect-app 未识别 Anki 宿主，原 Qt 路线需要外部启动，未进入牌组页",
+      "manual": "未启动",
+      "configuration": 0,
+      "adapterLines": 0,
+      "minutes": null,
+      "install": {
+        "file": "installs/M044.json",
+        "sha": "fe32be8cd213b9e3b07633ec161a789425d97f58c5c524d4e7d98dd42a8db71f",
+        "originalAbsent": true,
+        "installer": "Homebrew",
+        "sha256": "961b20790f26f1f82bd33fb8250071dd9ed4b718bbf110a45c7163a2996cdda0",
+        "stage": "ready",
+        "signature": true,
+        "assessed": true
+      },
+      "raw": [
+        {
+          "file": "qa/desktop/M044/inspect.machine",
+          "sha": "baf8599fa6302aa57610214424c3a737e4a639224ee1dd3f051593e649575785"
+        }
+      ],
+      "error": {
+        "phase": "Prepare",
+        "kind": "Unsupported",
+        "certainty": "NotExecuted"
       }
     }
   ]
