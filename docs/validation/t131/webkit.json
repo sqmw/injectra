@@ -1,0 +1,330 @@
+{
+  "id": "W131",
+  "target": "独立自有 WKWebView 双页宿主",
+  "route": "正式 CLI / webkit",
+  "status": "完整通过",
+  "windowShown": false,
+  "runs": [
+    {
+      "file": "swift/first/result.json",
+      "sha": "070f4fc000a30822941fbd2c4d8bac7a286fb8dcb61a5488e8258f5e841b5df2",
+      "harness": "97480a8dbf1476b72becf07e521845dba512e66ca11c5d8b2544e66ca7532772",
+      "sequenceQuality": {
+        "status": "missing",
+        "maxGapMs": null,
+        "overLimit": null,
+        "gaps": []
+      },
+      "record": {
+        "subject": "W131",
+        "attempt": "first",
+        "cliSha256": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+        "sourceSha256": "cb42d1b7f377354bd96c9a873a3e2921445cb8999488b932211bf577451c167b",
+        "actions": [],
+        "observations": {},
+        "passed": false,
+        "fixtureSha256": "8cf890fd1005596647943c84ce0308c22ce748eb74f778836516085aed0f914f",
+        "stage": "session",
+        "engine": "wkwebview",
+        "family": "system-webview",
+        "failure": "AssertionError",
+        "line": [
+          43
+        ],
+        "processGone": true,
+        "listenerGone": true
+      }
+    },
+    {
+      "file": "swift/follow/result.json",
+      "sha": "85ca21aa9a2b92ee65277e3377d5e8180f38e4b27bc4ed1b83f1d61708f06894",
+      "harness": "d2902e3fc12f5de45dc7cedeafa92d2efd43db0ddf82d08a41f0982437a35945",
+      "sequenceQuality": {
+        "status": "regular",
+        "maxGapMs": 1431,
+        "overLimit": 0,
+        "gaps": []
+      },
+      "record": {
+        "subject": "W131",
+        "attempt": "follow",
+        "cliSha256": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+        "sourceSha256": "cb42d1b7f377354bd96c9a873a3e2921445cb8999488b932211bf577451c167b",
+        "actions": [
+          {
+            "op": "apply",
+            "status": "applied",
+            "idMatches": true
+          },
+          {
+            "op": "apply",
+            "status": "updated",
+            "idMatches": true
+          },
+          {
+            "op": "remove",
+            "status": "removed",
+            "idMatches": true
+          },
+          {
+            "op": "remove",
+            "status": "absent",
+            "idMatches": true
+          }
+        ],
+        "observations": {
+          "before-other": {
+            "buttons": 0,
+            "clicks": null,
+            "color": null,
+            "managed": 0,
+            "original": true,
+            "ready": true,
+            "role": true,
+            "style": 0,
+            "version": null,
+            "visible": false,
+            "sameMarkup": true,
+            "registered": 0
+          },
+          "sample0-main": {
+            "buttons": 0,
+            "clicks": null,
+            "color": null,
+            "managed": 0,
+            "original": true,
+            "ready": true,
+            "role": true,
+            "style": 0,
+            "version": null,
+            "visible": false,
+            "sameMarkup": true,
+            "registered": 0
+          },
+          "sample1-main": {
+            "buttons": 0,
+            "clicks": null,
+            "color": null,
+            "managed": 0,
+            "original": true,
+            "ready": true,
+            "role": true,
+            "style": 0,
+            "version": null,
+            "visible": false,
+            "sameMarkup": true
+          },
+          "sample2-main": {
+            "buttons": 0,
+            "clicks": null,
+            "color": null,
+            "managed": 0,
+            "original": true,
+            "ready": true,
+            "role": true,
+            "style": 0,
+            "version": null,
+            "visible": false,
+            "sameMarkup": true
+          },
+          "sample3-main": {
+            "buttons": 0,
+            "clicks": null,
+            "color": null,
+            "managed": 0,
+            "original": true,
+            "ready": true,
+            "role": true,
+            "style": 0,
+            "version": null,
+            "visible": false,
+            "sameMarkup": true
+          },
+          "sample4-main": {
+            "buttons": 0,
+            "clicks": null,
+            "color": null,
+            "managed": 0,
+            "original": true,
+            "ready": true,
+            "role": true,
+            "style": 0,
+            "version": null,
+            "visible": false,
+            "sameMarkup": true
+          },
+          "apply1-main": {
+            "buttons": 1,
+            "clicks": "0",
+            "color": "rgb(12, 67, 91)",
+            "managed": 2,
+            "original": true,
+            "ready": true,
+            "role": true,
+            "style": 1,
+            "version": "1",
+            "visible": true,
+            "sameMarkup": false,
+            "registered": 1
+          },
+          "click1-main": {
+            "buttons": 1,
+            "clicks": "1",
+            "color": "rgb(12, 67, 91)",
+            "managed": 2,
+            "original": true,
+            "ready": true,
+            "role": true,
+            "style": 1,
+            "version": "1",
+            "visible": true,
+            "sameMarkup": false,
+            "registered": 1
+          },
+          "click1-other": {
+            "buttons": 0,
+            "clicks": null,
+            "color": null,
+            "managed": 0,
+            "original": true,
+            "ready": true,
+            "role": true,
+            "style": 0,
+            "version": null,
+            "visible": false,
+            "sameMarkup": true,
+            "registered": 0
+          },
+          "apply2-main": {
+            "buttons": 1,
+            "clicks": "0",
+            "color": "rgb(77, 23, 119)",
+            "managed": 2,
+            "original": true,
+            "ready": true,
+            "role": true,
+            "style": 1,
+            "version": "2",
+            "visible": true,
+            "sameMarkup": false,
+            "registered": 1
+          },
+          "click2-main": {
+            "buttons": 1,
+            "clicks": "1",
+            "color": "rgb(77, 23, 119)",
+            "managed": 2,
+            "original": true,
+            "ready": true,
+            "role": true,
+            "style": 1,
+            "version": "2",
+            "visible": true,
+            "sameMarkup": false,
+            "registered": 1
+          },
+          "click2-other": {
+            "buttons": 0,
+            "clicks": null,
+            "color": null,
+            "managed": 0,
+            "original": true,
+            "ready": true,
+            "role": true,
+            "style": 0,
+            "version": null,
+            "visible": false,
+            "sameMarkup": true,
+            "registered": 0
+          },
+          "removed-main": {
+            "buttons": 0,
+            "clicks": null,
+            "color": null,
+            "managed": 0,
+            "original": true,
+            "ready": true,
+            "role": true,
+            "style": 0,
+            "version": null,
+            "visible": false,
+            "sameMarkup": true,
+            "registered": 0
+          },
+          "removed-other": {
+            "buttons": 0,
+            "clicks": null,
+            "color": null,
+            "managed": 0,
+            "original": true,
+            "ready": true,
+            "role": true,
+            "style": 0,
+            "version": null,
+            "visible": false,
+            "sameMarkup": true,
+            "registered": 0
+          },
+          "absent-main": {
+            "buttons": 0,
+            "clicks": null,
+            "color": null,
+            "managed": 0,
+            "original": true,
+            "ready": true,
+            "role": true,
+            "style": 0,
+            "version": null,
+            "visible": false,
+            "sameMarkup": true,
+            "registered": 0
+          },
+          "absent-other": {
+            "buttons": 0,
+            "clicks": null,
+            "color": null,
+            "managed": 0,
+            "original": true,
+            "ready": true,
+            "role": true,
+            "style": 0,
+            "version": null,
+            "visible": false,
+            "sameMarkup": true,
+            "registered": 0
+          }
+        },
+        "passed": true,
+        "fixtureSha256": "8cf890fd1005596647943c84ce0308c22ce748eb74f778836516085aed0f914f",
+        "stage": "complete",
+        "engine": "wkwebview",
+        "family": "system-webview",
+        "exactExecutable": true,
+        "ownedListener": true,
+        "verified": true,
+        "distinctPages": true,
+        "samplesMs": [
+          732,
+          2150,
+          3560,
+          4991,
+          6399
+        ],
+        "quality": {
+          "maxGapMs": 1431,
+          "over1500": 0,
+          "spanMs": 5667,
+          "gapsMs": [
+            1418,
+            1410,
+            1431,
+            1408
+          ]
+        },
+        "sameTargetsAtEnd": true,
+        "processGone": true,
+        "listenerGone": true
+      }
+    }
+  ]
+}
