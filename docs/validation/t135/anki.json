@@ -1,0 +1,527 @@
+[
+  {
+    "id": "M044",
+    "file": "qa/M044-first.json",
+    "sha256": "1f37d7bd48d59228f641a7b06d53ad6044fcc715faaa4ae60eeab40b7beef163",
+    "version": "26.11",
+    "build": "1",
+    "bundle": "net.ankiweb.anki",
+    "cliSha": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+    "start": "2026-12-20T15:50:39.100Z",
+    "end": "2026-12-20T15:51:45.251Z",
+    "idle": true,
+    "instance": "2bbce7b7f67b8a92",
+    "launched": true,
+    "submitted": false,
+    "owner": true,
+    "loadedFramework": true,
+    "host": "QtWebEngine",
+    "chromium": "Chrome/140.0.0.0",
+    "stage": "page",
+    "restored": true,
+    "exit": 0,
+    "gone": true,
+    "closed": true,
+    "qtVersion": "QtWebEngine/6.11.2",
+    "quality": {
+      "max": 1150,
+      "gaps": []
+    },
+    "unresolved": [
+      {
+        "ms": 92,
+        "pages": 3,
+        "candidates": 2,
+        "visibleMatches": 1
+      },
+      {
+        "ms": 1137,
+        "pages": 3,
+        "candidates": 2,
+        "visibleMatches": 1
+      },
+      {
+        "ms": 2243,
+        "pages": 3,
+        "candidates": 2,
+        "visibleMatches": 1
+      },
+      {
+        "ms": 3393,
+        "pages": 3,
+        "candidates": 2,
+        "visibleMatches": 1
+      },
+      {
+        "ms": 4438,
+        "pages": 3,
+        "candidates": 2,
+        "visibleMatches": 1
+      },
+      {
+        "ms": 5487,
+        "pages": 3,
+        "candidates": 2,
+        "visibleMatches": 1
+      },
+      {
+        "ms": 6528,
+        "pages": 3,
+        "candidates": 2,
+        "visibleMatches": 1
+      },
+      {
+        "ms": 7563,
+        "pages": 3,
+        "candidates": 2,
+        "visibleMatches": 1
+      },
+      {
+        "ms": 8608,
+        "pages": 3,
+        "candidates": 2,
+        "visibleMatches": 1
+      },
+      {
+        "ms": 9658,
+        "pages": 3,
+        "candidates": 2,
+        "visibleMatches": 1
+      },
+      {
+        "ms": 10701,
+        "pages": 3,
+        "candidates": 2,
+        "visibleMatches": 1
+      },
+      {
+        "ms": 11816,
+        "pages": 3,
+        "candidates": 2,
+        "visibleMatches": 1
+      },
+      {
+        "ms": 12866,
+        "pages": 3,
+        "candidates": 2,
+        "visibleMatches": 1
+      },
+      {
+        "ms": 13918,
+        "pages": 3,
+        "candidates": 2,
+        "visibleMatches": 1
+      },
+      {
+        "ms": 14966,
+        "pages": 3,
+        "candidates": 2,
+        "visibleMatches": 1
+      }
+    ]
+  },
+  {
+    "id": "M044",
+    "file": "qa/M044-review.json",
+    "sha256": "a2c113dbdf397ebb62dd061afe39d3e48451282b1017ec2476a9e0034518dc53",
+    "version": "26.11",
+    "build": "1",
+    "bundle": "net.ankiweb.anki",
+    "cliSha": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+    "start": "2026-12-20T15:51:51.863Z",
+    "end": "2026-12-20T15:52:16.009Z",
+    "idle": true,
+    "instance": "6b513253e2f78b13",
+    "launched": true,
+    "submitted": true,
+    "owner": true,
+    "loadedFramework": true,
+    "host": "QtWebEngine",
+    "chromium": "Chrome/140.0.0.0",
+    "stage": "panel",
+    "same": true,
+    "restored": true,
+    "cleaned": true,
+    "exit": 0,
+    "gone": true,
+    "closed": true,
+    "raw": "qa/runs/live-RrU79T/result.json",
+    "receiptSha256": "a01c2e9f5b8ecb478b47f22878f1978907e632579b94b05836fa6202ff928717",
+    "preliminary": 1,
+    "blockedBefore": 0,
+    "points": [
+      {
+        "ms": 75,
+        "pages": 3,
+        "unique": true,
+        "role": "deck browser",
+        "identity": "2cc776783634543d",
+        "view": {
+          "blocked": false,
+          "body": true,
+          "complete": true,
+          "deckBrowser": false,
+          "deckTable": true,
+          "panels": 0,
+          "structure": true,
+          "tree": false,
+          "visible": true
+        }
+      },
+      {
+        "ms": 1129,
+        "pages": 3,
+        "unique": true,
+        "role": "deck browser",
+        "identity": "2cc776783634543d",
+        "view": {
+          "blocked": false,
+          "body": true,
+          "complete": true,
+          "deckBrowser": false,
+          "deckTable": true,
+          "panels": 0,
+          "structure": true,
+          "tree": false,
+          "visible": true
+        }
+      },
+      {
+        "ms": 2180,
+        "pages": 3,
+        "unique": true,
+        "role": "deck browser",
+        "identity": "2cc776783634543d",
+        "view": {
+          "blocked": false,
+          "body": true,
+          "complete": true,
+          "deckBrowser": false,
+          "deckTable": true,
+          "panels": 0,
+          "structure": true,
+          "tree": false,
+          "visible": true
+        }
+      },
+      {
+        "ms": 3231,
+        "pages": 3,
+        "unique": true,
+        "role": "deck browser",
+        "identity": "2cc776783634543d",
+        "view": {
+          "blocked": false,
+          "body": true,
+          "complete": true,
+          "deckBrowser": false,
+          "deckTable": true,
+          "panels": 0,
+          "structure": true,
+          "tree": false,
+          "visible": true
+        }
+      },
+      {
+        "ms": 4285,
+        "pages": 3,
+        "unique": true,
+        "role": "deck browser",
+        "identity": "2cc776783634543d",
+        "view": {
+          "blocked": false,
+          "body": true,
+          "complete": true,
+          "deckBrowser": false,
+          "deckTable": true,
+          "panels": 0,
+          "structure": true,
+          "tree": false,
+          "visible": true
+        }
+      }
+    ],
+    "span": 4210,
+    "quality": {
+      "max": 1054,
+      "gaps": []
+    },
+    "ops": [
+      "applied",
+      "updated",
+      "removed",
+      "absent"
+    ],
+    "sameId": true,
+    "observations": {
+      "before": {
+        "nodes": 0,
+        "clicks": null,
+        "background": null,
+        "roots": 0,
+        "styles": 0,
+        "marker": null
+      },
+      "mounted": {
+        "nodes": 2,
+        "clicks": "0",
+        "background": "rgb(76, 85, 213)",
+        "roots": 1,
+        "styles": 1,
+        "marker": "A"
+      },
+      "interaction": {
+        "nodes": 2,
+        "clicks": "1",
+        "background": "rgb(76, 85, 213)",
+        "roots": 1,
+        "styles": 1,
+        "marker": "A"
+      },
+      "updated": {
+        "nodes": 2,
+        "clicks": "0",
+        "background": "rgb(76, 85, 213)",
+        "roots": 1,
+        "styles": 1,
+        "marker": "B"
+      },
+      "after": {
+        "nodes": 0,
+        "clicks": null,
+        "background": null,
+        "roots": 0,
+        "styles": 0,
+        "marker": null
+      },
+      "final": {
+        "nodes": 0,
+        "clicks": null,
+        "background": null,
+        "roots": 0,
+        "styles": 0,
+        "marker": null
+      }
+    },
+    "after": {
+      "pages": 3,
+      "unique": true,
+      "role": "deck browser",
+      "identity": "2cc776783634543d",
+      "view": {
+        "blocked": false,
+        "body": true,
+        "complete": true,
+        "deckBrowser": false,
+        "deckTable": true,
+        "panels": 0,
+        "structure": true,
+        "tree": false,
+        "visible": true
+      }
+    },
+    "qtVersion": "QtWebEngine/6.11.2"
+  },
+  {
+    "id": "M044",
+    "file": "qa/M044-restart.json",
+    "sha256": "f4e4e5224203586c15ccb22780c2b64fd4b54e2154b8d3703ff7064a6f34c2ec",
+    "version": "26.11",
+    "build": "1",
+    "bundle": "net.ankiweb.anki",
+    "cliSha": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+    "start": "2026-12-20T15:52:18.890Z",
+    "end": "2026-12-20T15:52:42.035Z",
+    "idle": true,
+    "instance": "12c866c39324e500",
+    "launched": true,
+    "submitted": true,
+    "owner": true,
+    "loadedFramework": true,
+    "host": "QtWebEngine",
+    "chromium": "Chrome/140.0.0.0",
+    "stage": "panel",
+    "same": true,
+    "restored": true,
+    "cleaned": true,
+    "exit": 0,
+    "gone": true,
+    "closed": true,
+    "raw": "qa/runs/live-VKas31/result.json",
+    "receiptSha256": "f21c1d0f41609f13b13dc2f78d2d3488ee75b335d1248531befba6924bd56d0a",
+    "preliminary": 1,
+    "blockedBefore": 0,
+    "points": [
+      {
+        "ms": 77,
+        "pages": 3,
+        "unique": true,
+        "role": "deck browser",
+        "identity": "fa168c375f231fd0",
+        "view": {
+          "blocked": false,
+          "body": true,
+          "complete": true,
+          "deckBrowser": false,
+          "deckTable": true,
+          "panels": 0,
+          "structure": true,
+          "tree": false,
+          "visible": true
+        }
+      },
+      {
+        "ms": 1097,
+        "pages": 3,
+        "unique": true,
+        "role": "deck browser",
+        "identity": "fa168c375f231fd0",
+        "view": {
+          "blocked": false,
+          "body": true,
+          "complete": true,
+          "deckBrowser": false,
+          "deckTable": true,
+          "panels": 0,
+          "structure": true,
+          "tree": false,
+          "visible": true
+        }
+      },
+      {
+        "ms": 2129,
+        "pages": 3,
+        "unique": true,
+        "role": "deck browser",
+        "identity": "fa168c375f231fd0",
+        "view": {
+          "blocked": false,
+          "body": true,
+          "complete": true,
+          "deckBrowser": false,
+          "deckTable": true,
+          "panels": 0,
+          "structure": true,
+          "tree": false,
+          "visible": true
+        }
+      },
+      {
+        "ms": 3184,
+        "pages": 3,
+        "unique": true,
+        "role": "deck browser",
+        "identity": "fa168c375f231fd0",
+        "view": {
+          "blocked": false,
+          "body": true,
+          "complete": true,
+          "deckBrowser": false,
+          "deckTable": true,
+          "panels": 0,
+          "structure": true,
+          "tree": false,
+          "visible": true
+        }
+      },
+      {
+        "ms": 4240,
+        "pages": 3,
+        "unique": true,
+        "role": "deck browser",
+        "identity": "fa168c375f231fd0",
+        "view": {
+          "blocked": false,
+          "body": true,
+          "complete": true,
+          "deckBrowser": false,
+          "deckTable": true,
+          "panels": 0,
+          "structure": true,
+          "tree": false,
+          "visible": true
+        }
+      }
+    ],
+    "span": 4163,
+    "quality": {
+      "max": 1056,
+      "gaps": []
+    },
+    "ops": [
+      "applied",
+      "updated",
+      "removed",
+      "absent"
+    ],
+    "sameId": true,
+    "observations": {
+      "before": {
+        "nodes": 0,
+        "clicks": null,
+        "background": null,
+        "roots": 0,
+        "styles": 0,
+        "marker": null
+      },
+      "mounted": {
+        "nodes": 2,
+        "clicks": "0",
+        "background": "rgb(76, 85, 213)",
+        "roots": 1,
+        "styles": 1,
+        "marker": "A"
+      },
+      "interaction": {
+        "nodes": 2,
+        "clicks": "1",
+        "background": "rgb(76, 85, 213)",
+        "roots": 1,
+        "styles": 1,
+        "marker": "A"
+      },
+      "updated": {
+        "nodes": 2,
+        "clicks": "0",
+        "background": "rgb(76, 85, 213)",
+        "roots": 1,
+        "styles": 1,
+        "marker": "B"
+      },
+      "after": {
+        "nodes": 0,
+        "clicks": null,
+        "background": null,
+        "roots": 0,
+        "styles": 0,
+        "marker": null
+      },
+      "final": {
+        "nodes": 0,
+        "clicks": null,
+        "background": null,
+        "roots": 0,
+        "styles": 0,
+        "marker": null
+      }
+    },
+    "after": {
+      "pages": 3,
+      "unique": true,
+      "role": "deck browser",
+      "identity": "fa168c375f231fd0",
+      "view": {
+        "blocked": false,
+        "body": true,
+        "complete": true,
+        "deckBrowser": false,
+        "deckTable": true,
+        "panels": 0,
+        "structure": true,
+        "tree": false,
+        "visible": true
+      }
+    },
+    "qtVersion": "QtWebEngine/6.11.2"
+  }
+]

@@ -1,0 +1,350 @@
+[
+  {
+    "id": "M060",
+    "file": "qa/M060-first.json",
+    "sha256": "39330a8520d1e98bcc8e0ac81565b0aa0403950b13bdc9ea3cddb18cc68f685c",
+    "version": "3.1.5",
+    "build": "3229",
+    "bundle": "com.netease.163music",
+    "cliSha": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+    "start": "2026-12-20T15:49:23.303Z",
+    "end": "2026-12-20T15:49:55.015Z",
+    "idle": true,
+    "instance": "ce7772fd360297e9",
+    "launched": true,
+    "submitted": true,
+    "owner": true,
+    "loadedFramework": true,
+    "host": "CEF",
+    "chromium": "Chrome/120.0.0.0",
+    "stage": "panel",
+    "same": true,
+    "restored": true,
+    "cleaned": true,
+    "exit": 0,
+    "gone": true,
+    "closed": true,
+    "raw": "qa/runs/live-V5sFim/result.json",
+    "receiptSha256": "d6d17c01310f5a90a46cf5f9c15d8a77c2ba8427016a8b90caae3992193ad7da",
+    "preliminary": 5,
+    "blockedBefore": 5,
+    "points": [
+      {
+        "ms": 75,
+        "pages": 1,
+        "unique": true,
+        "role": "orpheus main app",
+        "identity": "667494b9fa69bd9b",
+        "view": {
+          "blocked": false,
+          "body": true,
+          "complete": true,
+          "panels": 0,
+          "structure": true,
+          "visible": true
+        }
+      },
+      {
+        "ms": 1111,
+        "pages": 1,
+        "unique": true,
+        "role": "orpheus main app",
+        "identity": "667494b9fa69bd9b",
+        "view": {
+          "blocked": false,
+          "body": true,
+          "complete": true,
+          "panels": 0,
+          "structure": true,
+          "visible": true
+        }
+      },
+      {
+        "ms": 2142,
+        "pages": 1,
+        "unique": true,
+        "role": "orpheus main app",
+        "identity": "667494b9fa69bd9b",
+        "view": {
+          "blocked": false,
+          "body": true,
+          "complete": true,
+          "panels": 0,
+          "structure": true,
+          "visible": true
+        }
+      },
+      {
+        "ms": 3171,
+        "pages": 1,
+        "unique": true,
+        "role": "orpheus main app",
+        "identity": "667494b9fa69bd9b",
+        "view": {
+          "blocked": false,
+          "body": true,
+          "complete": true,
+          "panels": 0,
+          "structure": true,
+          "visible": true
+        }
+      },
+      {
+        "ms": 4205,
+        "pages": 1,
+        "unique": true,
+        "role": "orpheus main app",
+        "identity": "667494b9fa69bd9b",
+        "view": {
+          "blocked": false,
+          "body": true,
+          "complete": true,
+          "panels": 0,
+          "structure": true,
+          "visible": true
+        }
+      }
+    ],
+    "span": 4130,
+    "quality": {
+      "max": 1036,
+      "gaps": []
+    },
+    "ops": [
+      "applied",
+      "updated",
+      "removed",
+      "absent"
+    ],
+    "sameId": true,
+    "observations": {
+      "before": {
+        "nodes": 0,
+        "clicks": null,
+        "background": null
+      },
+      "mounted": {
+        "nodes": 2,
+        "clicks": "0",
+        "background": "rgb(76, 85, 213)"
+      },
+      "interaction": {
+        "nodes": 2,
+        "clicks": "1",
+        "background": "rgb(76, 85, 213)"
+      },
+      "updated": {
+        "nodes": 2,
+        "clicks": "0",
+        "background": "rgb(76, 85, 213)"
+      },
+      "after": {
+        "nodes": 0,
+        "clicks": null,
+        "background": null
+      },
+      "final": {
+        "nodes": 0,
+        "clicks": null,
+        "background": null
+      }
+    },
+    "after": {
+      "pages": 1,
+      "unique": true,
+      "role": "orpheus main app",
+      "identity": "667494b9fa69bd9b",
+      "view": {
+        "blocked": false,
+        "body": true,
+        "complete": true,
+        "panels": 0,
+        "structure": true,
+        "visible": true
+      }
+    }
+  },
+  {
+    "id": "M060",
+    "file": "qa/M060-restart.json",
+    "sha256": "831c774cd72e0369ae9806e45883b99a04711f063681e7bfc4aeff621d8b44aa",
+    "version": "3.1.5",
+    "build": "3229",
+    "bundle": "com.netease.163music",
+    "cliSha": "fd027024bfcc616c916f527479253434756acc4fbd0ebc1903e1a61aa2d090a5",
+    "start": "2026-12-20T15:50:08.705Z",
+    "end": "2026-12-20T15:50:31.719Z",
+    "idle": true,
+    "instance": "0dd57cb7841d594e",
+    "launched": true,
+    "submitted": true,
+    "owner": true,
+    "loadedFramework": true,
+    "host": "CEF",
+    "chromium": "Chrome/120.0.0.0",
+    "stage": "panel",
+    "same": true,
+    "restored": true,
+    "cleaned": true,
+    "exit": 0,
+    "gone": true,
+    "closed": true,
+    "raw": "qa/runs/live-MhJSGH/result.json",
+    "receiptSha256": "3d925863f9ca970a654f1e659463b7048e51014e725b4b1aef3f70a7aa81ae3a",
+    "preliminary": 1,
+    "blockedBefore": 0,
+    "points": [
+      {
+        "ms": 65,
+        "pages": 1,
+        "unique": true,
+        "role": "orpheus main app",
+        "identity": "24c683eff41174e3",
+        "view": {
+          "blocked": false,
+          "body": true,
+          "complete": true,
+          "panels": 0,
+          "structure": true,
+          "visible": true
+        }
+      },
+      {
+        "ms": 1095,
+        "pages": 1,
+        "unique": true,
+        "role": "orpheus main app",
+        "identity": "24c683eff41174e3",
+        "view": {
+          "blocked": false,
+          "body": true,
+          "complete": true,
+          "panels": 0,
+          "structure": true,
+          "visible": true
+        }
+      },
+      {
+        "ms": 2118,
+        "pages": 1,
+        "unique": true,
+        "role": "orpheus main app",
+        "identity": "24c683eff41174e3",
+        "view": {
+          "blocked": false,
+          "body": true,
+          "complete": true,
+          "panels": 0,
+          "structure": true,
+          "visible": true
+        }
+      },
+      {
+        "ms": 3152,
+        "pages": 1,
+        "unique": true,
+        "role": "orpheus main app",
+        "identity": "24c683eff41174e3",
+        "view": {
+          "blocked": false,
+          "body": true,
+          "complete": true,
+          "panels": 0,
+          "structure": true,
+          "visible": true
+        }
+      },
+      {
+        "ms": 4182,
+        "pages": 1,
+        "unique": true,
+        "role": "orpheus main app",
+        "identity": "24c683eff41174e3",
+        "view": {
+          "blocked": false,
+          "body": true,
+          "complete": true,
+          "panels": 0,
+          "structure": true,
+          "visible": true
+        }
+      }
+    ],
+    "span": 4117,
+    "quality": {
+      "max": 1034,
+      "gaps": []
+    },
+    "ops": [
+      "applied",
+      "updated",
+      "removed",
+      "absent"
+    ],
+    "sameId": true,
+    "observations": {
+      "before": {
+        "nodes": 0,
+        "clicks": null,
+        "background": null,
+        "roots": 0,
+        "styles": 0,
+        "marker": null
+      },
+      "mounted": {
+        "nodes": 2,
+        "clicks": "0",
+        "background": "rgb(76, 85, 213)",
+        "roots": 1,
+        "styles": 1,
+        "marker": "A"
+      },
+      "interaction": {
+        "nodes": 2,
+        "clicks": "1",
+        "background": "rgb(76, 85, 213)",
+        "roots": 1,
+        "styles": 1,
+        "marker": "A"
+      },
+      "updated": {
+        "nodes": 2,
+        "clicks": "0",
+        "background": "rgb(76, 85, 213)",
+        "roots": 1,
+        "styles": 1,
+        "marker": "B"
+      },
+      "after": {
+        "nodes": 0,
+        "clicks": null,
+        "background": null,
+        "roots": 0,
+        "styles": 0,
+        "marker": null
+      },
+      "final": {
+        "nodes": 0,
+        "clicks": null,
+        "background": null,
+        "roots": 0,
+        "styles": 0,
+        "marker": null
+      }
+    },
+    "after": {
+      "pages": 1,
+      "unique": true,
+      "role": "orpheus main app",
+      "identity": "24c683eff41174e3",
+      "view": {
+        "blocked": false,
+        "body": true,
+        "complete": true,
+        "panels": 0,
+        "structure": true,
+        "visible": true
+      }
+    }
+  }
+]
