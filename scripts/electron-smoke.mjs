@@ -202,6 +202,68 @@ try {
   assert.equal(missingSub.error.kind, "TargetNotFound");
   assert.equal(missingSub.error.certainty, "NotExecuted");
 
+  // Opt-in mount_mode="shadow" + css_mode="adopted-stylesheet" verification on real Chromium:
+  const shadowManifest = resolve(run, "shadow.json");
+  await writeFile(resolve(run, "shadow.css"), "button { color: rgb(16, 185, 129); }");
+  await writeFile(resolve(run, "shadow.html"), '<button id="s-btn" type="button">Scoped</button>');
+  await writeFile(resolve(run, "shadow.js"), 'if (!context.shadowRoot || !context.root) throw new Error("missing shadowRoot");');
+  await writeFile(shadowManifest, JSON.stringify({
+    version: 1,
+    id: "injectra.test.shadow",
+    html_mode: "dom",
+    css_mode: "adopted-stylesheet",
+    mount_mode: "shadow",
+    css: "shadow.css",
+    html: "shadow.html",
+    js: "shadow.js",
+  }));
+  assert.equal(cli(["apply", ...flags, "--bundle", shadowManifest]).status, "applied");
+  assert.equal(await evaluate('document.querySelectorAll("[data-injectra=\\"injectra.test.shadow\\"]").length'), 1);
+  assert.equal(
+    await evaluate('getComputedStyle(document.querySelector("[data-injectra=\\"injectra.test.shadow\\"]").shadowRoot.querySelector("#s-btn")).color'),
+    "rgb(16, 185, 129)",
+  );
+  assert.equal(cli(["remove", ...flags, "--id", "injectra.test.shadow"]).status, "removed");
+  assert.equal(await evaluate('document.querySelectorAll("[data-injectra=\\"injectra.test.shadow\\"]").length'), 0);
+
+  // Real Chromium strict CSP (style-src 'self') verification:
+  // 1) Default <style> silently blocked -> detected as PolicyBlocked (exit 4), 0 leftover nodes.
+  // 2) Opt-in css_mode="adopted-stylesheet" succeeds and cleans up cleanly.
+  const strictStyleUrl = new URL("/strict-style-csp", crossOriginSub.url).toString();
+  cli(["eval", ...ttFlags, "--expression", `location.href = ${JSON.stringify(strictStyleUrl)}`]);
+  for (let attempt = 0; attempt < 50; attempt++) {
+    const current = cli(["targets", "--port", String(port)]);
+    if (current.some(t => t.id === ttPage.id && t.title === "Injectra · Strict Style CSP")) break;
+    await delay(100);
+  }
+  const styleBlockedManifest = resolve(run, "style-blocked.json");
+  await writeFile(resolve(run, "style-csp.css"), "#csp-text { color: rgb(14, 165, 233); }");
+  await writeFile(styleBlockedManifest, JSON.stringify({
+    version: 1,
+    id: "injectra.test.style.csp",
+    css: "style-csp.css",
+  }));
+  const styleBlocked = cliMachine(["apply", ...ttFlags, "--bundle", styleBlockedManifest], 4);
+  assert.equal(styleBlocked.ok, false);
+  assert.equal(styleBlocked.error.kind, "PolicyBlocked");
+  assert.equal(styleBlocked.error.certainty, "Executed");
+  assert.equal(cli(["eval", ...ttFlags, "--expression", 'document.querySelectorAll("[data-injectra]").length']), 0);
+
+  const adoptedManifest = resolve(run, "style-adopted.json");
+  await writeFile(adoptedManifest, JSON.stringify({
+    version: 1,
+    id: "injectra.test.style.csp",
+    css_mode: "adopted-stylesheet",
+    css: "style-csp.css",
+  }));
+  assert.equal(cli(["apply", ...ttFlags, "--bundle", adoptedManifest]).status, "applied");
+  assert.equal(
+    cli(["eval", ...ttFlags, "--expression", 'getComputedStyle(document.querySelector("#csp-text")).color']),
+    "rgb(14, 165, 233)",
+  );
+  assert.equal(cli(["remove", ...ttFlags, "--id", "injectra.test.style.csp"]).status, "removed");
+  assert.equal(cli(["eval", ...ttFlags, "--expression", "document.adoptedStyleSheets.length"]), 0);
+
   const appPath = resolve(electron, "../../..");
   const plan = cli(["launch-plan", "--app", appPath, "--port", String(port)]);
   assert.equal(plan.executable, electron);
@@ -229,7 +291,7 @@ try {
 
   const version = await fetch(`http://127.0.0.1:${port}/json/version`).then(r => r.json());
   const evidence = { passed: true, platform: process.platform, arch: process.arch, electron: requireTool("electron/package.json").version,
-    browser: version.Browser, checks: ["discovery", "CSS computed style", "HTML mount", "JS interaction", "replace without duplicates", "cleanup", "absent removal", "missing target rejection", "script failure cleanup", "macOS launch plan", "bundle list", "page eval", "machine contract", "inspect-app", "Trusted Types PolicyBlocked separation", "Trusted Types declarative DOM mount", "nested same-origin iframe", "nested cross-origin OOPIF"] };
+    browser: version.Browser, checks: ["discovery", "CSS computed style", "HTML mount", "JS interaction", "replace without duplicates", "cleanup", "absent removal", "missing target rejection", "script failure cleanup", "macOS launch plan", "bundle list", "page eval", "machine contract", "inspect-app", "Trusted Types PolicyBlocked separation", "Trusted Types declarative DOM mount", "nested same-origin iframe", "nested cross-origin OOPIF", "opt-in shadow + adopted-stylesheet", "strict style-src PolicyBlocked detection & adopted-stylesheet bypass"] };
   await writeFile(resolve(run, "result.json"), JSON.stringify(evidence, null, 2));
   console.log(JSON.stringify({ ...evidence, evidenceDirectory: run }, null, 2));
 } finally {

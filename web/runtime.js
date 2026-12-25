@@ -33,8 +33,25 @@ async function injectraRuntime(request, execute) {
     return new Error(`[injectra:mount:${stage}] ${text}`);
   }
 
+  const XHTML = "http://www.w3.org/1999/xhtml";
+  const SVG = "http://www.w3.org/2000/svg";
+  const isXml = Boolean(document.contentType && /xml/i.test(document.contentType));
+
+  function createHtmlEl(tag) {
+    return isXml && typeof document.createElementNS === "function"
+      ? document.createElementNS(XHTML, tag)
+      : document.createElement(tag);
+  }
+
+  function markOwned(el) {
+    if (typeof el.setAttribute === "function") {
+      el.setAttribute("data-injectra", id);
+    } else if (el.dataset) {
+      el.dataset.injectra = id;
+    }
+  }
+
   function mountDomNodes(parent, nodes, svgNs) {
-    const SVG = "http://www.w3.org/2000/svg";
     for (const spec of nodes) {
       if (typeof spec === "string") {
         parent.appendChild(document.createTextNode(spec));
@@ -50,14 +67,18 @@ async function injectraRuntime(request, execute) {
       const useSvg = svgNs || spec.ns === "svg" || lowerTag === "svg";
       const el = useSvg
         ? document.createElementNS(SVG, spec.t)
-        : document.createElement(spec.t);
+        : createHtmlEl(spec.t);
       if (Array.isArray(spec.a)) {
         for (const pair of spec.a) {
           if (!Array.isArray(pair) || pair.length !== 2) continue;
           const attrName = String(pair[0]);
           const attrValue = String(pair[1]);
-          if (/^on/i.test(attrName)) {
+          const lowerAttr = attrName.toLowerCase();
+          if (lowerAttr.startsWith("on")) {
             throw new Error(`Declarative DOM mount does not allow inline event attribute: ${attrName}`);
+          }
+          if (lowerTag === "iframe" && lowerAttr === "srcdoc") {
+            throw new Error("Declarative DOM mount does not allow iframe srcdoc attribute");
           }
           el.setAttribute(attrName, attrValue);
         }
@@ -75,6 +96,15 @@ async function injectraRuntime(request, execute) {
       for (const cleanup of entry.cleanups.slice().reverse()) {
         try { await cleanup(); } catch (error) { errors.push(String(error)); }
       }
+      if (Array.isArray(entry.sheets)) {
+        for (const [host, sheet] of entry.sheets) {
+          try {
+            if (host && Array.isArray(host.adoptedStyleSheets)) {
+              host.adoptedStyleSheets = host.adoptedStyleSheets.filter(s => s !== sheet);
+            }
+          } catch (error) { errors.push(String(error)); }
+        }
+      }
       for (const node of entry.nodes) node.remove();
       if (errors.length) throw new Error(`Cleanup incomplete: ${errors.join("; ")}`);
     }
@@ -89,7 +119,8 @@ async function injectraRuntime(request, execute) {
       return { id, status: previous ? "removed" : "absent" };
     }
     if (request.operation !== "apply") throw new Error("Unknown operation");
-    if ((!document.head || !document.body) && document.readyState === "loading") {
+    const hasRoots = () => Boolean((document.head && document.body) || (isXml && document.documentElement));
+    if (!hasRoots() && document.readyState === "loading") {
       const waitMs = Math.min(Math.max(Number(request.waitMs) || 3000, 100), 30000);
       await new Promise(resolve => {
         let done = false;
@@ -104,12 +135,12 @@ async function injectraRuntime(request, execute) {
           resolve();
         };
         const onReady = () => {
-          if (document.head && document.body) finish();
+          if (hasRoots()) finish();
         };
         document.addEventListener?.("DOMContentLoaded", onReady, { once: true });
         const poll = () => {
           if (done) return;
-          if ((document.head && document.body) || document.readyState !== "loading") {
+          if (hasRoots() || document.readyState !== "loading") {
             finish();
             return;
           }
@@ -119,39 +150,84 @@ async function injectraRuntime(request, execute) {
         deadlineTimer = setTimeout(finish, waitMs);
       });
     }
-    if (!document.head || !document.body) throw new Error("Page not ready: document head/body missing");
+    if (!hasRoots()) throw new Error("Page not ready: document head/body missing");
 
-    const entry = { nodes: [], cleanups: [] };
+    const styleHost = document.head || document.documentElement;
+    const bodyHost = document.body || document.documentElement;
+    const useShadow = request.mountMode === "shadow";
+    const useAdoptedCss = request.cssMode === "adopted-stylesheet";
+
+    const entry = { nodes: [], cleanups: [], sheets: [] };
     try {
+      let shadowRoot = null;
+      if (useShadow) {
+        const shadowHost = createHtmlEl("div");
+        markOwned(shadowHost);
+        if (typeof shadowHost.attachShadow !== "function") {
+          throw new Error("[injectra:mount:shadow-mount] Host document does not support Shadow DOM attachShadow()");
+        }
+        shadowRoot = shadowHost.attachShadow({ mode: "open" });
+        entry.nodes.push(shadowHost);
+        bodyHost.append(shadowHost);
+      }
+
       if (request.css) {
-        try {
-          const style = document.createElement("style");
-          style.dataset.injectra = id;
-          style.textContent = request.css;
-          entry.nodes.push(style);
-          document.head.append(style);
-        } catch (error) {
-          throw wrapMountError("css-mount", error, "Host page policy blocked <style> mount");
+        if (useAdoptedCss) {
+          const sheetHost = shadowRoot || document;
+          try {
+            if (typeof CSSStyleSheet !== "function" || typeof CSSStyleSheet.prototype.replaceSync !== "function" || !Array.isArray(sheetHost.adoptedStyleSheets)) {
+              throw new Error("Constructable Stylesheets (adoptedStyleSheets) unsupported in this context");
+            }
+            const sheet = new CSSStyleSheet();
+            sheet.replaceSync(request.css);
+            sheetHost.adoptedStyleSheets = [...sheetHost.adoptedStyleSheets, sheet];
+            entry.sheets.push([sheetHost, sheet]);
+          } catch (error) {
+            throw wrapMountError("css-mount", error, "Host page policy or context blocked adoptedStyleSheets mount");
+          }
+        } else {
+          try {
+            const style = createHtmlEl("style");
+            markOwned(style);
+            style.textContent = request.css;
+            if (!shadowRoot) entry.nodes.push(style);
+            (shadowRoot || styleHost).append(style);
+            if (
+              "sheet" in style &&
+              style.sheet === null &&
+              (!shadowRoot || Array.isArray(shadowRoot.adoptedStyleSheets))
+            ) {
+              throw new Error(
+                '[injectra:policy:css-mount] Host page CSP (style-src) silently blocked <style> mount; use css_mode="adopted-stylesheet" if supported',
+              );
+            }
+          } catch (error) {
+            if (String(error && error.message ? error.message : error).includes("[injectra:policy:")) {
+              throw error;
+            }
+            throw wrapMountError("css-mount", error, "Host page policy blocked <style> mount");
+          }
         }
       }
+
       let root = null;
       if (Array.isArray(request.dom) && request.dom.length > 0) {
         try {
-          root = document.createElement("div");
-          root.dataset.injectra = id;
+          root = createHtmlEl("div");
+          markOwned(root);
           mountDomNodes(root, request.dom, false);
-          entry.nodes.push(root);
-          document.body.append(root);
+          if (!shadowRoot) entry.nodes.push(root);
+          (shadowRoot || bodyHost).append(root);
         } catch (error) {
           throw wrapMountError("dom-mount", error, "Host page policy blocked declarative DOM mount");
         }
       } else if (request.html) {
         try {
-          root = document.createElement("div");
-          root.dataset.injectra = id;
+          root = createHtmlEl("div");
+          markOwned(root);
           root.innerHTML = request.html;
-          entry.nodes.push(root);
-          document.body.append(root);
+          if (!shadowRoot) entry.nodes.push(root);
+          (shadowRoot || bodyHost).append(root);
         } catch (error) {
           throw wrapMountError(
             "html-mount",
@@ -160,13 +236,24 @@ async function injectraRuntime(request, execute) {
           );
         }
       }
-      await execute(Object.freeze({
-        root,
-        onCleanup(callback) {
-          if (typeof callback !== "function") throw new TypeError("cleanup must be a function");
-          entry.cleanups.push(callback);
-        },
-      }));
+
+      const context = useShadow
+        ? Object.freeze({
+            root,
+            shadowRoot,
+            onCleanup(callback) {
+              if (typeof callback !== "function") throw new TypeError("cleanup must be a function");
+              entry.cleanups.push(callback);
+            },
+          })
+        : Object.freeze({
+            root,
+            onCleanup(callback) {
+              if (typeof callback !== "function") throw new TypeError("cleanup must be a function");
+              entry.cleanups.push(callback);
+            },
+          });
+      await execute(context);
       registry.set(id, entry);
       return { id, status: previous ? "updated" : "applied" };
     } catch (error) {

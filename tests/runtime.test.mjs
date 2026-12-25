@@ -311,3 +311,128 @@ test("apply awaits DOMContentLoaded when document is loading and rejects when re
     );
   } finally { stuckDom.window.close(); }
 });
+
+test("detects silent style-src CSP block when style.sheet stays null and cleans up blocked style node", async () => {
+  const { dom, window, runtime } = setup();
+  const sheetDesc = Object.getOwnPropertyDescriptor(window.HTMLStyleElement.prototype, "sheet");
+  Object.defineProperty(window.HTMLStyleElement.prototype, "sheet", {
+    configurable: true,
+    get() { return null; },
+  });
+  try {
+    await assert.rejects(
+      runtime({ operation: "apply", id: "csp.css", css: "body { color: red; }", html: "<p>x</p>" }, async () => {}),
+      /\[injectra:policy:css-mount\].*style-src/,
+    );
+    assert.equal(window.document.querySelectorAll("[data-injectra]").length, 0);
+  } finally {
+    if (sheetDesc) Object.defineProperty(window.HTMLStyleElement.prototype, "sheet", sheetDesc);
+    dom.window.close();
+  }
+});
+
+test("opt-in cssMode adopted-stylesheet mounts, replaces and disposes cleanly without inflating user cleanups", async () => {
+  const { dom, window, runtime } = setup();
+  class FakeStyleSheet {
+    constructor() { this.text = ""; }
+    replaceSync(css) { this.text = css; }
+  }
+  window.CSSStyleSheet = FakeStyleSheet;
+  window.document.adoptedStyleSheets = [];
+  try {
+    const applied = await runtime(
+      { operation: "apply", id: "adopted.css", css: "p { color: green; }", cssMode: "adopted-stylesheet", html: "" },
+      async () => {},
+    );
+    assert.equal(applied.status, "applied");
+    assert.equal(window.document.adoptedStyleSheets.length, 1);
+    assert.equal(window.document.adoptedStyleSheets[0].text, "p { color: green; }");
+    assert.equal(window.document.querySelectorAll("style[data-injectra]").length, 0);
+    const listed = JSON.parse(JSON.stringify(await runtime({ operation: "list" }, null)));
+    assert.deepEqual(listed, { bundles: [{ id: "adopted.css", nodes: 0, cleanups: 0 }] });
+
+    const updated = await runtime(
+      { operation: "apply", id: "adopted.css", css: "p { color: blue; }", cssMode: "adopted-stylesheet", html: "" },
+      async () => {},
+    );
+    assert.equal(updated.status, "updated");
+    assert.equal(window.document.adoptedStyleSheets.length, 1);
+    assert.equal(window.document.adoptedStyleSheets[0].text, "p { color: blue; }");
+
+    await runtime({ operation: "remove", id: "adopted.css" });
+    assert.equal(window.document.adoptedStyleSheets.length, 0);
+  } finally { dom.window.close(); }
+});
+
+test("opt-in mountMode shadow scopes DOM and CSS inside an open ShadowRoot and removes cleanly", async () => {
+  const { dom, window, runtime } = setup();
+  try {
+    let seenShadow = false;
+    const applied = await runtime(
+      {
+        operation: "apply",
+        id: "shadow.panel",
+        css: "button { color: rgb(9, 8, 7); }",
+        html: "",
+        dom: [{ t: "button", c: ["ShadowBtn"] }],
+        mountMode: "shadow",
+      },
+      async context => {
+        assert.ok(context.shadowRoot);
+        assert.ok(context.root);
+        assert.equal(context.root.querySelector("button").textContent, "ShadowBtn");
+        seenShadow = true;
+      },
+    );
+    assert.equal(applied.status, "applied");
+    assert.equal(seenShadow, true);
+    const hosts = window.document.querySelectorAll('[data-injectra="shadow.panel"]');
+    assert.equal(hosts.length, 1);
+    assert.ok(hosts[0].shadowRoot);
+    assert.equal(hosts[0].shadowRoot.querySelectorAll("style").length, 1);
+    assert.equal(hosts[0].shadowRoot.querySelector("button").textContent, "ShadowBtn");
+    assert.equal(window.document.querySelectorAll("style[data-injectra]").length, 0);
+
+    await runtime({ operation: "remove", id: "shadow.panel" });
+    assert.equal(window.document.querySelectorAll('[data-injectra="shadow.panel"]').length, 0);
+  } finally { dom.window.close(); }
+});
+
+test("XML documents without head/body or dataset mount safely via XHTML namespace and documentElement fallback", async () => {
+  const dom = new JSDOM('<root xmlns="urn:example:doc"><item>hi</item></root>', {
+    contentType: "application/xml",
+    runScripts: "outside-only",
+  });
+  const { window } = dom;
+  try {
+    assert.equal(window.document.head, null);
+    assert.equal(window.document.body, null);
+    const runtime = window.eval(`(${source})`);
+    const applied = await runtime(
+      { operation: "apply", id: "xml.safe", css: "", html: "", dom: [{ t: "span", c: ["XHTML"] }] },
+      async context => {
+        assert.ok(context.root);
+        assert.equal(context.root.namespaceURI, "http://www.w3.org/1999/xhtml");
+        assert.equal(context.root.getAttribute("data-injectra"), "xml.safe");
+      },
+    );
+    assert.equal(applied.status, "applied");
+    assert.equal(window.document.querySelectorAll('[data-injectra="xml.safe"]').length, 1);
+    await runtime({ operation: "remove", id: "xml.safe" });
+    assert.equal(window.document.querySelectorAll('[data-injectra="xml.safe"]').length, 0);
+  } finally { dom.window.close(); }
+});
+
+test("declarative dom mount rejects iframe srcdoc attribute as defense in depth", async () => {
+  const { dom, window, runtime } = setup();
+  try {
+    await assert.rejects(
+      runtime(
+        { operation: "apply", id: "bad.srcdoc", css: "", html: "", dom: [{ t: "iframe", a: [["srcdoc", "<p>x</p>"]] }] },
+        async () => {},
+      ),
+      /iframe srcdoc/,
+    );
+    assert.equal(window.document.querySelectorAll("[data-injectra]").length, 0);
+  } finally { dom.window.close(); }
+});

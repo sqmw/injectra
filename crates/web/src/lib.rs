@@ -4,7 +4,7 @@ mod contracts;
 pub mod dom;
 pub mod rpc;
 pub mod selector;
-pub use bundle::{Bundle, BundleAssets, HtmlMode, validate_id};
+pub use bundle::{Bundle, BundleAssets, CssMode, HtmlMode, MountMode, validate_id};
 pub use contracts::{
     LifecycleEvent, PAGE_EVALUATE, PAGE_PRELOAD, PageContext, PreloadRegistration, PreloadSession,
     WEB_TARGETS_FRAMES, WEB_TARGETS_GUEST_VIEW, WebBackend, WebSession, WebTarget,
@@ -48,6 +48,12 @@ fn build_apply_request(bundle: &Bundle, wait_ms: Option<u64>) -> Result<Value> {
             })
         }
     };
+    if bundle.css_mode == CssMode::AdoptedStylesheet {
+        request["cssMode"] = json!("adopted-stylesheet");
+    }
+    if bundle.mount_mode == MountMode::Shadow {
+        request["mountMode"] = json!("shadow");
+    }
     if let Some(ms) = wait_ms {
         request["waitMs"] = json!(ms);
     }
@@ -143,11 +149,28 @@ mod tests {
             html: r#"<button data-k="1">Ok</button><svg><circle r="2"/></svg>"#.into(),
             js: String::new(),
             html_mode: HtmlMode::Dom,
+            css_mode: CssMode::Style,
+            mount_mode: MountMode::Light,
         };
         let program = apply(&ok_bundle).unwrap();
         assert!(program.contains(r#""html":"""#));
         assert!(program.contains(r#""dom":[{"a":[["data-k","1"]],"c":["Ok"],"t":"button"}"#));
         assert!(program.contains(r#""ns":"svg""#));
+        assert!(!program.contains(r#""cssMode":"#));
+        assert!(!program.contains(r#""mountMode":"#));
+
+        let opt_in = Bundle {
+            id: "optin.bundle".into(),
+            css: "button{}".into(),
+            html: "<button>Hi</button>".into(),
+            js: String::new(),
+            html_mode: HtmlMode::Dom,
+            css_mode: CssMode::AdoptedStylesheet,
+            mount_mode: MountMode::Shadow,
+        };
+        let opt_prog = apply(&opt_in).unwrap();
+        assert!(opt_prog.contains(r#""cssMode":"adopted-stylesheet""#));
+        assert!(opt_prog.contains(r#""mountMode":"shadow""#));
 
         let bad_bundle = Bundle {
             id: "tt.bad".into(),
@@ -155,10 +178,25 @@ mod tests {
             html: "<script>alert(1)</script>".into(),
             js: String::new(),
             html_mode: HtmlMode::Dom,
+            css_mode: CssMode::Style,
+            mount_mode: MountMode::Light,
         };
         let err = apply(&bad_bundle).unwrap_err();
         assert_eq!(err.kind, injectra_core::ErrorKind::InvalidInput);
         assert_eq!(err.certainty, injectra_core::Certainty::NotExecuted);
+
+        let srcdoc_bundle = Bundle {
+            id: "tt.srcdoc".into(),
+            css: String::new(),
+            html: r#"<iframe srcdoc="<p>bad</p>"></iframe>"#.into(),
+            js: String::new(),
+            html_mode: HtmlMode::Dom,
+            css_mode: CssMode::Style,
+            mount_mode: MountMode::Light,
+        };
+        let srcdoc_err = apply(&srcdoc_bundle).unwrap_err();
+        assert_eq!(srcdoc_err.kind, injectra_core::ErrorKind::InvalidInput);
+        assert_eq!(srcdoc_err.certainty, injectra_core::Certainty::NotExecuted);
 
         let preload_program = preload_apply(&ok_bundle).unwrap();
         assert!(preload_program.contains(r#""waitMs":10000"#));
@@ -173,6 +211,8 @@ mod tests {
             html: String::new(),
             js: "const marker = 42;\nreturn marker;".into(),
             html_mode: HtmlMode::InnerHtml,
+            css_mode: CssMode::Style,
+            mount_mode: MountMode::Light,
         };
         let compiled = compile_apply(&bundle).unwrap();
         let line = compiled

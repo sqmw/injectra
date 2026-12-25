@@ -255,31 +255,20 @@
   "version": "v1",
   "mode": "lightweight",
   "milestone": "M-010",
-  "status": "in_progress",
+  "status": "done",
   "priority": "P0",
   "goal": "消除浏览器静默拦截 style-src 导致的假 applied 漏洞，支持显式 opt-in css_mode (adopted-stylesheet) 与 mount_mode (shadow)、补齐 XHTML/XML 命名空间安全，并在 dom.rs 拦截 iframe[srcdoc] TrustedHTML 沉槽。",
   "scope": "覆盖 web/runtime.js、crates/web/src/{bundle,dom,lib}.rs、tests/runtime.test.mjs 与 scripts/electron-smoke.mjs；禁止偷取宿主 CSP nonce 或内置 MutationObserver 守护。",
-  "execution_ref": "TODO.md#t-148",
+  "execution_ref": "archive/T-148.md#t-148",
   "acceptance": "runtime.test.mjs、crates/web 单测与真实 Electron 严格 style-src 'none' / adopted-stylesheet / shadow / XHTML 验证全绿；默认 v1 manifest 与 m8-v1 路径零回归。",
-  "acceptance_evidence": []
+  "acceptance_evidence": [
+    "make check（含 tests/runtime.test.mjs 15/15 与 crates/web 新单测）、clippy --workspace --lib --offline -- -D warnings -W unreachable_pub（0 告警）全绿。",
+    "真实 macOS Electron 45.2.1（make test-electron，20/20 checks）实测 style-src 'none' 拦截默认 <style> 返回 PolicyBlocked（退出码 4、零节点残留）而 adopted-stylesheet 与 shadow 挂载/清理全部通过。"
+  ]
 }
 ```
 
-[M-010 规划](plans/milestone-10-core-hardening-and-calibration.md) · [D-030](DECISIONS.md#d-030)
-
-```tracking-execution
-{
-  "id": "T-148/E-001",
-  "name": "M-010 Stage 3 web/runtime.js 与 dom.rs 抗策略/Shadow/XHTML 加固落地",
-  "task_id": "T-148",
-  "task_version": "v1",
-  "status": "running",
-  "authorization": "2026-12-25 用户审阅双路评估汇总方案后明确指令“按照当前方案开始落地代码”。",
-  "scope": "按 D-030 落地静默 CSP style-src 检测、opt-in css_mode/mount_mode、XHTML 命名空间与属性安全、dom.rs 拒绝 iframe[srcdoc] 及真实 Electron 严苛 CSP 实测。",
-  "steps": [],
-  "evidence": []
-}
-```
+[执行归档](archive/T-148.md#t-148) · [M-010 规划](plans/milestone-10-core-hardening-and-calibration.md) · [D-030](DECISIONS.md#d-030)
 
 <a id="t-149"></a>
 ### T-149 · M-010 双端多引擎实机闭环（含 WebView2 附着降幅与自有 WPF/WinUI 3 验真）与文档收口
@@ -291,13 +280,29 @@
   "version": "v1",
   "mode": "lightweight",
   "milestone": "M-010",
-  "status": "pending",
+  "status": "in_progress",
   "priority": "P0",
   "goal": "在 macOS Apple Silicon 与联想 Windows x64 隔离环境完成 M-010 全工作区合同与多引擎实机闭环，验证 Firefox 160.0 真实标题与单连接复用、WebView2 33% 附着降幅与自有 WPF/WinUI 3 宿主，并同步文档关闭 M-010。",
   "scope": "macOS 实测 Electron/Firefox/Preparation/Frida；联想 Windows x64 隔离目录验证 check-workspace/windows-formal-smoke/Electron recipe/Win32+WinForms+WPF WebView2；同步架构/代码地图/双语 README 与归档，不启动用户商业软件、不自行推送远端。",
   "execution_ref": "TODO.md#t-149",
   "acceptance": "双端归档 SHA-256 一致、全量检查与实机闭环全绿、make doc-check 与 tracking_check.py 零告警，T-146..T-149 与 M-010 完整归档关闭。",
   "acceptance_evidence": []
+}
+```
+
+[M-010 规划](plans/milestone-10-core-hardening-and-calibration.md) · [D-030](DECISIONS.md#d-030)
+
+```tracking-execution
+{
+  "id": "T-149/E-001",
+  "name": "M-010 Stage 4 双端多引擎实机闭环与文档收口",
+  "task_id": "T-149",
+  "task_version": "v1",
+  "status": "running",
+  "authorization": "2026-12-25 用户审阅双路评估汇总方案后明确指令“按照当前方案开始落地代码”。",
+  "scope": "在 macOS 与联想 Windows x64 隔离工作区执行 M-010 全量验证（含 Firefox 160.0 真实标题与单连接复用、WebView2 33% 附着降幅与自有 WPF 验真），随后同步文档并关闭 M-010（不自行 git push）。",
+  "steps": [],
+  "evidence": []
 }
 ```
 

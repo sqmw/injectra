@@ -20,7 +20,16 @@ if (control) {
   timer.unref();
 }
 app.whenReady().then(async () => {
-  crossOriginServer = http.createServer((_req, res) => {
+  crossOriginServer = http.createServer((req, res) => {
+    if (req.url === "/strict-style-csp") {
+      res.writeHead(200, {
+        "Content-Type": "text/html; charset=utf-8",
+        "Content-Security-Policy": "style-src 'none'",
+        "Cache-Control": "no-store",
+      });
+      res.end('<!doctype html><meta charset=utf-8><title>Injectra · Strict Style CSP</title><p id="csp-text">strict-style</p>');
+      return;
+    }
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
     res.end('<!doctype html><meta charset=utf-8><title>Injectra · Cross-origin OOPIF</title><p id="oopif-marker">oopif-ready</p>');
   });

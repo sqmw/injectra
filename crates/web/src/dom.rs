@@ -226,7 +226,7 @@ impl<'a> Parser<'a> {
             lower_tag.clone()
         };
 
-        let (attrs, self_closing) = self.parse_attributes(raw_tag, svg)?;
+        let (attrs, self_closing) = self.parse_attributes(raw_tag, &lower_tag, svg)?;
         self.bump_node()?;
         let children = if self_closing || (!svg && is_void_html_tag(&lower_tag)) {
             Vec::new()
@@ -263,11 +263,16 @@ impl<'a> Parser<'a> {
         Ok(())
     }
 
-    fn validate_safe_attr(&self, raw_attr: &str, lower_attr: &str) -> Result<()> {
+    fn validate_safe_attr(&self, lower_tag: &str, raw_attr: &str, lower_attr: &str) -> Result<()> {
         if lower_attr.starts_with("on") {
             return Err(self.err(format!(
                 "declarative DOM mode rejects inline event handler attribute {raw_attr}; bind listeners in JS"
             )));
+        }
+        if lower_tag == "iframe" && lower_attr == "srcdoc" {
+            return Err(
+                self.err("declarative DOM mode rejects iframe srcdoc attribute (TrustedHTML sink)")
+            );
         }
         Ok(())
     }
@@ -275,6 +280,7 @@ impl<'a> Parser<'a> {
     fn parse_attributes(
         &mut self,
         raw_tag: &str,
+        lower_tag: &str,
         svg: bool,
     ) -> Result<(Vec<(String, String)>, bool)> {
         let mut attrs = Vec::new();
@@ -300,7 +306,7 @@ impl<'a> Parser<'a> {
             }
             let raw_attr = &self.src[attr_start..self.pos];
             let lower_attr = raw_attr.to_ascii_lowercase();
-            self.validate_safe_attr(raw_attr, &lower_attr)?;
+            self.validate_safe_attr(lower_tag, raw_attr, &lower_attr)?;
             let attr_name = if svg { raw_attr.to_owned() } else { lower_attr };
             let attr_val = self.parse_attr_value(&attr_name)?;
             attrs.push((attr_name, attr_val));
@@ -395,6 +401,18 @@ mod tests {
         );
         assert_eq!(
             compile_html_to_dom(r#"<div on="1">Hi</div>"#)
+                .unwrap_err()
+                .kind,
+            ErrorKind::InvalidInput
+        );
+        assert_eq!(
+            compile_html_to_dom(r#"<iframe srcdoc="<p>x</p>"></iframe>"#)
+                .unwrap_err()
+                .kind,
+            ErrorKind::InvalidInput
+        );
+        assert_eq!(
+            compile_html_to_dom(r#"<IFRAME SRCDOC="x"></IFRAME>"#)
                 .unwrap_err()
                 .kind,
             ErrorKind::InvalidInput
