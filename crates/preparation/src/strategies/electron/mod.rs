@@ -255,17 +255,22 @@ fn read_package_file(base: &Path, layout: &str, rel_file: &str) -> Result<Vec<u8
     Ok(fs::read(target)?)
 }
 
+fn read_nested_archive_entry(base: &Path, archive: &Path, entry_rel: &str) -> Result<Vec<u8>> {
+    let canonical_base = fs::canonicalize(base)?;
+    let canonical_archive = fs::canonicalize(archive)?;
+    let rel_archive = canonical_archive
+        .strip_prefix(&canonical_base)
+        .map_err(|_| invalid("Nested archive escapes package"))?;
+    let prefix = rel_archive.to_string_lossy().replace('\\', "/");
+    let inside = entry_rel
+        .strip_prefix(&format!("{prefix}/"))
+        .ok_or_else(|| invalid("Nested entry does not match nested archive"))?;
+    asar::extract_file(&canonical_archive, inside)
+}
+
 fn read_entry_bytes(base: &Path, layout: &str, entry: &EntryInspectResult) -> Result<Vec<u8>> {
     if let Some(archive) = &entry.archive {
-        let rel_archive = archive
-            .strip_prefix(fs::canonicalize(base)?)
-            .map_err(|_| invalid("Nested archive escapes package"))?;
-        let prefix = rel_archive.to_string_lossy().replace('\\', "/");
-        let inside = entry
-            .main
-            .strip_prefix(&format!("{prefix}/"))
-            .ok_or_else(|| invalid("Nested entry does not match nested archive"))?;
-        return asar::extract_file(archive, inside);
+        return read_nested_archive_entry(base, archive, &entry.main);
     }
     read_package_file(base, layout, &entry.main)
 }
@@ -820,14 +825,7 @@ pub(crate) fn verify_source_baseline_unchanged(probe: &ElectronProbe) -> Result<
         if let Some(entry_rel) = key.strip_prefix("entry:") {
             let current = if let Some(archive) = &probe.entry_archive {
                 let base = probe.public.source_app.join(&probe.public.package_root);
-                let rel_archive = archive
-                    .strip_prefix(fs::canonicalize(&base)?)
-                    .map_err(|_| invalid("Nested archive escapes package"))?;
-                let prefix = rel_archive.to_string_lossy().replace('\\', "/");
-                let inside = entry_rel
-                    .strip_prefix(&format!("{prefix}/"))
-                    .ok_or_else(|| invalid("Nested entry mismatch"))?;
-                asar::extract_file(archive, inside)?
+                read_nested_archive_entry(&base, archive, entry_rel)?
             } else {
                 let base = probe.public.source_app.join(&probe.public.package_root);
                 read_package_file(&base, &probe.public.layout, entry_rel)?
