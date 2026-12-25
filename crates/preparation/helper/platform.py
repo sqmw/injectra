@@ -2,8 +2,14 @@
 import json, os, plistlib, subprocess, sys, tempfile
 from pathlib import Path
 
+def loads_plist(raw):
+    try:
+        return plistlib.loads(raw)
+    except plistlib.InvalidFileException:
+        return plistlib.loads(raw, fmt=plistlib.FMT_XML)
+
 def load(path):
-    with path.open('rb') as f: return plistlib.load(f)
+    return loads_plist(path.read_bytes())
 
 def described(app):
     info = load(app / 'Contents/Info.plist')
@@ -12,7 +18,7 @@ def described(app):
     arches = subprocess.check_output(['/usr/bin/lipo', '-archs', str(executable)], text=True).split()
     if 'arm64' not in arches: raise RuntimeError('Unsupported: target has no arm64 slice')
     ent = subprocess.run(['/usr/bin/codesign', '-d', '--entitlements', ':-', str(app)], capture_output=True)
-    entitlements = plistlib.loads(ent.stdout) if ent.stdout.strip() else {}
+    entitlements = loads_plist(ent.stdout) if ent.stdout.strip() else {}
     allowed = set(); nested = []; visited = set()
     def add(p):
         if not p.exists() and not p.is_symlink(): raise RuntimeError('Missing sealed resource: ' + str(p.relative_to(app)))
@@ -79,7 +85,7 @@ def sign(path, app, data_mode):
     tmp = None
     if path.suffix in ('.app', '.xpc') or path.parent.name == 'MacOS':
         r = subprocess.run(['/usr/bin/codesign', '-d', '--entitlements', ':-', str(path)], capture_output=True)
-        ent = plistlib.loads(r.stdout) if r.stdout.strip() else {}
+        ent = loads_plist(r.stdout) if r.stdout.strip() else {}
         if data_mode == 'isolated':
             for name in ['com.apple.security.application-groups', 'keychain-access-groups', 'com.apple.application-identifier', 'com.apple.developer.team-identifier', 'com.apple.developer.associated-domains']:
                 ent.pop(name, None)

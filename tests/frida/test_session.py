@@ -112,4 +112,37 @@ class SessionOpsContract(unittest.TestCase):
             path.chmod(0o644)
             with self.assertRaises(BridgeError):
                 session_ops.verify_session(path)
+
+    def test_loads_plist_accepts_doctype_without_xml_prolog_bplist_and_rejects_xxe_or_corrupt(self):
+        import plistlib
+        import session_launch
+        # 1. Valid XML plist missing <?xml ...?> prolog (common in Wails templates).
+        no_prolog = (
+            b'<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" '
+            b'"http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n'
+            b'<plist version="1.0"><dict>'
+            b'<key>CFBundleExecutable</key><string>AppBin</string>'
+            b'</dict></plist>'
+        )
+        with self.assertRaises(plistlib.InvalidFileException):
+            plistlib.loads(no_prolog)
+        parsed = session_launch._loads_plist(no_prolog)
+        self.assertEqual(parsed["CFBundleExecutable"], "AppBin")
+        # 2. Binary plist continues to work via auto-detect fast path.
+        bplist = plistlib.dumps({"CFBundleExecutable": "BinApp"}, fmt=plistlib.FMT_BINARY)
+        self.assertEqual(session_launch._loads_plist(bplist)["CFBundleExecutable"], "BinApp")
+        # 3. XXE entity declaration is blocked as invalid_input.
+        xxe = (
+            b'<?xml version="1.0"?><!DOCTYPE plist ['
+            b'<!ENTITY xxe SYSTEM "file:///etc/passwd">]>'
+            b'<plist version="1.0"><dict><key>k</key><string>&xxe;</string></dict></plist>'
+        )
+        with self.assertRaises(BridgeError) as err_xxe:
+            session_launch._loads_plist(xxe)
+        self.assertEqual(err_xxe.exception.kind, "invalid_input")
+        # 4. Corrupt bytes and non-dict roots raise invalid_input (never connection).
+        for bad in (b"not a plist", plistlib.dumps(["not-a-dict"])):
+            with self.assertRaises(BridgeError) as err_bad:
+                session_launch._loads_plist(bad)
+            self.assertEqual(err_bad.exception.kind, "invalid_input")
 if __name__=="__main__":unittest.main()

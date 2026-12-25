@@ -9,6 +9,7 @@ import socket
 import subprocess
 import sys
 import time
+import xml.parsers.expat
 from pathlib import Path
 
 import frida
@@ -19,6 +20,20 @@ from session_register import register_session
 
 MAX_RETAINED_RUNS = 16
 BOOTSTRAP = Path(__file__).with_name("bootstrap_macos.js").read_text(encoding="utf-8")
+
+
+def _loads_plist(raw: bytes, label: str = "Info.plist") -> dict:
+    try:
+        try:
+            parsed = plistlib.loads(raw)
+        except plistlib.InvalidFileException:
+            # Some valid XML plists (e.g. Wails templates) omit the optional <?xml ...?> prolog.
+            parsed = plistlib.loads(raw, fmt=plistlib.FMT_XML)
+    except (plistlib.InvalidFileException, xml.parsers.expat.ExpatError, ValueError) as exc:
+        raise BridgeError("invalid_input", f"Invalid {label}: {exc}") from exc
+    if not isinstance(parsed, dict):
+        raise BridgeError("invalid_input", f"Invalid {label}: expected dictionary root")
+    return parsed
 
 
 def _write_private_new(path: Path, text: str) -> None:
@@ -114,7 +129,7 @@ def launch_session(
     if out_session is not None and out_session.exists():
         raise BridgeError("invalid_input", "Session output file already exists")
 
-    info = plistlib.loads((app / "Contents/Info.plist").read_bytes())
+    info = _loads_plist((app / "Contents/Info.plist").read_bytes())
     exe_name = info.get("CFBundleExecutable")
     if not isinstance(exe_name, str) or not exe_name or "/" in exe_name or exe_name in (".", ".."):
         raise BridgeError("invalid_input", "Invalid CFBundleExecutable in Info.plist")
