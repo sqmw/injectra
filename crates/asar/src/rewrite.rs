@@ -338,7 +338,9 @@ pub fn append_rewrite(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{create_package, extract_file, format::unpacked_dir, read_header, stat_entry};
+    #[cfg(unix)]
+    use crate::stat_entry;
+    use crate::{create_package, extract_file, format::unpacked_dir, read_header};
     use uuid::Uuid;
 
     fn write_synthetic_asar(path: &Path, header: &Value, payload: &[u8]) {
