@@ -249,13 +249,50 @@ pub fn rebuild(
     Ok(sha256_hex(next_header_json.as_bytes()))
 }
 
-/// Payload-preserving ASAR append rewriter (used on Windows archives).
+fn validate_header_tree(prefix: &str, node: &Value) -> Result<()> {
+    let Some(obj) = node.as_object() else {
+        return Err(Error::prepare(
+            ErrorKind::InvalidInput,
+            "Invalid ASAR header node",
+        ));
+    };
+    if let Some(files) = obj.get("files").and_then(Value::as_object) {
+        for (name, child) in files {
+            let rel = if prefix.is_empty() {
+                name.clone()
+            } else {
+                format!("{prefix}/{name}")
+            };
+            if !is_safe_relative(&rel) {
+                return Err(Error::prepare(
+                    ErrorKind::Unsupported,
+                    format!("Unsupported: unsafe archive path: {rel}"),
+                ));
+            }
+            validate_header_tree(&rel, child)?;
+        }
+        return Ok(());
+    }
+    if let Some(link) = obj.get("link").and_then(Value::as_str)
+        && !is_safe_relative(link)
+    {
+        return Err(Error::prepare(
+            ErrorKind::Unsupported,
+            format!("Unsupported: unsafe archive symlink: {link}"),
+        ));
+    }
+    Ok(())
+}
+
+/// Payload-preserving ASAR append rewriter (preserves untouched bytes, opaque metadata,
+/// and missing untouched unpacked entries while validating all header paths and symlinks).
 pub fn append_rewrite(
     source: &Path,
     destination: &Path,
     replacements: &BTreeMap<String, Vec<u8>>,
 ) -> Result<String> {
     let raw = read_header(source)?;
+    validate_header_tree("", &raw.header)?;
     let source_len = fs::metadata(source)?.len();
     let payload_start = 8u64
         .checked_add(raw.header_size)
@@ -384,6 +421,32 @@ mod tests {
         let dst_bytes = fs::read(&dst).unwrap();
         let start = 8 + after.header_size as usize;
         assert_eq!(&dst_bytes[start..start + 3], b"abc");
+
+        // Unsafe entry paths and escaping symlinks in source header must be rejected.
+        let bad_link = tmp.join("bad-link.asar");
+        write_synthetic_asar(
+            &bad_link,
+            &json!({"files": {"escape": {"link": "../outside"}}}),
+            b"",
+        );
+        assert_eq!(
+            append_rewrite(&bad_link, &tmp.join("bad-link-out.asar"), &replacements)
+                .unwrap_err()
+                .kind,
+            ErrorKind::Unsupported
+        );
+        let bad_name = tmp.join("bad-name.asar");
+        write_synthetic_asar(
+            &bad_name,
+            &json!({"files": {"..": {"size": 0, "offset": "0"}}}),
+            b"",
+        );
+        assert_eq!(
+            append_rewrite(&bad_name, &tmp.join("bad-name-out.asar"), &replacements)
+                .unwrap_err()
+                .kind,
+            ErrorKind::Unsupported
+        );
 
         let _ = fs::remove_dir_all(&tmp);
     }

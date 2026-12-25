@@ -667,11 +667,7 @@ pub(crate) fn apply_patches(
         let archive_path = dest.join(&probe.public.package_root);
         let old_hash = sha(asar::read_header(&archive_path)?.header_json.as_bytes());
         let rebuilt = root.join("rebuilt.asar");
-        let next_hash = if matches!(probe.platform, PlatformProbeContext::MacOs { .. }) {
-            asar::rebuild(&archive_path, &rebuilt, replacements)?
-        } else {
-            asar::append_rewrite(&archive_path, &rebuilt, replacements)?
-        };
+        let next_hash = asar::append_rewrite(&archive_path, &rebuilt, replacements)?;
         ensure_writable(&archive_path)?;
         fs::copy(&rebuilt, &archive_path)?;
         let rebuilt_unpacked = asar::unpacked_dir(&rebuilt);
