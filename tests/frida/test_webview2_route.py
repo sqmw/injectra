@@ -217,6 +217,10 @@ class Webview2RouteContractTests(unittest.TestCase):
         self.assertIn("readCoreWebView2Title", src)
         self.assertIn("IID_EXEC_HANDLER_BYTES", src)
         self.assertIn("releaseCreatorRef", src)
+        self.assertIn("buildVtableScanPatterns", src)
+        self.assertIn("overlapsModule", src)
+        self.assertIn("isAuxiliaryWindowClass", src)
+        self.assertIn("claimedCandidates", src)
 
 
 if __name__ == "__main__":

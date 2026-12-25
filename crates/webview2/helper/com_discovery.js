@@ -16,6 +16,7 @@ function createComDiscovery(ui) {
   // Official Microsoft WebView2.h ICoreWebView2Vtbl slots (frozen COM ABI):
   // 0: QueryInterface, 1: AddRef, 2: Release, 4: get_Source, 29: ExecuteScript, 48: get_DocumentTitle
   const SLOT_GET_SOURCE = 4;
+  const SLOT_EXECUTE_SCRIPT = 29;
   const SLOT_GET_DOCUMENT_TITLE = 48;
 
   const HEAP_SCAN_CHUNK_BYTES = 16 * 1024 * 1024;
@@ -130,7 +131,17 @@ function createComDiscovery(ui) {
       }
     }
 
-    const vtables = [];
+    const modStart = BigInt(base.toString());
+    const modEnd = modStart + BigInt(mod.size);
+    const isExecInModule = (fnPtr) => {
+      const addr = BigInt(fnPtr.toString());
+      if (addr < modStart || addr >= modEnd) return false;
+      const r = Process.findRangeByAddress(fnPtr);
+      return Boolean(r && r.protection.includes('x'));
+    };
+
+    const allVtables = [];
+    const strictVtables = [];
     const seenVtbls = new Set();
     for (const r of rdataRanges) {
       for (const qf of qiFuncAddrs) {
@@ -147,43 +158,125 @@ function createComDiscovery(ui) {
               const r2 = Process.findRangeByAddress(s2);
               if (r1 && r1.protection.includes('x') && r2 && r2.protection.includes('x')) {
                 seenVtbls.add(key);
-                vtables.push(m.address);
+                allVtables.push(m.address);
+                try {
+                  const s4 = m.address.add(SLOT_GET_SOURCE * 8).readPointer();
+                  const s29 = m.address.add(SLOT_EXECUTE_SCRIPT * 8).readPointer();
+                  const s48 = m.address.add(SLOT_GET_DOCUMENT_TITLE * 8).readPointer();
+                  if (
+                    !s4.equals(s29) &&
+                    isExecInModule(s4) &&
+                    isExecInModule(s29) &&
+                    isExecInModule(s48)
+                  ) {
+                    strictVtables.push(m.address);
+                  }
+                } catch (_e) {}
               }
             } catch (_e) {}
           }
         } catch (_e) {}
       }
     }
-    cachedVtables = { key: cacheKey, vtables, vtblSet: seenVtbls };
-    return { ok: true, vtables, vtblSet: seenVtbls };
+    const vtables = strictVtables.length > 0 ? strictVtables : allVtables;
+    const vtblSet = new Set(vtables.map((v) => v.toString().toLowerCase()));
+    cachedVtables = { key: cacheKey, vtables, vtblSet };
+    return { ok: true, vtables, vtblSet };
   }
 
-  function findHeapCandidateInstances(vtables) {
+  function buildVtableScanPatterns(vtables) {
+    if (vtables.length <= 2) {
+      return vtables.map((v) => ({ pattern: ptrToScanPattern(v), exact: true }));
+    }
+    const groupByPrefix = (wildcardPrefixBytes) => {
+      const buckets = new Map();
+      for (const v of vtables) {
+        const full = ptrToScanPattern(v).split(' ');
+        const suffix = full.slice(wildcardPrefixBytes).join(' ');
+        const bucket = buckets.get(suffix);
+        if (bucket) bucket.push(v);
+        else buckets.set(suffix, [v]);
+      }
+      return buckets;
+    };
+    // Prefer 64 KiB buckets (6 fixed bytes) when <= 4 passes; otherwise 16 MiB buckets (5 fixed bytes, typically 1 pass).
+    const buckets6 = groupByPrefix(2);
+    const chosen = buckets6.size <= 4 ? { buckets: buckets6, wildcards: '?? ??' } : { buckets: groupByPrefix(3), wildcards: '?? ?? ??' };
+    const plans = [];
+    for (const [suffix, items] of chosen.buckets.entries()) {
+      if (items.length === 1) {
+        plans.push({ pattern: ptrToScanPattern(items[0]), exact: true });
+      } else {
+        plans.push({ pattern: `${chosen.wildcards} ${suffix}`, exact: false });
+      }
+    }
+    return plans;
+  }
+
+  function buildModuleBounds() {
+    const bounds = [];
+    for (const m of Process.enumerateModules()) {
+      const start = BigInt(m.base.toString());
+      bounds.push([start, start + BigInt(m.size)]);
+    }
+    bounds.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+    return bounds;
+  }
+
+  function overlapsModule(rangeBase, rangeSize, modBounds) {
+    const start = BigInt(rangeBase.toString());
+    const end = start + BigInt(rangeSize);
+    let lo = 0;
+    let hi = modBounds.length - 1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      const [mStart, mEnd] = modBounds[mid];
+      if (end <= mStart) hi = mid - 1;
+      else if (start >= mEnd) lo = mid + 1;
+      else return true;
+    }
+    return false;
+  }
+
+  function findHeapCandidateInstances(vtables, vtblSet) {
     const ranges = Process.enumerateRanges({ protection: 'rw-', coalesce: false });
+    const modBounds = buildModuleBounds();
+    const privateRanges = [];
+    for (const r of ranges) {
+      // Live COM objects reside on private anonymous heaps, never inside image-backed DLL/EXE sections.
+      if (r.size < 16 || (r.file && r.file.path) || overlapsModule(r.base, r.size, modBounds)) continue;
+      privateRanges.push(r);
+    }
+    const plans = buildVtableScanPatterns(vtables);
     const hits = [];
     const seen = new Set();
-    for (const vtbl of vtables) {
-      const pattern = ptrToScanPattern(vtbl);
-      for (const r of ranges) {
-        // Live COM objects reside on private anonymous heaps, never inside image-backed DLL .data sections.
-        if (r.size < 16 || (r.file && r.file.path)) continue;
+    for (const plan of plans) {
+      for (const r of privateRanges) {
         const limit = Math.min(r.size, MAX_RANGE_SCAN_BYTES);
         for (let offset = 0; offset < limit; offset += HEAP_SCAN_CHUNK_BYTES) {
           const chunkSize = Math.min(HEAP_SCAN_CHUNK_BYTES, limit - offset);
           let matches = [];
           try {
-            matches = Memory.scanSync(r.base.add(offset), chunkSize, pattern);
+            matches = Memory.scanSync(r.base.add(offset), chunkSize, plan.pattern);
           } catch (_e) {
             continue;
           }
           for (const m of matches) {
-            if ((m.address.toUInt32() & 7) === 0) {
-              const k = m.address.toString().toLowerCase();
-              if (!seen.has(k)) {
-                seen.add(k);
-                hits.push(m.address);
-                if (hits.length >= MAX_HEAP_CANDIDATES) return hits;
+            if ((m.address.toUInt32() & 7) !== 0) continue;
+            if (!plan.exact) {
+              let actualVtbl;
+              try {
+                actualVtbl = m.address.readPointer().toString().toLowerCase();
+              } catch (_e) {
+                continue;
               }
+              if (!vtblSet.has(actualVtbl)) continue;
+            }
+            const k = m.address.toString().toLowerCase();
+            if (!seen.has(k)) {
+              seen.add(k);
+              hits.push(m.address);
+              if (hits.length >= MAX_HEAP_CANDIDATES) return hits;
             }
           }
         }
@@ -224,11 +317,15 @@ function createComDiscovery(ui) {
     return readCoreWebView2BstrProp(corePtr, SLOT_GET_DOCUMENT_TITLE);
   }
 
-  function probeCandidatesOnUiThread(hwnd, tid, candidates, vtblSet, alreadyFound) {
+  function probeCandidatesOnUiThread(hwnd, tid, candidates, vtblSet, alreadyFound, claimedCandidates) {
     return ui.marshalToUiThread(hwnd, () => {
       const found = [];
       const outPtr = Memory.alloc(8);
       for (const obj of candidates) {
+        const objKey = obj.toString().toLowerCase();
+        if (claimedCandidates.has(objKey)) {
+          continue;
+        }
         let corePtr = ptr(0);
         let relFn = null;
         try {
@@ -260,8 +357,11 @@ function createComDiscovery(ui) {
               const docTitle = readCoreWebView2Title(corePtr);
               const title = docTitle && docTitle.length > 0 ? docTitle : url;
               alreadyFound.add(key);
+              claimedCandidates.add(objKey);
               found.push({ core_ptr: key, url, title, hwnd, tid });
             }
+          } else {
+            claimedCandidates.add(objKey);
           }
         } catch (_e) {
           // Ignore stale/false-positive heap hits (e.g. .NET RCW/freed native blocks) cleanly.
@@ -284,28 +384,41 @@ function createComDiscovery(ui) {
     }
     const resolved = resolveCoreWebView2Vtables();
     if (!resolved.ok) return resolved;
-    const candidates = findHeapCandidateInstances(resolved.vtables);
+    const candidates = findHeapCandidateInstances(resolved.vtables, resolved.vtblSet);
     if (candidates.length === 0) {
       cachedLive = { ok: true, views: [] };
       return cachedLive;
     }
 
+    const hostThreads = uiThreads.filter((t) => t.childScore > 0);
+    const fallbackThreads = uiThreads.filter((t) => t.childScore === 0 && !t.auxiliary);
+    const primaryBatch = hostThreads.length > 0 ? hostThreads : fallbackThreads.length > 0 ? fallbackThreads : uiThreads;
+
     const views = [];
     const seenKeys = new Set();
+    const claimedCandidates = new Set();
     let lastUiError = null;
-    for (const threadWin of uiThreads) {
-      try {
-        const discovered = probeCandidatesOnUiThread(
-          threadWin.hwnd,
-          threadWin.tid,
-          candidates,
-          resolved.vtblSet,
-          seenKeys,
-        );
-        for (const v of discovered) views.push(v);
-      } catch (err) {
-        lastUiError = err;
+    const probeBatch = (batch) => {
+      for (const threadWin of batch) {
+        try {
+          const discovered = probeCandidatesOnUiThread(
+            threadWin.hwnd,
+            threadWin.tid,
+            candidates,
+            resolved.vtblSet,
+            seenKeys,
+            claimedCandidates,
+          );
+          for (const v of discovered) views.push(v);
+        } catch (err) {
+          lastUiError = err;
+        }
       }
+    };
+
+    probeBatch(primaryBatch);
+    if (views.length === 0 && hostThreads.length > 0 && fallbackThreads.length > 0) {
+      probeBatch(fallbackThreads);
     }
     if (views.length === 0 && lastUiError) {
       return {

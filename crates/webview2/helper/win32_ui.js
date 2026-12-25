@@ -68,6 +68,20 @@ function createWin32UiBridge() {
     return bestChildScore;
   }
 
+  const AUX_WINDOW_CLASSES = new Set([
+    'GDI+ Hook Window Class',
+    'MSCTFIME UI',
+    'IME',
+    'CicMarshalWndClass',
+    'OleMainThreadWndClass',
+    'BroadcastEventWindow',
+  ]);
+
+  function isAuxiliaryWindowClass(cls) {
+    if (!cls) return false;
+    return AUX_WINDOW_CLASSES.has(cls) || cls.startsWith('.NET-BroadcastEventWindow');
+  }
+
   function findHostUiWindowsByThread() {
     const selfPid = GetCurrentProcessId();
     const pidBuf = Memory.alloc(4);
@@ -77,12 +91,15 @@ function createWin32UiBridge() {
     const topCb = new NativeCallback((hwnd, _lp) => {
       const tid = GetWindowThreadProcessId(hwnd, pidBuf);
       if (tid !== 0 && pidBuf.readU32() === selfPid) {
+        const clsLen = GetClassNameW(hwnd, clsBuf, 128);
+        const cls = clsLen > 0 ? clsBuf.readUtf16String(clsLen) : '';
+        const auxiliary = isAuxiliaryWindowClass(cls);
         const visible = IsWindowVisible(hwnd) !== 0;
-        const childScore = classifyChildWindowHost(hwnd, clsBuf);
-        const score = (visible ? 10 : 0) + childScore;
+        const childScore = auxiliary ? 0 : classifyChildWindowHost(hwnd, clsBuf);
+        const score = (auxiliary ? -10 : 0) + (visible ? 10 : 0) + childScore;
         const prev = byThread.get(tid);
         if (!prev || score > prev.score) {
-          byThread.set(tid, { tid, hwnd, visible, childScore, score });
+          byThread.set(tid, { tid, hwnd, visible, childScore, auxiliary, cls, score });
         }
       }
       return 1;
