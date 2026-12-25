@@ -7,7 +7,9 @@ mod v8;
 pub use injectra_platform_common::{
     ExecutableResolver, ProcessEnumerator, RunningProcess, normalize_canonical_path,
 };
-pub use layout::{WindowsAppLayout, inspect_layout, is_auxiliary_exe_path};
+pub use layout::{
+    WindowsAppLayout, inspect_layout, is_auxiliary_exe_path, is_staged_replacement_exe,
+};
 pub use process::{
     list_process_listening_loopback_ports, list_process_modules, list_running_processes,
 };

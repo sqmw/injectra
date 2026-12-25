@@ -3,7 +3,7 @@
 
 use crate::rpc::{NodeTool, run_node_op};
 use injectra_core::{Error, ErrorKind, Result};
-use injectra_platform_windows::is_auxiliary_exe_path;
+use injectra_platform_windows::{is_auxiliary_exe_path, is_staged_replacement_exe};
 use serde::Deserialize;
 use serde_json::json;
 use std::{
@@ -167,8 +167,8 @@ pub(crate) fn select_windows_exe(
         let Ok(entries) = fs::read_dir(dir) else {
             continue;
         };
-        for ent in entries.flatten() {
-            let full = ent.path();
+        let dir_files: Vec<PathBuf> = entries.flatten().map(|e| e.path()).collect();
+        for full in &dir_files {
             if !full.is_file()
                 || !full
                     .extension()
@@ -177,22 +177,25 @@ pub(crate) fn select_windows_exe(
             {
                 continue;
             }
-            if is_auxiliary_exe_path(&full) {
+            if is_auxiliary_exe_path(full) || is_staged_replacement_exe(full, &dir_files) {
                 continue;
             }
-            let name = ent.file_name().to_string_lossy().into_owned();
+            let name = full
+                .file_name()
+                .map(|n| n.to_string_lossy().into_owned())
+                .unwrap_or_default();
             let stem = full
                 .file_stem()
                 .and_then(|s| s.to_str())
                 .unwrap_or_default()
                 .to_ascii_lowercase();
-            let size = fs::metadata(&full).map(|m| m.len()).unwrap_or(0);
+            let size = fs::metadata(full).map(|m| m.len()).unwrap_or(0);
             ranked.push((
                 u8::from(stem == root_stem),
                 u8::from(dir_idx == 0),
                 size,
                 name,
-                full,
+                full.clone(),
             ));
         }
     }

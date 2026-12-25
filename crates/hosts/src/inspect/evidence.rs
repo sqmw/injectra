@@ -1,6 +1,7 @@
 use super::binary_scan::{
     CHROMIUM_PORT_FILE_MARKER, CHROMIUM_PORT_FILE_MARKER_UTF16, CHROMIUM_SWITCH_MARKER,
-    ElectronFuseState, HANDLE_SCOPE_SYMBOL, WEBVIEW2_STATIC_MARKER_UTF16, scan_binary_markers,
+    ElectronFuseState, HANDLE_SCOPE_SYMBOL, WEBVIEW2_CREATE_ENV_ASCII,
+    WEBVIEW2_STATIC_MARKER_ASCII, WEBVIEW2_STATIC_MARKER_UTF16, scan_binary_markers,
     scan_electron_fuses,
 };
 use injectra_platform_macos::{ApplicationInfo, FrameworkInfo};
@@ -287,9 +288,19 @@ impl<'a> HostEvidence<'a> {
                 wv2_exes.push(candidate.clone());
             }
         }
-        let found = wv2_exes
-            .iter()
-            .any(|exe| scan_binary_markers(exe, &[WEBVIEW2_STATIC_MARKER_UTF16])[0]);
+        let found = wv2_exes.iter().any(|exe| {
+            let markers = scan_binary_markers(
+                exe,
+                &[
+                    WEBVIEW2_STATIC_MARKER_UTF16,
+                    WEBVIEW2_STATIC_MARKER_ASCII,
+                    WEBVIEW2_CREATE_ENV_ASCII,
+                ],
+            );
+            // Match MSVC UTF-16LE static loader, or strict conjunction of narrow/UTF-8
+            // WebView2 loader + environment API markers (as embedded by Go/Wails loaders).
+            markers[0] || (markers[1] && markers[2])
+        });
         *webview2_static = Some(found);
         found
     }

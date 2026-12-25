@@ -47,9 +47,17 @@ pub fn is_auxiliary_exe_path(path: &Path) -> bool {
     let lower = name.to_ascii_lowercase();
     lower.starts_with("unins")
         || lower.starts_with("uninstall")
+        || ((lower.starts_with("vc_redist") || lower.starts_with("vcredist"))
+            && lower.ends_with(".exe"))
         || lower == "update.exe"
         || lower == "updater.exe"
+        || lower == "updatesvc.exe"
         || lower == "squirrel.exe"
+        || lower == "nwjc.exe"
+        || lower == "chromedriver.exe"
+        || lower == "geckodriver.exe"
+        || lower == "msedgedriver.exe"
+        || lower == "createdump.exe"
         || lower == "qtwebengineprocess.exe"
         || lower == "jcef_helper.exe"
         || lower == "cef_subprocess.exe"
@@ -95,14 +103,57 @@ pub(crate) fn file_size_or_zero(path: &Path) -> u64 {
     fs::metadata(path).map(|meta| meta.len()).unwrap_or(0)
 }
 
-fn stem_matches_dir_name(exe: &Path, dir: &Path) -> bool {
-    match (
+/// Return true when `path` is a staged update replacement binary (`new_<base>.exe` or
+/// `old_<base>.exe`) and the primary `<base>.exe` exists in the exact same directory.
+pub fn is_staged_replacement_exe(path: &Path, siblings: &[PathBuf]) -> bool {
+    let Some(parent) = path.parent() else {
+        return false;
+    };
+    let Some(name) = path.file_name().and_then(|s| s.to_str()) else {
+        return false;
+    };
+    let lower = name.to_ascii_lowercase();
+    if !lower.ends_with(".exe") {
+        return false;
+    }
+    let Some(rest) = lower
+        .strip_prefix("new_")
+        .or_else(|| lower.strip_prefix("old_"))
+    else {
+        return false;
+    };
+    if rest.len() <= 4 {
+        return false;
+    }
+    siblings.iter().any(|sib| {
+        sib != path
+            && sib.parent() == Some(parent)
+            && sib
+                .file_name()
+                .and_then(|s| s.to_str())
+                .is_some_and(|s| s.eq_ignore_ascii_case(rest))
+    })
+}
+
+fn stem_match_rank(exe: &Path, dir: &Path) -> u8 {
+    let (Some(stem), Some(dir_name)) = (
         exe.file_stem().and_then(|s| s.to_str()),
         dir.file_name().and_then(|s| s.to_str()),
-    ) {
-        (Some(stem), Some(dir_name)) => stem.eq_ignore_ascii_case(dir_name),
-        _ => false,
+    ) else {
+        return 0;
+    };
+    let stem_l = stem.to_ascii_lowercase();
+    let dir_l = dir_name.to_ascii_lowercase();
+    if stem_l == dir_l {
+        return 2;
     }
+    if stem_l.len() >= 3
+        && let Some(tail) = dir_l.strip_prefix(&stem_l)
+        && tail.starts_with(['-', '_', ' ', '.'])
+    {
+        return 1;
+    }
+    0
 }
 
 pub(crate) fn is_pe_extension(path: &Path) -> bool {
@@ -298,17 +349,20 @@ fn select_executable(
     files: &[PathBuf],
     resources_dirs: &[PathBuf],
 ) -> Option<PathBuf> {
-    let mut ranked: Vec<(bool, bool, u64, &PathBuf)> = Vec::new();
+    let mut ranked: Vec<(u8, bool, u64, &PathBuf)> = Vec::new();
     for (idx, res) in resources_dirs.iter().enumerate() {
         let Some(comp) = res.parent() else {
             continue;
         };
         let is_newest_component = idx == 0;
         for file in files.iter().filter(|p| {
-            p.parent() == Some(comp) && is_executable_file(p) && !is_auxiliary_exe_path(p)
+            p.parent() == Some(comp)
+                && is_executable_file(p)
+                && !is_auxiliary_exe_path(p)
+                && !is_staged_replacement_exe(p, files)
         }) {
             ranked.push((
-                stem_matches_dir_name(file, root_dir),
+                stem_match_rank(file, root_dir),
                 is_newest_component,
                 file_size_or_zero(file),
                 file,
@@ -316,10 +370,13 @@ fn select_executable(
         }
     }
     for file in files.iter().filter(|p| {
-        p.parent() == Some(root_dir) && is_executable_file(p) && !is_auxiliary_exe_path(p)
+        p.parent() == Some(root_dir)
+            && is_executable_file(p)
+            && !is_auxiliary_exe_path(p)
+            && !is_staged_replacement_exe(p, files)
     }) {
         ranked.push((
-            stem_matches_dir_name(file, root_dir),
+            stem_match_rank(file, root_dir),
             false,
             file_size_or_zero(file),
             file,
@@ -337,7 +394,7 @@ fn select_executable(
 
     #[derive(Eq, PartialEq)]
     struct NestedExeCandidate<'a> {
-        stem_match: bool,
+        stem_match: u8,
         in_application: bool,
         depth: usize,
         version: Vec<u64>,
@@ -349,10 +406,11 @@ fn select_executable(
         .filter(|p| {
             is_executable_file(p)
                 && !is_auxiliary_exe_path(p)
+                && !is_staged_replacement_exe(p, files)
                 && !is_non_runtime_data_subpath(root_dir, p)
         })
         .map(|file| NestedExeCandidate {
-            stem_match: stem_matches_dir_name(file, root_dir),
+            stem_match: stem_match_rank(file, root_dir),
             in_application: is_application_subpath(root_dir, file),
             depth: relative_depth(root_dir, file),
             version: version_path_key(file),
@@ -388,6 +446,12 @@ fn select_executable(
 pub fn inspect_layout(path: &Path) -> Result<WindowsAppLayout> {
     let canonical = normalize_canonical_path(path)?;
     let (root_dir, explicit_exe) = if canonical.is_file() {
+        if !is_executable_file(&canonical) {
+            return Err(Error::prepare(
+                ErrorKind::InvalidInput,
+                "target file is not an executable",
+            ));
+        }
         let parent = canonical.parent().ok_or_else(|| {
             Error::prepare(
                 ErrorKind::InvalidInput,
@@ -466,6 +530,7 @@ pub fn inspect_layout(path: &Path) -> Result<WindowsAppLayout> {
                     || p.parent() == Some(root_dir.as_path()))
                 && is_executable_file(p)
                 && !is_auxiliary_exe_path(p)
+                && !is_staged_replacement_exe(p, &component_files)
         })
         .cloned()
         .collect();
@@ -748,6 +813,79 @@ mod tests {
         assert!(is_auxiliary_exe_path(Path::new("jcef_helper.exe")));
         assert!(is_auxiliary_exe_path(Path::new("msedgewebview2.exe")));
         assert!(is_auxiliary_exe_path(Path::new("plugin-container.exe")));
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn filters_redist_nw_sdk_tools_and_staged_update_siblings() {
+        let dir = std::env::temp_dir().join(format!(
+            "injectra-win-exe-filter-{}",
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+
+        // 1. Redist installer larger than main exe in version-suffixed dir.
+        let dict_dir = dir.join("DictHost-ng-2.0");
+        fs::create_dir_all(&dict_dir).unwrap();
+        fs::write(dict_dir.join("vc_redist.x64.exe"), vec![b'M'; 4096]).unwrap();
+        let dict_exe = dict_dir.join("dicthost.exe");
+        fs::write(&dict_exe, vec![b'M'; 512]).unwrap();
+        let dict_layout = inspect_layout(&dict_dir).unwrap();
+        assert_eq!(
+            dict_layout.executable,
+            normalize_canonical_path(&dict_exe).unwrap()
+        );
+        assert!(dict_layout.alternate_executables.is_empty());
+
+        // 2. NW.js compiler/driver tools larger than nw.exe.
+        let nw_dir = dir.join("SdkHost");
+        fs::create_dir_all(&nw_dir).unwrap();
+        fs::write(nw_dir.join("nwjc.exe"), vec![b'M'; 8192]).unwrap();
+        fs::write(nw_dir.join("chromedriver.exe"), vec![b'M'; 6144]).unwrap();
+        let nw_exe = nw_dir.join("nw.exe");
+        fs::write(&nw_exe, vec![b'M'; 512]).unwrap();
+        let nw_layout = inspect_layout(&nw_dir).unwrap();
+        assert_eq!(
+            nw_layout.executable,
+            normalize_canonical_path(&nw_exe).unwrap()
+        );
+        assert!(nw_layout.alternate_executables.is_empty());
+
+        // 3. Staged new_<base>.exe deprioritized only when <base>.exe exists in same dir.
+        let upd_dir = dir.join("BrowserApp");
+        fs::create_dir_all(&upd_dir).unwrap();
+        let primary = upd_dir.join("browser.exe");
+        let staged = upd_dir.join("new_browser.exe");
+        fs::write(&primary, vec![b'M'; 512]).unwrap();
+        fs::write(&staged, vec![b'M'; 4096]).unwrap();
+        let upd_layout = inspect_layout(&upd_dir).unwrap();
+        assert_eq!(
+            upd_layout.executable,
+            normalize_canonical_path(&primary).unwrap()
+        );
+        assert!(upd_layout.alternate_executables.is_empty());
+
+        // Standalone new_editor.exe without sibling editor.exe MUST still be selected!
+        let solo_dir = dir.join("SoloTool");
+        fs::create_dir_all(&solo_dir).unwrap();
+        let solo_exe = solo_dir.join("new_editor.exe");
+        fs::write(&solo_exe, vec![b'M'; 512]).unwrap();
+        let solo_layout = inspect_layout(&solo_dir).unwrap();
+        assert_eq!(
+            solo_layout.executable,
+            normalize_canonical_path(&solo_exe).unwrap()
+        );
+
+        // Non-executable regular file is rejected instead of walking parent directory.
+        let plain = dir.join("readme.txt");
+        fs::write(&plain, b"not an executable").unwrap();
+        assert_eq!(
+            inspect_layout(&plain).unwrap_err().kind,
+            ErrorKind::InvalidInput
+        );
 
         let _ = fs::remove_dir_all(&dir);
     }
