@@ -31,6 +31,7 @@ function createWin32UiBridge() {
 
   const GWLP_WNDPROC = -4;
   const WH_CALLWNDPROC = 4;
+  const WM_NULL = 0x0000;
   const WM_USER_WV2 = 0x8000 + 0x517;
   const SMTO_ABORTIFHUNG = 0x0002;
   let dispatchSeq = 1;
@@ -191,8 +192,13 @@ function createWin32UiBridge() {
     const sent = SendMessageTimeoutW(hwnd, WM_USER_WV2, token, ptr(0), SMTO_ABORTIFHUNG, 5000, outBuf);
     entry.retired = true;
     UnhookWindowsHookEx(entry.hhook);
-    entry.unhooked = true;
-    releaseEntryIfIdle(entry);
+    // Synchronous WM_NULL barrier guarantees the UI thread has drained any KiUserCallbackDispatcher
+    // frame that fetched hookProc just before UnhookWindowsHookEx completed, eliminating teardown UAF.
+    const barrier = SendMessageTimeoutW(hwnd, WM_NULL, ptr(0), ptr(0), SMTO_ABORTIFHUNG, 1500, outBuf);
+    if (!barrier.isNull()) {
+      entry.unhooked = true;
+      releaseEntryIfIdle(entry);
+    }
 
     if (sent.isNull() || !entry.done) {
       throw new Error('SendMessageTimeoutW timed out dispatching onto host UI thread');
@@ -213,6 +219,7 @@ function createWin32UiBridge() {
       newProc: null,
       done: false,
       retired: false,
+      restored: false,
       unhooked: false,
       inFlight: 0,
     };
@@ -221,7 +228,7 @@ function createWin32UiBridge() {
       entry.inFlight += 1;
       try {
         if (msg === WM_USER_WV2) {
-          entry.unhooked = tryRestoreWndProc(hwnd, newProc, entry.origProc);
+          entry.restored = tryRestoreWndProc(hwnd, newProc, entry.origProc);
           if (!entry.retired) {
             try {
               result = fn();
@@ -256,15 +263,25 @@ function createWin32UiBridge() {
     if (sent.isNull() || !entry.done) {
       entry.retired = true;
       if (tryRestoreWndProc(hwnd, newProc, entry.origProc)) {
-        entry.unhooked = true;
-        if (entry.done) releaseEntryIfIdle(entry);
+        entry.restored = true;
+        const barrier = SendMessageTimeoutW(hwnd, WM_NULL, ptr(0), ptr(0), SMTO_ABORTIFHUNG, 1500, outBuf);
+        if (entry.done && !barrier.isNull()) {
+          entry.unhooked = true;
+          releaseEntryIfIdle(entry);
+        }
       }
       throw new Error('SendMessageTimeoutW timed out dispatching onto host UI thread');
     }
 
-    if (!entry.unhooked && tryRestoreWndProc(hwnd, newProc, entry.origProc)) {
-      entry.unhooked = true;
-      releaseEntryIfIdle(entry);
+    if (!entry.restored && tryRestoreWndProc(hwnd, newProc, entry.origProc)) {
+      entry.restored = true;
+    }
+    if (entry.restored) {
+      const barrier = SendMessageTimeoutW(hwnd, WM_NULL, ptr(0), ptr(0), SMTO_ABORTIFHUNG, 1500, outBuf);
+      if (!barrier.isNull()) {
+        entry.unhooked = true;
+        releaseEntryIfIdle(entry);
+      }
     }
     if (thrown) throw thrown;
     return result;

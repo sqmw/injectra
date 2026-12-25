@@ -223,6 +223,7 @@ class Webview2RouteContractTests(unittest.TestCase):
         self.assertIn("claimedCandidates", src)
         self.assertIn("SetWindowsHookExW", src)
         self.assertIn("WH_CALLWNDPROC", src)
+        self.assertIn("WM_NULL", src)
 
 
 if __name__ == "__main__":
