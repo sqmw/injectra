@@ -1,9 +1,40 @@
-// Pinned ICoreWebView2::ExecuteScript dispatcher with graceful COM callback drain on shutdown.
+// Pinned ICoreWebView2::ExecuteScript dispatcher with COM-compliant refcounting
+// and graceful native callback drain on view teardown or agent shutdown.
 
 function createComExecutor(ui, discovery) {
+  // IID_IUnknown = {00000000-0000-0000-C000-000000000046}
+  const IID_IUNKNOWN_BYTES = [
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0xc0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46,
+  ];
+  // IID_ICoreWebView2ExecuteScriptCompletedHandler = {49511172-CC67-4BCA-9923-137112F4C4CC}
+  const IID_EXEC_HANDLER_BYTES = [
+    0x72, 0x11, 0x51, 0x49, 0x67, 0xcc, 0xca, 0x4b,
+    0x99, 0x23, 0x13, 0x71, 0x12, 0xf4, 0xc4, 0xcc,
+  ];
+  const E_NOINTERFACE = -2147467262; // 0x80004002
+  const E_ABORT = -2147467260;       // 0x80004004
+
   const activeHandlers = new Set();
   let pinned = false;
   let shutdownRequested = false;
+
+  function guidMatches(riidPtr, expectedBytes) {
+    if (riidPtr.isNull()) return false;
+    try {
+      for (let i = 0; i < 16; i++) {
+        if (riidPtr.add(i).readU8() !== expectedBytes[i]) return false;
+      }
+      return true;
+    } catch (_e) {
+      return false;
+    }
+  }
+
+  function totalPending() {
+    const uiPending = typeof ui.pendingUiCallbacks === 'function' ? ui.pendingUiCallbacks() : 0;
+    return activeHandlers.size + uiPending;
+  }
 
   function ensurePinned() {
     if (!pinned && typeof Script !== 'undefined' && typeof Script.pin === 'function') {
@@ -13,28 +44,78 @@ function createComExecutor(ui, discovery) {
   }
 
   function releasePinIfIdle() {
-    if (shutdownRequested && pinned && activeHandlers.size === 0 && typeof Script !== 'undefined' && typeof Script.unpin === 'function') {
+    if (shutdownRequested && pinned && totalPending() === 0 && typeof Script !== 'undefined' && typeof Script.unpin === 'function') {
       pinned = false;
       Script.unpin();
     }
   }
 
+  if (typeof ui.setLifecycleHooks === 'function') {
+    ui.setLifecycleHooks({
+      onPinRequired: ensurePinned,
+      onTrampolineDrained: releasePinIfIdle,
+    });
+  }
+
   function buildExecCompletedHandler(onDone) {
     ensurePinned();
-    const entry = { keepAlive: [] };
-    const qi = new NativeCallback((thisPtr, _riid, ppv) => {
-      ppv.writePointer(thisPtr);
-      return 0;
+    const entry = {
+      keepAlive: [],
+      refCount: 1,
+      addRefSeen: false,
+      invoked: false,
+      completed: false,
+    };
+
+    const finalizeEntry = (aborted) => {
+      if (entry.completed) return;
+      entry.completed = true;
+      activeHandlers.delete(entry);
+      if (aborted && !entry.invoked) {
+        try {
+          onDone(E_ABORT, null);
+        } catch (_e) {}
+      }
+      releasePinIfIdle();
+    };
+
+    const qi = new NativeCallback((thisPtr, riid, ppv) => {
+      if (guidMatches(riid, IID_IUNKNOWN_BYTES) || guidMatches(riid, IID_EXEC_HANDLER_BYTES)) {
+        entry.refCount += 1;
+        entry.addRefSeen = true;
+        ppv.writePointer(thisPtr);
+        return 0;
+      }
+      ppv.writePointer(ptr(0));
+      return E_NOINTERFACE;
     }, 'int32', ['pointer', 'pointer', 'pointer']);
-    const addRef = new NativeCallback((_thisPtr) => 2, 'uint32', ['pointer']);
-    const release = new NativeCallback((_thisPtr) => 1, 'uint32', ['pointer']);
+
+    const addRef = new NativeCallback((_thisPtr) => {
+      entry.refCount += 1;
+      entry.addRefSeen = true;
+      return entry.refCount;
+    }, 'uint32', ['pointer']);
+
+    const release = new NativeCallback((_thisPtr) => {
+      if (entry.refCount > 0) entry.refCount -= 1;
+      const remaining = entry.refCount;
+      if (remaining === 0) {
+        // View released the handler either after Invoke or during teardown without Invoke.
+        finalizeEntry(!entry.invoked);
+      }
+      return remaining;
+    }, 'uint32', ['pointer']);
+
     const invoke = new NativeCallback((_thisPtr, hr, jsonPtr) => {
       const jsonStr = jsonPtr.isNull() ? null : jsonPtr.readUtf16String();
-      activeHandlers.delete(entry);
+      entry.invoked = true;
       try {
         onDone(hr, jsonStr);
       } finally {
-        releasePinIfIdle();
+        // If runtime never AddRef'd, retire immediately; otherwise wait for its Release() to drop refCount to 0.
+        if (!entry.addRefSeen || entry.refCount <= 0) {
+          finalizeEntry(false);
+        }
       }
       return 0;
     }, 'int32', ['pointer', 'int32', 'pointer']);
@@ -48,7 +129,22 @@ function createComExecutor(ui, discovery) {
     obj.writePointer(vtbl);
     entry.keepAlive = [qi, addRef, release, invoke, vtbl, obj];
     activeHandlers.add(entry);
-    return { obj, entry };
+
+    function releaseCreatorRef() {
+      if (entry.addRefSeen) {
+        if (entry.refCount > 0) entry.refCount -= 1;
+        if (entry.refCount === 0) {
+          finalizeEntry(!entry.invoked);
+        }
+      }
+    }
+
+    function discardUnused() {
+      entry.refCount = 0;
+      finalizeEntry(false);
+    }
+
+    return { obj, entry, releaseCreatorRef, discardUnused };
   }
 
   function invokeExecuteScript(hwnd, corePtrStr, expectedUrl, scriptText, callback) {
@@ -64,8 +160,9 @@ function createComExecutor(ui, discovery) {
       const handler = buildExecCompletedHandler(callback);
       const hr = execFn(corePtr, ws, handler.obj);
       if (hr !== 0) {
-        activeHandlers.delete(handler.entry);
-        releasePinIfIdle();
+        handler.discardUnused();
+      } else {
+        handler.releaseCreatorRef();
       }
       return { matched: true, hr };
     });
@@ -220,11 +317,13 @@ function createComExecutor(ui, discovery) {
   function shutdown() {
     shutdownRequested = true;
     releasePinIfIdle();
-    return { closed: activeHandlers.size === 0, pending: activeHandlers.size };
+    const pending = totalPending();
+    return { closed: pending === 0, pending };
   }
 
   function status() {
-    return { closed: activeHandlers.size === 0, pending: activeHandlers.size };
+    const pending = totalPending();
+    return { closed: pending === 0, pending };
   }
 
   return { evaluate, shutdown, status };

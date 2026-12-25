@@ -1,4 +1,5 @@
-// Dynamic IID_ICoreWebView2 vtable & live COM instance discovery with per-module caching.
+// Dynamic IID_ICoreWebView2 vtable & live COM instance discovery with per-module caching,
+// multi-STA thread probing, crash-safe candidate filtering, and real DocumentTitle retrieval.
 
 function createComDiscovery(ui) {
   const IID_ICOREWEBVIEW2_BYTES = [
@@ -11,6 +12,15 @@ function createComDiscovery(ui) {
     for (let i = 0; i < 16; i++) b.add(i).writeU8(IID_ICOREWEBVIEW2_BYTES[i]);
     return b;
   })();
+
+  // Official Microsoft WebView2.h ICoreWebView2Vtbl slots (frozen COM ABI):
+  // 0: QueryInterface, 1: AddRef, 2: Release, 4: get_Source, 29: ExecuteScript, 48: get_DocumentTitle
+  const SLOT_GET_SOURCE = 4;
+  const SLOT_GET_DOCUMENT_TITLE = 48;
+
+  const HEAP_SCAN_CHUNK_BYTES = 16 * 1024 * 1024;
+  const MAX_RANGE_SCAN_BYTES = 256 * 1024 * 1024;
+  const MAX_HEAP_CANDIDATES = 512;
 
   let cachedVtables = null;
   let cachedLive = null;
@@ -32,7 +42,7 @@ function createComDiscovery(ui) {
     }
     const cacheKey = `${mod.base.toString().toLowerCase()}:${mod.size}`;
     if (cachedVtables && cachedVtables.key === cacheKey) {
-      return { ok: true, vtables: cachedVtables.vtables };
+      return { ok: true, vtables: cachedVtables.vtables, vtblSet: cachedVtables.vtblSet };
     }
     const base = mod.base;
     const peOff = base.add(0x3c).readU32();
@@ -144,8 +154,8 @@ function createComDiscovery(ui) {
         } catch (_e) {}
       }
     }
-    cachedVtables = { key: cacheKey, vtables };
-    return { ok: true, vtables };
+    cachedVtables = { key: cacheKey, vtables, vtblSet: seenVtbls };
+    return { ok: true, vtables, vtblSet: seenVtbls };
   }
 
   function findHeapCandidateInstances(vtables) {
@@ -155,20 +165,25 @@ function createComDiscovery(ui) {
     for (const vtbl of vtables) {
       const pattern = ptrToScanPattern(vtbl);
       for (const r of ranges) {
-        if (r.size < 16 || r.size > 32 * 1024 * 1024) continue;
-        let matches = [];
-        try {
-          matches = Memory.scanSync(r.base, r.size, pattern);
-        } catch (_e) {
-          continue;
-        }
-        for (const m of matches) {
-          if ((m.address.toUInt32() & 7) === 0) {
-            const k = m.address.toString().toLowerCase();
-            if (!seen.has(k)) {
-              seen.add(k);
-              hits.push(m.address);
-              if (hits.length >= 128) return hits;
+        // Live COM objects reside on private anonymous heaps, never inside image-backed DLL .data sections.
+        if (r.size < 16 || (r.file && r.file.path)) continue;
+        const limit = Math.min(r.size, MAX_RANGE_SCAN_BYTES);
+        for (let offset = 0; offset < limit; offset += HEAP_SCAN_CHUNK_BYTES) {
+          const chunkSize = Math.min(HEAP_SCAN_CHUNK_BYTES, limit - offset);
+          let matches = [];
+          try {
+            matches = Memory.scanSync(r.base.add(offset), chunkSize, pattern);
+          } catch (_e) {
+            continue;
+          }
+          for (const m of matches) {
+            if ((m.address.toUInt32() & 7) === 0) {
+              const k = m.address.toString().toLowerCase();
+              if (!seen.has(k)) {
+                seen.add(k);
+                hits.push(m.address);
+                if (hits.length >= MAX_HEAP_CANDIDATES) return hits;
+              }
             }
           }
         }
@@ -177,64 +192,128 @@ function createComDiscovery(ui) {
     return hits;
   }
 
-  function readCoreWebView2Source(corePtr) {
-    const cv = corePtr.readPointer();
-    const getSource = new NativeFunction(cv.add(4 * 8).readPointer(), 'int32', ['pointer', 'pointer']);
-    const uriBuf = Memory.alloc(8);
-    uriBuf.writePointer(ptr(0));
-    const hr = getSource(corePtr, uriBuf);
-    const strPtr = uriBuf.readPointer();
-    if (hr !== 0 || strPtr.isNull()) {
+  function readCoreWebView2BstrProp(corePtr, slotIndex) {
+    try {
+      const cv = corePtr.readPointer();
+      const fnPtr = cv.add(slotIndex * 8).readPointer();
+      const range = Process.findRangeByAddress(fnPtr);
+      if (!range || !range.protection.includes('x')) {
+        return null;
+      }
+      const getter = new NativeFunction(fnPtr, 'int32', ['pointer', 'pointer']);
+      const strBuf = Memory.alloc(8);
+      strBuf.writePointer(ptr(0));
+      const hr = getter(corePtr, strBuf);
+      const strPtr = strBuf.readPointer();
+      if (hr !== 0 || strPtr.isNull()) {
+        return null;
+      }
+      const value = strPtr.readUtf16String() || '';
+      ui.CoTaskMemFree(strPtr);
+      return value;
+    } catch (_e) {
       return null;
     }
-    const url = strPtr.readUtf16String() || '';
-    ui.CoTaskMemFree(strPtr);
-    return url;
+  }
+
+  function readCoreWebView2Source(corePtr) {
+    return readCoreWebView2BstrProp(corePtr, SLOT_GET_SOURCE);
+  }
+
+  function readCoreWebView2Title(corePtr) {
+    return readCoreWebView2BstrProp(corePtr, SLOT_GET_DOCUMENT_TITLE);
+  }
+
+  function probeCandidatesOnUiThread(hwnd, tid, candidates, vtblSet, alreadyFound) {
+    return ui.marshalToUiThread(hwnd, () => {
+      const found = [];
+      const outPtr = Memory.alloc(8);
+      for (const obj of candidates) {
+        let corePtr = ptr(0);
+        let relFn = null;
+        try {
+          const vtbl = obj.readPointer();
+          if (!vtblSet.has(vtbl.toString().toLowerCase())) {
+            continue;
+          }
+          const qiPtr = vtbl.readPointer();
+          const qi = new NativeFunction(qiPtr, 'int32', ['pointer', 'pointer', 'pointer']);
+          outPtr.writePointer(ptr(0));
+          const hr = qi(obj, IID_ICOREWEBVIEW2_BUF, outPtr);
+          corePtr = outPtr.readPointer();
+          if (hr !== 0 || corePtr.isNull()) {
+            corePtr = ptr(0);
+            continue;
+          }
+          const coreRange = Process.findRangeByAddress(corePtr);
+          if (!coreRange || !coreRange.protection.includes('r')) {
+            corePtr = ptr(0);
+            continue;
+          }
+          const cv = corePtr.readPointer();
+          const relPtr = cv.add(16).readPointer();
+          relFn = new NativeFunction(relPtr, 'uint32', ['pointer']);
+          const key = corePtr.toString().toLowerCase();
+          if (!alreadyFound.has(key)) {
+            const url = readCoreWebView2Source(corePtr);
+            if (url !== null) {
+              const docTitle = readCoreWebView2Title(corePtr);
+              const title = docTitle && docTitle.length > 0 ? docTitle : url;
+              alreadyFound.add(key);
+              found.push({ core_ptr: key, url, title, hwnd, tid });
+            }
+          }
+        } catch (_e) {
+          // Ignore stale/false-positive heap hits (e.g. .NET RCW/freed native blocks) cleanly.
+        } finally {
+          if (relFn && !corePtr.isNull()) {
+            try {
+              relFn(corePtr);
+            } catch (_e) {}
+          }
+        }
+      }
+      return found;
+    });
   }
 
   function enumerateLiveWebViews() {
-    const hwnd = ui.findHostUiWindow();
-    if (!hwnd) {
+    const uiThreads = ui.findHostUiWindowsByThread();
+    if (uiThreads.length === 0) {
       return { ok: false, error: unsupported('No host window found in target process') };
     }
     const resolved = resolveCoreWebView2Vtables();
     if (!resolved.ok) return resolved;
     const candidates = findHeapCandidateInstances(resolved.vtables);
     if (candidates.length === 0) {
-      cachedLive = { ok: true, hwnd, views: [] };
+      cachedLive = { ok: true, views: [] };
       return cachedLive;
     }
 
-    const views = ui.marshalToUiThread(hwnd, () => {
-      const dedup = new Map();
-      const outPtr = Memory.alloc(8);
-      for (const obj of candidates) {
-        let vtbl;
-        try {
-          vtbl = obj.readPointer();
-        } catch (_e) {
-          continue;
-        }
-        const qi = new NativeFunction(vtbl.readPointer(), 'int32', ['pointer', 'pointer', 'pointer']);
-        outPtr.writePointer(ptr(0));
-        const hr = qi(obj, IID_ICOREWEBVIEW2_BUF, outPtr);
-        const corePtr = outPtr.readPointer();
-        if (hr !== 0 || corePtr.isNull()) continue;
-
-        const cv = corePtr.readPointer();
-        const relFn = new NativeFunction(cv.add(16).readPointer(), 'uint32', ['pointer']);
-        const key = corePtr.toString().toLowerCase();
-        if (!dedup.has(key)) {
-          const url = readCoreWebView2Source(corePtr);
-          if (url !== null) {
-            dedup.set(key, { core_ptr: key, url, title: url });
-          }
-        }
-        relFn(corePtr);
+    const views = [];
+    const seenKeys = new Set();
+    let lastUiError = null;
+    for (const threadWin of uiThreads) {
+      try {
+        const discovered = probeCandidatesOnUiThread(
+          threadWin.hwnd,
+          threadWin.tid,
+          candidates,
+          resolved.vtblSet,
+          seenKeys,
+        );
+        for (const v of discovered) views.push(v);
+      } catch (err) {
+        lastUiError = err;
       }
-      return Array.from(dedup.values());
-    });
-    cachedLive = { ok: true, hwnd, views };
+    }
+    if (views.length === 0 && lastUiError) {
+      return {
+        ok: false,
+        error: failure('connection', String(lastUiError && lastUiError.message ? lastUiError.message : lastUiError), 'NotExecuted'),
+      };
+    }
+    cachedLive = { ok: true, views };
     return cachedLive;
   }
 
@@ -243,7 +322,7 @@ function createComDiscovery(ui) {
     if (cachedLive && cachedLive.ok) {
       const hit = cachedLive.views.find((v) => v.core_ptr === wanted && v.url === expectedUrl);
       if (hit) {
-        return { ok: true, hwnd: cachedLive.hwnd, view: hit };
+        return { ok: true, hwnd: hit.hwnd, view: hit };
       }
     }
     const fresh = enumerateLiveWebViews();
@@ -252,8 +331,8 @@ function createComDiscovery(ui) {
     if (!hit) {
       return { ok: false, error: failure('target_not_found', 'WebView2 target changed; run targets again', 'NotExecuted') };
     }
-    return { ok: true, hwnd: fresh.hwnd, view: hit };
+    return { ok: true, hwnd: hit.hwnd, view: hit };
   }
 
-  return { enumerateLiveWebViews, getCachedOrEnumerate, readCoreWebView2Source };
+  return { enumerateLiveWebViews, getCachedOrEnumerate, readCoreWebView2Source, readCoreWebView2Title };
 }

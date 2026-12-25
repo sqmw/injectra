@@ -17,7 +17,12 @@ if (Process.platform !== 'windows' || Process.arch !== 'x64') {
       try {
         const res = discovery.enumerateLiveWebViews();
         if (!res.ok) return res.error;
-        return { ok: true, value: res.views };
+        const projected = res.views.map((v) => ({
+          core_ptr: v.core_ptr,
+          url: v.url,
+          title: v.title,
+        }));
+        return { ok: true, value: projected };
       } catch (e) {
         return failure('connection', String(e && e.message ? e.message : e), 'NotExecuted');
       }

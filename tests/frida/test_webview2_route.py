@@ -188,6 +188,36 @@ class Webview2RouteContractTests(unittest.TestCase):
             self.assertFalse(ok)
             self.assertEqual(err[:2], ("connection", "Unknown"))
 
+    def test_propagates_real_document_title_and_falls_back_to_url_when_empty(self):
+        views = [
+            {"core_ptr": "0x2000", "url": "https://app.local/main", "title": "Main Workspace"},
+            {"core_ptr": "0x3000", "url": "https://app.local/blank", "title": ""},
+        ]
+        with mock.patch.object(sys, "platform", "win32"):
+            sess = FakeSession(FakeScript(FakeExports(views)))
+            ok, res, err = webview2_route.run_request(
+                {"schema": 1, "operation": "targets", "payload": {"pid": 99}},
+                frida_mod=FakeFrida(sess),
+                identity_fn=lambda _pid: {"exe": "c:\\host.exe", "started": 500},
+                agent_source="//stub",
+            )
+        self.assertTrue(ok)
+        self.assertIsNone(err)
+        self.assertEqual(len(res), 2)
+        self.assertEqual(res[0]["title"], "Main Workspace")
+        self.assertEqual(res[0]["id"], webview2_route.build_target_id(99, "0x2000", "https://app.local/main"))
+        self.assertEqual(res[1]["title"], "https://app.local/blank")
+
+    def test_agent_bundle_contains_m009_generalization_primitives(self):
+        src = webview2_route.load_agent_source()
+        self.assertIn("findHostUiWindowsByThread", src)
+        self.assertIn("DesktopWindowContentBridge", src)
+        self.assertIn("pendingUiCallbacks", src)
+        self.assertIn("SLOT_GET_DOCUMENT_TITLE = 48", src)
+        self.assertIn("readCoreWebView2Title", src)
+        self.assertIn("IID_EXEC_HANDLER_BYTES", src)
+        self.assertIn("releaseCreatorRef", src)
+
 
 if __name__ == "__main__":
     unittest.main()
