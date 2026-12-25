@@ -8,6 +8,7 @@ const { app, webContents } = require('electron');
 const { guardedSource, installDocumentNonce } = require('./evaluation.cjs');
 const config = JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf8'));
 const VERSION = 1;
+const BACKOFF_MS = [50, 100, 150, 250, 500, 1000];
 if (process.env.INJECTRA_PREFLIGHT_NONCE) {
   try {
     const payload = JSON.stringify({artifact:config.artifact,nonce:process.env.INJECTRA_PREFLIGHT_NONCE});
@@ -24,31 +25,60 @@ const documentKey = 'injectra.document.' + config.artifact;
 const executionSources = new Map();
 const instance = crypto.randomBytes(32).toString('hex');
 const pages = new Map();
-let session = null, closing = false, polling = false, reporting = false;
+let session = null, closing = false, polling = false, reporting = false, flushQueued = false;
+let activePollReq = null, backoffIndex = 0, pollTimer = null;
 const receipts = [], logs = [];
 const nonce = () => crypto.randomBytes(32).toString('hex');
 function mac(role, client, server) {
   return crypto.createHmac('sha256', Buffer.from(config.key, 'hex'))
     .update(JSON.stringify(['injectra-bootstrap-v1', role, config.artifact, instance, process.pid, client, server])).digest('hex');
 }
-function request(route, data, bearer = session) {
+function request(route, data, bearer = session, onReq = null) {
   return new Promise((resolve, reject) => {
     const base = new URL(config.controller_origin);
     if (base.protocol !== 'http:' || !['127.0.0.1', '[::1]'].includes(base.hostname)) return reject(Error('Controller must be loopback HTTP'));
     const body = data === undefined ? null : JSON.stringify(data);
-    const req = http.request(new URL(route, base), { method: body === null ? 'GET' : 'POST', headers: {
-      ...(bearer ? { Authorization: 'Bearer ' + bearer } : {}),
-      ...(body ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) } : {}),
-    } }, response => {
+    const req = http.request(new URL(route, base), {
+      method: body === null ? 'GET' : 'POST',
+      agent: false,
+      headers: {
+        ...(bearer ? { Authorization: 'Bearer ' + bearer } : {}),
+        ...(body ? { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) } : {}),
+      },
+    }, response => {
       let text = '', length = 0;
       response.on('data', chunk => { length += chunk.length; if (length > 5 * 1024 * 1024) response.destroy(Error('Bridge response too large')); else text += chunk; });
       response.on('error', reject);
-      response.on('end', () => { try { if (response.statusCode !== 200) throw Error('Bridge HTTP ' + response.statusCode); resolve(JSON.parse(text)); } catch (e) { reject(e); } });
+      response.on('end', () => {
+        try {
+          if (response.statusCode !== 200) {
+            const err = Error('Bridge HTTP ' + response.statusCode);
+            err.statusCode = response.statusCode;
+            throw err;
+          }
+          resolve(JSON.parse(text));
+        } catch (e) { reject(e); }
+      });
     });
+    if (typeof onReq === 'function') onReq(req);
     req.setTimeout(20000, () => req.destroy(Error('Bridge deadline')));
     req.on('socket', socket => socket.unref());
     req.on('error', reject); req.end(body);
   });
+}
+function dropSession() {
+  session = null;
+  if (activePollReq) {
+    const req = activePollReq;
+    activePollReq = null;
+    try { req.destroy(Error('Bridge session reset')); } catch {}
+  }
+}
+function schedulePoll(delayMs) {
+  if (closing) return;
+  if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; }
+  pollTimer = setTimeout(() => { pollTimer = null; poll(); }, delayMs);
+  pollTimer.unref();
 }
 function frame(wc) { try { return { routing: wc.mainFrame.routingId, process: wc.mainFrame.processId }; } catch { return null; } }
 function sameFrame(page) { const f = frame(page.wc); return f && page.routing === f.routing && page.process === f.process; }
@@ -206,16 +236,27 @@ function track(wc) {
   if (app.isReady() && !wc.isLoadingMainFrame()) ready();
 }
 async function flush() {
-  if (!session || reporting || closing) return;
-  for (const p of pages.values()) { await syncSubframes(p).catch(() => {}); }
-  reporting = true; const current = session;
-  const sentReceipts = receipts.splice(0,64), sentLogs = logs.splice(0,100);
-  try { await request('/bridge/report', { pages: visiblePages(), receipts: sentReceipts, logs: sentLogs }, current); }
-  catch (e) {
-    // Receipt retry is allowed; command execution is never replayed.
-    if (session === current) { receipts.unshift(...sentReceipts); logs.unshift(...sentLogs); }
-    throw e;
-  } finally { reporting = false; }
+  if (!session || closing) return;
+  if (reporting) { flushQueued = true; return; }
+  reporting = true;
+  const current = session;
+  try {
+    do {
+      flushQueued = false;
+      for (const p of pages.values()) { await syncSubframes(p).catch(() => {}); }
+      if (session !== current || closing) return;
+      const sentReceipts = receipts.splice(0, 64), sentLogs = logs.splice(0, 100);
+      try {
+        await request('/bridge/report', { pages: visiblePages(), receipts: sentReceipts, logs: sentLogs }, current);
+      } catch (e) {
+        // Receipt retry is allowed; command execution is never replayed.
+        if (session === current) { receipts.unshift(...sentReceipts); logs.unshift(...sentLogs); }
+        throw e;
+      }
+    } while (flushQueued && session === current && !closing);
+  } finally {
+    reporting = false;
+  }
 }
 async function execute(command) {
   const current = session;
@@ -227,12 +268,6 @@ async function execute(command) {
     const sub = p && p.subframes ? p.subframes.get(subKey) : null;
     if (!p || p.wc.isDestroyed() || !p.ready || !sub || !sub.ready || sub.generation !== command.generation || !sameSubframe(sub)) {
       receipt.error = 'Subframe generation changed before execution';
-    } else if (command.operation === 'reload') {
-      try {
-        if (typeof sub.frame.reload === 'function') sub.frame.reload();
-        else await sub.frame.executeJavaScript('location.reload()');
-        receipt = {...receipt,ok:true,value:{reload_requested:true},certainty:'Executed'};
-      } catch(e) { receipt.error=String(e); receipt.certainty='Unknown'; }
     } else if (command.operation === 'evaluate') {
       try {
         const evaluation = guardedSource(command, documentKey);
@@ -252,9 +287,6 @@ async function execute(command) {
   const p = pages.get(Number(command.page));
   if (!p || p.wc.isDestroyed() || !p.ready || p.generation !== command.generation || !sameFrame(p)) {
     receipt.error = 'Page generation changed before execution';
-  } else if (command.operation === 'reload') {
-    try { p.wc.reload(); receipt = {...receipt,ok:true,value:{reload_requested:true},certainty:'Executed'}; }
-    catch(e) {receipt.error=String(e);receipt.certainty='Unknown';}
   } else if (command.operation === 'evaluate') {
     try {
       const evaluation = guardedSource(command, documentKey);
@@ -283,14 +315,43 @@ async function connect() {
 async function poll() {
   if (polling || closing) return;
   polling = true;
-  try { if (!session) await connect(); const result = await request('/bridge/poll'); if (result.command) await execute(result.command); }
-  catch(error) { session=null; /* reconnect creates a fresh session; never replay commands */ }
-  finally { polling=false; if(!closing) setTimeout(poll,session?10:1000).unref(); }
+  let nextDelay = 10;
+  try {
+    if (!session) await connect();
+    const result = await request('/bridge/poll', undefined, session, req => {
+      activePollReq = req;
+      const clear = () => { if (activePollReq === req) activePollReq = null; };
+      req.once('close', clear);
+      req.once('error', clear);
+    });
+    backoffIndex = 0;
+    if (result.command) await execute(result.command);
+  } catch (error) {
+    // Reconnect creates a fresh session; never replay commands.
+    dropSession();
+    if (error && (error.statusCode === 401 || error.statusCode === 503)) {
+      backoffIndex = 0;
+      nextDelay = BACKOFF_MS[0];
+    } else {
+      nextDelay = BACKOFF_MS[Math.min(backoffIndex, BACKOFF_MS.length - 1)];
+      backoffIndex = Math.min(backoffIndex + 1, BACKOFF_MS.length - 1);
+    }
+  } finally {
+    polling = false;
+    schedulePoll(nextDelay);
+  }
 }
 app.on('web-contents-created', (_event,wc) => track(wc));
 app.whenReady().then(() => {for(const wc of webContents.getAllWebContents())track(wc);});
-app.on('will-quit', () => {closing=true;if(session)request('/bridge/disconnect',{},session).catch(()=>{});});
+app.on('will-quit', () => {closing=true;const current=session;dropSession();if(current)request('/bridge/disconnect',{},current).catch(()=>{});});
 if (config.version !== VERSION) throw Error('Unsupported Injectra bootstrap version');
 setImmediate(poll);
-const heartbeat=setInterval(()=>flush().catch(()=>{session=null;}),1000);heartbeat.unref();
+const heartbeat = setInterval(() => {
+  if (!session) {
+    if (!polling && !closing) schedulePoll(BACKOFF_MS[0]);
+    return;
+  }
+  flush().catch(() => { dropSession(); schedulePoll(BACKOFF_MS[0]); });
+}, 1000);
+heartbeat.unref();
 module.exports = Object.freeze({ version:VERSION, artifact:config.artifact });

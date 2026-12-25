@@ -1,8 +1,10 @@
 use crate::{
-    args::{ContextFilterArg, Endpoint},
-    backend, output,
+    args::{Backend, ContextFilterArg, Endpoint},
+    backend,
+    bootstrap_session::BootstrapAccess,
+    output,
 };
-use injectra_core::{Result, TargetRef};
+use injectra_core::{Error, ErrorKind, Result, TargetRef};
 use serde_json::{Value, json};
 use std::{fs, io::Read, path::PathBuf};
 
@@ -57,7 +59,7 @@ pub(crate) fn targets(
     wait_ms: u64,
     filters: TargetFilterArgs,
 ) -> Result<Value> {
-    let backend = backend::create(endpoint)?;
+    let backend = backend::create_with_access(endpoint, BootstrapAccess::ReadOnly, wait_ms)?;
     let (targets, emit_context) = if filters.has_filters() {
         let context = filters
             .context
@@ -123,6 +125,12 @@ pub(crate) fn preload(
     duration_ms: u64,
     ready_file: Option<PathBuf>,
 ) -> Result<Value> {
+    if matches!(endpoint.backend, Some(Backend::Bootstrap)) {
+        return Err(Error::prepare(
+            ErrorKind::Unsupported,
+            "Bootstrap backend does not support document-start preload (dom-ready runs after initial document parsing)",
+        ));
+    }
     let backend = backend::create(endpoint)?;
     output::with_ctrl_c_flag(|stop| {
         injectra_application::preload_watch(
@@ -140,8 +148,19 @@ pub(crate) fn preload(
     })
 }
 
-pub(crate) fn apply(endpoint: Endpoint, target: String, bundle: PathBuf) -> Result<Value> {
-    let backend = backend::create(endpoint)?;
+pub(crate) fn apply(
+    endpoint: Endpoint,
+    target: String,
+    bundle: PathBuf,
+    acknowledge_unknown: Option<String>,
+) -> Result<Value> {
+    let backend = backend::create_with_access(
+        endpoint,
+        BootstrapAccess::Mutating {
+            acknowledge_unknown,
+        },
+        0,
+    )?;
     injectra_application::apply(
         backend.as_ref(),
         &TargetRef::new(backend.id(), target),
@@ -149,8 +168,19 @@ pub(crate) fn apply(endpoint: Endpoint, target: String, bundle: PathBuf) -> Resu
     )
 }
 
-pub(crate) fn remove(endpoint: Endpoint, target: String, id: String) -> Result<Value> {
-    let backend = backend::create(endpoint)?;
+pub(crate) fn remove(
+    endpoint: Endpoint,
+    target: String,
+    id: String,
+    acknowledge_unknown: Option<String>,
+) -> Result<Value> {
+    let backend = backend::create_with_access(
+        endpoint,
+        BootstrapAccess::Mutating {
+            acknowledge_unknown,
+        },
+        0,
+    )?;
     injectra_application::remove(backend.as_ref(), &TargetRef::new(backend.id(), target), &id)
 }
 
@@ -164,9 +194,16 @@ pub(crate) fn eval(
     target: String,
     expression: Option<String>,
     file: Option<PathBuf>,
+    acknowledge_unknown: Option<String>,
 ) -> Result<Value> {
     let source = read_eval_source(expression, file)?;
-    let backend = backend::create(endpoint)?;
+    let backend = backend::create_with_access(
+        endpoint,
+        BootstrapAccess::Mutating {
+            acknowledge_unknown,
+        },
+        0,
+    )?;
     injectra_application::eval(
         backend.as_ref(),
         &TargetRef::new(backend.id(), target),

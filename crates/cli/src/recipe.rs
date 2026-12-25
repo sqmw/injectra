@@ -1,6 +1,7 @@
 use crate::{
     args::{Backend, DataModeArg, LauncherArg, RecipeCommand, RecipeRouteArg},
     backend,
+    bootstrap_session::{BootstrapAccess, ManagedBootstrapBackend},
     endpoint::{ResolvedEndpoint, resolve_webview2_pid},
     output,
 };
@@ -429,18 +430,72 @@ pub(crate) fn run(action: RecipeCommand) -> Result<Value> {
         }
         RecipeCommand::Run {
             host,
+            artifact,
             bindings,
             app,
             skip_verify,
             write_renewed,
+            acknowledge_unknown,
         } => {
-            // Preflight host recipe, all payload bindings, aliases, and local bundle/eval inputs before launching any target.
-            let host_recipe = HostRecipe::load(&host)?;
             let mut parsed_bindings = Vec::with_capacity(bindings.len());
             for path in &bindings {
                 parsed_bindings.push(PayloadBinding::load(path)?);
             }
             preflight_bindings(&parsed_bindings)?;
+
+            if let Some(artifact_path) = artifact {
+                if parsed_bindings
+                    .iter()
+                    .any(|b| matches!(b.deliver, DeliverySpec::Preload { .. }))
+                {
+                    return Err(Error::prepare(
+                        ErrorKind::Unsupported,
+                        "Bootstrap artifact recipe replay does not support document-start preload bindings",
+                    ));
+                }
+                let managed = ManagedBootstrapBackend::open(
+                    &artifact_path,
+                    BootstrapAccess::Mutating {
+                        acknowledge_unknown,
+                    },
+                    0,
+                )?;
+                let binding_results = run_bindings(&managed, &parsed_bindings)?;
+                let art = managed.artifact();
+                return Ok(json!({
+                    "artifact": {
+                        "id": art.id,
+                        "artifact_file": art.artifact_file,
+                        "entry_strategy": art.entry_strategy,
+                        "packaging": art.packaging,
+                    },
+                    "session": {
+                        "route": "bootstrap",
+                        "backend": "bootstrap",
+                        "pid": managed.connected_pid(),
+                        "controller_origin": art.controller_origin,
+                        "executable": art.executable,
+                        "spawned_new_process": false,
+                        "ready": true,
+                    },
+                    "bindings": binding_results,
+                }));
+            }
+
+            if acknowledge_unknown.is_some() {
+                return Err(Error::prepare(
+                    ErrorKind::InvalidInput,
+                    "--acknowledge-unknown is only supported with --artifact",
+                ));
+            }
+            let host = host.ok_or_else(|| {
+                Error::prepare(
+                    ErrorKind::InvalidInput,
+                    "either --host or --artifact is required",
+                )
+            })?;
+            // Preflight host recipe, all payload bindings, aliases, and local bundle/eval inputs before launching any target.
+            let host_recipe = HostRecipe::load(&host)?;
 
             let target_app = app.as_deref().unwrap_or(&host_recipe.app_path);
             let (executable, host_family, engine, fingerprint_json) = if skip_verify {

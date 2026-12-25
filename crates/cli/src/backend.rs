@@ -1,18 +1,48 @@
 use crate::{
     args::{Backend, Endpoint},
+    bootstrap_session::{BootstrapAccess, ManagedBootstrapBackend},
     endpoint::{ResolvedEndpoint, resolve_endpoint},
 };
 use injectra_core::{Error, ErrorKind, Result};
 use injectra_web::WebBackend;
 
 pub(crate) fn create(endpoint: Endpoint) -> Result<Box<dyn WebBackend>> {
+    create_with_access(endpoint, BootstrapAccess::ReadOnly, 0)
+}
+
+pub(crate) fn create_with_access(
+    endpoint: Endpoint,
+    access: BootstrapAccess,
+    wait_ms: u64,
+) -> Result<Box<dyn WebBackend>> {
     let (backend, resolved) = resolve_endpoint(endpoint)?;
-    create_resolved(backend, resolved)
+    if matches!(
+        access,
+        BootstrapAccess::Mutating {
+            acknowledge_unknown: Some(_)
+        }
+    ) && !matches!(backend, Backend::Bootstrap)
+    {
+        return Err(Error::prepare(
+            ErrorKind::InvalidInput,
+            "--acknowledge-unknown is only supported with --backend bootstrap",
+        ));
+    }
+    create_resolved_with_access(backend, resolved, access, wait_ms)
 }
 
 pub(crate) fn create_resolved(
     backend: Backend,
     resolved: ResolvedEndpoint,
+) -> Result<Box<dyn WebBackend>> {
+    create_resolved_with_access(backend, resolved, BootstrapAccess::ReadOnly, 0)
+}
+
+pub(crate) fn create_resolved_with_access(
+    backend: Backend,
+    resolved: ResolvedEndpoint,
+    access: BootstrapAccess,
+    wait_ms: u64,
 ) -> Result<Box<dyn WebBackend>> {
     match backend {
         Backend::Cdp => {
@@ -61,6 +91,17 @@ pub(crate) fn create_resolved(
                 ));
             };
             Ok(Box::new(injectra_webview2::Webview2Backend::new(pid)?))
+        }
+        Backend::Bootstrap => {
+            let ResolvedEndpoint::Artifact(artifact) = resolved else {
+                return Err(Error::prepare(
+                    ErrorKind::InvalidInput,
+                    "--artifact is required for Bootstrap",
+                ));
+            };
+            Ok(Box::new(ManagedBootstrapBackend::open(
+                &artifact, access, wait_ms,
+            )?))
         }
     }
 }
@@ -112,6 +153,13 @@ mod tests {
         );
         assert_eq!(
             create_resolved(Backend::Webview2, ResolvedEndpoint::Port(9222))
+                .err()
+                .unwrap()
+                .kind,
+            ErrorKind::InvalidInput
+        );
+        assert_eq!(
+            create_resolved(Backend::Bootstrap, ResolvedEndpoint::Port(9222))
                 .err()
                 .unwrap()
                 .kind,

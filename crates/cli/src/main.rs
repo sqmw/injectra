@@ -1,5 +1,6 @@
 mod args;
 mod backend;
+mod bootstrap_session;
 mod commands;
 mod dev;
 mod endpoint;
@@ -25,11 +26,13 @@ fn run(args: Args) -> Result<Value> {
             bundle,
             target,
             acknowledge_unknown,
+            reapply_on_reload,
         } => dev::run(
             &artifact,
             &bundle,
             target.as_deref(),
             acknowledge_unknown.as_deref(),
+            reapply_on_reload,
         ),
         Command::Targets {
             endpoint,
@@ -81,19 +84,22 @@ fn run(args: Args) -> Result<Value> {
             endpoint,
             target,
             bundle,
-        } => commands::page::apply(endpoint, target, bundle),
+            acknowledge_unknown,
+        } => commands::page::apply(endpoint, target, bundle, acknowledge_unknown),
         Command::Remove {
             endpoint,
             target,
             id,
-        } => commands::page::remove(endpoint, target, id),
+            acknowledge_unknown,
+        } => commands::page::remove(endpoint, target, id, acknowledge_unknown),
         Command::List { endpoint, target } => commands::page::list(endpoint, target),
         Command::Eval {
             endpoint,
             target,
             expression,
             file,
-        } => commands::page::eval(endpoint, target, expression, file),
+            acknowledge_unknown,
+        } => commands::page::eval(endpoint, target, expression, file, acknowledge_unknown),
         Command::InspectApp { app, port } => Ok(serde_json::to_value(injectra_hosts::inspect_app(
             &app, port,
         )?)

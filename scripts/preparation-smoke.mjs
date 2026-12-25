@@ -1,6 +1,6 @@
 // Owned Electron directory/ASAR/ESM acceptance; all payloads and output stay in external cache.
 import assert from 'node:assert/strict';
-import {execFileSync,spawn} from 'node:child_process';
+import {execFileSync,spawn,spawnSync} from 'node:child_process';
 import {mkdir,readFile,writeFile,unlink,access} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
@@ -54,6 +54,55 @@ for(const layout of ['directory','asar','nested_asar','esm','esm_asar']) {
   for(let i=0;i<100&&child.exitCode===null;i++)await sleep(100);
   assert.equal(child.exitCode,1,stderr);assert.match(stderr,/page closed or changed/);
   assert.equal(await sha(prepared),preparedHash);
+  if(layout==='directory'){
+   const runMachine=args=>{const r=spawnSync(binary,['--machine',...args],{encoding:'utf8'});return {status:r.status,json:r.stdout.trim()?JSON.parse(r.stdout.trim()):null,stderr:r.stderr};};
+   await writeFile(resolve(source,'page.js'),'if(context.root.textContent!=="second")throw Error("HTML update");console.log("INJECTRA_BOOTSTRAP_CLI_OK");');
+   const t1=runMachine(['targets','--backend','bootstrap','--artifact',artifact.artifact_file]);
+   const t2=runMachine(['targets','--backend','bootstrap','--artifact',artifact.artifact_file]);
+   assert.equal(t1.status,0,JSON.stringify(t1));assert.equal(t2.status,0,JSON.stringify(t2));
+   assert.deepEqual(t1.json.data.map(x=>x.id).sort(),t2.json.data.map(x=>x.id).sort(),'deterministic bootstrap public_id across separate CLI calls');
+   const targetId=t1.json.data.find(x=>x.id.includes(':1:')).id;
+   assert.match(targetId,/^[0-9a-f]{24}:1:/);
+   const ap=runMachine(['apply','--backend','bootstrap','--artifact',artifact.artifact_file,'--target',targetId,'--bundle',manifest]);
+   assert.equal(ap.status,0,JSON.stringify(ap));
+   const listed=runMachine(['list','--backend','bootstrap','--artifact',artifact.artifact_file,'--target',targetId]);
+   assert.equal(listed.status,0,JSON.stringify(listed));assert.ok(listed.json.data.bundles.some(b=>b.id==='injectra.test.dev'));
+   const ev=runMachine(['eval','--backend','bootstrap','--artifact',artifact.artifact_file,'--target',targetId,'--expression','(document.title="Bootstrap Primary",document.querySelector("[data-proof]")?.textContent)']);
+   assert.equal(ev.status,0,JSON.stringify(ev));assert.equal(ev.json.data,'second');
+   const rmRes=runMachine(['remove','--backend','bootstrap','--artifact',artifact.artifact_file,'--target',targetId,'--id','injectra.test.dev']);
+   assert.equal(rmRes.status,0,JSON.stringify(rmRes));
+   const pre=runMachine(['preload','--backend','bootstrap','--artifact',artifact.artifact_file,'--target',targetId,'--bundle',manifest]);
+   assert.equal(pre.status,3);assert.equal(pre.json.error.kind,'Unsupported');
+   // Unresolved pending.json allows read-only targets, blocks writes, and unblocks via --acknowledge-unknown.
+   const fakeReq='req-smoke-unknown';
+   await writeFile(resolve(artifact.artifact_file,'../pending.json'),JSON.stringify({request_id:fakeReq,version:'v0',target:targetId,files:[]}));
+   assert.equal(runMachine(['targets','--backend','bootstrap','--artifact',artifact.artifact_file]).status,0);
+   const blocked=runMachine(['apply','--backend','bootstrap','--artifact',artifact.artifact_file,'--target',targetId,'--bundle',manifest]);
+   assert.notEqual(blocked.status,0);assert.match(blocked.json.error.message,new RegExp(fakeReq));
+   assert.equal(runMachine(['apply','--backend','bootstrap','--artifact',artifact.artifact_file,'--target',targetId,'--bundle',manifest,'--acknowledge-unknown',fakeReq]).status,0);
+   // recipe run --artifact multi-binding replay
+   const b1=resolve(source,'b1.json'),b2=resolve(source,'b2.json'),b3=resolve(source,'b3.json');
+   await writeFile(b1,JSON.stringify({schema_version:1,binding_id:'b-apply',bundle_manifest:manifest,selector:{title_exact:'Bootstrap Primary',cardinality:'exact-one'},bind_as:'main',deliver:{mode:'apply'}}));
+   await writeFile(b2,JSON.stringify({schema_version:1,binding_id:'b-eval',target_alias:'main',deliver:{mode:'eval',expression:'document.querySelector("[data-proof]")?.textContent'}}));
+   await writeFile(b3,JSON.stringify({schema_version:1,binding_id:'b-remove',target_alias:'main',deliver:{mode:'remove',bundle_id:'injectra.test.dev'}}));
+   const rec=runMachine(['recipe','run','--artifact',artifact.artifact_file,'--binding',b1,'--binding',b2,'--binding',b3]);
+   assert.equal(rec.status,0,JSON.stringify(rec));assert.equal(rec.json.data.bindings[1].executions[0].result,'second');
+   // Opt-in dev --reapply-on-reload rebinds on same (instance, pid, page, url) reload.
+   let rEvents=[],rStderr='',rPartial='';
+   const rChild=spawn(binary,['dev','--artifact',artifact.artifact_file,'--bundle',manifest,'--target','1','--reapply-on-reload'],{stdio:['ignore','pipe','pipe']});
+   rChild.stdout.on('data',b=>{rPartial+=b;let at;while((at=rPartial.indexOf('\n'))>=0){try{rEvents.push(JSON.parse(rPartial.slice(0,at)));}catch{}rPartial=rPartial.slice(at+1);}});
+   rChild.stderr.on('data',b=>rStderr+=b);
+   const rWait=async pred=>{for(let i=0;i<200;i++){const e=rEvents.find(pred);if(e)return e;if(rChild.exitCode!==null)throw Error(rStderr);await sleep(100);}throw Error('reapply timeout: '+JSON.stringify(rEvents)+' '+rStderr);};
+   try{
+    await rWait(e=>e.event==='execution');
+    await writeFile(resolve(source,'page.js'),'if(!sessionStorage.getItem("r_done")){sessionStorage.setItem("r_done","1");setTimeout(()=>location.reload(),200);}else{console.log("INJECTRA_REBOUND_OK");}');
+    await rWait(e=>e.event==='target-rebound');
+    await rWait(e=>e.event==='log'&&e.data?.message==='INJECTRA_REBOUND_OK');
+   }finally{
+    if(rChild.exitCode===null){rChild.kill('SIGINT');for(let i=0;i<50&&rChild.exitCode===null;i++)await sleep(100);}
+    assert.equal(rChild.exitCode,0,rStderr);
+   }
+  }
  } finally {
   if(child.exitCode===null){child.kill('SIGINT');for(let i=0;i<30&&child.exitCode===null;i++)await sleep(100);}
   if(pid){const command=execFileSync('/bin/ps',['-p',String(pid),'-o','comm='],{encoding:'utf8'}).trim();assert.equal(command,artifact.executable);process.kill(pid,'SIGTERM');}

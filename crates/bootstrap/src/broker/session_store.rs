@@ -1,9 +1,27 @@
 use crate::{AgentLog, Command, Hello, Page, Receipt, Registered, TargetStatus, auth};
 use injectra_core::Result;
+use sha2::{Digest, Sha256};
 use std::collections::{HashMap, VecDeque};
+use std::fmt::Write as _;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::sync::Notify;
+
+pub(crate) fn deterministic_public_id(artifact: &str, instance: &str, pid: u32) -> String {
+    let mut hasher = Sha256::new();
+    hasher.update(b"injectra-target-scope-v1\0");
+    hasher.update(artifact.as_bytes());
+    hasher.update(b"\0");
+    hasher.update(instance.as_bytes());
+    hasher.update(b"\0");
+    hasher.update(pid.to_le_bytes());
+    let digest = hasher.finalize();
+    let mut hex = String::with_capacity(24);
+    for b in &digest[..12] {
+        let _ = write!(&mut hex, "{b:02x}");
+    }
+    hex
+}
 
 struct Connection {
     public_id: String,
@@ -16,6 +34,7 @@ struct Connection {
     queue: VecDeque<Command>,
     notify: Arc<Notify>,
     last_seen: Instant,
+    reported_once: bool,
 }
 
 #[derive(Default)]
@@ -38,10 +57,11 @@ impl SessionStore {
         }
         let session = auth::random_token();
         let instance = hello.instance.clone();
+        let public_id = deterministic_public_id(&hello.artifact, &instance, hello.pid);
         self.connections.insert(
             session.clone(),
             Connection {
-                public_id: uuid::Uuid::new_v4().to_string(),
+                public_id,
                 history: VecDeque::new(),
                 artifact: hello.artifact,
                 instance: instance.clone(),
@@ -51,9 +71,24 @@ impl SessionStore {
                 queue: VecDeque::new(),
                 notify: Arc::new(Notify::new()),
                 last_seen: Instant::now(),
+                reported_once: false,
             },
         );
         (Registered { session, instance }, replaced)
+    }
+
+    pub(super) fn notify_all_waiters(&self) {
+        for conn in self.connections.values() {
+            conn.notify.notify_waiters();
+        }
+    }
+
+    pub(super) fn all_sessions(&self) -> Vec<String> {
+        self.connections.keys().cloned().collect()
+    }
+
+    pub(super) fn has_reported_session(&self) -> bool {
+        self.connections.values().any(|c| c.reported_once)
     }
 
     pub(super) fn remove(&mut self, session: &str) {
@@ -91,7 +126,7 @@ impl SessionStore {
     pub(super) fn touch(&mut self, session: &str) -> Result<()> {
         self.connections
             .get_mut(session)
-            .ok_or_else(|| super::invalid("Unknown bridge session"))?
+            .ok_or_else(super::unknown_session)?
             .last_seen = Instant::now();
         Ok(())
     }
@@ -100,7 +135,7 @@ impl SessionStore {
         Ok(self
             .connections
             .get(session)
-            .ok_or_else(|| super::invalid("Unknown bridge session"))?
+            .ok_or_else(super::unknown_session)?
             .notify
             .clone())
     }
@@ -109,7 +144,7 @@ impl SessionStore {
         let c = self
             .connections
             .get_mut(session)
-            .ok_or_else(|| super::invalid("Unknown bridge session"))?;
+            .ok_or_else(super::unknown_session)?;
         let command = c.queue.pop_front();
         if let Some(ref command) = command {
             c.history.push_back((
@@ -133,8 +168,9 @@ impl SessionStore {
         let c = self
             .connections
             .get_mut(session)
-            .ok_or_else(|| super::invalid("Unknown bridge session"))?;
+            .ok_or_else(super::unknown_session)?;
         c.last_seen = Instant::now();
+        c.reported_once = true;
         let expired = c
             .pages
             .iter()

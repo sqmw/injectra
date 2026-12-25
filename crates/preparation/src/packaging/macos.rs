@@ -161,9 +161,11 @@ fn copy_dir_filtered(
                     "Unsupported: source symlink escapes application",
                 ));
             }
-            let target = fs::read_link(&from)?;
             #[cfg(unix)]
-            std::os::unix::fs::symlink(&target, &to)?;
+            {
+                let target = fs::read_link(&from)?;
+                std::os::unix::fs::symlink(&target, &to)?;
+            }
             #[cfg(not(unix))]
             return Err(Error::prepare(
                 ErrorKind::Unsupported,

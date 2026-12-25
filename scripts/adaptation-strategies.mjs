@@ -58,9 +58,7 @@ export function formalStrategies(read = readSource) {
   const dispatched = new Set(Array.from(factory.matchAll(/^\s*Backend::(\w+)\s*=>/gm), m => kebab(m[1])));
   assert.deepEqual(dispatched, new Set(cliIds(args, "Backend")), "D-010: Backend and factory disagree");
   const ids = new Set([...dispatched, ...cliIds(args, "RecipeRouteArg"), ...cliIds(args, "SessionRouteArg")]);
-  // Two formal mechanisms live outside the protocol backend selector.
-  assert.match(read("crates/cli/src/dev.rs"), /^\s*let \w+ = BootstrapBackend::new\s*\(/m, "D-010: missing dev entry");
-  ids.add("bootstrap");
+  // Windows V8 attach lives on `session attach-v8` rather than the protocol backend selector.
   assert.match(read("crates/cli/src/main.rs"), /^\s*SessionCommand::AttachV8\b/m, "D-010: missing V8 entry");
   ids.add("windows-v8");
   return new Set([...ids, ...entryIds(read(prepare)), ...preparerKindIds(read(preparerModel))]);

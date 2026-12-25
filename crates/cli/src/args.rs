@@ -12,13 +12,14 @@ pub struct Args {
     #[command(subcommand)]
     pub command: Command,
 }
-#[derive(Clone, Copy, Debug, ValueEnum)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
 pub enum Backend {
     Cdp,
     GeckoBidi,
     ElectronGadget,
     Webkit,
     Webview2,
+    Bootstrap,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
 pub enum SessionRouteArg {
@@ -193,10 +194,17 @@ pub enum RecipeCommand {
         #[arg(long)]
         write_renewed: bool,
     },
-    /// Execute one HostRecipe session once and apply/preload 1..N PayloadBindings deterministically.
+    /// Execute one HostRecipe session (or an existing Bootstrap artifact) once and apply/preload 1..N PayloadBindings deterministically.
     Run {
-        #[arg(long)]
-        host: PathBuf,
+        #[arg(
+            long,
+            required_unless_present = "artifact",
+            conflicts_with = "artifact"
+        )]
+        host: Option<PathBuf>,
+        /// Optional Bootstrap artifact.json (derived copy or session attach-v8 output) for artifact-backed multi-binding replay.
+        #[arg(long, required_unless_present = "host", conflicts_with = "host")]
+        artifact: Option<PathBuf>,
         #[arg(long = "binding", required = true)]
         bindings: Vec<PathBuf>,
         #[arg(long)]
@@ -205,6 +213,9 @@ pub enum RecipeCommand {
         skip_verify: bool,
         #[arg(long)]
         write_renewed: bool,
+        /// Explicitly allow a new mutating attempt after this unresolved Bootstrap request ID.
+        #[arg(long)]
+        acknowledge_unknown: Option<String>,
     },
 }
 #[derive(ClapArgs)]
@@ -215,29 +226,36 @@ pub struct Endpoint {
     #[arg(
         long,
         required_if_eq_any([("backend", "cdp"), ("backend", "gecko-bidi")]),
-        required_unless_present_any = ["backend", "session", "pid", "app"],
-        conflicts_with_all = ["session", "pid", "app"]
+        required_unless_present_any = ["backend", "session", "pid", "app", "artifact"],
+        conflicts_with_all = ["session", "pid", "app", "artifact"]
     )]
     pub port: Option<u16>,
     #[arg(
         long,
         required_if_eq_any([("backend", "electron-gadget"),("backend", "webkit")]),
         requires = "backend",
-        conflicts_with_all = ["port", "pid", "app"]
+        conflicts_with_all = ["port", "pid", "app", "artifact"]
     )]
     pub session: Option<PathBuf>,
     #[arg(
         long,
         requires = "backend",
-        conflicts_with_all = ["port", "session", "app"]
+        conflicts_with_all = ["port", "session", "app", "artifact"]
     )]
     pub pid: Option<u32>,
     #[arg(
         long,
         requires = "backend",
-        conflicts_with_all = ["port", "session", "pid"]
+        conflicts_with_all = ["port", "session", "pid", "artifact"]
     )]
     pub app: Option<PathBuf>,
+    #[arg(
+        long,
+        required_if_eq("backend", "bootstrap"),
+        requires = "backend",
+        conflicts_with_all = ["port", "session", "pid", "app"]
+    )]
+    pub artifact: Option<PathBuf>,
 }
 #[derive(Subcommand)]
 pub enum Command {
@@ -261,6 +279,9 @@ pub enum Command {
         /// Explicitly allow a new attempt after this unresolved request.
         #[arg(long)]
         acknowledge_unknown: Option<String>,
+        /// Opt-in: re-apply the current increment after same-page reload with identical origin/URL and clean journal.
+        #[arg(long)]
+        reapply_on_reload: bool,
     },
     /// Discover main pages (or nested iframes/webviews with --include-frames) using the explicitly selected backend.
     Targets {
@@ -324,6 +345,9 @@ pub enum Command {
         target: String,
         #[arg(long)]
         bundle: PathBuf,
+        /// Explicitly allow a new mutating attempt after this unresolved Bootstrap request ID.
+        #[arg(long)]
+        acknowledge_unknown: Option<String>,
     },
     /// Remove managed nodes and execute registered cleanup callbacks.
     Remove {
@@ -333,6 +357,9 @@ pub enum Command {
         target: String,
         #[arg(long)]
         id: String,
+        /// Explicitly allow a new mutating attempt after this unresolved Bootstrap request ID.
+        #[arg(long)]
+        acknowledge_unknown: Option<String>,
     },
     /// List managed bundles currently registered in the selected page.
     List {
@@ -355,6 +382,9 @@ pub enum Command {
             conflicts_with = "expression"
         )]
         file: Option<PathBuf>,
+        /// Explicitly allow a new mutating attempt after this unresolved Bootstrap request ID.
+        #[arg(long)]
+        acknowledge_unknown: Option<String>,
     },
     /// Read-only host architecture detection and route diagnostics; never starts or modifies an application.
     InspectApp {
@@ -865,5 +895,85 @@ mod tests {
             .expect("default CDP without --port must fail")
             .to_string();
         assert!(default_err.contains("--port"), "{default_err}");
+
+        let bootstrap_err = Args::try_parse_from(["injectra", "targets", "--backend", "bootstrap"])
+            .err()
+            .expect("bootstrap without --artifact must fail")
+            .to_string();
+        assert!(bootstrap_err.contains("--artifact"), "{bootstrap_err}");
+        assert!(!bootstrap_err.contains("--port"), "{bootstrap_err}");
+    }
+
+    #[test]
+    fn bootstrap_cli_recipe_artifact_and_dev_reapply_flags_parse_cleanly() {
+        assert!(
+            Args::try_parse_from([
+                "injectra",
+                "targets",
+                "--backend",
+                "bootstrap",
+                "--artifact",
+                "artifact.json",
+                "--include-frames"
+            ])
+            .is_ok()
+        );
+        assert!(
+            Args::try_parse_from([
+                "injectra",
+                "apply",
+                "--backend",
+                "bootstrap",
+                "--artifact",
+                "artifact.json",
+                "--target",
+                "t1",
+                "--bundle",
+                "manifest.json",
+                "--acknowledge-unknown",
+                "req-1"
+            ])
+            .is_ok()
+        );
+        assert!(
+            Args::try_parse_from([
+                "injectra",
+                "recipe",
+                "run",
+                "--artifact",
+                "artifact.json",
+                "--binding",
+                "b1.json",
+                "--acknowledge-unknown",
+                "req-1"
+            ])
+            .is_ok()
+        );
+        assert!(
+            Args::try_parse_from([
+                "injectra",
+                "recipe",
+                "run",
+                "--host",
+                "host.json",
+                "--artifact",
+                "artifact.json",
+                "--binding",
+                "b1.json"
+            ])
+            .is_err()
+        );
+        assert!(
+            Args::try_parse_from([
+                "injectra",
+                "dev",
+                "--artifact",
+                "artifact.json",
+                "--bundle",
+                "manifest.json",
+                "--reapply-on-reload"
+            ])
+            .is_ok()
+        );
     }
 }

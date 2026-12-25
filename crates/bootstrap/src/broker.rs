@@ -14,11 +14,16 @@ use injectra_core::{Certainty, Error, ErrorKind, Phase, Result};
 use serde_json::{Value, json};
 use session_store::SessionStore;
 use std::collections::HashMap;
-use std::sync::{Arc, Mutex, mpsc};
-use std::time::Duration;
+use std::sync::{
+    Arc, Condvar, Mutex,
+    atomic::{AtomicBool, Ordering},
+    mpsc,
+};
+use std::time::{Duration, Instant};
 use tokio::sync::Notify;
 
 const LEASE: Duration = Duration::from_secs(30);
+pub(crate) const UNKNOWN_SESSION_MESSAGE: &str = "Unknown bridge session";
 
 #[derive(Default)]
 struct Inner {
@@ -80,10 +85,16 @@ impl Inner {
 #[derive(Default)]
 pub struct Broker {
     inner: Mutex<Inner>,
+    ready_cv: Condvar,
+    shutting_down: AtomicBool,
 }
 
 fn invalid(message: &str) -> Error {
     Error::prepare(ErrorKind::InvalidInput, message)
+}
+
+fn unknown_session() -> Error {
+    Error::prepare(ErrorKind::Connection, UNKNOWN_SESSION_MESSAGE)
 }
 
 fn lost(dispatched: bool, message: &str) -> Error {
@@ -114,6 +125,46 @@ fn token(value: &str) -> bool {
 impl Broker {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    pub fn is_shutting_down(&self) -> bool {
+        self.shutting_down.load(Ordering::Acquire)
+    }
+
+    /// Signal graceful broker shutdown: fail in-flight commands, wake all long-pollers
+    /// immediately (so HTTP `/bridge/poll` replies `503 + Connection: close`), and wake waiters.
+    pub fn begin_shutdown(&self) {
+        self.shutting_down.store(true, Ordering::Release);
+        let mut inner = self.inner.lock().unwrap();
+        inner.sessions.notify_all_waiters();
+        for session in inner.sessions.all_sessions() {
+            inner
+                .dispatcher
+                .fail_session(&session, "Bridge shutting down");
+        }
+        self.ready_cv.notify_all();
+    }
+
+    /// Block until at least one authenticated session completes its initial `/bridge/report`,
+    /// `stop` becomes true, the broker enters shutdown, or `timeout` elapses.
+    pub fn wait_for_ready(&self, timeout: Duration, stop: &AtomicBool) -> bool {
+        let deadline = Instant::now() + timeout;
+        let mut inner = self.inner.lock().unwrap();
+        loop {
+            inner.sweep();
+            if inner.sessions.has_reported_session() {
+                return true;
+            }
+            if stop.load(Ordering::Relaxed) || self.is_shutting_down() {
+                return false;
+            }
+            let Some(remaining) = deadline.checked_duration_since(Instant::now()) else {
+                return false;
+            };
+            let wait = remaining.min(Duration::from_millis(100));
+            let (guard, _) = self.ready_cv.wait_timeout(inner, wait).unwrap();
+            inner = guard;
+        }
     }
 
     pub fn register_artifact(&self, artifact: &str, key: &str) -> Result<()> {
@@ -205,6 +256,7 @@ impl Broker {
         for log in report.logs {
             inner.record_log(session, &artifact, &instance, log);
         }
+        self.ready_cv.notify_all();
         Ok(())
     }
 

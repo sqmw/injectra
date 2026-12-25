@@ -1,10 +1,12 @@
 //! Authenticated target-side Bootstrap bridge. No application-brand or UI assumptions.
 mod auth;
 mod broker;
+mod host;
 mod model;
 mod routes;
 pub use auth::{proof, random_token};
 pub use broker::Broker;
+pub use host::BootstrapHost;
 pub use model::*;
 pub use routes::router;
 

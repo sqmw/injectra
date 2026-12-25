@@ -69,21 +69,55 @@ pub(crate) fn print_single_line(value: &Value) {
     );
 }
 
-/// Run a synchronous operation while a single-thread Tokio runtime listens for Ctrl-C
-/// and flips the shared stop flag.
+/// Run a synchronous operation while a dedicated OS thread listens for Ctrl-C
+/// and flips the shared stop flag without entering a Tokio runtime on the caller thread.
 pub(crate) fn with_ctrl_c_flag<T>(work: impl FnOnce(&AtomicBool) -> Result<T>) -> Result<T> {
     let stop = Arc::new(AtomicBool::new(false));
-    let signal = stop.clone();
-    let rt = tokio::runtime::Builder::new_current_thread()
-        .enable_all()
-        .build()?;
-    rt.spawn(async move {
-        let _ = tokio::signal::ctrl_c().await;
-        signal.store(true, Ordering::Relaxed);
-    });
-    let _guard = rt.enter();
+    let signal_flag = stop.clone();
+    let (done_tx, done_rx) = tokio::sync::oneshot::channel::<()>();
+    let (ready_tx, ready_rx) = std::sync::mpsc::channel::<()>();
+    let handle = std::thread::Builder::new()
+        .name("injectra-ctrl-c".into())
+        .spawn(move || {
+            let Ok(rt) = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()
+            else {
+                let _ = ready_tx.send(());
+                return;
+            };
+            rt.block_on(async move {
+                #[cfg(unix)]
+                let mut sig =
+                    tokio::signal::unix::signal(tokio::signal::unix::SignalKind::interrupt()).ok();
+                #[cfg(windows)]
+                let mut sig = tokio::signal::windows::ctrl_c().ok();
+                let _ = ready_tx.send(());
+                #[cfg(any(unix, windows))]
+                if let Some(ref mut s) = sig {
+                    tokio::select! {
+                        _ = s.recv() => {
+                            signal_flag.store(true, Ordering::Relaxed);
+                        }
+                        _ = done_rx => {}
+                    }
+                }
+                #[cfg(not(any(unix, windows)))]
+                {
+                    tokio::select! {
+                        _ = tokio::signal::ctrl_c() => {
+                            signal_flag.store(true, Ordering::Relaxed);
+                        }
+                        _ = done_rx => {}
+                    }
+                }
+            });
+            rt.shutdown_timeout(Duration::from_millis(100));
+        })?;
+    let _ = ready_rx.recv();
     let result = work(&stop);
-    rt.shutdown_timeout(Duration::from_millis(100));
+    let _ = done_tx.send(());
+    let _ = handle.join();
     result
 }
 

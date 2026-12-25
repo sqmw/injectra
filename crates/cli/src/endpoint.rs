@@ -12,6 +12,7 @@ pub(crate) enum ResolvedEndpoint {
     Port(u16),
     Session(PathBuf),
     Pid(u32),
+    Artifact(PathBuf),
 }
 
 pub(crate) fn resolve_endpoint(endpoint: Endpoint) -> Result<(Backend, ResolvedEndpoint)> {
@@ -20,6 +21,12 @@ pub(crate) fn resolve_endpoint(endpoint: Endpoint) -> Result<(Backend, ResolvedE
         return Err(Error::prepare(
             ErrorKind::InvalidInput,
             "--pid and --app are only supported with --backend webview2",
+        ));
+    }
+    if !matches!(backend, Backend::Bootstrap) && endpoint.artifact.is_some() {
+        return Err(Error::prepare(
+            ErrorKind::InvalidInput,
+            "--artifact is only supported with --backend bootstrap",
         ));
     }
     let resolved = match backend {
@@ -47,6 +54,11 @@ pub(crate) fn resolve_endpoint(endpoint: Endpoint) -> Result<(Backend, ResolvedE
             };
             ResolvedEndpoint::Pid(pid)
         }
+        Backend::Bootstrap => ResolvedEndpoint::Artifact(
+            endpoint
+                .artifact
+                .ok_or("--artifact is required for Bootstrap")?,
+        ),
     };
     Ok((backend, resolved))
 }
@@ -114,6 +126,7 @@ mod tests {
             session: None,
             pid: None,
             app: None,
+            artifact: None,
         }
     }
 
