@@ -1,10 +1,14 @@
 //! Loopback CDP page adapter. No application names, payloads or native operations.
 mod discovery;
 mod session;
-use injectra_core::{BackendId, Error, ErrorKind, Result, TargetRef};
-use injectra_web::{PageContext, WebBackend, WebSession, WebTarget};
+use injectra_core::{BackendId, Capability, Error, ErrorKind, Result, TargetRef};
+use injectra_web::{
+    PageContext, WEB_TARGETS_FRAMES, WEB_TARGETS_GUEST_VIEW, WebBackend, WebSession, WebTarget,
+};
 use serde_json::Value;
 use std::collections::{HashMap, HashSet};
+
+const CDP_DISCOVERY_CAPS: &[Capability] = &[WEB_TARGETS_FRAMES, WEB_TARGETS_GUEST_VIEW];
 
 struct FrameCollector<'a> {
     backend: &'a CdpBackend,
@@ -113,6 +117,9 @@ impl CdpBackend {
 impl WebBackend for CdpBackend {
     fn id(&self) -> &BackendId {
         &self.id
+    }
+    fn discovery_capabilities(&self) -> &[Capability] {
+        CDP_DISCOVERY_CAPS
     }
     fn targets(&self) -> Result<Vec<WebTarget>> {
         Ok(discovery::discover(self.port)?

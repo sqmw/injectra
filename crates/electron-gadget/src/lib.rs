@@ -1,11 +1,15 @@
 //! Electron page backend through the target's original Node environment.
-use injectra_core::{BackendId, Certainty, Result, TargetRef};
+use injectra_core::{BackendId, Capability, Certainty, Result, TargetRef};
 use injectra_frida::Bridge;
-use injectra_web::{PageRpc, RpcWebBackend, WebBackend, WebSession, WebTarget};
+use injectra_web::{
+    PageRpc, RpcWebBackend, WEB_TARGETS_FRAMES, WEB_TARGETS_GUEST_VIEW, WebBackend, WebSession,
+    WebTarget,
+};
 use serde_json::{Value, json};
 use std::{path::Path, time::Duration};
 
 const TIMEOUT: Duration = Duration::from_secs(25);
+const DISCOVERY_CAPS: &[Capability] = &[WEB_TARGETS_FRAMES, WEB_TARGETS_GUEST_VIEW];
 
 #[derive(Clone)]
 struct ElectronGadgetRpc {
@@ -19,6 +23,10 @@ impl PageRpc for ElectronGadgetRpc {
 
     fn supports_frames(&self) -> bool {
         true
+    }
+
+    fn discovery_capabilities(&self) -> &[Capability] {
+        DISCOVERY_CAPS
     }
 
     fn fetch_targets(&self, include_frames: bool) -> Result<Value> {
@@ -66,6 +74,9 @@ impl ElectronGadgetBackend {
 impl WebBackend for ElectronGadgetBackend {
     fn id(&self) -> &BackendId {
         self.inner.id()
+    }
+    fn discovery_capabilities(&self) -> &[Capability] {
+        self.inner.discovery_capabilities()
     }
     fn targets(&self) -> Result<Vec<WebTarget>> {
         self.inner.targets()

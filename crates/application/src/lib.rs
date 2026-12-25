@@ -3,7 +3,8 @@ use injectra_core::{
     Capability, Certainty, Error, ErrorKind, Phase, Result, TargetRef, require_capability,
 };
 use injectra_web::{
-    Bundle, PAGE_EVALUATE, POLICY_ERROR_PREFIX, TargetSelector, WebBackend, WebSession, WebTarget,
+    Bundle, ContextFilter, PAGE_EVALUATE, POLICY_ERROR_PREFIX, TargetSelector, WEB_TARGETS_FRAMES,
+    WEB_TARGETS_GUEST_VIEW, WebBackend, WebSession, WebTarget,
 };
 use serde_json::Value;
 use std::{
@@ -121,6 +122,39 @@ pub fn targets_wait(
     )
 }
 
+fn check_selector_capabilities(backend: &dyn WebBackend, selector: &TargetSelector) -> Result<()> {
+    let caps = backend.discovery_capabilities();
+    let has_frames = caps.contains(&WEB_TARGETS_FRAMES);
+    let has_guest = caps.contains(&WEB_TARGETS_GUEST_VIEW);
+    if (selector.context == ContextFilter::SubFrame || selector.frame_name.is_some()) && !has_frames
+    {
+        return Err(Error::new(
+            ErrorKind::Unsupported,
+            Phase::Discover,
+            Certainty::NotExecuted,
+            "Selected backend does not support SubFrame target discovery (missing web.targets.frames)",
+        ));
+    }
+    if (selector.context == ContextFilter::GuestView || selector.guest_type.is_some()) && !has_guest
+    {
+        return Err(Error::new(
+            ErrorKind::Unsupported,
+            Phase::Discover,
+            Certainty::NotExecuted,
+            "Selected backend does not support GuestView target discovery (missing web.targets.guest-view)",
+        ));
+    }
+    if selector.parent_url_glob.is_some() && !has_frames && !has_guest {
+        return Err(Error::new(
+            ErrorKind::Unsupported,
+            Phase::Discover,
+            Certainty::NotExecuted,
+            "Selected backend does not support nested frame or guest target discovery for parent_url_glob",
+        ));
+    }
+    Ok(())
+}
+
 pub fn select_targets_wait(
     backend: &dyn WebBackend,
     selector: &TargetSelector,
@@ -128,7 +162,10 @@ pub fn select_targets_wait(
     poll_ms: u64,
 ) -> Result<Vec<WebTarget>> {
     selector.validate()?;
-    let include_frames = selector.requires_frames();
+    check_selector_capabilities(backend, selector)?;
+    let caps = backend.discovery_capabilities();
+    let include_frames = selector.requires_frames()
+        && (caps.contains(&WEB_TARGETS_FRAMES) || caps.contains(&WEB_TARGETS_GUEST_VIEW));
     let query = || {
         if include_frames {
             backend.targets_with_frames()
@@ -140,11 +177,36 @@ pub fn select_targets_wait(
         wait_ms,
         poll_ms,
         || match query() {
-            Ok(list) => match selector.select(&list) {
-                Ok(matched) => ControlFlow::Break(Ok(matched.into_iter().cloned().collect())),
-                Err(err) if err.kind == ErrorKind::TargetNotFound => ControlFlow::Continue(err),
-                Err(err) => ControlFlow::Break(Err(err)),
-            },
+            Ok(mut list) => {
+                if selector.requires_title() && !list.is_empty() {
+                    let indices: Vec<usize> = list
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, target)| selector.matches_non_title_in(target, &list))
+                        .map(|(idx, _)| idx)
+                        .collect();
+                    if !indices.is_empty() {
+                        let mut subset: Vec<WebTarget> =
+                            indices.iter().map(|&idx| list[idx].clone()).collect();
+                        if let Err(err) = backend.resolve_target_titles(&mut subset) {
+                            if err.kind == ErrorKind::Connection
+                                && err.certainty == Certainty::NotExecuted
+                            {
+                                return ControlFlow::Continue(err);
+                            }
+                            return ControlFlow::Break(Err(err));
+                        }
+                        for (idx, resolved) in indices.into_iter().zip(subset) {
+                            list[idx].title = resolved.title;
+                        }
+                    }
+                }
+                match selector.select(&list) {
+                    Ok(matched) => ControlFlow::Break(Ok(matched.into_iter().cloned().collect())),
+                    Err(err) if err.kind == ErrorKind::TargetNotFound => ControlFlow::Continue(err),
+                    Err(err) => ControlFlow::Break(Err(err)),
+                }
+            }
             Err(err)
                 if err.kind == ErrorKind::Connection && err.certainty == Certainty::NotExecuted =>
             {

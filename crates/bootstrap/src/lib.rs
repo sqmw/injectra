@@ -9,11 +9,15 @@ pub use model::*;
 pub use routes::router;
 
 use injectra_core::{BackendId, Capability, Error, ErrorKind, Result, TargetRef};
-use injectra_web::{PAGE_EVALUATE, PageContext, WebBackend, WebSession, WebTarget};
+use injectra_web::{
+    PAGE_EVALUATE, PageContext, WEB_TARGETS_FRAMES, WEB_TARGETS_GUEST_VIEW, WebBackend, WebSession,
+    WebTarget,
+};
 use serde_json::Value;
 use std::sync::Arc;
 use std::time::Duration;
 const CAPABILITIES: &[Capability] = &[PAGE_EVALUATE];
+const DISCOVERY_CAPS: &[Capability] = &[WEB_TARGETS_FRAMES, WEB_TARGETS_GUEST_VIEW];
 pub const EVALUATION_SOURCE: &str = include_str!("../helper/evaluation.cjs");
 pub const BOOTSTRAP_SOURCE: &str = include_str!("../helper/bootstrap.cjs");
 
@@ -99,6 +103,9 @@ impl BootstrapBackend {
 impl WebBackend for BootstrapBackend {
     fn id(&self) -> &BackendId {
         &self.id
+    }
+    fn discovery_capabilities(&self) -> &[Capability] {
+        DISCOVERY_CAPS
     }
     fn targets(&self) -> Result<Vec<WebTarget>> {
         let all = self.broker.targets();

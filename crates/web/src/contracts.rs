@@ -5,6 +5,8 @@ use std::time::Duration;
 
 pub const PAGE_EVALUATE: Capability = Capability("web.page.evaluate");
 pub const PAGE_PRELOAD: Capability = Capability("web.page.preload");
+pub const WEB_TARGETS_FRAMES: Capability = Capability("web.targets.frames");
+pub const WEB_TARGETS_GUEST_VIEW: Capability = Capability("web.targets.guest-view");
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PreloadRegistration {
@@ -84,9 +86,17 @@ pub trait PreloadSession: WebSession {
 
 pub trait WebBackend {
     fn id(&self) -> &BackendId;
+    fn discovery_capabilities(&self) -> &[Capability] {
+        &[]
+    }
     fn targets(&self) -> Result<Vec<WebTarget>>;
     fn targets_with_frames(&self) -> Result<Vec<WebTarget>> {
         self.targets()
+    }
+    /// Optionally enrich real document titles for pre-filtered targets when title matching is needed.
+    /// Default is a no-op because most backends return titles directly from `targets()`.
+    fn resolve_target_titles(&self, _targets: &mut [WebTarget]) -> Result<()> {
+        Ok(())
     }
     fn connect(&self, target: &TargetRef) -> Result<Box<dyn WebSession>>;
 }

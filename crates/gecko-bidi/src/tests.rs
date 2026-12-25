@@ -414,3 +414,126 @@ fn session_new_timeout_attempts_session_end_on_drop() {
     server.join().unwrap();
     assert!(saw_session_end.load(Ordering::Relaxed));
 }
+
+#[test]
+fn lazy_title_resolution_skips_privileged_caps_at_eight_and_fails_open() {
+    use injectra_web::WEB_TARGETS_FRAMES;
+    use std::sync::Mutex;
+
+    let listener = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let evaluated_contexts = Arc::new(Mutex::new(Vec::<String>::new()));
+    let eval_log = Arc::clone(&evaluated_contexts);
+    let stop_flag = Arc::new(AtomicBool::new(false));
+    let stop_server = Arc::clone(&stop_flag);
+
+    let mut contexts = vec![
+        json!({"context": "CTX-ABOUT", "url": "about:home", "children": []}),
+        json!({"context": "CTX-CHROME", "url": "chrome://browser/content/browser.xhtml", "children": []}),
+    ];
+    for i in 0..10 {
+        contexts.push(json!({
+            "context": format!("CTX-P{i}"),
+            "url": format!("http://127.0.0.1/p{i}"),
+            "children": []
+        }));
+    }
+    let contexts_val = Value::Array(contexts);
+
+    let server = std::thread::spawn(move || {
+        while !stop_server.load(Ordering::Relaxed) {
+            let Ok((stream, _)) = listener.accept() else {
+                break;
+            };
+            if stop_server.load(Ordering::Relaxed) {
+                break;
+            }
+            let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
+            let Ok(mut ws) = tungstenite::accept(stream) else {
+                continue;
+            };
+            while let Ok(msg) = ws.read() {
+                if msg.is_close() {
+                    break;
+                }
+                let Ok(text) = msg.to_text() else { continue };
+                let req: Value = serde_json::from_str(text).unwrap();
+                let id = req["id"].clone();
+                match req["method"].as_str().unwrap_or("") {
+                    "session.new" => {
+                        let _ = ws.send(Message::Text(
+                            json!({"type":"success","id":id,"result":{"sessionId":"s-title","capabilities":{}}})
+                                .to_string()
+                                .into(),
+                        ));
+                    }
+                    "session.end" => {
+                        let _ = ws.send(Message::Text(
+                            json!({"type":"success","id":id,"result":{}})
+                                .to_string()
+                                .into(),
+                        ));
+                        break;
+                    }
+                    "browsingContext.getTree" => {
+                        let _ = ws.send(Message::Text(
+                            json!({"type":"success","id":id,"result":{"contexts": contexts_val}})
+                                .to_string()
+                                .into(),
+                        ));
+                    }
+                    "script.evaluate" => {
+                        let ctx = req["params"]["target"]["context"]
+                            .as_str()
+                            .unwrap_or("")
+                            .to_owned();
+                        eval_log.lock().unwrap().push(ctx.clone());
+                        let reply = if ctx == "CTX-P1" {
+                            json!({"type":"error","id":id,"error":"unsupported operation","message":"System access is required"})
+                        } else if ctx == "CTX-P2" {
+                            json!({"type":"error","id":id,"error":"no such frame","message":"gone"})
+                        } else {
+                            json!({
+                                "type": "success",
+                                "id": id,
+                                "result": {
+                                    "type": "success",
+                                    "result": { "type": "string", "value": format!("Title for {ctx}") }
+                                }
+                            })
+                        };
+                        let _ = ws.send(Message::Text(reply.to_string().into()));
+                    }
+                    _ => {}
+                }
+            }
+        }
+    });
+
+    let backend = GeckoBidiBackend::new(port).unwrap();
+    assert_eq!(backend.discovery_capabilities(), &[WEB_TARGETS_FRAMES]);
+
+    // Default targets() must NEVER run script.evaluate.
+    let mut targets = backend.targets().unwrap();
+    assert_eq!(targets.len(), 12);
+    assert!(evaluated_contexts.lock().unwrap().is_empty());
+    assert_eq!(targets[2].title, "http://127.0.0.1/p0");
+
+    // Lazy resolve_target_titles skips privileged URLs, caps at 8, and fails open per target.
+    backend.resolve_target_titles(&mut targets).unwrap();
+    let probed = evaluated_contexts.lock().unwrap().clone();
+    assert_eq!(probed.len(), 8);
+    assert!(!probed.iter().any(|c| c == "CTX-ABOUT" || c == "CTX-CHROME"));
+    assert_eq!(targets[0].title, "about:home");
+    assert_eq!(targets[1].title, "chrome://browser/content/browser.xhtml");
+    assert_eq!(targets[2].title, "Title for CTX-P0");
+    assert_eq!(targets[3].title, "http://127.0.0.1/p1"); // PolicyBlocked fail-open
+    assert_eq!(targets[4].title, "http://127.0.0.1/p2"); // no such frame fail-open
+    assert_eq!(targets[9].title, "Title for CTX-P7"); // 8th probed normal context
+    assert_eq!(targets[10].title, "http://127.0.0.1/p8"); // beyond cap=8
+    assert_eq!(targets[11].title, "http://127.0.0.1/p9");
+
+    stop_flag.store(true, Ordering::Relaxed);
+    let _ = TcpStream::connect((Ipv4Addr::LOCALHOST, port));
+    server.join().unwrap();
+}

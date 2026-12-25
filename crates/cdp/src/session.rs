@@ -160,14 +160,19 @@ impl WebSession for CdpSession {
                 format!("JavaScript failed: {exception}"),
             ));
         }
-        response["result"].get("value").cloned().ok_or_else(|| {
-            Error::new(
-                ErrorKind::ResultEncoding,
-                Phase::Decode,
-                Certainty::Executed,
-                "JavaScript result is not JSON serializable",
-            )
-        })
+        let result_obj = &response["result"];
+        if let Some(value) = result_obj.get("value") {
+            return Ok(value.clone());
+        }
+        if result_obj.get("type").and_then(Value::as_str) == Some("undefined") {
+            return Ok(Value::Null);
+        }
+        Err(Error::new(
+            ErrorKind::ResultEncoding,
+            Phase::Decode,
+            Certainty::Executed,
+            "JavaScript result is not JSON serializable",
+        ))
     }
 
     fn as_preload(&mut self) -> Option<&mut dyn PreloadSession> {

@@ -222,6 +222,13 @@ fn policy_blocked_mount_error_is_separated_from_script_execution_error() {
         fn id(&self) -> &BackendId {
             &self.id
         }
+        fn discovery_capabilities(&self) -> &[Capability] {
+            const CAPS: &[Capability] = &[
+                injectra_web::WEB_TARGETS_FRAMES,
+                injectra_web::WEB_TARGETS_GUEST_VIEW,
+            ];
+            CAPS
+        }
         fn targets(&self) -> Result<Vec<WebTarget>> {
             Ok(vec![])
         }
@@ -372,6 +379,13 @@ fn preload_watch_and_targets_wait_enforce_capabilities_lifecycle_and_no_retry_on
         fn id(&self) -> &BackendId {
             &self.id
         }
+        fn discovery_capabilities(&self) -> &[Capability] {
+            const CAPS: &[Capability] = &[
+                injectra_web::WEB_TARGETS_FRAMES,
+                injectra_web::WEB_TARGETS_GUEST_VIEW,
+            ];
+            CAPS
+        }
         fn targets(&self) -> Result<Vec<WebTarget>> {
             let left = self.empty_polls_before_target.get();
             if left > 0 {
@@ -502,6 +516,13 @@ fn select_targets_wait_handles_delayed_hits_subframes_ambiguity_and_timeout() {
         fn id(&self) -> &BackendId {
             &self.id
         }
+        fn discovery_capabilities(&self) -> &[Capability] {
+            const CAPS: &[Capability] = &[
+                injectra_web::WEB_TARGETS_FRAMES,
+                injectra_web::WEB_TARGETS_GUEST_VIEW,
+            ];
+            CAPS
+        }
         fn targets(&self) -> Result<Vec<WebTarget>> {
             let rem = self.polls_before_appear.get();
             if rem > 0 {
@@ -617,5 +638,164 @@ fn select_targets_wait_handles_delayed_hits_subframes_ambiguity_and_timeout() {
     assert_eq!(
         (timeout_err.kind, timeout_err.certainty),
         (ErrorKind::TargetNotFound, Certainty::NotExecuted)
+    );
+}
+
+#[test]
+fn discovery_capabilities_fail_fast_and_title_resolution_is_lazy_and_prefiltered() {
+    use injectra_application::select_targets_wait;
+    use injectra_web::{
+        ContextFilter, MatchCardinality, PageContext, TargetSelector, WEB_TARGETS_FRAMES,
+    };
+    use std::cell::{Cell, RefCell};
+
+    struct CapBackend {
+        id: BackendId,
+        caps: Vec<Capability>,
+        targets: Vec<WebTarget>,
+        list_calls: Cell<usize>,
+        resolved_urls: RefCell<Vec<Vec<String>>>,
+    }
+
+    impl WebBackend for CapBackend {
+        fn id(&self) -> &BackendId {
+            &self.id
+        }
+        fn discovery_capabilities(&self) -> &[Capability] {
+            &self.caps
+        }
+        fn targets(&self) -> Result<Vec<WebTarget>> {
+            self.list_calls.set(self.list_calls.get() + 1);
+            Ok(self.targets.clone())
+        }
+        fn resolve_target_titles(&self, targets: &mut [WebTarget]) -> Result<()> {
+            self.resolved_urls
+                .borrow_mut()
+                .push(targets.iter().map(|t| t.url.clone()).collect());
+            for target in targets {
+                if target.url == "https://app.local/workspace" {
+                    target.title = "Real Workspace Title".into();
+                }
+            }
+            Ok(())
+        }
+        fn connect(&self, target: &TargetRef) -> Result<Box<dyn WebSession>> {
+            Ok(Box::new(Session {
+                target: target.clone(),
+                programs: Rc::default(),
+                caps: vec![PAGE_EVALUATE],
+                fail: false,
+            }))
+        }
+    }
+
+    let id = BackendId::fresh();
+    let targets = vec![
+        WebTarget {
+            reference: TargetRef::new(&id, "t-about"),
+            title: "about:home".into(),
+            url: "about:home".into(),
+            context: PageContext::MainFrame,
+        },
+        WebTarget {
+            reference: TargetRef::new(&id, "t-work"),
+            title: "https://app.local/workspace".into(),
+            url: "https://app.local/workspace".into(),
+            context: PageContext::MainFrame,
+        },
+    ];
+
+    // 1. MainFrame-only backend fails fast with Unsupported (0 polls) on SubFrame / GuestView / parent_url_glob.
+    let main_only = CapBackend {
+        id: id.clone(),
+        caps: vec![],
+        targets: targets.clone(),
+        list_calls: Cell::new(0),
+        resolved_urls: RefCell::new(Vec::new()),
+    };
+    for sel in [
+        TargetSelector {
+            context: ContextFilter::SubFrame,
+            ..Default::default()
+        },
+        TargetSelector {
+            context: ContextFilter::GuestView,
+            ..Default::default()
+        },
+        TargetSelector {
+            context: ContextFilter::Any,
+            parent_url_glob: Some("*app.local*".into()),
+            ..Default::default()
+        },
+    ] {
+        let err = select_targets_wait(&main_only, &sel, 5000, 50).unwrap_err();
+        assert_eq!(
+            (err.kind, err.phase, err.certainty),
+            (
+                ErrorKind::Unsupported,
+                Phase::Discover,
+                Certainty::NotExecuted
+            )
+        );
+    }
+    assert_eq!(main_only.list_calls.get(), 0);
+
+    // ContextFilter::Any without frame-specific predicates still works on MainFrame-only backends.
+    let any_ok = select_targets_wait(
+        &main_only,
+        &TargetSelector {
+            url_prefix: Some("https://app.local".into()),
+            context: ContextFilter::Any,
+            cardinality: MatchCardinality::ExactOne,
+            ..Default::default()
+        },
+        0,
+        50,
+    )
+    .unwrap();
+    assert_eq!(any_ok.len(), 1);
+    assert!(main_only.resolved_urls.borrow().is_empty());
+
+    // 2. SubFrame-only backend (e.g. Gecko BiDi) still rejects GuestView immediately.
+    let frames_only = CapBackend {
+        id: id.clone(),
+        caps: vec![WEB_TARGETS_FRAMES],
+        targets,
+        list_calls: Cell::new(0),
+        resolved_urls: RefCell::new(Vec::new()),
+    };
+    let guest_err = select_targets_wait(
+        &frames_only,
+        &TargetSelector {
+            context: ContextFilter::GuestView,
+            ..Default::default()
+        },
+        5000,
+        50,
+    )
+    .unwrap_err();
+    assert_eq!(guest_err.kind, ErrorKind::Unsupported);
+    assert_eq!(frames_only.list_calls.get(), 0);
+
+    // 3. Title selector pre-filters url_exclude_globs BEFORE invoking resolve_target_titles.
+    let matched = select_targets_wait(
+        &frames_only,
+        &TargetSelector {
+            url_exclude_globs: vec!["about:*".into()],
+            title_exact: Some("Real Workspace Title".into()),
+            context: ContextFilter::MainFrame,
+            cardinality: MatchCardinality::ExactOne,
+            ..Default::default()
+        },
+        0,
+        50,
+    )
+    .unwrap();
+    assert_eq!(matched.len(), 1);
+    assert_eq!(matched[0].reference.key(), "t-work");
+    assert_eq!(matched[0].title, "Real Workspace Title");
+    assert_eq!(
+        *frames_only.resolved_urls.borrow(),
+        vec![vec!["https://app.local/workspace".to_owned()]]
     );
 }

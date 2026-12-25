@@ -4,7 +4,15 @@
 
 [T-137 现成外部接口核对](validation/t137/README.md)分列系统辅助功能、应用脚本字典、开发者检查工具和正式 CLI。字典声明、网页文字读回均不能作为已建立会话或面板投送的凭据。
 
-[T-136 普通版实测与接入归因](validation/t136/README.md)区分应用窗口、可检查的网页和已获准的正式会话。当前 WebKit 目标查询要求会话，与端口参数互斥。缺参时同时列出两者的提示已复现，详见[对照记录](validation/t136/controls.json)。
+[T-136 普通版实测与接入归因](validation/t136/README.md)区分应用窗口、可检查的网页和已获准的正式会话。当前 WebKit 目标查询要求会话，与端口参数互斥（缺参仅提示 `--session`，不再误列 `--port`）。
+
+## macOS 普通商业发行版 OS 安全墙边界（D-030 固化）
+
+基于 [T-136](validation/t136/README.md) 与 [T-137](validation/t137/README.md) 对 107 款 macOS 应用的系统实证，未主动开放调试/自动化接口的 **macOS 普通商业发行版 `WKWebView` / `Tauri` 应用** 存在平台级物理安全墙，正式固化为 `PolicyBlocked` / `Unsupported` 边界，不将其列为待攻克的核心引擎缺陷：
+
+- **Hardened Runtime 拒绝动态库注入**：未声明 `allow-dyld-environment-variables` + `disable-library-validation` 或 `get-task-allow` 的公证包会由内核拦截 `FridaGadget.dylib`（`inspect-app` 明确报 `hardened_runtime_blocks_dyld`）。
+- **无第三方通用 WebDriver / 执行接口**：Apple 未为第三方嵌入 `WKWebView` 提供跨应用 WebDriver（`safaridriver` 仅控制 Safari 独立自动化窗，`tauri-driver` 不支持 macOS），系统辅助功能（`AXWebArea`）仅支持只读读回，而个别应用的 AppleScript 字典（如 `.sdef`）属于 O(N) 单应用专有面。
+- **准入边界**：仅当宿主明确满足签名/授权条件并持有经 `session verify` 核验的正式会话，或宿主自身提供公开标准接口时方可接入；不通过绕过系统完整性保护、重签他人原包或特判单应用私有接口突破该边界。
 
 ## 调用与条件
 

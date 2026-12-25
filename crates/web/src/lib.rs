@@ -7,7 +7,7 @@ pub mod selector;
 pub use bundle::{Bundle, BundleAssets, HtmlMode, validate_id};
 pub use contracts::{
     LifecycleEvent, PAGE_EVALUATE, PAGE_PRELOAD, PageContext, PreloadRegistration, PreloadSession,
-    WebBackend, WebSession, WebTarget,
+    WEB_TARGETS_FRAMES, WEB_TARGETS_GUEST_VIEW, WebBackend, WebSession, WebTarget,
 };
 pub use rpc::{PageRpc, RpcWebBackend, decode_targets};
 pub use selector::{ContextFilter, MatchCardinality, TargetSelector, glob_match};

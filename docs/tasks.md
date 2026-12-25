@@ -4,6 +4,8 @@
 
 ## 里程碑
 
+[M-010 · 核心通用能力硬化、传输减重与双端自有夹具实测闭环](TODO.md#m-010)（**进行中**）。[四阶段规划](plans/milestone-10-core-hardening-and-calibration.md) · [关闭条件](plans/milestone-10-core-hardening-and-calibration.md#m10-close) · [D-030](DECISIONS.md#d-030)。
+
 [M-009 · 通用多引擎注入底座与零句柄配方演进](TODO.md#m-009)（**已完成**）。[收口归档](archive/T-144.md#m-009) · [四阶段规划](plans/milestone-9-general-multi-engine.md) · [关闭条件](plans/milestone-9-general-multi-engine.md#m9-close) · [交付映射](releases.md#m-009) · [D-029](DECISIONS.md#d-029)。
 
 [M-008 · 跨应用通用性复验与兼容性基线建设](TODO.md#m-008)（**已完成**）。[收口归档](archive/T-118.md#m-008) · [双端基线](validation/m8-baseline/README.md) · [回归规则](validation/m8-baseline/regression.md) · [四阶段规划](plans/milestone-8-cross-app-validation.md) · [交付映射](releases.md#m-008)。
@@ -21,6 +23,12 @@
 [M-002 · 通用底层注入引擎与 CLI 底座夯实](TODO.md#m-002)（**已完成**）：四个阶段（`T-083`..`T-086`）均已验收关闭，见[M-002 规划](plans/milestone-2-core-engine.md)与[D-015](DECISIONS.md#d-015)。
 
 ## 当前任务
+
+[T-147 · 单次执行内 BiDi 连接复用与 Frida 冗余附着消除 @v1](TODO.md#t-147)（M-010 Stage 2，进行中）。
+
+[T-148 · web/runtime.js 静默 CSP 检测、Opt-in 样式/Shadow 与 XHTML/DOM 安全加固 @v1](TODO.md#t-148)（M-010 Stage 3，待执行）。
+
+[T-149 · M-010 双端多引擎实机闭环（含 WebView2 附着降幅与自有 WPF/WinUI 3 验真）与文档收口 @v1](TODO.md#t-149)（M-010 Stage 4，待执行）。
 
 [T-122 · 联想 Windows 交互桌面与六款应用复验 @v1](TODO.md#t-122) · [VS Code 欢迎窗口与写入边界](validation/t122/vscode/README.md) · [Logseq 重启复验已通过](validation/t122/logseq/README.md) · [其余五款页面身份复核与停点](validation/t122/five/README.md)。
 
@@ -44,6 +52,7 @@
 
 | 任务 | 标准名称 | 定义版本 |
 | --- | --- | --- |
+| <a id="t-146"></a>[T-146](TODO.md#t-146) | [跨引擎发现能力显式化、BiDi 懒加载真实标题与 OS 边界固化](archive/T-146.md#t-146) | v1 |
 | <a id="t-145"></a>[T-145](TODO.md#t-145) | [Frida 单测临时目录并发防重名与 M-009 远端同步](archive/T-145.md#t-145) | v1 |
 | <a id="t-144"></a>[T-144](TODO.md#t-144) | [M-009 文档同步与 macOS/Windows 双端多引擎全量验收收口](archive/T-144.md#t-144) | v1 |
 | <a id="t-143"></a>[T-143](TODO.md#t-143) | [Windows WebView2 COM 跨框架线程编组、标题读取与稳定性泛化](archive/T-143.md#t-143) | v1 |

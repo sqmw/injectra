@@ -5,10 +5,33 @@ mod session;
 use identity::{
     find_owning_top_level_context, push_children, resolve_bidi_context, top_level_public_id,
 };
-use injectra_core::{BackendId, Certainty, Error, ErrorKind, Phase, Result, TargetRef};
-use injectra_web::{PageContext, WebBackend, WebSession, WebTarget};
+use injectra_core::{BackendId, Capability, Certainty, Error, ErrorKind, Phase, Result, TargetRef};
+use injectra_web::{PageContext, WEB_TARGETS_FRAMES, WebBackend, WebSession, WebTarget};
 use serde_json::{Value, json};
 use session::{BidiConnection, COMMAND_TIMEOUT, GeckoBidiSession, validate_bidi_url};
+use std::time::Duration;
+
+const BIDI_DISCOVERY_CAPS: &[Capability] = &[WEB_TARGETS_FRAMES];
+const TITLE_PROBE_TIMEOUT: Duration = Duration::from_millis(500);
+const TITLE_PROBE_CAP: usize = 8;
+
+fn is_privileged_or_unprobed_url(url: &str) -> bool {
+    let trimmed = url.trim();
+    if trimmed.is_empty() {
+        return true;
+    }
+    let lower = trimmed.to_ascii_lowercase();
+    [
+        "about:",
+        "chrome:",
+        "resource:",
+        "moz-extension:",
+        "view-source:",
+        "javascript:",
+    ]
+    .iter()
+    .any(|prefix| lower.starts_with(prefix))
+}
 
 pub struct GeckoBidiBackend {
     port: u16,
@@ -52,6 +75,10 @@ impl GeckoBidiBackend {
 impl WebBackend for GeckoBidiBackend {
     fn id(&self) -> &BackendId {
         &self.id
+    }
+
+    fn discovery_capabilities(&self) -> &[Capability] {
+        BIDI_DISCOVERY_CAPS
     }
 
     fn targets(&self) -> Result<Vec<WebTarget>> {
@@ -105,6 +132,67 @@ impl WebBackend for GeckoBidiBackend {
             }
         }
         Ok(out)
+    }
+
+    fn resolve_target_titles(&self, targets: &mut [WebTarget]) -> Result<()> {
+        let probe_indices: Vec<usize> = targets
+            .iter()
+            .enumerate()
+            .filter(|(_, t)| !is_privileged_or_unprobed_url(&t.url))
+            .map(|(idx, _)| idx)
+            .take(TITLE_PROBE_CAP)
+            .collect();
+        if probe_indices.is_empty() {
+            return Ok(());
+        }
+        let mut conn = match BidiConnection::open(self.port) {
+            Ok(c) => c,
+            Err(_) => return Ok(()),
+        };
+        let Ok(tree) = Self::fetch_tree(&mut conn, Phase::Discover) else {
+            return Ok(());
+        };
+        let Ok(contexts) = Self::contexts_from_tree(&tree) else {
+            return Ok(());
+        };
+        for idx in probe_indices {
+            let Some(live_ctx) = resolve_bidi_context(contexts, targets[idx].reference.key())
+            else {
+                continue;
+            };
+            match conn.call(
+                "script.evaluate",
+                json!({
+                    "expression": "typeof document !== 'undefined' && typeof document.title === 'string' ? document.title : ''",
+                    "target": { "context": live_ctx },
+                    "awaitPromise": false,
+                    "resultOwnership": "none",
+                }),
+                Phase::Discover,
+                Certainty::NotExecuted,
+                TITLE_PROBE_TIMEOUT,
+            ) {
+                Ok(res) => {
+                    if res.get("type").and_then(Value::as_str) == Some("success")
+                        && let Some(title) = res
+                            .get("result")
+                            .and_then(|r| {
+                                (r.get("type").and_then(Value::as_str) == Some("string"))
+                                    .then(|| r.get("value").and_then(Value::as_str))
+                                    .flatten()
+                            })
+                        && !title.is_empty()
+                    {
+                        targets[idx].title = title.to_owned();
+                    }
+                }
+                Err(err) if err.kind == ErrorKind::Connection => break,
+                Err(_) => {
+                    // Fail-open on PolicyBlocked, Timeout, TargetNotFound, Execution, etc.
+                }
+            }
+        }
+        Ok(())
     }
 
     fn connect(&self, target: &TargetRef) -> Result<Box<dyn WebSession>> {

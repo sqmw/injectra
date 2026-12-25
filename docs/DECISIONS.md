@@ -787,3 +787,34 @@ D-006参考归档边界补充：接入、桥接与验证工具可以保留，可
 ```
 
 [M-009](TODO.md#m-009) · [规划](plans/milestone-9-general-multi-engine.md) · [多架构宿主机制](architecture/host-mechanisms.md) · [架构边界](architecture/boundaries.md)
+
+<a id="d-030"></a>
+## D-030 · 核心通用能力深化边界、OS 安全墙固化与零回归传输减重约束
+
+```tracking-decision
+{
+  "id": "D-030",
+  "date": "2026-12-25",
+  "status": "accepted",
+  "conclusion": "承接 M-009 后，Injectra 主仓库继续唯一聚焦通用底层注入核心（19 crate、core 零依赖、native D-004 冻结、D-010 维持 10/32、零品牌特判），但将演进重心从“盲目扩引擎宽度”校准为“打穿投送前漏斗确定性与运行时抗策略深度”。立即推进零 Schema 契约对齐（discovery_capabilities 快速失败、CDP/BiDi/WebView2 求值归一、Gecko BiDi 懒加载预过滤紧超时 fail-open 真实标题）、零 T-107 回归的单次运行内传输减重（BiDi 内部连接复用与 PageRpc 去冗余 connect 附着）、web/runtime.js 静默 CSP style-src 检测/opt-in adoptedStyleSheets/opt-in ShadowRoot/XHTML 安全与 dom.rs 禁 iframe[srcdoc]，并正式固化 macOS 普通商业版 Hardened Runtime WKWebView/Tauri OS 安全墙；显式拒绝常驻 stdio 管道 Frida Worker、拒绝将 prepare/attach-v8 混入无状态 HostRecipe、拒绝 ICoreWebView2_4::add_FrameCreated 与偷取宿主 CSP nonce；将 PayloadBinding.ready_when 与 WebView2 CallDevToolsProtocolMethod 隔离探针 P-002 设为实证遥测触发门控项，将 W3C WebDriver Classic、platform-linux、crates/engine 20 号门面与 D-010 进程外插件 ABI 延后至明确触发条件。",
+  "trigger": "用户在 M-009 收口后要求审视“核心唯一聚焦”主张，并通过 5 项关键决策 × 双独立高深度评估汇总长期架构演进方案后批准代码落地。",
+  "context": "承接 a9a9f5d 基线、T-136/T-137/T-138/M-008 实证漏斗数据及 D-010/D-019/D-020/D-022/D-028/D-029。",
+  "affects": [
+    "WebBackend::discovery_capabilities 与懒加载标题解析契约",
+    "GeckoBidiBackend 内部连接槽复用与 RpcWebBackend/PageRpc 去冗余附着",
+    "web/runtime.js 静默 CSP 检测、opt-in 样式/Shadow 模式、XHTML 安全与 dom.rs srcdoc 防护",
+    "macOS Hardened Runtime WKWebView 边界文档与后续 M-010..M-012 门控触发条件"
+  ],
+  "alternatives": [
+    "引入常驻 stdio 管道 Frida Worker：破坏 T-107 零管道悬挂（29.8s→0ms）与防 COM NativeCallback UAF 崩溃隔离",
+    "在默认 targets() 无条件执行 BiDi script.evaluate 读标题：阻塞冻结页、唤醒休眠标签并触发 System Principal 异常",
+    "将 prepare/attach-v8 并入无状态 HostRecipe：破坏 D-022 NotExecuted 确定性与 injectra-hosts DAG 隔离",
+    "在 10/32 阶段提前新增 W3C WebDriver Classic、20 号 crates/engine 或运行时 BackendRegistry：对 macOS 普通版增量为 0 且引入过早抽象与维护税",
+    "使用 ICoreWebView2_4::add_FrameCreated 实现免重启子帧：无存量 get_Frames() 枚举且迫使 Frida 长期常驻目标进程"
+  ],
+  "commit": "本条所在提交",
+  "supersedes": []
+}
+```
+
+[M-010](TODO.md#m-010) · [规划](plans/milestone-10-core-hardening-and-calibration.md) · [WebKit 边界](webkit-backend.md) · [架构边界](architecture/boundaries.md)

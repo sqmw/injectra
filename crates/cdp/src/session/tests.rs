@@ -47,6 +47,10 @@ fn correlates_replies_and_reports_protocol_and_script_errors() {
         reply_from_server(json!({"result":{"result":{"value":1}}})).unwrap(),
         json!(1)
     );
+    assert_eq!(
+        reply_from_server(json!({"result":{"result":{"type":"undefined"}}})).unwrap(),
+        Value::Null
+    );
     assert!(
         reply_from_server(json!({"error":{"message":"unsupported"}}))
             .unwrap_err()
@@ -248,7 +252,9 @@ mod failure_contract {
             (script.kind, script.certainty),
             (ErrorKind::Execution, Certainty::Executed)
         );
-        let encoding = exchange(Some(json!({"result":{"result":{"type":"undefined"}}})));
+        let encoding = exchange(Some(
+            json!({"result":{"result":{"type":"object","description":"Window"}}}),
+        ));
         assert_eq!(
             (encoding.kind, encoding.certainty),
             (ErrorKind::ResultEncoding, Certainty::Executed)

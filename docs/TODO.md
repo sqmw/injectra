@@ -4,6 +4,23 @@
 
 ## 里程碑
 
+<a id="m-010"></a>
+### M-010 · 核心通用能力硬化、传输减重与双端自有夹具实测闭环
+
+```tracking-milestone
+{
+  "id": "M-010",
+  "name": "核心通用能力硬化、传输减重与双端自有夹具实测闭环",
+  "status": "in_progress",
+  "goal": "按 D-030 补齐跨引擎发现能力与协议语义对齐、单次运行内零回归传输减重与 web/runtime.js 抗策略/XHTML/Shadow 加固，并在 macOS Apple Silicon 与联想 Windows x64 完成双端多引擎实机闭环（含 WebView2 33% 附着降幅与自有 WPF/WinUI 3 验真）。",
+  "scope": "按 D-030 分四阶段推进：T-146 跨引擎能力与 BiDi 懒标题/边界固化、T-147 BiDi 连接复用与 Frida 冗余附着消除、T-148 runtime.js 静默 CSP/opt-in Shadow & adoptedStyleSheets/XHTML/dom.rs srcdoc 加固、T-149 双端实机闭环与文档收口。仅使用自有夹具与受控测试环境，不启动未授权商业软件，保持 19 crate、core 零依赖与 D-010 10/32。",
+  "acceptance": "T-146 至 T-149 均验收关闭；macOS 与联想 Windows x64 双端通过全工作区合同、clippy -W unreachable_pub、Firefox 160.0 真实标题与单连接复用、严格 CSP/Shadow/XHTML、WebView2 附着降幅对照及自有 WPF/WinUI 3 验真，文档与追踪校验零告警。",
+  "acceptance_evidence": []
+}
+```
+
+[四阶段规划](plans/milestone-10-core-hardening-and-calibration.md) · [关闭条件](plans/milestone-10-core-hardening-and-calibration.md#m10-close) · [D-030](DECISIONS.md#d-030)。
+
 <a id="m-009"></a>
 ### M-009 · 通用多引擎注入底座与零句柄配方演进
 
@@ -179,6 +196,106 @@
 [规划与架构边界](plans/milestone-2-core-engine.md) · [D-015](DECISIONS.md#d-015) · [里程碑收口](archive/T-086.md#m-002)。
 
 ## 当前执行
+
+<a id="t-146"></a>
+### T-146 · 跨引擎发现能力显式化、BiDi 懒加载真实标题与 OS 边界固化
+
+```tracking-task
+{
+  "id": "T-146",
+  "name": "跨引擎发现能力显式化、BiDi 懒加载真实标题与 OS 边界固化",
+  "version": "v1",
+  "mode": "lightweight",
+  "milestone": "M-010",
+  "status": "done",
+  "priority": "P0",
+  "goal": "落地 WebBackend::discovery_capabilities() 快速失败、CDP/BiDi/WebView2 求值 undefined 归一、Gecko BiDi 懒加载预过滤紧超时 fail-open 真实标题，并正式固化 macOS 普通商业版 Hardened Runtime WKWebView/Tauri OS 安全墙边界。",
+  "scope": "覆盖 crates/web、crates/application、crates/cdp、crates/bootstrap、crates/electron-gadget、crates/gecko-bidi 及 docs/webkit-backend.md；零 Schema 变更，保持 D-010 10/32。",
+  "execution_ref": "archive/T-146.md#t-146",
+  "acceptance": "新增能力快速失败、CDP undefined 归一与 BiDi 懒加载标题（跳过特权页、上限 8、fail-open）单测全绿；make check 与 clippy --lib -W unreachable_pub 0 告警。",
+  "acceptance_evidence": [
+    "make check、clippy --workspace --lib --offline -- -D warnings -W unreachable_pub（0 告警）与 tracking_check.py 全绿；新增跨引擎能力快速失败与 Gecko BiDi 懒加载标题单测全部通过。"
+  ]
+}
+```
+
+[执行归档](archive/T-146.md#t-146) · [M-010 规划](plans/milestone-10-core-hardening-and-calibration.md) · [D-030](DECISIONS.md#d-030)
+
+<a id="t-147"></a>
+### T-147 · 单次执行内 BiDi 连接复用与 Frida 冗余附着消除
+
+```tracking-task
+{
+  "id": "T-147",
+  "name": "单次执行内 BiDi 连接复用与 Frida 冗余附着消除",
+  "version": "v1",
+  "mode": "lightweight",
+  "milestone": "M-010",
+  "status": "in_progress",
+  "priority": "P0",
+  "goal": "在不破坏 T-107 零管道悬挂与崩溃隔离契约的前提下，为 GeckoBidiBackend 增加内部连接槽复用，为 PageRpc 增加 validates_target_on_eval() 消除 connect() 阶段 33% 冗余 Frida 附着。",
+  "scope": "覆盖 crates/gecko-bidi、crates/web/src/rpc.rs、crates/webview2、crates/electron-gadget、crates/webkit；绝不引入常驻 stdio 管道 Frida Worker。",
+  "execution_ref": "TODO.md#t-147",
+  "acceptance": "BiDi 单次多步连接复用（遇错即 poison、Preload 隔离）与 RpcWebBackend 去冗余附着单测通过；make check、clippy --lib -W unreachable_pub 与 make test-frida 全绿。",
+  "acceptance_evidence": []
+}
+```
+
+[M-010 规划](plans/milestone-10-core-hardening-and-calibration.md) · [D-030](DECISIONS.md#d-030)
+
+```tracking-execution
+{
+  "id": "T-147/E-001",
+  "name": "M-010 Stage 2 BiDi 连接复用与 Frida 冗余附着消除落地",
+  "task_id": "T-147",
+  "task_version": "v1",
+  "status": "running",
+  "authorization": "2026-12-25 用户审阅双路评估汇总方案后明确指令“按照当前方案开始落地代码”。",
+  "scope": "按 D-030 落地 GeckoBidiBackend 内部连接槽复用与 PageRpc::validates_target_on_eval()，并补齐单测与全量检查。",
+  "steps": [],
+  "evidence": []
+}
+```
+
+<a id="t-148"></a>
+### T-148 · web/runtime.js 静默 CSP 检测、Opt-in 样式/Shadow 与 XHTML/DOM 安全加固
+
+```tracking-task
+{
+  "id": "T-148",
+  "name": "web/runtime.js 静默 CSP 检测、Opt-in 样式/Shadow 与 XHTML/DOM 安全加固",
+  "version": "v1",
+  "mode": "lightweight",
+  "milestone": "M-010",
+  "status": "pending",
+  "priority": "P0",
+  "goal": "消除浏览器静默拦截 style-src 导致的假 applied 漏洞，支持显式 opt-in css_mode (adopted-stylesheet) 与 mount_mode (shadow)、补齐 XHTML/XML 命名空间安全，并在 dom.rs 拦截 iframe[srcdoc] TrustedHTML 沉槽。",
+  "scope": "覆盖 web/runtime.js、crates/web/src/{bundle,dom,lib}.rs、tests/runtime.test.mjs 与 scripts/electron-smoke.mjs；禁止偷取宿主 CSP nonce 或内置 MutationObserver 守护。",
+  "execution_ref": "TODO.md#t-148",
+  "acceptance": "runtime.test.mjs、crates/web 单测与真实 Electron 严格 style-src 'none' / adopted-stylesheet / shadow / XHTML 验证全绿；默认 v1 manifest 与 m8-v1 路径零回归。",
+  "acceptance_evidence": []
+}
+```
+
+<a id="t-149"></a>
+### T-149 · M-010 双端多引擎实机闭环（含 WebView2 附着降幅与自有 WPF/WinUI 3 验真）与文档收口
+
+```tracking-task
+{
+  "id": "T-149",
+  "name": "M-010 双端多引擎实机闭环（含 WebView2 附着降幅与自有 WPF/WinUI 3 验真）与文档收口",
+  "version": "v1",
+  "mode": "lightweight",
+  "milestone": "M-010",
+  "status": "pending",
+  "priority": "P0",
+  "goal": "在 macOS Apple Silicon 与联想 Windows x64 隔离环境完成 M-010 全工作区合同与多引擎实机闭环，验证 Firefox 160.0 真实标题与单连接复用、WebView2 33% 附着降幅与自有 WPF/WinUI 3 宿主，并同步文档关闭 M-010。",
+  "scope": "macOS 实测 Electron/Firefox/Preparation/Frida；联想 Windows x64 隔离目录验证 check-workspace/windows-formal-smoke/Electron recipe/Win32+WinForms+WPF WebView2；同步架构/代码地图/双语 README 与归档，不启动用户商业软件、不自行推送远端。",
+  "execution_ref": "TODO.md#t-149",
+  "acceptance": "双端归档 SHA-256 一致、全量检查与实机闭环全绿、make doc-check 与 tracking_check.py 零告警，T-146..T-149 与 M-010 完整归档关闭。",
+  "acceptance_evidence": []
+}
+```
 
 <a id="t-145"></a>
 ### T-145 · Frida 单测临时目录并发防重名与 M-009 远端同步

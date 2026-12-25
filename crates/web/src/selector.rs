@@ -163,6 +163,10 @@ impl TargetSelector {
             || self.guest_type.is_some()
     }
 
+    pub fn requires_title(&self) -> bool {
+        self.title_exact.is_some() || self.title_contains.is_some() || self.title_glob.is_some()
+    }
+
     pub fn validate(&self) -> Result<()> {
         check_non_empty("url_exact", self.url_exact.as_deref())?;
         check_non_empty("url_prefix", self.url_prefix.as_deref())?;
@@ -207,7 +211,7 @@ impl TargetSelector {
         Ok(())
     }
 
-    fn first_rejection(
+    fn first_non_title_rejection(
         &self,
         target: &WebTarget,
         all_targets: &[WebTarget],
@@ -244,21 +248,6 @@ impl TargetSelector {
         {
             return Some("url_exclude_globs");
         }
-        if let Some(ref exact) = self.title_exact
-            && !eq_text(&target.title, exact, self.ignore_case)
-        {
-            return Some("title_exact");
-        }
-        if let Some(ref sub) = self.title_contains
-            && !contains_text(&target.title, sub, self.ignore_case)
-        {
-            return Some("title_contains");
-        }
-        if let Some(ref glob) = self.title_glob
-            && !glob_match_cased(glob, &target.title, self.ignore_case)
-        {
-            return Some("title_glob");
-        }
         if let Some(ref expected_name) = self.frame_name {
             match &target.context {
                 PageContext::SubFrame {
@@ -292,6 +281,38 @@ impl TargetSelector {
             }
         }
         None
+    }
+
+    fn first_rejection(
+        &self,
+        target: &WebTarget,
+        all_targets: &[WebTarget],
+    ) -> Option<&'static str> {
+        if let Some(reason) = self.first_non_title_rejection(target, all_targets) {
+            return Some(reason);
+        }
+        if let Some(ref exact) = self.title_exact
+            && !eq_text(&target.title, exact, self.ignore_case)
+        {
+            return Some("title_exact");
+        }
+        if let Some(ref sub) = self.title_contains
+            && !contains_text(&target.title, sub, self.ignore_case)
+        {
+            return Some("title_contains");
+        }
+        if let Some(ref glob) = self.title_glob
+            && !glob_match_cased(glob, &target.title, self.ignore_case)
+        {
+            return Some("title_glob");
+        }
+        None
+    }
+
+    /// Returns true if all non-title predicates match (used to pre-filter candidates before lazy title probing).
+    pub fn matches_non_title_in(&self, target: &WebTarget, all_targets: &[WebTarget]) -> bool {
+        self.first_non_title_rejection(target, all_targets)
+            .is_none()
     }
 
     pub fn matches_in(&self, target: &WebTarget, all_targets: &[WebTarget]) -> bool {

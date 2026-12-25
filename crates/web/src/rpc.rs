@@ -11,6 +11,9 @@ pub trait PageRpc: Clone + 'static {
     fn supports_frames(&self) -> bool {
         false
     }
+    fn discovery_capabilities(&self) -> &[Capability] {
+        &[]
+    }
     fn fetch_targets(&self, include_frames: bool) -> Result<Value>;
     fn evaluate_page(&self, target_key: &str, source: &str) -> Result<Value>;
 }
@@ -84,6 +87,10 @@ impl<T: PageRpc> RpcWebBackend<T> {
 impl<T: PageRpc> WebBackend for RpcWebBackend<T> {
     fn id(&self) -> &BackendId {
         &self.id
+    }
+
+    fn discovery_capabilities(&self) -> &[Capability] {
+        self.rpc.discovery_capabilities()
     }
 
     fn targets(&self) -> Result<Vec<WebTarget>> {
