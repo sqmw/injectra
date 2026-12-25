@@ -1,4 +1,4 @@
-use crate::args::{Backend, Endpoint};
+use crate::args::{Backend, DevEndpoint, Endpoint};
 use injectra_core::{Error, ErrorKind, Result};
 use injectra_hosts::{discover_running, discover_running_for_executable};
 use std::{
@@ -13,6 +13,22 @@ pub(crate) enum ResolvedEndpoint {
     Session(PathBuf),
     Pid(u32),
     Artifact(PathBuf),
+}
+
+pub(crate) fn resolve_dev_endpoint(endpoint: DevEndpoint) -> Result<(Backend, ResolvedEndpoint)> {
+    let backend = match endpoint.backend {
+        Some(backend) => Some(backend),
+        None if endpoint.artifact.is_some() => Some(Backend::Bootstrap),
+        None => None,
+    };
+    resolve_endpoint(Endpoint {
+        backend,
+        port: endpoint.port,
+        session: endpoint.session,
+        pid: endpoint.pid,
+        app: endpoint.app,
+        artifact: endpoint.artifact,
+    })
 }
 
 pub(crate) fn resolve_endpoint(endpoint: Endpoint) -> Result<(Backend, ResolvedEndpoint)> {
@@ -181,6 +197,49 @@ mod tests {
             resolve_endpoint(empty_endpoint(Some(Backend::ElectronGadget)))
                 .unwrap_err()
                 .kind,
+            ErrorKind::InvalidInput
+        );
+    }
+
+    #[test]
+    fn resolve_dev_endpoint_defaults_artifact_to_bootstrap_and_port_to_cdp() {
+        let art = DevEndpoint {
+            backend: None,
+            port: None,
+            session: None,
+            pid: None,
+            app: None,
+            artifact: Some(PathBuf::from("artifact.json")),
+        };
+        assert_eq!(
+            resolve_dev_endpoint(art).unwrap(),
+            (
+                Backend::Bootstrap,
+                ResolvedEndpoint::Artifact(PathBuf::from("artifact.json"))
+            )
+        );
+        let cdp = DevEndpoint {
+            backend: None,
+            port: Some(9222),
+            session: None,
+            pid: None,
+            app: None,
+            artifact: None,
+        };
+        assert_eq!(
+            resolve_dev_endpoint(cdp).unwrap(),
+            (Backend::Cdp, ResolvedEndpoint::Port(9222))
+        );
+        let bad = DevEndpoint {
+            backend: Some(Backend::Cdp),
+            port: None,
+            session: None,
+            pid: None,
+            app: None,
+            artifact: Some(PathBuf::from("artifact.json")),
+        };
+        assert_eq!(
+            resolve_dev_endpoint(bad).unwrap_err().kind,
             ErrorKind::InvalidInput
         );
     }

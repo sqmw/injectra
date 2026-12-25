@@ -641,7 +641,6 @@ dependencies = [
 name = "injectra-cli"
 version = "0.1.0"
 dependencies = [
- "axum",
  "clap",
  "fs2",
  "injectra-application",
@@ -658,6 +657,7 @@ dependencies = [
  "injectra-webview2",
  "libc",
  "serde_json",
+ "sha2",
  "tokio",
 ]
 

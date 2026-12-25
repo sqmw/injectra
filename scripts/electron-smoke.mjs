@@ -264,6 +264,69 @@ try {
   assert.equal(cli(["remove", ...ttFlags, "--id", "injectra.test.style.csp"]).status, "removed");
   assert.equal(cli(["eval", ...ttFlags, "--expression", "document.adoptedStyleSheets.length"]), 0);
 
+  // Zero-mutation runtime CDP dev: live save, css_mode/mount_mode toggle, reload rebind, clean SIGINT.
+  const devDir = resolve(run, "runtime-dev-bundle");
+  await mkdir(devDir, { recursive: true });
+  const devManifest = resolve(devDir, "manifest.json");
+  await writeFile(resolve(devDir, "dev.css"), "[data-rdev] { color: rgb(11, 22, 33); }");
+  await writeFile(resolve(devDir, "dev.html"), "<span data-rdev>rdev-v1</span>");
+  await writeFile(resolve(devDir, "dev.js"), 'window.__rdev_runs = (window.__rdev_runs || 0) + 1;');
+  await writeFile(devManifest, JSON.stringify({ version: 1, id: "injectra.test.runtime.dev", css: "dev.css", html: "dev.html", js: "dev.js" }));
+  const devEvents = [];
+  let devStderr = "", devBuf = "";
+  const devProc = spawn(binary, ["dev", "--port", String(port), "--target", page.id, "--bundle", devManifest, "--reapply-on-reload"], {
+    env: { ...process.env, INJECTRA_CACHE_DIR: resolve(run, "dev-cache") },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  devProc.stdout.on("data", b => {
+    devBuf += b;
+    let idx;
+    while ((idx = devBuf.indexOf("\n")) >= 0) {
+      try { devEvents.push(JSON.parse(devBuf.slice(0, idx))); } catch {}
+      devBuf = devBuf.slice(idx + 1);
+    }
+  });
+  devProc.stderr.on("data", b => { devStderr += b; });
+  const waitDev = async (pred, label) => {
+    for (let i = 0; i < 150; i++) {
+      const hit = devEvents.find(pred);
+      if (hit) return hit;
+      if (devProc.exitCode !== null) throw Error(`runtime dev (${label}) exited ${devProc.exitCode}: ${devStderr}`);
+      await delay(100);
+    }
+    throw Error(`runtime dev timeout (${label}): ${JSON.stringify(devEvents)} ${devStderr}`);
+  };
+  try {
+    const ready = await waitDev(e => e.event === "dev-ready", "ready");
+    assert.equal(ready.mode, "runtime");
+    assert.equal(ready.backend, "cdp");
+    assert.ok(String(ready.state_dir).includes("runtime-dev"));
+    const ex1 = await waitDev(e => e.event === "execution", "initial");
+    assert.equal(ex1.certainty, "Executed");
+    assert.equal(ex1.error, null);
+    assert.equal(await evaluate('document.querySelector("[data-rdev]")?.textContent'), "rdev-v1");
+    // Toggle css_mode + mount_mode (without changing JS/CSS/HTML filenames) to prove Stage 0 hash fix live.
+    await writeFile(devManifest, JSON.stringify({ version: 1, id: "injectra.test.runtime.dev", css: "dev.css", html: "dev.html", js: "dev.js", css_mode: "adopted-stylesheet", mount_mode: "shadow" }));
+    const ex2 = await waitDev(e => e.event === "execution" && e.version !== ex1.version, "mode-toggle");
+    assert.equal(ex2.certainty, "Executed");
+    assert.equal(ex2.error, null);
+    assert.equal(await evaluate('document.querySelector("[data-injectra]")?.shadowRoot?.querySelector("[data-rdev]")?.textContent'), "rdev-v1");
+    // Trigger page reload and prove opt-in --reapply-on-reload detects bundle wipe and re-applies cleanly.
+    await evaluate("setTimeout(() => location.reload(), 50)");
+    await waitDev(e => e.event === "target-rebound", "rebound");
+    const ex3 = await waitDev(e => e.event === "execution" && e.request_id !== ex1.request_id && e.request_id !== ex2.request_id, "reapply-after-reload");
+    assert.equal(ex3.certainty, "Executed");
+    assert.equal(ex3.error, null);
+    assert.equal(await evaluate('document.querySelector("[data-injectra]")?.shadowRoot?.querySelector("[data-rdev]")?.textContent'), "rdev-v1");
+  } finally {
+    if (devProc.exitCode === null) {
+      devProc.kill("SIGINT");
+      for (let i = 0; i < 50 && devProc.exitCode === null; i++) await delay(100);
+    }
+    assert.equal(devProc.exitCode, 0, `runtime dev SIGINT exit: ${devStderr}`);
+  }
+  assert.equal(cli(["remove", ...flags, "--id", "injectra.test.runtime.dev"]).status, "removed");
+
   const appPath = resolve(electron, "../../..");
   const plan = cli(["launch-plan", "--app", appPath, "--port", String(port)]);
   assert.equal(plan.executable, electron);
@@ -291,7 +354,7 @@ try {
 
   const version = await fetch(`http://127.0.0.1:${port}/json/version`).then(r => r.json());
   const evidence = { passed: true, platform: process.platform, arch: process.arch, electron: requireTool("electron/package.json").version,
-    browser: version.Browser, checks: ["discovery", "CSS computed style", "HTML mount", "JS interaction", "replace without duplicates", "cleanup", "absent removal", "missing target rejection", "script failure cleanup", "macOS launch plan", "bundle list", "page eval", "machine contract", "inspect-app", "Trusted Types PolicyBlocked separation", "Trusted Types declarative DOM mount", "nested same-origin iframe", "nested cross-origin OOPIF", "opt-in shadow + adopted-stylesheet", "strict style-src PolicyBlocked detection & adopted-stylesheet bypass"] };
+    browser: version.Browser, checks: ["discovery", "CSS computed style", "HTML mount", "JS interaction", "replace without duplicates", "cleanup", "absent removal", "missing target rejection", "script failure cleanup", "macOS launch plan", "bundle list", "page eval", "machine contract", "inspect-app", "Trusted Types PolicyBlocked separation", "Trusted Types declarative DOM mount", "nested same-origin iframe", "nested cross-origin OOPIF", "opt-in shadow + adopted-stylesheet", "strict style-src PolicyBlocked detection & adopted-stylesheet bypass", "zero-mutation runtime CDP dev"] };
   await writeFile(resolve(run, "result.json"), JSON.stringify(evidence, null, 2));
   console.log(JSON.stringify({ ...evidence, evidenceDirectory: run }, null, 2));
 } finally {

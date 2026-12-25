@@ -22,13 +22,13 @@ fn run(args: Args) -> Result<Value> {
             data_mode,
         } => commands::page::prepare(app, output, data_mode),
         Command::Dev {
-            artifact,
+            endpoint,
             bundle,
             target,
             acknowledge_unknown,
             reapply_on_reload,
         } => dev::run(
-            &artifact,
+            endpoint,
             &bundle,
             target.as_deref(),
             acknowledge_unknown.as_deref(),

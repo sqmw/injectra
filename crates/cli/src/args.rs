@@ -257,6 +257,44 @@ pub struct Endpoint {
     )]
     pub artifact: Option<PathBuf>,
 }
+#[derive(ClapArgs)]
+pub struct DevEndpoint {
+    /// Backend selector (defaults to bootstrap with --artifact, or cdp with --port).
+    #[arg(long, value_enum)]
+    pub backend: Option<Backend>,
+    #[arg(
+        long,
+        required_if_eq_any([("backend", "cdp"), ("backend", "gecko-bidi")]),
+        required_unless_present_any = ["backend", "session", "pid", "app", "artifact"],
+        conflicts_with_all = ["session", "pid", "app", "artifact"]
+    )]
+    pub port: Option<u16>,
+    #[arg(
+        long,
+        required_if_eq_any([("backend", "electron-gadget"), ("backend", "webkit")]),
+        requires = "backend",
+        conflicts_with_all = ["port", "pid", "app", "artifact"]
+    )]
+    pub session: Option<PathBuf>,
+    #[arg(
+        long,
+        requires = "backend",
+        conflicts_with_all = ["port", "session", "app", "artifact"]
+    )]
+    pub pid: Option<u32>,
+    #[arg(
+        long,
+        requires = "backend",
+        conflicts_with_all = ["port", "session", "pid", "artifact"]
+    )]
+    pub app: Option<PathBuf>,
+    #[arg(
+        long,
+        required_if_eq("backend", "bootstrap"),
+        conflicts_with_all = ["port", "session", "pid", "app"]
+    )]
+    pub artifact: Option<PathBuf>,
+}
 #[derive(Subcommand)]
 pub enum Command {
     /// Prepare a derived Electron app with a small dev entry.
@@ -268,10 +306,10 @@ pub enum Command {
         #[arg(long,value_parser=["shared","isolated"])]
         data_mode: String,
     },
-    /// Watch external page increments and apply them in the real development app.
+    /// Watch external page increments and apply them in a prepared app or running Web host.
     Dev {
-        #[arg(long)]
-        artifact: PathBuf,
+        #[command(flatten)]
+        endpoint: DevEndpoint,
         #[arg(long)]
         bundle: PathBuf,
         #[arg(long)]
@@ -974,6 +1012,97 @@ mod tests {
                 "--reapply-on-reload"
             ])
             .is_ok()
+        );
+        assert!(
+            Args::try_parse_from([
+                "injectra",
+                "dev",
+                "--backend",
+                "bootstrap",
+                "--artifact",
+                "artifact.json",
+                "--bundle",
+                "manifest.json"
+            ])
+            .is_ok()
+        );
+        assert!(
+            Args::try_parse_from([
+                "injectra",
+                "dev",
+                "--port",
+                "9222",
+                "--bundle",
+                "manifest.json"
+            ])
+            .is_ok()
+        );
+        assert!(
+            Args::try_parse_from([
+                "injectra",
+                "dev",
+                "--backend",
+                "gecko-bidi",
+                "--port",
+                "9222",
+                "--bundle",
+                "manifest.json",
+                "--reapply-on-reload"
+            ])
+            .is_ok()
+        );
+        assert!(
+            Args::try_parse_from([
+                "injectra",
+                "dev",
+                "--backend",
+                "webview2",
+                "--pid",
+                "42",
+                "--bundle",
+                "manifest.json"
+            ])
+            .is_ok()
+        );
+        assert!(
+            Args::try_parse_from([
+                "injectra",
+                "dev",
+                "--backend",
+                "webkit",
+                "--session",
+                "s.json",
+                "--bundle",
+                "manifest.json"
+            ])
+            .is_ok()
+        );
+        assert!(Args::try_parse_from(["injectra", "dev", "--bundle", "manifest.json"]).is_err());
+        assert!(
+            Args::try_parse_from([
+                "injectra",
+                "dev",
+                "--artifact",
+                "artifact.json",
+                "--port",
+                "9222",
+                "--bundle",
+                "manifest.json"
+            ])
+            .is_err()
+        );
+        assert!(
+            Args::try_parse_from([
+                "injectra",
+                "dev",
+                "--backend",
+                "cdp",
+                "--artifact",
+                "artifact.json",
+                "--bundle",
+                "manifest.json"
+            ])
+            .is_err()
         );
     }
 }

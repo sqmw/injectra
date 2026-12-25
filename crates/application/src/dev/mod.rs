@@ -6,6 +6,7 @@ use sha2::{Digest, Sha256};
 use std::path::Path;
 
 pub struct Revision {
+    pub bundle_id: String,
     pub hash: String,
     pub files: Value,
     pub program: String,
@@ -85,6 +86,7 @@ impl Revision {
             "\n//# sourceURL=injectra://increment/{hash}/page.js?user_start={line}\n"
         ));
         Ok(Self {
+            bundle_id: bundle.id,
             hash,
             files,
             program,
@@ -141,6 +143,7 @@ mod tests {
         )
         .unwrap();
         let rev = Revision::load(&manifest).unwrap();
+        assert_eq!(rev.bundle_id, "dev.bom");
         assert_eq!(rev.files["js"], "page.js");
         let stack = format!(
             "Error: boom\n    at injectra://increment/{}/page.js:{}:7",

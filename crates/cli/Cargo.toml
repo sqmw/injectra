@@ -26,8 +26,8 @@ injectra-frida.workspace = true
 
 injectra-bootstrap.workspace = true
 injectra-preparation.workspace = true
+sha2.workspace = true
 tokio = { workspace = true, features = ["rt-multi-thread", "net", "signal", "sync", "time"] }
-axum.workspace = true
 fs2 = "0.4"
 
 [target.'cfg(unix)'.dependencies]
