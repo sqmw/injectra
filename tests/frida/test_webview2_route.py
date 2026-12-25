@@ -221,6 +221,8 @@ class Webview2RouteContractTests(unittest.TestCase):
         self.assertIn("overlapsModule", src)
         self.assertIn("isAuxiliaryWindowClass", src)
         self.assertIn("claimedCandidates", src)
+        self.assertIn("SetWindowsHookExW", src)
+        self.assertIn("WH_CALLWNDPROC", src)
 
 
 if __name__ == "__main__":

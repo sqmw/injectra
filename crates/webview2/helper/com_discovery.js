@@ -199,9 +199,9 @@ function createComDiscovery(ui) {
       }
       return buckets;
     };
-    // Prefer 64 KiB buckets (6 fixed bytes) when <= 4 passes; otherwise 16 MiB buckets (5 fixed bytes, typically 1 pass).
+    // Prefer 64 KiB buckets (6 fixed bytes) when <= 2 passes; otherwise 16 MiB buckets (5 fixed bytes, typically 1 pass).
     const buckets6 = groupByPrefix(2);
-    const chosen = buckets6.size <= 4 ? { buckets: buckets6, wildcards: '?? ??' } : { buckets: groupByPrefix(3), wildcards: '?? ?? ??' };
+    const chosen = buckets6.size <= 2 ? { buckets: buckets6, wildcards: '?? ??' } : { buckets: groupByPrefix(3), wildcards: '?? ?? ??' };
     const plans = [];
     for (const [suffix, items] of chosen.buckets.entries()) {
       if (items.length === 1) {

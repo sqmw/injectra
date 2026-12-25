@@ -22,13 +22,18 @@ function createWin32UiBridge() {
   const GetWindowLongPtrW = new NativeFunction(modUser32.getExportByName('GetWindowLongPtrW'), 'pointer', ['pointer', 'int']);
   const SetWindowLongPtrW = new NativeFunction(modUser32.getExportByName('SetWindowLongPtrW'), 'pointer', ['pointer', 'int', 'pointer']);
   const CallWindowProcW = new NativeFunction(modUser32.getExportByName('CallWindowProcW'), 'pointer', ['pointer', 'pointer', 'uint32', 'pointer', 'pointer']);
+  const SetWindowsHookExW = new NativeFunction(modUser32.getExportByName('SetWindowsHookExW'), 'pointer', ['int', 'pointer', 'pointer', 'uint32']);
+  const UnhookWindowsHookEx = new NativeFunction(modUser32.getExportByName('UnhookWindowsHookEx'), 'int', ['pointer']);
+  const CallNextHookEx = new NativeFunction(modUser32.getExportByName('CallNextHookEx'), 'pointer', ['pointer', 'int', 'pointer', 'pointer']);
   const SendMessageTimeoutW = new NativeFunction(modUser32.getExportByName('SendMessageTimeoutW'), 'pointer', ['pointer', 'uint32', 'pointer', 'pointer', 'uint32', 'uint32', 'pointer']);
   const GetCurrentProcessId = new NativeFunction(modKernel32.getExportByName('GetCurrentProcessId'), 'uint32', []);
   const CoTaskMemFree = new NativeFunction(modOle32.getExportByName('CoTaskMemFree'), 'void', ['pointer']);
 
   const GWLP_WNDPROC = -4;
+  const WH_CALLWNDPROC = 4;
   const WM_USER_WV2 = 0x8000 + 0x517;
   const SMTO_ABORTIFHUNG = 0x0002;
+  let dispatchSeq = 1;
 
   const pendingTrampolines = new Set();
   let onPinRequired = null;
@@ -125,73 +130,156 @@ function createWin32UiBridge() {
     return false;
   }
 
-  function marshalToUiThread(hwnd, fn) {
+  function releaseEntryIfIdle(entry) {
+    if (entry.unhooked && entry.inFlight === 0 && pendingTrampolines.has(entry)) {
+      pendingTrampolines.delete(entry);
+      if (onTrampolineDrained) onTrampolineDrained();
+    }
+  }
+
+  function marshalViaCallWndProcHook(hwnd, tid, fn) {
     let result = null;
     let thrown = null;
+    const token = ptr((0x494a0000 + (dispatchSeq++ & 0xffff)) >>> 0);
     const entry = {
-      origProc: ptr(0),
+      hhook: ptr(0),
+      hookProc: null,
+      done: false,
+      retired: false,
+      unhooked: false,
+      inFlight: 0,
+    };
+
+    // CWPSTRUCT on x64: { LPARAM lParam (0); WPARAM wParam (8); UINT message (16); HWND hwnd (24); }
+    const hookProc = new NativeCallback((nCode, wParam, lParam) => {
+      entry.inFlight += 1;
+      try {
+        if (nCode >= 0 && !entry.done && !entry.retired && !lParam.isNull()) {
+          const msg = lParam.add(16).readU32();
+          if (msg === WM_USER_WV2) {
+            const msgWp = lParam.add(8).readPointer();
+            const msgHwnd = lParam.add(24).readPointer();
+            if (msgWp.equals(token) && msgHwnd.equals(hwnd)) {
+              entry.done = true;
+              try {
+                result = fn();
+              } catch (err) {
+                thrown = err;
+              }
+            }
+          }
+        }
+        return CallNextHookEx(ptr(0), nCode, wParam, lParam);
+      } finally {
+        entry.inFlight -= 1;
+        releaseEntryIfIdle(entry);
+      }
+    }, 'pointer', ['int', 'pointer', 'pointer']);
+    entry.hookProc = hookProc;
+
+    if (onPinRequired) onPinRequired();
+    pendingTrampolines.add(entry);
+
+    entry.hhook = SetWindowsHookExW(WH_CALLWNDPROC, hookProc, ptr(0), tid);
+    if (entry.hhook.isNull()) {
+      entry.unhooked = true;
+      releaseEntryIfIdle(entry);
+      return { installed: false };
+    }
+
+    const outBuf = Memory.alloc(8);
+    const sent = SendMessageTimeoutW(hwnd, WM_USER_WV2, token, ptr(0), SMTO_ABORTIFHUNG, 5000, outBuf);
+    entry.retired = true;
+    UnhookWindowsHookEx(entry.hhook);
+    entry.unhooked = true;
+    releaseEntryIfIdle(entry);
+
+    if (sent.isNull() || !entry.done) {
+      throw new Error('SendMessageTimeoutW timed out dispatching onto host UI thread');
+    }
+    if (thrown) throw thrown;
+    return { installed: true, result };
+  }
+
+  function marshalViaSubclassFallback(hwnd, fn) {
+    let result = null;
+    let thrown = null;
+    const initialOrig = GetWindowLongPtrW(hwnd, GWLP_WNDPROC);
+    if (initialOrig.isNull()) {
+      throw new Error('GetWindowLongPtrW returned null for host UI window');
+    }
+    const entry = {
+      origProc: initialOrig,
       newProc: null,
       done: false,
       retired: false,
       unhooked: false,
+      inFlight: 0,
     };
 
     const newProc = new NativeCallback((h, msg, wp, lp) => {
-      if (msg === WM_USER_WV2) {
-        entry.unhooked = tryRestoreWndProc(hwnd, newProc, entry.origProc);
-        if (!entry.retired) {
-          try {
-            result = fn();
-          } catch (err) {
-            thrown = err;
+      entry.inFlight += 1;
+      try {
+        if (msg === WM_USER_WV2) {
+          entry.unhooked = tryRestoreWndProc(hwnd, newProc, entry.origProc);
+          if (!entry.retired) {
+            try {
+              result = fn();
+            } catch (err) {
+              thrown = err;
+            }
           }
+          entry.done = true;
+          return ptr(1);
         }
-        entry.done = true;
-        if (entry.unhooked) {
-          pendingTrampolines.delete(entry);
-          if (onTrampolineDrained) onTrampolineDrained();
-        }
-        return ptr(1);
+        return CallWindowProcW(entry.origProc, h, msg, wp, lp);
+      } finally {
+        entry.inFlight -= 1;
+        releaseEntryIfIdle(entry);
       }
-      return CallWindowProcW(entry.origProc, h, msg, wp, lp);
     }, 'pointer', ['pointer', 'uint32', 'pointer', 'pointer']);
     entry.newProc = newProc;
 
-    // Pin trampoline before installing WndProc so a SendMessageTimeoutW timeout can never UAF.
     if (onPinRequired) onPinRequired();
     pendingTrampolines.add(entry);
 
-    entry.origProc = SetWindowLongPtrW(hwnd, GWLP_WNDPROC, newProc);
-    if (entry.origProc.isNull()) {
-      pendingTrampolines.delete(entry);
-      if (onTrampolineDrained) onTrampolineDrained();
+    const prevProc = SetWindowLongPtrW(hwnd, GWLP_WNDPROC, newProc);
+    if (prevProc.isNull()) {
+      entry.unhooked = true;
+      releaseEntryIfIdle(entry);
       throw new Error('SetWindowLongPtrW failed for host UI window');
     }
+    entry.origProc = prevProc;
 
     const outBuf = Memory.alloc(8);
     const sent = SendMessageTimeoutW(hwnd, WM_USER_WV2, ptr(0), ptr(0), SMTO_ABORTIFHUNG, 5000, outBuf);
     if (sent.isNull() || !entry.done) {
-      // Timed out or window closed before handling WM_USER_WV2. Mark retired so late delivery is a no-op.
       entry.retired = true;
       if (tryRestoreWndProc(hwnd, newProc, entry.origProc)) {
         entry.unhooked = true;
-        // Keep entry pinned until agent shutdown when timed out without confirmation,
-        // because the UI thread may already have read newProc before restoration.
-        if (entry.done) {
-          pendingTrampolines.delete(entry);
-          if (onTrampolineDrained) onTrampolineDrained();
-        }
+        if (entry.done) releaseEntryIfIdle(entry);
       }
       throw new Error('SendMessageTimeoutW timed out dispatching onto host UI thread');
     }
 
     if (!entry.unhooked && tryRestoreWndProc(hwnd, newProc, entry.origProc)) {
       entry.unhooked = true;
-      pendingTrampolines.delete(entry);
-      if (onTrampolineDrained) onTrampolineDrained();
+      releaseEntryIfIdle(entry);
     }
     if (thrown) throw thrown;
     return result;
+  }
+
+  function marshalToUiThread(hwnd, fn) {
+    // Prefer non-invasive thread-specific WH_CALLWNDPROC hook so WinForms NativeWindow
+    // and WPF HwndWrapper WndProc chains are never mutated or left re-entrantly on stack.
+    const pidBuf = Memory.alloc(4);
+    const tid = GetWindowThreadProcessId(hwnd, pidBuf);
+    if (tid !== 0) {
+      const hookRes = marshalViaCallWndProcHook(hwnd, tid, fn);
+      if (hookRes.installed) return hookRes.result;
+    }
+    return marshalViaSubclassFallback(hwnd, fn);
   }
 
   return {
