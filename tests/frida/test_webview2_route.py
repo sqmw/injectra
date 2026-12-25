@@ -229,6 +229,7 @@ class Webview2RouteContractTests(unittest.TestCase):
         self.assertIn("SetWindowsHookExW", src)
         self.assertIn("WH_CALLWNDPROC", src)
         self.assertIn("WM_NULL", src)
+        self.assertIn("clusterHeapCandidates", src)
 
     def test_wait_frida_agent_unloaded_polls_until_module_absent(self):
         import target_windows  # noqa: E402

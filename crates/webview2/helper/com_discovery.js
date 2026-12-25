@@ -238,6 +238,46 @@ function createComDiscovery(ui) {
     return false;
   }
 
+  function clusterHeapCandidates(hits, vtablesCount) {
+    if (hits.length === 0) return [];
+    const sorted = hits
+      .map((addr) => ({ addr, num: BigInt(addr.toString()) }))
+      .sort((a, b) => (a.num < b.num ? -1 : a.num > b.num ? 1 : 0));
+
+    // A live EmbeddedBrowserWebView CoreWebView2 C++ instance implements ICoreWebView2 plus
+    // ICoreWebView2_2..N via multiple inheritance, placing >=2 distinct vtable pointers inside
+    // one <=0x200-byte object layout. Lone stray pointers (e.g. .NET RCW/copied/freed slots)
+    // lack sibling sub-interface vtables and must never be passed to QueryInterface/Release.
+    const CLUSTER_SPAN = 0x200n;
+    const clusters = [];
+    for (const item of sorted) {
+      const last = clusters.length > 0 ? clusters[clusters.length - 1] : null;
+      if (last && item.num - last.baseNum <= CLUSTER_SPAN) {
+        last.items.push(item);
+      } else {
+        clusters.push({ baseNum: item.num, items: [item] });
+      }
+    }
+
+    if (vtablesCount >= 2) {
+      const confirmed = [];
+      for (const c of clusters) {
+        if (c.items.length < 2) continue;
+        const distinctVtbls = new Set();
+        for (const it of c.items) {
+          try {
+            distinctVtbls.add(it.addr.readPointer().toString().toLowerCase());
+          } catch (_e) {}
+        }
+        if (distinctVtbls.size >= 2) {
+          confirmed.push(c.items[0].addr);
+        }
+      }
+      return confirmed;
+    }
+    return clusters.map((c) => c.items[0].addr);
+  }
+
   function findHeapCandidateInstances(vtables, vtblSet) {
     const ranges = Process.enumerateRanges({ protection: 'rw-', coalesce: false });
     const modBounds = buildModuleBounds();
@@ -276,13 +316,15 @@ function createComDiscovery(ui) {
             if (!seen.has(k)) {
               seen.add(k);
               hits.push(m.address);
-              if (hits.length >= MAX_HEAP_CANDIDATES) return hits;
+              if (hits.length >= MAX_HEAP_CANDIDATES) {
+                return clusterHeapCandidates(hits, vtables.length);
+              }
             }
           }
         }
       }
     }
-    return hits;
+    return clusterHeapCandidates(hits, vtables.length);
   }
 
   function readCoreWebView2BstrProp(corePtr, slotIndex) {
