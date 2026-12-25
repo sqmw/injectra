@@ -4,6 +4,7 @@
 
 | 关键词 | 权威文档 |
 | --- | --- |
+| 快速上手、30 秒路由决策表、JSON Schema、`--machine` 退出码、避坑与 AI Agent 提示词 | [使用指南与 AI Agent 调用手册](usage-and-agent-guide.md) |
 | 产品定位、runtime/pre-runtime、责任边界、需求来源、非目标 | [需求](requirements.md) |
 | 35 款历史通过路径与正式 CLI 复用率 | [审计结论](validation/t138/README.md) · [可筛选报告](validation/t138/report.html) · [逐项分工与成本](validation/t138/audit.csv) |
 | 普通版 WebKit 现成外部接口 | [公开声明与实测](validation/t137/README.md) · [交互矩阵](validation/t137/report.html) · [107 款 CSV](validation/t137/matrix.csv) |
@@ -22,6 +23,7 @@
 | 联想 Windows 交互桌面、窗口归属与六款应用复核 | [VS Code 欢迎窗口与多页面对照](validation/t122/vscode/README.md) · [剩余五项](validation/t122/five/README.md) · [Logseq 重启复验](validation/t122/logseq/README.md) · [窗口观测](validation/t122/README.md) · [业务角色与持续就绪](validation/t122/roles/README.md) · [前轮结论](validation/t122/roles/results.csv) · [运行索引](validation/t122/roles/runs.csv) |
 | 原配置复验、页面身份、连续就绪、重启绑定 | [T-121 报告](validation/t121/README.md) · [13 项复核](validation/t121/results.csv) · [D-026](DECISIONS.md#d-026) · [离线重放](../tests/validation/replay.test.mjs) |
 | 主流软件实机复验、空图谱、同名双页和弹层校验 | [T-120 结果](validation/t120/README.md) · [19 项对照](validation/t120/results.csv) · [判据核对](validation/t120/checks.csv) |
+| 双端全量商业应用 7 引擎 × 6 后端实测矩阵、Wave B 通用修复与使用手册（M-012） | [M-012 规划](plans/milestone-12-commercial-matrix-validation.md) · [M-012 状态](TODO.md#m-012) · [M-012 双端矩阵报告](validation/m12-commercial-matrix/README.md) · [逐项 CSV](validation/m12-commercial-matrix/results.csv) · [收口归档](archive/T-159.md#m-012) · [D-032](DECISIONS.md#d-032) |
 | pre-runtime 通用化分层、Bootstrap 传输硬化与跨引擎零改包 DevTransport（M-011） | [M-011 规划](plans/milestone-11-pre-runtime-generalization.md) · [M-011 状态](TODO.md#m-011) · [M-011 双端验证报告](validation/m11-pre-runtime/README.md) · [收口归档](archive/T-156.md#m-011) · [D-031](DECISIONS.md#d-031) |
 | 核心通用能力硬化、传输减重与 M-010 规划 | [M-010 规划](plans/milestone-10-core-hardening-and-calibration.md) · [M-010 状态](TODO.md#m-010) · [M-010 商业多引擎双端回测](validation/m10-commercial/README.md) · [D-030](DECISIONS.md#d-030) |
 | 通用多引擎演进、零句柄配方与 M-009 规划 | [M-009 规划](plans/milestone-9-general-multi-engine.md) · [M-009 状态](TODO.md#m-009) · [收口归档](archive/T-144.md#m-009) · [D-029](DECISIONS.md#d-029) |

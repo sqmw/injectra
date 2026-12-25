@@ -4,6 +4,28 @@
 
 ## 里程碑
 
+<a id="m-012"></a>
+### M-012 · 双端全量商业应用 7 引擎 × 6 后端实测验证、Wave B 通用修复与使用手册收口
+
+```tracking-milestone
+{
+  "id": "M-012",
+  "name": "双端全量商业应用 7 引擎 × 6 后端实测验证、Wave B 通用修复与使用手册收口",
+  "status": "done",
+  "goal": "按 D-032 在 macOS Apple Silicon 与联想 Windows x64（Session 1）上覆盖全部 7 大主流桌面 Web-UI 引擎家族与 6 套 CLI 后端开展隔离商业应用实测（Wave A 冻结 cb1bd37 + Wave B 5 笔原子 O(1) 通用修复与配对复验），彻底回收双端临时便携样本并交付面向人类与 AI Agent 的统一使用手册与瘦身矩阵归档。",
+  "scope": "覆盖 T-157（Wave A 便携补齐与冻结 cb1bd37 全量 7 引擎商业实测及 D-030 遥测）、T-158（经 D7 双 Neon XHigh 评审的 5 笔原子 O(1) 通用修复 30a59eb..f174d24、双端 CI 合同与 14 组配对复验）、T-159（双端 Post-Pre 零残留回收、docs/usage-and-agent-guide.md 与瘦身归档收口）。保持 19 crate、injectra-core 零依赖、D-004/D-006 隔离、preparation/tools 3/3、D-010 10/32 与零应用品牌字词；D-030 门控保持 HOLD；Wave B 绝不回填 Wave A 分母。",
+  "acceptance": "T-157 至 T-159 均验收关闭；7/7 主流引擎家族与 6/6 后端在双端留存可追溯实测或 OS/宿主真边界证据；双端 CI 合同与 clippy -W unreachable_pub 零告警；双端临时便携样本、偏好/注册表与定时任务按 Post-Pre 100% 回收且既有应用零损伤；使用手册已接入主文档路由且 make check 与 tracking_check.py 全绿。",
+  "acceptance_evidence": [
+    "T-157（Wave A 冻结 cb1bd37，Mac CLI c8fb5e8f... / Win CLI 92be995b...）：完成 7/7 引擎 × 6/6 后端全量实测，5/5 商业 Windows WebView2（Tauri/Wails/.NET Blazor）免 CDP + 6s 空闲 0 附着全通且 dom_iframe_count=0（D-030 续持 HOLD），Windows Claude 证实 4-Control 独占解锁，暴露 6 项通用缺陷。",
+    "T-158（Wave B 30a59eb..f174d24，双端 archive SHA-256 bd195b71...，Mac CLI 3622cff9... / Win CLI b1ff87ac...）：5 笔原子 O(1) 通用修复零品牌字词，双端 clippy -W unreachable_pub 0 告警、make check / check-workspace.mjs（injectra-contracts-L8hJ0C）/ 5/5 准备验收全绿，14 组配对复验逐项留证（含 Mac Tiny RDM WKWebView 实时全通、抖音 4-Control 解锁、draw.io/Logseq 取消重载存活、Win Tiny RDM inspect+wv2 全通、Win QQ 确定性排序、GoldenDict/TiddlyDesktop/Chrome 零覆盖选主 exe）。",
+    "T-159：macOS（/Applications 126/126、QA 42/42、3 金丝雀全存）与 Windows（8 定时任务清零、D:\\exe 50/50、profile 剩余差异 0）均通过 Post-Pre 零残留对账；交付 docs/usage-and-agent-guide.md 与 3 文件瘦身归档 docs/validation/m12-commercial-matrix/；make check 与 tracking_check.py 全绿。"
+  ],
+  "closure_ref": "archive/T-159.md#m-012"
+}
+```
+
+[三阶段规划](plans/milestone-12-commercial-matrix-validation.md) · [关闭条件](plans/milestone-12-commercial-matrix-validation.md#m12-close) · [M-012 双端矩阵报告](validation/m12-commercial-matrix/README.md) · [使用指南与 AI Agent 调用手册](usage-and-agent-guide.md) · [收口归档](archive/T-159.md#m-012) · [D-032](DECISIONS.md#d-032)。
+
 <a id="m-011"></a>
 ### M-011 · pre-runtime 通用化分层、Bootstrap 传输硬化与跨引擎零改包 DevTransport
 
@@ -222,6 +244,83 @@
 [规划与架构边界](plans/milestone-2-core-engine.md) · [D-015](DECISIONS.md#d-015) · [里程碑收口](archive/T-086.md#m-002)。
 
 ## 当前执行
+
+<a id="t-159"></a>
+### T-159 · 双端临时样本零残留回收、使用与 Agent 手册及 M-012 归档收口
+
+```tracking-task
+{
+  "id": "T-159",
+  "name": "双端临时样本零残留回收、使用与 Agent 手册及 M-012 归档收口",
+  "version": "v1",
+  "mode": "lightweight",
+  "milestone": "M-012",
+  "status": "done",
+  "priority": "P0",
+  "goal": "按 pre-flight 快照完成双端临时便携样本精准卸载与 Post-Pre 零残留对账，交付面向人类与 AI Agent 的 docs/usage-and-agent-guide.md 并接入主入口，产出瘦身 M-012 验证归档并关闭里程碑。",
+  "scope": "覆盖双端临时便携目录/偏好/注册表/定时任务清理（严禁触碰既有应用）、docs/usage-and-agent-guide.md、README/README.zh-CN/docs/README/dev/compatibility/validation/releases/DECISIONS/TODO/tasks 与 docs/validation/m12-commercial-matrix/；不推送远端。",
+  "execution_ref": "archive/T-159.md#t-159",
+  "acceptance": "双端 Post-Pre 核对 0 临时残留且既有应用/金丝雀 100% 未动；使用手册与瘦身归档完成链接；make check、make doc-check 与 tracking_check.py --root . 全绿。",
+  "acceptance_evidence": [
+    "macOS Post-Pre 对账：m012-temp-apps 已删、清理 25 份临时 plist 与 10 个 /tmp/m012-*，/Applications 126/126、~/Applications 20/20、Injectra QA 42/42、3 份金丝雀全存。",
+    "Windows Post-Pre 对账：8 条 InjectraM012_* 定时任务清零、临时进程 0、长路径彻底删除 m012-temp-apps 与 m012-win、清理 HKCU nwjs/ONLYOFFICE、profile 剩余差异 0、D:\\exe 50/50 未动。",
+    "交付 docs/usage-and-agent-guide.md 与 docs/validation/m12-commercial-matrix/{README.md,results.csv,matrix.json}，同步全套入口与追踪文档，make check 与 tracking_check.py 全绿。"
+  ]
+}
+```
+
+[执行归档](archive/T-159.md#t-159) · [M-012 收口](archive/T-159.md#m-012) · [使用指南与 AI Agent 调用手册](usage-and-agent-guide.md) · [D-032](DECISIONS.md#d-032)
+
+<a id="t-158"></a>
+### T-158 · Wave B 五笔原子 O(1) 通用修复、双端 CI 合同与配对复验
+
+```tracking-task
+{
+  "id": "T-158",
+  "name": "Wave B 五笔原子 O(1) 通用修复、双端 CI 合同与配对复验",
+  "version": "v1",
+  "mode": "lightweight",
+  "milestone": "M-012",
+  "status": "done",
+  "priority": "P0",
+  "goal": "落地经 D7 双 Gemini Neon (XHigh) 评审通过的 5 笔原子 O(1) 通用修复（30a59eb..f174d24），并在 macOS 与联想 Windows x64 Session 1 完成全量 CI 合同与 14 组配对复验。",
+  "scope": "覆盖 platform-macos/platform-windows/hosts/frida/asar/preparation/bootstrap/cli 5 笔通用提交及双端配对验证，维持 19 crate、core 零依赖、D-010 10/32、3/3 准备工具与零品牌字词，不改写 Wave A 分母。",
+  "execution_ref": "archive/T-158.md#t-158",
+  "acceptance": "双端归档 SHA-256 一致、clippy --lib -W unreachable_pub 0 告警、make check / check-workspace.mjs / 5/5 准备验收 / 零品牌字词门检全绿，双端 14 组配对复验逐项留证。",
+  "acceptance_evidence": [
+    "30a59eb..f174d24 落地 Finder Alias 拒绝 + QtWebEngine 隔离环境、Windows 辅/安装包过滤 + UTF-8 WebView2 静态识别、无 <?xml?> plist 容错、ASAR append_rewrite 结构校验与双端统一、SessionStore 确定性排序 + did-navigate 存活修复 + dev 重绑 URL 守卫。",
+    "macOS（f174d24，CLI 3622cff9...）：make check、clippy -W unreachable_pub 0 告警、test-frida、test-preparation 5/5 及 WB-M01..WB-M08 留证（含 Tiny RDM WKWebView 全通与 6s idle=0、抖音 4-Control 解锁、draw.io/Logseq 取消重载存活）。",
+    "联想 Windows x64（f174d24 archive bd195b71...，CLI b1ff87ac...）：clippy 0 告警、check-workspace.mjs（injectra-contracts-L8hJ0C）、windows-formal-smoke 5/5 及 WB-W01..WB-W06（含 WB-W02r 13.4s 全通）留证。"
+  ]
+}
+```
+
+[执行归档](archive/T-158.md#t-158) · [M-012 双端矩阵报告](validation/m12-commercial-matrix/README.md) · [D-032](DECISIONS.md#d-032)
+
+<a id="t-157"></a>
+### T-157 · 双端便携补齐与冻结基线 cb1bd37 全量 7 引擎商业实测（Wave A）
+
+```tracking-task
+{
+  "id": "T-157",
+  "name": "双端便携补齐与冻结基线 cb1bd37 全量 7 引擎商业实测（Wave A）",
+  "version": "v1",
+  "mode": "lightweight",
+  "milestone": "M-012",
+  "status": "done",
+  "priority": "P0",
+  "goal": "在冻结基线 cb1bd37 上通过双端免安装便携样本补齐缺失引擎并完成 7 大主流桌面 Web-UI 引擎家族 × 6 套 CLI 后端的隔离商业实测、4-Control 独占解锁对照与 D-030 遥测采集。",
+  "scope": "全程不改产品源码、不运行系统安装器、不触碰运行中用户进程或易互踢活跃登录态，留存双端独立 Wave A JSONL 与二进制 SHA-256 证据并完成缺陷分型。",
+  "execution_ref": "archive/T-157.md#t-157",
+  "acceptance": "双端完成全部 7 引擎 × 6 后端槽位与负向/OS 墙对照实测，输出可复算的 D-030 遥测与待评审通用缺陷清单。",
+  "acceptance_evidence": [
+    "macOS arm64（cb1bd37，CLI c8fb5e8f...）与联想 Windows x64 Session 1（cb1bd37，CLI 92be995b...）完成 44 项核心槽位 + 双端负向/OS 墙对照实测。",
+    "5/5 商业 Windows WebView2（Pot、Hoppscotch、Readest、Tiny RDM、DevToys 2.0）横跨 3 框架全通免 CDP 与 6s 空闲 0 附着且 dom_iframe_count=0（D-030 保持 HOLD）；Windows Claude 证实 4-Control 独占解锁；精准暴露 6 项通用缺陷转入 T-158。"
+  ]
+}
+```
+
+[执行归档](archive/T-157.md#t-157) · [M-012 双端矩阵报告](validation/m12-commercial-matrix/README.md) · [D-032](DECISIONS.md#d-032)
 
 <a id="t-156"></a>
 ### T-156 · 跨引擎零改包 DevTransport 泛化、双端终验与 M-011 归档收口

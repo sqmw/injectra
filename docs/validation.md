@@ -14,6 +14,10 @@
 - 已登录普通权限桌面可用 [windows-desktop.ps1](../scripts/windows-desktop.ps1) 的 `-Suite gecko` 或 `-Suite recipe`，并以 `-SessionId` 指定预期交互会话。要求已构建调试 CLI、已准备对应测试依赖。调度、执行与注销证据在测试缓存的 `desktop-runs` 下。失败或超时先核对原任务，禁止盲目重跑。该入口不代替产品选页和投送。
 - 离线反例可在仓库根目录运行 `python -B -m unittest discover -s tests/windows -p test_validation.py` 和 `node --test tests/windows/validation.test.mjs tests/windows/live-selection.test.mjs`。Windows 原生任务调度和浏览器实机结果须另行验收。
 
+## M-012 · 双端全量商业应用 7 引擎 × 6 后端实测与 Wave B 通用修复
+
+[双端 7 引擎矩阵报告（Wave A 冻结 + Wave B 配对）](validation/m12-commercial-matrix/README.md) · [逐项 CSV](validation/m12-commercial-matrix/results.csv) · [摘要 JSON](validation/m12-commercial-matrix/matrix.json) · [M-012 收口归档](archive/T-159.md#m-012)
+
 ## M-011 · pre-runtime 通用化分层、Bootstrap 传输硬化与跨引擎零改包 DevTransport
 
 [双端 Anchor 0 对比、5/5 布局与跨引擎实测报告](validation/m11-pre-runtime/README.md) · [M-011 收口归档](archive/T-156.md#m-011)

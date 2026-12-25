@@ -1,0 +1,84 @@
+{
+  "milestone": "M-012",
+  "date": "2026-12-26",
+  "wave_a": {
+    "commit": "cb1bd37",
+    "macos_cli_sha256": "c8fb5e8faa756557a086dda6ccdfaba674297ac3c4502337b0c161119bb861a1",
+    "windows_cli_sha256": "92be995bc38af90d34e834e6dc49d8acaf62c03283c3cf01f7504497214744a8",
+    "engine_families_covered": [
+      "electron",
+      "custom-chromium",
+      "cef",
+      "jcef",
+      "qtwebengine",
+      "nwjs",
+      "system-webview(webview2/wkwebview)",
+      "gecko"
+    ],
+    "backends_covered": [
+      "cdp",
+      "gecko-bidi",
+      "webview2",
+      "electron-gadget",
+      "webkit",
+      "bootstrap"
+    ],
+    "webview2_commercial_zero_cdp": {
+      "passed": 5,
+      "total": 5,
+      "frameworks": ["Tauri", "Go/Wails", ".NET 8 Blazor Hybrid/WPF"],
+      "apps": ["Pot", "Hoppscotch", "Readest", "Tiny RDM", "DevToys 2.0"],
+      "frida_idle_delta_all_zero": true,
+      "frida_edit_delta_all_one": true,
+      "subframe_failfast_0_attach_all": true
+    },
+    "d030_telemetry_gates": {
+      "ready_when_spa_hydration_failures": 0,
+      "webview2_dom_iframe_count_max": 0,
+      "webview2_visible_cross_origin_gt100_max": 0,
+      "decision": "HOLD"
+    },
+    "four_control_exclusive_unlock_proven": ["windows-x64:Claude", "macos-arm64:Douyin (Wave B)"],
+    "generic_bugs_exposed": 6
+  },
+  "wave_b": {
+    "commits": ["30a59eb", "a7bb1e4", "4c0101a", "a94a5f7", "f174d24"],
+    "head_commit": "f174d24",
+    "git_archive_sha256": "bd195b7187efac3b61d30f9044b5fa03d85174b8310eb94fc107ba65fffc9ba933",
+    "macos_cli_sha256": "3622cff9bde916ddeada616cabf171bf6f2ebb8ca2b9f971c34d7a1d9050d035",
+    "windows_cli_sha256": "b1ff87acda8413d09cc04f44b5fa03d85174b8310eb94fc107ba65fffc9ba933",
+    "windows_check_workspace_dir": "injectra-contracts-L8hJ0C",
+    "architecture_invariants": {
+      "crates": 19,
+      "core_deps": 0,
+      "d010_strategies": "10/32",
+      "preparation_tools_npm": "3/3",
+      "brand_words_in_product_code": 0
+    },
+    "paired_retest_slots": {
+      "macos": 8,
+      "windows": 6
+    }
+  },
+  "cleanup_receipt": {
+    "macos": {
+      "temp_root_removed": true,
+      "deleted_temp_plists": 25,
+      "deleted_tmp_dirs": 10,
+      "applications_pre_post": "126/126",
+      "user_applications_pre_post": "20/20",
+      "injectra_qa_pre_post": "42/42",
+      "canaries_untouched": true
+    },
+    "windows": {
+      "temp_apps_removed": true,
+      "work_root_removed": true,
+      "unregistered_tasks": 8,
+      "left_tasks": 0,
+      "running_temp_procs": 0,
+      "cleaned_hkcu_keys": ["nwjs", "ONLYOFFICE"],
+      "unrelated_profile_diff": 0,
+      "d_exe_pre_post": "50/50"
+    }
+  }
+}

@@ -3,7 +3,7 @@
 **为基于 Web 的桌面应用补充可复用的扩展能力。**
 **Retrofitting extensibility into Web-based desktop applications.**
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [论文](https://arxiv.org/abs/2611.20713) · [文档入口](docs/README.md) · [验证矩阵](docs/compatibility/current-matrix.md)
+[English](README.md) · [简体中文](README.zh-CN.md) · [使用指南与 Agent 手册](docs/usage-and-agent-guide.md) · [论文](https://arxiv.org/abs/2611.20713) · [文档入口](docs/README.md) · [验证矩阵](docs/compatibility/current-matrix.md)
 
 Injectra 是一套 **Rust CLI 与可复用代码注入基础设施**，将使用者提供的 JavaScript、HTML、CSS 送入可接入的桌面 Web UI 上下文。它把应用接入与增强逻辑分开：不同增强可以复用目标发现、目标绑定、代码执行、增量迭代和诊断反馈，减少重复搭建接入链路的工作。
 
@@ -23,7 +23,7 @@ Qin Sun (2026). *Injectra: Retrofitting Extensibility into Web-Based Desktop App
 | --- | --- |
 | runtime 运行期注入 | 通过进程回环端口与协议探活发现运行中的应用（`web_ready_cdp` / `web_ready_bidi`），用 `session wait` 等待引擎或 CDP 就绪，再用 `targets`（`--url-exact`/`--url-prefix`/`--url-glob`/`--url-exclude-glob`/`--title-exact`/`--title-contains`/`--title-glob`/`--context`/`--ignore-case`）筛选页面。CDP 和 Gecko BiDi 支持子帧选择。可选的 Windows WebView2（支持按 STA 线程编组与 `get_DocumentTitle` 真实标题）、Electron Gadget、WKWebView 和 Windows MSVC V8 路线各有接入前提。 |
 | 会话与配方 | 在显式会话中使用 `preload`。通过 `recipe compile`、`recipe verify` 和 `recipe run` 跨启动执行全生命周期无状态操作（`apply`/`preload`/`remove`/`list`/`eval`/`state` 与单次运行内 `bind_as` → `target_alias` 身份复验），配方不保存瞬态进程、端口或页面 ID。 |
-| 轻量 pre-runtime 开发 | 对**派生应用副本**准备少量 Bootstrap 引导，通过 `prepare` / `dev` 监听外部页面增量；日常修改载荷无需重新准备应用，静态受限布局（如 `.jsc`/系统 WebView）给出结构化 `reason_codes` 与 `suggested_routes` 切层引导。 |
+| 轻量 pre-runtime 与跨引擎零改包 `dev` | 对**派生应用副本**准备少量 Bootstrap 引导（`prepare` / `dev --artifact`），或直接零改包连接运行态通道（`dev --port` / `--backend gecko-bidi|webview2|electron-gadget|webkit`，外部缓存锁/Journal 隔离且 Frida 空闲零附着）；日常修改载荷无需重新准备应用，静态受限布局（如 `.jsc`/系统 WebView）给出结构化 `reason_codes` 与 `suggested_routes` 切层引导。 |
 | 单一共享 Web runtime | 加载 JS/HTML/CSS、按相同 ID 更新 Bundle，并提供自有节点移除和已登记的清理回调。 |
 | 明确的执行反馈 | 保留目标身份、零命中时输出 `observed`/`rejected_by`/`samples` 选择器诊断，并区分 `NotExecuted`、`Executed`、`Unknown`；不自动重放不确定结果。 |
 | 可替换的接入实现 | 协议、宿主布局、平台操作和执行域分别隔离；通过通用结构、PE 导入表与二进制特征识别 `Electron`（含 Fuse v1 位）、`QtWebEngine`、`CEF`/`JCEF`、`NW.js`、`CustomChromium`、`Gecko` 与系统 WebView，不在共享 runtime 按应用品牌分支。 |
@@ -68,7 +68,7 @@ flowchart TD
 | 方向 | 当前证据与边界 |
 | --- | --- |
 | macOS | 仅 Apple Silicon。CDP、Electron Gadget、WKWebView 有指定版本与接入条件下的夹具或应用验证；Intel Mac 不在当前范围。 |
-| CLI `prepare` / `dev` | macOS Electron CommonJS 与 ESM（目录、ASAR、嵌套 ASAR、ESM 目录、ESM ASAR）夹具，以及 QQ 主页面和 Claude 本地壳；Windows x64 Electron `prepare` / `dev`（目录含包内 Junction、ASAR 含 PE `INTEGRITY`、嵌套 ASAR、ESM）与 `session attach-v8` 已在自有夹具（`make test-windows`）及代表商业宿主（Windows `Folo` `esm-delegate` + PE `INTEGRITY` `prepare`/`dev`、Windows `QQ` `session attach-v8 --bootstrap-output` → `dev`）完成实机验收。未支持布局（如 `.jsc` 字节码）明确拒绝。 |
+| CLI `prepare` / `dev` | macOS 与 Windows x64 全部 5 类 Electron 布局（`directory`、`asar`、`nested-asar`、`esm`、`esm-asar`）夹具及商业宿主（macOS `draw.io`、`Logseq`、`Folo`、`Super Productivity`、`Obsidian`、`Anytype`、`抖音`；Windows `draw.io`、`Folo`、`Logseq`、`Super Productivity`、`Claude`、`Devin`、`VS Code`），以及 Windows `QQ` `session attach-v8 --bootstrap-output` → `--backend bootstrap` / `dev`。零改包运行态 `dev` 已覆盖 CDP（Electron、CustomChromium、CEF、QtWebEngine、NW.js）、Gecko BiDi（`Firefox`、`Zen`、`LibreWolf`）、Windows WebView2（Tauri / Go Wails / .NET Blazor 三框架 5 款商业软件）与非加固 macOS WKWebView（`Tiny RDM`）。未支持布局（如 `.jsc` 字节码）明确拒绝。 |
 | Trusted Types / CSP | 声明式安全 DOM 挂载（`html_mode: "dom"`，拦截 `<script>`、`on*` 与 `iframe[srcdoc]` 并兼容 XHTML/XML 命名空间）、静默 `style-src` 拦截检测（`style.sheet === null` → `PolicyBlocked`）、显式 opt-in `css_mode: "adopted-stylesheet"` 与 `mount_mode: "shadow"` 已在真实 Electron 45.2.1（`trusted-types 'none'` 与 `style-src 'none'`）、Firefox 160.0（`style-src 'none'`）、纯 WPF WebView2（`shadow` + `adopted-stylesheet`）及真实商业宿主（macOS `Devin.app`、Windows `Devin`、Windows `Quark`）完成实机验收。 |
 | Windows | 既有历史批次（`T-043`/`T-044`）的 **38 款安装应用中，35 款取得页面注入证据**（包含本机 CLI/CDP、Gecko 测试客户端与早期实验 Bootstrap/V8，历史计数原样保留）。后续以正式 CLI 完成的代表商业宿主回测单列于 `T-088`。 |
 | Windows 缺口 | 优酷：启动/Widevine 依赖失败；百度网盘、企业微信：观测到原生欢迎/登录窗口时仍未取得 Web 入口。FlowUs、Manus 按用户要求另行跳过。 |
@@ -78,7 +78,7 @@ flowchart TD
 
 验证单位是**版本 × 平台 × 路线 × 页面 × 验证合同**。存在 DLL、开放端口、附加成功或测试替身通过，都不等于页面执行成功。不同历史批次不合并成一次实验；本页不宣称一个统一的 macOS 成功率。
 
-证据入口：[当前矩阵](docs/compatibility/current-matrix.md)、[M-008 双端应用基线](docs/validation/m8-baseline/README.md)、[M-003 商业宿主正式 CLI 回测](docs/validation/m3-commercial-cli.md)、[Windows 复验](docs/validation/windows-retries.md)、[CLI dev 验收](docs/validation/cli-dev.md)。
+证据与手册入口：[使用指南与 AI Agent 调用手册](docs/usage-and-agent-guide.md)、[当前矩阵](docs/compatibility/current-matrix.md)、[M-012 双端 7 引擎商业矩阵报告](docs/validation/m12-commercial-matrix/README.md)、[M-011 pre-runtime 报告](docs/validation/m11-pre-runtime/README.md)、[M-008 双端应用基线](docs/validation/m8-baseline/README.md)。
 
 ## 快速开始
 

@@ -4,6 +4,8 @@
 
 ## 里程碑
 
+[M-012 · 双端全量商业应用 7 引擎 × 6 后端实测验证、Wave B 通用修复与使用手册收口](TODO.md#m-012)（**已完成**）。[收口归档](archive/T-159.md#m-012) · [三阶段规划](plans/milestone-12-commercial-matrix-validation.md) · [关闭条件](plans/milestone-12-commercial-matrix-validation.md#m12-close) · [M-012 双端矩阵报告](validation/m12-commercial-matrix/README.md) · [使用指南与 AI Agent 调用手册](usage-and-agent-guide.md) · [交付映射](releases.md#m-012) · [D-032](DECISIONS.md#d-032)。
+
 [M-011 · pre-runtime 通用化分层、Bootstrap 传输硬化与跨引擎零改包 DevTransport](TODO.md#m-011)（**已完成**）。[收口归档](archive/T-156.md#m-011) · [四阶段规划](plans/milestone-11-pre-runtime-generalization.md) · [关闭条件](plans/milestone-11-pre-runtime-generalization.md#m11-close) · [双端验证报告](validation/m11-pre-runtime/README.md) · [交付映射](releases.md#m-011) · [D-031](DECISIONS.md#d-031)。
 
 [M-010 · 核心通用能力硬化、传输减重与双端自有夹具实测闭环](TODO.md#m-010)（**已完成**）。[收口归档](archive/T-149.md#m-010) · [四阶段规划](plans/milestone-10-core-hardening-and-calibration.md) · [关闭条件](plans/milestone-10-core-hardening-and-calibration.md#m10-close) · [交付映射](releases.md#m-010) · [D-030](DECISIONS.md#d-030)。
@@ -48,6 +50,9 @@
 
 | 任务 | 标准名称 | 定义版本 |
 | --- | --- | --- |
+| <a id="t-159"></a>[T-159](TODO.md#t-159) | [双端临时样本零残留回收、使用与 Agent 手册及 M-012 归档收口](archive/T-159.md#t-159) | v1 |
+| <a id="t-158"></a>[T-158](TODO.md#t-158) | [Wave B 五笔原子 O(1) 通用修复、双端 CI 合同与配对复验](archive/T-158.md#t-158) | v1 |
+| <a id="t-157"></a>[T-157](TODO.md#t-157) | [双端便携补齐与冻结基线 cb1bd37 全量 7 引擎商业实测（Wave A）](archive/T-157.md#t-157) | v1 |
 | <a id="t-156"></a>[T-156](TODO.md#t-156) | [跨引擎零改包 DevTransport 泛化、双端终验与 M-011 归档收口](archive/T-156.md#t-156) | v1 |
 | <a id="t-155"></a>[T-155](TODO.md#t-155) | [Bootstrap 传输硬化、统一 --backend bootstrap CLI、recipe --artifact 与 opt-in 重载重绑](archive/T-155.md#t-155) | v1 |
 | <a id="t-154"></a>[T-154](TODO.md#t-154) | [preparation 纯 Rust 管线重构、宿主无关打包层与数据驱动 LaunchSpec](archive/T-154.md#t-154) | v1 |

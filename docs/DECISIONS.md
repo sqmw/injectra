@@ -849,3 +849,33 @@ D-006参考归档边界补充：接入、桥接与验证工具可以保留，可
 ```
 
 [M-011](TODO.md#m-011) · [规划](plans/milestone-11-pre-runtime-generalization.md) · [双端验证报告](validation/m11-pre-runtime/README.md) · [dev 模式边界](architecture/dev-mode.md)
+
+<a id="d-032"></a>
+## D-032 · 双端全量商业应用 7 引擎实测口径、Wave A/B 空气隙与 D-030 门控续持
+
+```tracking-decision
+{
+  "id": "D-032",
+  "date": "2026-12-26",
+  "status": "accepted",
+  "conclusion": "按 M-012 对全部 7 大主流桌面 Web-UI 引擎家族与 6 套 CLI 后端在 macOS Apple Silicon 与联想 Windows x64（交互式 Session 1）执行真实商业/主流应用实测，确立四项约束：第一，样本选择不受当前本机已安装软件限制，缺失引擎通过免安装便携包在外部缓存暂存，测后按 pre-flight 快照做 Post − Pre 精准卸载回收，严禁卸载用户既有应用或克隆易触发 OAuth RTR / 单会话互踢的活跃登录 Profile；第二，Wave A（冻结 cb1bd37）与 Wave B（30a59eb..f174d24 共 5 笔 O(1) 通用修复）保持严格空气隙，Wave B 转绿结果以独立配对表呈现，绝不回填 Wave A 分母或改写历史验证批次；第三，Wave B 严格遵循 Q1/Q2/Q3 通用性试金石（零应用品牌字词、维持 19 crate / injectra-core 零依赖 / D-004 / D-006 / preparation/tools 3/3 / D-010 10/32），拒绝针对 Figma 专有签名自检、Brackets Chromium<55 ES5、Anki 首启原生弹窗或 Youku x86/Widevine 的逐应用特判补丁；第四，D-030 两项运行态遥测门控继续维持 HOLD（全批 44 组 Wave A 实测零 SPA 水合失败，5/5 跨 Tauri/Wails/.NET Blazor 商业 Windows WebView2 宿主实测 dom_iframe_count=0 与 visible_cross_origin_gt100=0），并正式沉淀面向人类与 AI Agent 的统一使用手册（docs/usage-and-agent-guide.md）。",
+  "trigger": "用户在 M-011 完成后要求对 pre-runtime 与 runtime 开展覆盖各引擎类型的全量真实商业应用验证，批注明确解除“仅测已安装软件”限制（便携暂存测完卸载）、授权测试 Windows QQ 与 Wave B 通用修复，并要求写清 Injectra 使用方法与提示词；全部 7 项核心决策（D1–D7）均经双 Gemini Neon (XHigh) 独立对抗评审汇总。",
+  "context": "承接 cb1bd37 基线与 D-004/D-006/D-007/D-010/D-029/D-030/D-031；覆盖 macOS arm64 与联想 Windows x64（DESKTOP-F4B6E6C）。",
+  "affects": [
+    "crates/platform-macos、crates/platform-windows、crates/hosts（Finder Alias 拒绝、Windows 辅/安装包 exe 过滤、Go/Wails UTF-8 WebView2 静态识别、QtWebEngine 隔离环境变量）",
+    "crates/frida、crates/preparation、crates/asar（无 <?xml?> plist 容错、ASAR append_rewrite 结构校验与双端统一）",
+    "crates/bootstrap、crates/cli（SessionStore targets 确定性排序、Electron will-navigate preventDefault 存活修复、RuntimeDevTransport 重绑 URL 守卫与 --help 同步）",
+    "docs/usage-and-agent-guide.md、docs/validation/m12-commercial-matrix/ 与 docs/compatibility/current-matrix.md"
+  ],
+  "alternatives": [
+    "仅限本机已安装软件抽测：遗漏轻量 QtWebEngine、NW.js 与 .NET/Go WebView2 宿主，无法检验跨框架通用性",
+    "将 Wave B 修复后转绿结果直接合并改写 Wave A 分母：污染基线口径并掩盖冻结版本的真实缺陷暴露率",
+    "对 Figma 专有签名自检或 Brackets 2020 旧版 CEF 添加应用特判/ES5 降级垫片：破坏零品牌分支与现代共享 runtime 维护边界",
+    "不设遥测门槛直接立项 PayloadBinding.ready_when 或 WebView2 P-002：在实证 0 触发样本下引入高维护税与额外常驻风险"
+  ],
+  "commit": "本条所在提交",
+  "supersedes": []
+}
+```
+
+[M-012](TODO.md#m-012) · [规划](plans/milestone-12-commercial-matrix-validation.md) · [M-012 双端矩阵报告](validation/m12-commercial-matrix/README.md) · [使用指南与 AI Agent 调用手册](usage-and-agent-guide.md)
