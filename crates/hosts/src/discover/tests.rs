@@ -76,19 +76,59 @@ fn discover_running_requires_app_or_pid() {
 
 #[test]
 fn probes_webdriver_bidi_status_endpoint_over_loopback() {
+    // 1. Firefox Remote Agent WebSocket BiDi handshake at /session (101 Switching Protocols)
+    let ws_listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+    let ws_port = ws_listener.local_addr().unwrap().port();
+    let ws_handle = thread::spawn(move || {
+        if let Ok((mut stream, _)) = ws_listener.accept() {
+            let mut req = [0u8; 512];
+            let n = stream.read(&mut req).unwrap_or(0);
+            let req_text = String::from_utf8_lossy(&req[..n]);
+            assert!(
+                req_text.starts_with("GET /session HTTP/1.1\r\n"),
+                "{req_text}"
+            );
+            let expected_host = format!("Host: 127.0.0.1:{ws_port}\r\n");
+            assert!(
+                req_text.contains(&expected_host),
+                "missing host: {req_text}"
+            );
+            let resp = "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=\r\n\r\n";
+            let _ = stream.write_all(resp.as_bytes());
+        }
+    });
+    assert!(is_bidi_endpoint_ready(ws_port));
+    let _ = ws_handle.join();
+
+    // 2. Fallback HTTP /status WebDriver endpoint (split TCP writes)
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
     let port = listener.local_addr().unwrap().port();
     let handle = thread::spawn(move || {
-        if let Ok((mut stream, _)) = listener.accept() {
-            let mut req = [0u8; 512];
-            let _ = stream.read(&mut req);
-            let body = r#"{"value":{"ready":true,"message":""}}"#;
-            let resp = format!(
-                "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
-                body.len(),
-                body
-            );
-            let _ = stream.write_all(resp.as_bytes());
+        for _ in 0..2 {
+            if let Ok((mut stream, _)) = listener.accept() {
+                let mut req = [0u8; 512];
+                let n = stream.read(&mut req).unwrap_or(0);
+                let req_text = String::from_utf8_lossy(&req[..n]);
+                let expected_host = format!("Host: 127.0.0.1:{port}\r\n");
+                assert!(
+                    req_text.contains(&expected_host),
+                    "missing host: {req_text}"
+                );
+                if req_text.starts_with("GET /session ") {
+                    let _ =
+                        stream.write_all(b"HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n");
+                } else {
+                    let body = r#"{"value":{"ready":true,"message":""}}"#;
+                    let header = format!(
+                        "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                        body.len()
+                    );
+                    let _ = stream.write_all(header.as_bytes());
+                    let _ = stream.flush();
+                    thread::sleep(std::time::Duration::from_millis(10));
+                    let _ = stream.write_all(body.as_bytes());
+                }
+            }
         }
     });
     assert!(is_bidi_endpoint_ready(port));

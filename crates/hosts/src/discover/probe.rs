@@ -58,45 +58,67 @@ pub(crate) fn extract_cdp_port(command_line: &str) -> Option<u16> {
     None
 }
 
+fn http_get_loopback(port: u16, path: &str, max_bytes: usize) -> Option<String> {
+    let addr = SocketAddr::from((Ipv4Addr::LOCALHOST, port));
+    let mut stream = TcpStream::connect_timeout(&addr, Duration::from_millis(250)).ok()?;
+    let _ = stream.set_read_timeout(Some(Duration::from_millis(400)));
+    let _ = stream.set_write_timeout(Some(Duration::from_millis(400)));
+    let req = format!("GET {path} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\n\r\n");
+    stream.write_all(req.as_bytes()).ok()?;
+    let mut buf = Vec::with_capacity(max_bytes.min(2048));
+    let mut chunk = [0u8; 512];
+    while buf.len() < max_bytes {
+        let remaining = max_bytes - buf.len();
+        let to_read = remaining.min(chunk.len());
+        match stream.read(&mut chunk[..to_read]) {
+            Ok(0) => break,
+            Ok(n) => buf.extend_from_slice(&chunk[..n]),
+            Err(_) => break,
+        }
+    }
+    if buf.is_empty() {
+        None
+    } else {
+        Some(String::from_utf8_lossy(&buf).into_owned())
+    }
+}
+
 pub(crate) fn is_cdp_endpoint_ready(port: u16) -> bool {
+    let Some(head) = http_get_loopback(port, "/json/version", 512) else {
+        return false;
+    };
+    head.starts_with("HTTP/1.") && head.contains(" 200 ")
+}
+
+fn is_bidi_ws_session_ready(port: u16) -> bool {
     let addr = SocketAddr::from((Ipv4Addr::LOCALHOST, port));
     let Ok(mut stream) = TcpStream::connect_timeout(&addr, Duration::from_millis(250)) else {
         return false;
     };
     let _ = stream.set_read_timeout(Some(Duration::from_millis(400)));
     let _ = stream.set_write_timeout(Some(Duration::from_millis(400)));
-    if stream
-        .write_all(b"GET /json/version HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n")
-        .is_err()
-    {
+    // RFC 6455 test key -> expected Sec-WebSocket-Accept: s3pPLMBiTxaQ9kYGzzhZRbK+xOo=
+    let req = format!(
+        "GET /session HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n"
+    );
+    if stream.write_all(req.as_bytes()).is_err() {
         return false;
     }
-    let mut buf = [0u8; 256];
+    let mut buf = [0u8; 512];
     let Ok(n) = stream.read(&mut buf) else {
         return false;
     };
     let head = String::from_utf8_lossy(&buf[..n]);
-    head.starts_with("HTTP/1.") && head.contains(" 200 ")
+    head.starts_with("HTTP/1.1 101") && head.contains("s3pPLMBiTxaQ9kYGzzhZRbK+xOo=")
 }
 
 pub(crate) fn is_bidi_endpoint_ready(port: u16) -> bool {
-    let addr = SocketAddr::from((Ipv4Addr::LOCALHOST, port));
-    let Ok(mut stream) = TcpStream::connect_timeout(&addr, Duration::from_millis(250)) else {
-        return false;
-    };
-    let _ = stream.set_read_timeout(Some(Duration::from_millis(400)));
-    let _ = stream.set_write_timeout(Some(Duration::from_millis(400)));
-    if stream
-        .write_all(b"GET /status HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n")
-        .is_err()
-    {
-        return false;
+    if is_bidi_ws_session_ready(port) {
+        return true;
     }
-    let mut buf = [0u8; 1024];
-    let Ok(n) = stream.read(&mut buf) else {
+    let Some(text) = http_get_loopback(port, "/status", 2048) else {
         return false;
     };
-    let text = String::from_utf8_lossy(&buf[..n]);
     text.starts_with("HTTP/1.")
         && text.contains(" 200 ")
         && text.contains("\"value\"")
