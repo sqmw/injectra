@@ -1,10 +1,14 @@
 """Windows x64 WebView2 COM helper for injectra-frida."""
 import hashlib
-import json
 import pathlib
 import sys
 
-from target_windows import identity
+from contracts import close_pinned_agent, select_exact_target
+from errors import BridgeError
+from rpc_io import err_response, ok_response, run_cli
+from target_windows import attach_verified
+
+AGENT_PARTS = ("win32_ui.js", "com_discovery.js", "com_exec.js", "webview2_agent.js")
 
 
 def build_target_id(pid, core_ptr, url):
@@ -12,25 +16,9 @@ def build_target_id(pid, core_ptr, url):
     return f"webview2:{int(pid)}:{str(core_ptr).lower()}:{digest}"
 
 
-def reply_ok(value):
-    print(json.dumps({"schema": 1, "ok": True, "value": value}, ensure_ascii=True))
-
-
-def reply_err(kind, certainty, message):
-    print(
-        json.dumps(
-            {
-                "schema": 1,
-                "ok": False,
-                "error": {
-                    "kind": kind,
-                    "certainty": certainty,
-                    "message": str(message),
-                },
-            },
-            ensure_ascii=True,
-        )
-    )
+def load_agent_source():
+    base = pathlib.Path(__file__).parent
+    return "\n".join((base / name).read_text(encoding="utf-8") for name in AGENT_PARTS)
 
 
 def unwrap_agent(result, default_certainty):
@@ -47,6 +35,19 @@ def unwrap_agent(result, default_certainty):
             result.get("message") or "WebView2 COM operation failed",
         ),
     )
+
+
+def _drain_script(script):
+    if script is None:
+        return
+    exports = getattr(script, "exports_sync", None)
+    if exports is not None and hasattr(exports, "shutdown") and hasattr(exports, "status"):
+        close_pinned_agent(
+            script,
+            is_closed=lambda st: bool(st.get("closed")),
+            timeout=3.0,
+            timeout_message="Native WebView2 callback still outstanding; detach refused",
+        )
 
 
 def run_request(request, frida_mod=None, identity_fn=None, agent_source=None):
@@ -71,92 +72,71 @@ def run_request(request, frida_mod=None, identity_fn=None, agent_source=None):
         if not isinstance(target, str) or not target or not isinstance(source, str) or not source.strip():
             return False, None, ("invalid_input", "NotExecuted", "target and source are required")
 
-    id_fn = identity_fn or identity
-    try:
-        before = id_fn(pid)
-    except Exception as error:
-        return False, None, ("target_not_found", "NotExecuted", f"Cannot verify target PID {pid}: {error}")
-
-    if frida_mod is None:
-        try:
-            import frida as frida_mod
-        except Exception as error:
-            return False, None, ("unsupported", "NotExecuted", f"Frida Python package unavailable: {error}")
-
     if agent_source is None:
-        agent_path = pathlib.Path(__file__).with_name("webview2_agent.js")
-        agent_source = agent_path.read_text(encoding="utf-8")
+        agent_source = load_agent_source()
 
-    session = None
     certainty = "NotExecuted"
+    script = None
     try:
-        session = frida_mod.attach(pid)
-        after = id_fn(pid)
-        if after["exe"] != before["exe"] or after["started"] != before["started"]:
-            return False, None, ("target_not_found", "NotExecuted", f"Target PID {pid} generation changed during attach")
+        with attach_verified(pid, frida_mod=frida_mod, identity_fn=identity_fn) as (session, _actual):
+            try:
+                script = session.create_script(agent_source, runtime="qjs")
+                script.load()
+                ok, raw_views, err = unwrap_agent(script.exports_sync.targets(), "NotExecuted")
+                if not ok:
+                    return False, None, err
 
-        script = session.create_script(agent_source)
-        script.load()
-        ok, raw_views, err = unwrap_agent(script.exports_sync.targets(), "NotExecuted")
-        if not ok:
-            return False, None, err
+                views = []
+                for view in raw_views or []:
+                    core_ptr = view.get("core_ptr")
+                    url = view.get("url")
+                    title = view.get("title")
+                    if not isinstance(core_ptr, str) or not isinstance(url, str):
+                        continue
+                    views.append(
+                        {
+                            "id": build_target_id(pid, core_ptr, url),
+                            "core_ptr": core_ptr,
+                            "title": title if isinstance(title, str) and title else url,
+                            "url": url,
+                        }
+                    )
 
-        views = []
-        for view in raw_views or []:
-            core_ptr = view.get("core_ptr")
-            url = view.get("url")
-            title = view.get("title")
-            if not isinstance(core_ptr, str) or not isinstance(url, str):
-                continue
-            views.append(
-                {
-                    "id": build_target_id(pid, core_ptr, url),
-                    "core_ptr": core_ptr,
-                    "title": title if isinstance(title, str) and title else url,
-                    "url": url,
-                }
-            )
+                if operation == "targets":
+                    return True, [{"id": v["id"], "title": v["title"], "url": v["url"]} for v in views], None
 
-        if operation == "targets":
-            return True, [{"id": v["id"], "title": v["title"], "url": v["url"]} for v in views], None
-
-        matches = [v for v in views if v["id"] == payload["target"]]
-        if len(matches) != 1:
-            return False, None, ("target_not_found", "NotExecuted", "WebView2 target changed; run targets again")
-
-        chosen = matches[0]
-        certainty = "Unknown"
-        ok, val, err = unwrap_agent(
-            script.exports_sync.evaluate(chosen["core_ptr"], chosen["url"], payload["source"], 15000),
-            "Unknown",
-        )
-        if not ok:
-            return False, None, err
-        return True, val, None
+                chosen = select_exact_target(
+                    views,
+                    payload["target"],
+                    "WebView2 target changed; run targets again",
+                )
+                certainty = "Unknown"
+                ok, val, err = unwrap_agent(
+                    script.exports_sync.evaluate(chosen["core_ptr"], chosen["url"], payload["source"], 15000),
+                    "Unknown",
+                )
+                if not ok:
+                    return False, None, err
+                return True, val, None
+            finally:
+                try:
+                    _drain_script(script)
+                except BridgeError:
+                    raise
+                except Exception:
+                    pass
+    except BridgeError as error:
+        return False, None, (error.kind, error.certainty, str(error))
     except Exception as error:
         return False, None, ("connection", certainty, str(error))
-    finally:
-        if session is not None:
-            try:
-                session.detach()
-            except Exception:
-                pass
 
 
-def main():
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-    try:
-        request = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
-    except Exception as error:
-        reply_err("invalid_input", "NotExecuted", f"Invalid request: {error}")
-        return
+def _cli_handler(request):
     ok, value, err = run_request(request)
     if ok:
-        reply_ok(value)
-    else:
-        reply_err(*err)
+        return ok_response(value)
+    return err_response(*err)
 
 
 if __name__ == "__main__":
-    main()
+    run_cli(sys.argv, _cli_handler, ensure_ascii=True)

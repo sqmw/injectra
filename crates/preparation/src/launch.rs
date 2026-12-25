@@ -1,6 +1,7 @@
 //! Only launches owned derived apps (or verifies explicitly attached PIDs). Never terminates an existing application.
-use crate::{DataMode, PreparedArtifact, invalid, paths_equal, private_dir};
+use crate::{ArtifactKind, DataMode, PreparedArtifact, invalid, private_dir};
 use injectra_core::{Error, ErrorKind, Result};
+use injectra_platform_common::paths_equal;
 use serde_json::Value;
 use std::{
     fs,
@@ -129,7 +130,7 @@ fn find_running_exact(executable: &Path, expected_pid: Option<u32>) -> Result<Op
 
 pub fn launch(a: &PreparedArtifact) -> Result<u32> {
     a.verify()?;
-    if a.entry_strategy == "windows-v8-attach" {
+    if a.kind() == ArtifactKind::AttachedRuntime {
         let pid = a
             .attached_pid
             .ok_or_else(|| invalid("Missing attached PID on V8 artifact"))?;

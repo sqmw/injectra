@@ -68,6 +68,12 @@ impl Webview2Backend {
                     "webview2_route.py",
                     include_str!("../helper/webview2_route.py"),
                 ),
+                ("win32_ui.js", include_str!("../helper/win32_ui.js")),
+                (
+                    "com_discovery.js",
+                    include_str!("../helper/com_discovery.js"),
+                ),
+                ("com_exec.js", include_str!("../helper/com_exec.js")),
                 (
                     "webview2_agent.js",
                     include_str!("../helper/webview2_agent.js"),

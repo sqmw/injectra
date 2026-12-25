@@ -1,23 +1,23 @@
-use crate::args::{DataModeArg, LauncherArg, RecipeCommand, RecipeRouteArg};
+use crate::{
+    args::{Backend, DataModeArg, LauncherArg, RecipeCommand, RecipeRouteArg},
+    backend,
+    endpoint::{ResolvedEndpoint, resolve_webview2_pid},
+    output,
+};
 use injectra_application::{DeliverySpec, PayloadBinding, execute_bindings};
 use injectra_core::{Error, ErrorKind, Result};
 use injectra_frida::{LaunchSessionRequest, LauncherMode, SessionRoute, launch_session};
 use injectra_hosts::{
     AcquiredSession, AcquiredSessionDescriptor, AcquisitionSpec, DataDirPolicy, HostFamily,
-    HostRecipe, LoopbackAcquireRequest, acquire_managed_loopback, discover_running_for_executable,
-    resolve_fast_executable,
+    HostRecipe, LoopbackAcquireRequest, acquire_managed_loopback, resolve_fast_executable,
 };
 use injectra_web::WebBackend;
 use serde_json::{Value, json};
 use std::{
     fs,
     path::{Path, PathBuf},
-    sync::{
-        Arc,
-        atomic::{AtomicBool, Ordering},
-    },
-    thread,
-    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
+    sync::atomic::AtomicBool,
+    time::{SystemTime, UNIX_EPOCH},
 };
 
 fn build_data_policy(
@@ -41,6 +41,24 @@ fn build_data_policy(
     }
 }
 
+fn launcher_to_str(mode: LauncherArg) -> &'static str {
+    match mode {
+        LauncherArg::Direct => "direct",
+        LauncherArg::LaunchServices => "launchservices",
+    }
+}
+
+fn parse_frida_route(route: &str) -> Result<(SessionRoute, Backend)> {
+    match route {
+        "electron-gadget" => Ok((SessionRoute::ElectronGadget, Backend::ElectronGadget)),
+        "webkit" => Ok((SessionRoute::Webkit, Backend::Webkit)),
+        other => Err(Error::prepare(
+            ErrorKind::Unsupported,
+            format!("Unsupported FridaSession route: {other}"),
+        )),
+    }
+}
+
 fn temp_frida_session_path(route: &str) -> Result<PathBuf> {
     let base = std::env::temp_dir().join("injectra-sessions");
     fs::create_dir_all(&base)?;
@@ -57,51 +75,21 @@ fn acquire_webview2_session(
     wait_ms: u64,
 ) -> Result<(AcquiredSessionDescriptor, Box<dyn WebBackend>)> {
     injectra_frida::ensure_windows_x64_supported()?;
-    let deadline = Instant::now() + Duration::from_millis(wait_ms);
-    loop {
-        let (main_candidates, _ports, aux) = discover_running_for_executable(app, executable)?;
-        if main_candidates.len() > 1 {
-            let candidates: Vec<String> = main_candidates
-                .iter()
-                .map(|c| format!("pid={} ({})", c.pid, c.executable.display()))
-                .collect();
-            return Err(Error::prepare(
-                ErrorKind::AmbiguousTarget,
-                format!(
-                    "Multiple running main instances matched {} for webview2: [{}]",
-                    app.display(),
-                    candidates.join(", ")
-                ),
-            ));
-        }
-        if let Some(candidate) = main_candidates.first() {
-            let backend = injectra_webview2::Webview2Backend::new(candidate.pid)?;
-            let desc = AcquiredSessionDescriptor {
-                route: "webview2".into(),
-                backend: "webview2".into(),
-                pid: Some(candidate.pid),
-                port: None,
-                session_file: None,
-                executable: candidate.executable.clone(),
-                user_data_dir: None,
-                log_file: None,
-                spawned_new_process: false,
-                ready: true,
-            };
-            return Ok((desc, Box::new(backend)));
-        }
-        let now = Instant::now();
-        if now >= deadline {
-            return Err(Error::prepare(
-                ErrorKind::TargetNotFound,
-                format!(
-                    "No running main process found for {} within {wait_ms}ms for webview2 (auxiliary child count: {aux})",
-                    app.display()
-                ),
-            ));
-        }
-        thread::sleep((deadline - now).min(Duration::from_millis(200)));
-    }
+    let (pid, resolved_exe) = resolve_webview2_pid(app, Some(executable), wait_ms)?;
+    let backend = backend::create_resolved(Backend::Webview2, ResolvedEndpoint::Pid(pid))?;
+    let desc = AcquiredSessionDescriptor {
+        route: "webview2".into(),
+        backend: "webview2".into(),
+        pid: Some(pid),
+        port: None,
+        session_file: None,
+        executable: resolved_exe,
+        user_data_dir: None,
+        log_file: None,
+        spawned_new_process: false,
+        ready: true,
+    };
+    Ok((desc, backend))
 }
 
 fn acquire_once(
@@ -123,6 +111,11 @@ fn acquire_once(
             wait_ms,
         } => {
             let route = acquire.route_name();
+            let target_backend = if matches!(acquire, AcquisitionSpec::LoopbackCdp { .. }) {
+                Backend::Cdp
+            } else {
+                Backend::GeckoBidi
+            };
             let mut session = acquire_managed_loopback(&LoopbackAcquireRequest {
                 app,
                 executable,
@@ -140,12 +133,8 @@ fn acquire_once(
                 .ok_or_else(|| {
                     Error::prepare(ErrorKind::Connection, "Loopback session missing port")
                 })
-                .and_then(|port| -> Result<Box<dyn WebBackend>> {
-                    if matches!(acquire, AcquisitionSpec::LoopbackCdp { .. }) {
-                        Ok(Box::new(injectra_cdp::CdpBackend::new(port)?))
-                    } else {
-                        Ok(Box::new(injectra_gecko_bidi::GeckoBidiBackend::new(port)?))
-                    }
+                .and_then(|port| {
+                    backend::create_resolved(target_backend, ResolvedEndpoint::Port(port))
                 })
                 .map_err(|err| session.on_failure(err))?;
             Ok((session, backend))
@@ -160,16 +149,7 @@ fn acquire_once(
             launcher,
             extra_args,
         } => {
-            let parsed_route = match route.as_str() {
-                "electron-gadget" => SessionRoute::ElectronGadget,
-                "webkit" => SessionRoute::Webkit,
-                other => {
-                    return Err(Error::prepare(
-                        ErrorKind::Unsupported,
-                        format!("Unsupported FridaSession route: {other}"),
-                    ));
-                }
-            };
+            let (parsed_route, target_backend) = parse_frida_route(route)?;
             let parsed_launcher = match launcher.as_deref() {
                 Some("launchservices") => LauncherMode::LaunchServices,
                 _ => LauncherMode::Direct,
@@ -187,14 +167,10 @@ fn acquire_once(
                 .get("pid")
                 .and_then(Value::as_u64)
                 .and_then(|v| u32::try_from(v).ok());
-            let backend: Box<dyn WebBackend> = match parsed_route {
-                SessionRoute::ElectronGadget => Box::new(
-                    injectra_electron_gadget::ElectronGadgetBackend::new(&session_path)?,
-                ),
-                SessionRoute::Webkit => {
-                    Box::new(injectra_webkit::WebkitBackend::new(&session_path)?)
-                }
-            };
+            let backend = backend::create_resolved(
+                target_backend,
+                ResolvedEndpoint::Session(session_path.clone()),
+            )?;
             let desc = AcquiredSessionDescriptor {
                 route: route.clone(),
                 backend: route.clone(),
@@ -255,19 +231,71 @@ fn run_bindings(backend: &dyn WebBackend, bindings: &[PayloadBinding]) -> Result
         return execute_bindings(backend, bindings, &stop);
     }
 
-    let stop = Arc::new(AtomicBool::new(false));
-    let signal = stop.clone();
-    let rt = tokio::runtime::Builder::new_current_thread()
-        .enable_all()
-        .build()?;
-    rt.spawn(async move {
-        let _ = tokio::signal::ctrl_c().await;
-        signal.store(true, Ordering::Relaxed);
-    });
-    let _guard = rt.enter();
-    let results = execute_bindings(backend, bindings, &stop);
-    rt.shutdown_timeout(Duration::from_millis(100));
-    results
+    output::with_ctrl_c_flag(|stop| execute_bindings(backend, bindings, stop))
+}
+
+struct CompileOptions {
+    route: RecipeRouteArg,
+    data_mode: DataModeArg,
+    user_data_dir: Option<PathBuf>,
+    allow_attach_running: bool,
+    gadget: Option<PathBuf>,
+    launcher: Option<LauncherArg>,
+    wait_ms: u64,
+    args: Vec<String>,
+}
+
+fn build_acquisition_spec(opts: CompileOptions) -> Result<AcquisitionSpec> {
+    match opts.route {
+        RecipeRouteArg::Cdp => Ok(AcquisitionSpec::LoopbackCdp {
+            data_policy: build_data_policy(
+                opts.data_mode,
+                opts.user_data_dir,
+                opts.allow_attach_running,
+            )?,
+            extra_args: opts.args,
+            wait_ms: opts.wait_ms,
+        }),
+        RecipeRouteArg::GeckoBidi => Ok(AcquisitionSpec::GeckoBidi {
+            data_policy: build_data_policy(
+                opts.data_mode,
+                opts.user_data_dir,
+                opts.allow_attach_running,
+            )?,
+            extra_args: opts.args,
+            wait_ms: opts.wait_ms,
+        }),
+        RecipeRouteArg::Webview2 => {
+            if opts.user_data_dir.is_some() {
+                return Err(Error::prepare(
+                    ErrorKind::InvalidInput,
+                    "--user-data-dir is not used with --route webview2",
+                ));
+            }
+            Ok(AcquisitionSpec::AttachWebview2 {
+                wait_ms: opts.wait_ms,
+            })
+        }
+        RecipeRouteArg::ElectronGadget | RecipeRouteArg::Webkit => {
+            if opts.user_data_dir.is_some() {
+                return Err(Error::prepare(
+                    ErrorKind::InvalidInput,
+                    "--user-data-dir is not used with Frida session routes",
+                ));
+            }
+            let route_name = if matches!(opts.route, RecipeRouteArg::ElectronGadget) {
+                "electron-gadget"
+            } else {
+                "webkit"
+            };
+            Ok(AcquisitionSpec::FridaSession {
+                route: route_name.to_owned(),
+                gadget: opts.gadget,
+                launcher: opts.launcher.map(|l| launcher_to_str(l).to_owned()),
+                extra_args: opts.args,
+            })
+        }
+    }
 }
 
 pub(crate) fn run(action: RecipeCommand) -> Result<Value> {
@@ -284,58 +312,16 @@ pub(crate) fn run(action: RecipeCommand) -> Result<Value> {
             args,
             output,
         } => {
-            let acquire = match route {
-                RecipeRouteArg::Cdp => {
-                    let data_policy =
-                        build_data_policy(data_mode, user_data_dir, allow_attach_running)?;
-                    AcquisitionSpec::LoopbackCdp {
-                        data_policy,
-                        extra_args: args,
-                        wait_ms,
-                    }
-                }
-                RecipeRouteArg::GeckoBidi => {
-                    let data_policy =
-                        build_data_policy(data_mode, user_data_dir, allow_attach_running)?;
-                    AcquisitionSpec::GeckoBidi {
-                        data_policy,
-                        extra_args: args,
-                        wait_ms,
-                    }
-                }
-                RecipeRouteArg::Webview2 => {
-                    if user_data_dir.is_some() {
-                        return Err(Error::prepare(
-                            ErrorKind::InvalidInput,
-                            "--user-data-dir is not used with --route webview2",
-                        ));
-                    }
-                    AcquisitionSpec::AttachWebview2 { wait_ms }
-                }
-                RecipeRouteArg::ElectronGadget | RecipeRouteArg::Webkit => {
-                    if user_data_dir.is_some() {
-                        return Err(Error::prepare(
-                            ErrorKind::InvalidInput,
-                            "--user-data-dir is not used with Frida session routes",
-                        ));
-                    }
-                    let route_name = if matches!(route, RecipeRouteArg::ElectronGadget) {
-                        "electron-gadget"
-                    } else {
-                        "webkit"
-                    };
-                    let launcher_str = launcher.map(|l| match l {
-                        LauncherArg::Direct => "direct".to_owned(),
-                        LauncherArg::LaunchServices => "launchservices".to_owned(),
-                    });
-                    AcquisitionSpec::FridaSession {
-                        route: route_name.to_owned(),
-                        gadget,
-                        launcher: launcher_str,
-                        extra_args: args,
-                    }
-                }
-            };
+            let acquire = build_acquisition_spec(CompileOptions {
+                route,
+                data_mode,
+                user_data_dir,
+                allow_attach_running,
+                gadget,
+                launcher,
+                wait_ms,
+                args,
+            })?;
             let compiled = HostRecipe::compile(&app, acquire)?;
             compiled.save_atomic(&output)?;
             Ok(json!({
@@ -446,5 +432,67 @@ pub(crate) fn run(action: RecipeCommand) -> Result<Value> {
                 "bindings": binding_results,
             }))
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn build_data_policy_rejects_user_data_dir_with_user_profile() {
+        let err = build_data_policy(
+            DataModeArg::UserProfile,
+            Some(PathBuf::from("/tmp/prof")),
+            true,
+        )
+        .unwrap_err();
+        assert_eq!(err.kind, ErrorKind::InvalidInput);
+        assert!(build_data_policy(DataModeArg::UserProfile, None, false).is_ok());
+        assert!(
+            build_data_policy(
+                DataModeArg::IsolatedSandbox,
+                Some(PathBuf::from("/tmp/prof")),
+                true
+            )
+            .is_ok()
+        );
+    }
+
+    #[test]
+    fn build_acquisition_spec_rejects_user_data_dir_for_webview2_and_frida() {
+        assert_eq!(
+            build_acquisition_spec(CompileOptions {
+                route: RecipeRouteArg::Webview2,
+                data_mode: DataModeArg::IsolatedSandbox,
+                user_data_dir: Some(PathBuf::from("/tmp/p")),
+                allow_attach_running: true,
+                gadget: None,
+                launcher: None,
+                wait_ms: 5000,
+                args: vec![],
+            })
+            .unwrap_err()
+            .kind,
+            ErrorKind::InvalidInput
+        );
+        assert_eq!(
+            build_acquisition_spec(CompileOptions {
+                route: RecipeRouteArg::Webkit,
+                data_mode: DataModeArg::IsolatedSandbox,
+                user_data_dir: Some(PathBuf::from("/tmp/p")),
+                allow_attach_running: true,
+                gadget: None,
+                launcher: Some(LauncherArg::LaunchServices),
+                wait_ms: 5000,
+                args: vec![],
+            })
+            .unwrap_err()
+            .kind,
+            ErrorKind::InvalidInput
+        );
+        assert!(parse_frida_route("unknown").is_err());
+        assert!(parse_frida_route("electron-gadget").is_ok());
+        assert!(parse_frida_route("webkit").is_ok());
     }
 }

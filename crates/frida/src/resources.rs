@@ -5,6 +5,7 @@ const COMMON: &[(&str, &str)] = &[
         "request_runner.py",
         include_str!("../helper/request_runner.py"),
     ),
+    ("rpc_io.py", include_str!("../helper/rpc_io.py")),
     ("main.py", include_str!("../helper/main.py")),
     ("connection.py", include_str!("../helper/connection.py")),
     ("errors.py", include_str!("../helper/errors.py")),
@@ -25,7 +26,24 @@ const COMMON: &[(&str, &str)] = &[
         include_str!("../helper/target_macos_identity.js"),
     ),
     ("deadline.py", include_str!("../helper/deadline.py")),
+    (
+        "bootstrap_macos.js",
+        include_str!("../helper/bootstrap_macos.js"),
+    ),
+    (
+        "session_register.py",
+        include_str!("../helper/session_register.py"),
+    ),
+    (
+        "session_launch.py",
+        include_str!("../helper/session_launch.py"),
+    ),
+    (
+        "session_verify.py",
+        include_str!("../helper/session_verify.py"),
+    ),
     ("session_ops.py", include_str!("../helper/session_ops.py")),
+    ("package.json", include_str!("../helper/package.json")),
     (
         "target_windows.py",
         include_str!("../helper/target_windows.py"),

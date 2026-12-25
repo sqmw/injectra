@@ -7,29 +7,44 @@ from pathlib import Path
 from errors import BridgeError
 from session_model import DeviceIdentity, TargetIdentity
 
+
 def boot_identity(value):
     if not isinstance(value, str) or not value.strip():
         raise BridgeError("unsupported", "macOS boot identity unavailable")
     return "boot:" + hashlib.sha256(value.strip().lower().encode()).hexdigest()
 
+
 def process_start(pid):
-    result = subprocess.run(["/bin/ps","-p",str(pid),"-o","lstart="],
-                            capture_output=True,text=True,timeout=3)
+    result = subprocess.run(
+        ["/bin/ps", "-p", str(pid), "-o", "lstart="],
+        capture_output=True,
+        text=True,
+        timeout=3,
+    )
     value = result.stdout.strip()
     if result.returncode or not value:
         raise BridgeError("target_not_found", "Target process no longer exists")
     return value
 
+
 def current_device():
     if sys.platform != "darwin":
         raise BridgeError("unsupported", "macOS-local target requires a macOS controller on that device")
-    result = subprocess.run(["/usr/sbin/sysctl","-n","kern.bootsessionuuid"],
-                            capture_output=True,text=True,timeout=3)
+    result = subprocess.run(
+        ["/usr/sbin/sysctl", "-n", "kern.bootsessionuuid"],
+        capture_output=True,
+        text=True,
+        timeout=3,
+    )
     if result.returncode:
         raise BridgeError("unsupported", "Cannot verify macOS device instance")
-    return DeviceIdentity("macos-local","macos",boot_identity(result.stdout))
+    return DeviceIdentity("macos-local", "macos", boot_identity(result.stdout))
+
 
 class MacOSLocalTarget:
+    def __init__(self):
+        self._bound_key = None
+
     def bind(self, target: TargetIdentity):
         expected = target.device
         if expected.provider != "macos-local" or expected.platform != "macos":
@@ -39,10 +54,15 @@ class MacOSLocalTarget:
             raise BridgeError("target_not_found", "Device instance changed; register a new session")
         if process_start(target.process.pid) != target.process.started:
             raise BridgeError("target_not_found", "Target process generation changed; register a new session")
-        return replace(target, device=observed)
+        bound = replace(target, device=observed)
+        self._bound_key = (bound.device.instance_id, bound.process.pid, bound.process.started)
+        return bound
 
     def probe(self, session):
-        script = session.create_script(Path(__file__).with_name("target_macos_identity.js").read_text(),runtime="qjs")
+        script = session.create_script(
+            Path(__file__).with_name("target_macos_identity.js").read_text(),
+            runtime="qjs",
+        )
         try:
             script.load()
             return script.exports_sync.identity()
@@ -59,7 +79,12 @@ class MacOSLocalTarget:
 
     def verify_agent(self, target, receipt):
         expected = target.process
-        if (receipt.get("pid") != expected.pid or receipt.get("executable") != expected.executable
-                or receipt.get("arch") != expected.arch):
+        if (
+            receipt.get("pid") != expected.pid
+            or receipt.get("executable") != expected.executable
+            or receipt.get("arch") != expected.arch
+        ):
             raise BridgeError("target_not_found", "Authenticated target process identity differs from the session")
-        self.bind(target)
+        key = (target.device.instance_id, expected.pid, expected.started)
+        if self._bound_key != key:
+            self.bind(target)

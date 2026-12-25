@@ -1,45 +1,26 @@
 """Explicit-target Windows MSVC V8 dispatch helper for injectra-frida."""
-import json
-import ntpath
 import pathlib
 import sys
 import time
 
-from target_windows import identity
+from errors import BridgeError
+from rpc_io import err_response, ok_response, run_cli
+from target_windows import attach_verified
 
 
-def reply_ok(value):
-    print(json.dumps({"schema": 1, "ok": True, "value": value}))
-
-
-def reply_err(kind, certainty, message):
-    print(
-        json.dumps(
-            {
-                "schema": 1,
-                "ok": False,
-                "error": {
-                    "kind": kind,
-                    "certainty": certainty,
-                    "message": str(message),
-                },
-            }
-        )
-    )
-
-
-def main():
-    try:
-        request = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
-    except Exception as error:
-        reply_err("invalid_input", "NotExecuted", f"Invalid request: {error}")
-        return
-    if request.get("schema") != 1 or request.get("operation") != "attach-v8":
-        reply_err("protocol", "NotExecuted", "Unsupported v8_attach operation")
-        return
+def run_request(
+    request,
+    *,
+    frida_mod=None,
+    identity_fn=None,
+    agent_source=None,
+    poll_iterations=150,
+    poll_sleep=0.1,
+):
+    if not isinstance(request, dict) or request.get("schema") != 1 or request.get("operation") != "attach-v8":
+        return err_response("protocol", "NotExecuted", "Unsupported v8_attach operation")
     if sys.platform != "win32":
-        reply_err("unsupported", "NotExecuted", "Windows V8 attach requires Windows")
-        return
+        return err_response("unsupported", "NotExecuted", "Windows V8 attach requires Windows")
 
     payload = request.get("payload") or {}
     pid = payload.get("pid")
@@ -47,101 +28,62 @@ def main():
     started = payload.get("started")
     module = payload.get("module") or exe
     source = payload.get("source")
-    if not isinstance(pid, int) or pid <= 0 or not isinstance(exe, str) or not isinstance(source, str):
-        reply_err("invalid_input", "NotExecuted", "pid, exe, and source are required")
-        return
+    if not isinstance(pid, int) or isinstance(pid, bool) or pid <= 0 or not isinstance(exe, str) or not isinstance(source, str):
+        return err_response("invalid_input", "NotExecuted", "pid, exe, and source are required")
 
-    expected_exe = ntpath.normcase(ntpath.normpath(exe))
-    try:
-        actual = identity(pid)
-    except Exception as error:
-        reply_err("target_not_found", "NotExecuted", f"Cannot verify target PID {pid}: {error}")
-        return
+    if agent_source is None:
+        agent_source = pathlib.Path(__file__).with_name("v8_windows.js").read_text(encoding="utf-8")
 
-    if actual["exe"] != expected_exe:
-        reply_err(
-            "target_not_found",
-            "NotExecuted",
-            f"Target executable mismatch for PID {pid}: expected {expected_exe}, found {actual['exe']}",
-        )
-        return
-    if started is not None and actual["started"] != int(started):
-        reply_err(
-            "target_not_found",
-            "NotExecuted",
-            f"Target generation mismatch for PID {pid}",
-        )
-        return
-
-    try:
-        import frida
-    except Exception as error:
-        reply_err("unsupported", "NotExecuted", f"Frida Python package unavailable: {error}")
-        return
-
-    session = None
-    script = None
     events = []
     certainty = "NotExecuted"
     agent_info = None
     detach_info = None
+    actual = None
+    script = None
     try:
-        session = frida.attach(pid)
-        recheck = identity(pid)
-        if recheck != actual:
-            reply_err(
-                "target_not_found",
-                "NotExecuted",
-                f"Target generation changed during attach for PID {pid}",
-            )
-            return
-        agent_source = pathlib.Path(__file__).with_name("v8_windows.js").read_text(
-            encoding="utf-8"
-        )
-        script = session.create_script(agent_source, runtime="qjs")
-        script.on("message", lambda msg, _data: events.append(msg))
-        script.load()
-        agent_info = script.exports_sync.start(module)
-        certainty = "Unknown"
-        script.exports_sync.execute("injectra-v8", source)
-        for _ in range(150):
-            if any(
-                m.get("payload", {}).get("event") in ("v8-run", "v8-error")
-                or m.get("type") == "error"
-                for m in events
-            ):
-                break
-            time.sleep(0.1)
+        with attach_verified(
+            pid,
+            expected_exe=exe,
+            expected_started=started,
+            frida_mod=frida_mod,
+            identity_fn=identity_fn,
+        ) as (session, actual):
+            try:
+                script = session.create_script(agent_source, runtime="qjs")
+                script.on("message", lambda msg, _data: events.append(msg))
+                script.load()
+                agent_info = script.exports_sync.start(module)
+                certainty = "Unknown"
+                script.exports_sync.execute("injectra-v8", source)
+                for _ in range(poll_iterations):
+                    if any(
+                        m.get("payload", {}).get("event") in ("v8-run", "v8-error")
+                        or m.get("type") == "error"
+                        for m in events
+                    ):
+                        break
+                    if poll_sleep > 0:
+                        time.sleep(poll_sleep)
+            finally:
+                if script is not None and detach_info is None:
+                    try:
+                        detach_info = script.exports_sync.stop()
+                    except Exception:
+                        pass
+    except BridgeError as error:
+        return err_response(error.kind, error.certainty, str(error))
     except Exception as error:
+        if certainty == "Unknown" and detach_info and detach_info.get("attempted") == 0:
+            certainty = "NotExecuted"
         err_kind = "connection" if certainty == "NotExecuted" else "execution"
         err_msg = str(error)
-        if "Windows x86/x64 only" in err_msg or "Explicit engine module" in err_msg or "unable to find export" in err_msg.lower():
+        if (
+            "Windows x86/x64 only" in err_msg
+            or "Explicit engine module" in err_msg
+            or "unable to find export" in err_msg.lower()
+        ):
             err_kind = "unsupported"
-        if script is not None:
-            try:
-                detach_info = script.exports_sync.stop()
-                if certainty == "Unknown" and detach_info.get("attempted") == 0:
-                    certainty = "NotExecuted"
-            except Exception:
-                pass
-        if session is not None:
-            try:
-                session.detach()
-            except Exception:
-                pass
-        reply_err(err_kind, certainty, err_msg)
-        return
-    finally:
-        if script is not None and detach_info is None:
-            try:
-                detach_info = script.exports_sync.stop()
-            except Exception:
-                pass
-        if session is not None:
-            try:
-                session.detach()
-            except Exception:
-                pass
+        return err_response(err_kind, certainty, err_msg)
 
     run_event = next(
         (m.get("payload") for m in events if m.get("payload", {}).get("event") == "v8-run"),
@@ -154,7 +96,7 @@ def main():
     script_err = next((m for m in events if m.get("type") == "error"), None)
 
     if run_event and run_event.get("returned"):
-        reply_ok(
+        return ok_response(
             {
                 "pid": pid,
                 "exe": actual["exe"],
@@ -166,29 +108,24 @@ def main():
                 "detach": detach_info,
             }
         )
-        return
     if err_event:
-        reply_err("execution", "Executed", err_event.get("message", "V8 script error"))
-        return
+        return err_response("execution", "Executed", err_event.get("message", "V8 script error"))
     if run_event and not run_event.get("returned"):
-        reply_err("execution", "Executed", "V8 script threw an uncaught exception")
-        return
+        return err_response("execution", "Executed", "V8 script threw an uncaught exception")
     if script_err:
-        reply_err(
+        return err_response(
             "execution",
             "Unknown",
             script_err.get("description") or script_err.get("stack") or "Frida agent error",
         )
-        return
     if detach_info and detach_info.get("attempted") == 0:
-        reply_err(
+        return err_response(
             "timeout",
             "NotExecuted",
             "V8 event pump did not trigger before deadline; zero dispatch attempts confirmed",
         )
-        return
-    reply_err("timeout", "Unknown", "Timed out waiting for V8 dispatch result")
+    return err_response("timeout", "Unknown", "Timed out waiting for V8 dispatch result")
 
 
 if __name__ == "__main__":
-    main()
+    run_cli(sys.argv, run_request)

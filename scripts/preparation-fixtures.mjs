@@ -3,7 +3,7 @@ import {mkdir,mkdtemp,writeFile,readdir} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
 import {resolve} from 'node:path';
 import {cache,requireTool} from './test-env.mjs';
-import {builtinAsar as asar} from '../crates/preparation/helper/archive.mjs';
+import {builtinAsar as asar} from '../tests/support/asar.mjs';
 await mkdir(resolve(cache,'runs'),{recursive:true});
 const run=await mkdtemp(resolve(cache,'runs/preparation-fixtures-'));
 const electron=requireTool('electron'),original=resolve(electron,'../../..');

@@ -6,7 +6,7 @@ import {resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {createRequire} from 'node:module';
 import {inspectMain,delegateSource,esmDelegateSource} from '../helper/entry.mjs';
-import {builtinAsar as asar} from '../helper/archive.mjs';
+import {builtinAsar as asar} from '../../../tests/support/asar.mjs';
 const tools=createRequire(resolve(process.env.INJECTRA_PREPARATION_TOOLS??resolve(process.env.INJECTRA_CACHE_DIR??resolve(homedir(),'.cache/injectra'),'preparation-tools'),'package.json'));
 const acorn=tools('acorn');
 const root=()=>mkdtemp(resolve(tmpdir(),'injectra-entry-'));

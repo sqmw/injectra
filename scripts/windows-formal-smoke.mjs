@@ -9,7 +9,7 @@ import path from 'node:path';
 import {finished} from 'node:stream/promises';
 import {pathToFileURL} from 'node:url';
 import {binary,cache,requireTool} from './test-env.mjs';
-import {builtinAsar as asar} from '../crates/preparation/helper/archive.mjs';
+import {builtinAsar as asar} from '../tests/support/asar.mjs';
 
 if(process.platform!=='win32')throw Error('Windows acceptance script runs on win32 only');
 

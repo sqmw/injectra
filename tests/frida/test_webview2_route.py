@@ -16,12 +16,20 @@ class FakeExports:
     def __init__(self, views, eval_fn=None):
         self._views = views
         self._eval_fn = eval_fn
+        self.shutdown_called = False
 
     def targets(self):
         return {"ok": True, "value": self._views}
 
     def evaluate(self, core_ptr, url, source, timeout_ms):
         return self._eval_fn(core_ptr, url, source, timeout_ms)
+
+    def shutdown(self):
+        self.shutdown_called = True
+        return {"closed": True, "pending": 0}
+
+    def status(self):
+        return {"closed": True, "pending": 0}
 
 
 class FakeScript:
@@ -37,8 +45,10 @@ class FakeSession:
     def __init__(self, script):
         self._script = script
         self.detached = False
+        self.runtime = None
 
-    def create_script(self, _source):
+    def create_script(self, _source, runtime=None):
+        self.runtime = runtime
         return self._script
 
     def detach(self):
@@ -112,6 +122,8 @@ class Webview2RouteContractTests(unittest.TestCase):
             self.assertTrue(ok)
             self.assertIsNone(err)
             self.assertTrue(sess1.detached)
+            self.assertEqual(sess1.runtime, "qjs")
+            self.assertTrue(sess1._script.exports_sync.shutdown_called)
             self.assertEqual(res[0]["id"], tid)
 
             # Evaluate matched target

@@ -3,8 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {appendRewrite} from './append-asar.mjs';
-import {builtinAsar as asar,encodePickleHeader} from '../../crates/preparation/helper/archive.mjs';
+import {appendRewrite, builtinAsar as asar, encodePickleHeader} from '../support/asar.mjs';
 
 test('append rewrite retains opaque and missing unpacked records, with existing payload unchanged',async()=>{
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'injectra-append-')),source=path.join(root,'before.asar'),destination=path.join(root,'after.asar');

@@ -51,6 +51,10 @@ impl ElectronGadgetBackend {
             vec![
                 ("route.py", include_str!("../helper/route.py")),
                 ("agent.js", include_str!("../helper/agent.js")),
+                (
+                    "electron_pages.js",
+                    include_str!("../helper/electron_pages.js"),
+                ),
             ],
         )?;
         Ok(Self {

@@ -1,62 +1,60 @@
-use crate::args::{Backend, Endpoint};
+use crate::{
+    args::{Backend, Endpoint},
+    endpoint::{ResolvedEndpoint, resolve_endpoint},
+};
 use injectra_core::{Error, ErrorKind, Result};
 use injectra_web::WebBackend;
 
 pub(crate) fn create(endpoint: Endpoint) -> Result<Box<dyn WebBackend>> {
-    let backend = endpoint.backend.unwrap_or(Backend::Cdp);
-    if !matches!(backend, Backend::Webview2) && (endpoint.pid.is_some() || endpoint.app.is_some()) {
-        return Err(Error::prepare(
-            ErrorKind::InvalidInput,
-            "--pid and --app are only supported with --backend webview2",
-        ));
-    }
+    let (backend, resolved) = resolve_endpoint(endpoint)?;
+    create_resolved(backend, resolved)
+}
+
+pub(crate) fn create_resolved(
+    backend: Backend,
+    resolved: ResolvedEndpoint,
+) -> Result<Box<dyn WebBackend>> {
     match backend {
-        Backend::Cdp => Ok(Box::new(injectra_cdp::CdpBackend::new(
-            endpoint.port.ok_or("--port is required for CDP")?,
-        )?)),
-        Backend::GeckoBidi => Ok(Box::new(injectra_gecko_bidi::GeckoBidiBackend::new(
-            endpoint.port.ok_or("--port is required for gecko-bidi")?,
-        )?)),
-        Backend::Webkit => Ok(Box::new(injectra_webkit::WebkitBackend::new(
-            &endpoint.session.ok_or("--session is required for WebKit")?,
-        )?)),
-        Backend::ElectronGadget => Ok(Box::new(
-            injectra_electron_gadget::ElectronGadgetBackend::new(
-                &endpoint.session.ok_or("--session is required for Gadget")?,
-            )?,
-        )),
+        Backend::Cdp => {
+            let ResolvedEndpoint::Port(port) = resolved else {
+                return Err(Error::prepare(
+                    ErrorKind::InvalidInput,
+                    "--port is required for CDP",
+                ));
+            };
+            Ok(Box::new(injectra_cdp::CdpBackend::new(port)?))
+        }
+        Backend::GeckoBidi => {
+            let ResolvedEndpoint::Port(port) = resolved else {
+                return Err(Error::prepare(
+                    ErrorKind::InvalidInput,
+                    "--port is required for gecko-bidi",
+                ));
+            };
+            Ok(Box::new(injectra_gecko_bidi::GeckoBidiBackend::new(port)?))
+        }
+        Backend::Webkit => {
+            let ResolvedEndpoint::Session(session) = resolved else {
+                return Err(Error::prepare(
+                    ErrorKind::InvalidInput,
+                    "--session is required for WebKit",
+                ));
+            };
+            Ok(Box::new(injectra_webkit::WebkitBackend::new(&session)?))
+        }
+        Backend::ElectronGadget => {
+            let ResolvedEndpoint::Session(session) = resolved else {
+                return Err(Error::prepare(
+                    ErrorKind::InvalidInput,
+                    "--session is required for Gadget",
+                ));
+            };
+            Ok(Box::new(
+                injectra_electron_gadget::ElectronGadgetBackend::new(&session)?,
+            ))
+        }
         Backend::Webview2 => {
-            injectra_frida::ensure_windows_x64_supported()?;
-            let pid = if let Some(pid) = endpoint.pid {
-                pid
-            } else if let Some(app) = endpoint.app.as_deref() {
-                let report = injectra_hosts::discover_running(Some(app), None)?;
-                if report.main_candidates.is_empty() {
-                    return Err(Error::prepare(
-                        ErrorKind::TargetNotFound,
-                        format!(
-                            "No running main process found for {}; pass a running --pid or launch the app first (auxiliary child count: {})",
-                            app.display(),
-                            report.auxiliary_count
-                        ),
-                    ));
-                }
-                if report.main_candidates.len() > 1 {
-                    let candidates: Vec<String> = report
-                        .main_candidates
-                        .iter()
-                        .map(|c| format!("pid={} ({})", c.pid, c.executable.display()))
-                        .collect();
-                    return Err(Error::prepare(
-                        ErrorKind::InvalidInput,
-                        format!(
-                            "Multiple running main instances matched; rerun with --pid from candidates: [{}]",
-                            candidates.join(", ")
-                        ),
-                    ));
-                }
-                report.main_candidates[0].pid
-            } else {
+            let ResolvedEndpoint::Pid(pid) = resolved else {
                 return Err(Error::prepare(
                     ErrorKind::InvalidInput,
                     "--pid or --app is required for WebView2",
@@ -64,5 +62,66 @@ pub(crate) fn create(endpoint: Endpoint) -> Result<Box<dyn WebBackend>> {
             };
             Ok(Box::new(injectra_webview2::Webview2Backend::new(pid)?))
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::PathBuf;
+
+    #[test]
+    fn factory_rejects_mismatched_endpoint_variants_and_zero_ports() {
+        assert_eq!(
+            create_resolved(Backend::Cdp, ResolvedEndpoint::Port(0))
+                .err()
+                .unwrap()
+                .kind,
+            ErrorKind::InvalidInput
+        );
+        assert_eq!(
+            create_resolved(Backend::Cdp, ResolvedEndpoint::Pid(10))
+                .err()
+                .unwrap()
+                .kind,
+            ErrorKind::InvalidInput
+        );
+        assert_eq!(
+            create_resolved(
+                Backend::GeckoBidi,
+                ResolvedEndpoint::Session(PathBuf::from("s"))
+            )
+            .err()
+            .unwrap()
+            .kind,
+            ErrorKind::InvalidInput
+        );
+        assert_eq!(
+            create_resolved(Backend::Webkit, ResolvedEndpoint::Port(9222))
+                .err()
+                .unwrap()
+                .kind,
+            ErrorKind::InvalidInput
+        );
+        assert_eq!(
+            create_resolved(Backend::ElectronGadget, ResolvedEndpoint::Port(9222))
+                .err()
+                .unwrap()
+                .kind,
+            ErrorKind::InvalidInput
+        );
+        assert_eq!(
+            create_resolved(Backend::Webview2, ResolvedEndpoint::Port(9222))
+                .err()
+                .unwrap()
+                .kind,
+            ErrorKind::InvalidInput
+        );
+    }
+
+    #[test]
+    fn factory_constructs_loopback_backends_with_valid_port() {
+        assert!(create_resolved(Backend::Cdp, ResolvedEndpoint::Port(9222)).is_ok());
+        assert!(create_resolved(Backend::GeckoBidi, ResolvedEndpoint::Port(9223)).is_ok());
     }
 }

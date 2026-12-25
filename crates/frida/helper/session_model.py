@@ -1,5 +1,5 @@
 """Versioned target identities and transport descriptions; no OS or Frida calls."""
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 import hashlib
 import json
 from typing import Any, Mapping

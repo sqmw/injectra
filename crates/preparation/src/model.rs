@@ -34,6 +34,13 @@ pub struct PreparationPlan {
     pub data_mode: DataMode,
     pub signing_policy: String,
 }
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ArtifactKind {
+    DerivedMacOs,
+    DerivedWindows,
+    AttachedRuntime,
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct PreparedArtifact {
     #[serde(default)]
