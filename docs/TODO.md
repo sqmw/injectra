@@ -158,6 +158,32 @@
 
 ## 当前执行
 
+<a id="t-140"></a>
+### T-140 · T-139 重构联想 Windows x64 实机回归与远端推送
+
+```tracking-task
+{
+  "id": "T-140",
+  "name": "T-139 重构联想 Windows x64 实机回归与远端推送",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "done",
+  "priority": "P0",
+  "unplanned_reason": "用户在 T-139 macOS 全量验收后明确要求推进联想 Windows x64 实机回归并推送验证后的主线基线至 origin/main。",
+  "goal": "在联想 Windows x64 隔离环境补齐 T-139 重构后的全工作区合同、windows-formal-smoke、Electron recipe-smoke 与自有 Win32 WebView2 实机回归闭环，修复跨平台缺陷并同步推送至 origin/main。",
+  "scope": "遵循 D-028 与双端编辑边界：所有源码修复在 macOS 主工作区完成并验证；联想主机仅在仓库外隔离目录 D:\\exe\\injectra-validation-20261112\\t140-win-verify 运行检查与自有宿主实测，不触碰同步目录或用户应用。",
+  "execution_ref": "archive/T-140.md#t-140",
+  "acceptance": "联想 Windows x64 通过 check-workspace.mjs、clippy --lib -W unreachable_pub、windows-formal-smoke.mjs（含 session attach-v8 与 4 布局 prepare/dev）、Session 1 Electron recipe-smoke.mjs 与自有 Win32 WebView2 免调试口回归（含多实例 AmbiguousTarget 与零残留核验），文档与追踪校验通过后推送至 origin/main。",
+  "acceptance_evidence": [
+    "在 macOS 修复 Windows clippy 暴露的 crates/asar/src/rewrite.rs:341 cfg(unix) 测试导入并提交 95bb25a；双端归档 SHA-256（b9b44c8b...）一致。",
+    "联想 Windows x64 通过 check-workspace.mjs（injectra-contracts-JUIMtr，120 Rust passed / 4 ignored、19 crate、D-010 10/32、3 负对照、10 组 Node 测试、6+8 项 Python 合同）、clippy --lib -W unreachable_pub、147/147 离线归档测试与 5/5 entry.test.mjs。",
+    "联想 Windows x64 实机全通：windows-formal-smoke.mjs（runs\\win-formal-rL2y2S）、Session 1 Electron recipe-smoke.mjs（desktop-runs\\recipe-4c920519b22c4c1d9007694f0c8ecb22）及 Session 1 自有 Win32 WebView2 回归（t140-win-verify\\wv2-live，0 ms 退出后关闭延迟、多实例 AmbiguousTarget 退出码 3、残留目录/进程/任务均为 0）；归档校验通过后推送至 origin/main。"
+  ]
+}
+```
+
+[执行归档](archive/T-140.md#t-140) · [关联重构 T-139](archive/T-139.md#t-139)
+
 <a id="t-139"></a>
 ### T-139 · 全仓代码质量重构、内聚拆分与冗余清理
 
