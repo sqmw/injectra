@@ -206,9 +206,42 @@ fn acquire_once(
                 spawned_new_process: true,
                 ready: true,
             };
-            Ok((AcquiredSession::retained(desc), backend))
+            let session = match (parsed_launcher, pid) {
+                (LauncherMode::Direct, Some(spawned_pid)) if cfg!(unix) => {
+                    AcquiredSession::owned_cleanup(
+                        desc,
+                        Box::new(move || terminate_unix_pid(spawned_pid)),
+                    )
+                }
+                _ => AcquiredSession::retained(desc),
+            };
+            Ok((session, backend))
         }
     }
+}
+
+#[cfg(unix)]
+fn terminate_unix_pid(pid: u32) -> std::io::Result<()> {
+    let status = std::process::Command::new("/bin/kill")
+        .args(["-TERM", &pid.to_string()])
+        .status()?;
+    if status.success() {
+        return Ok(());
+    }
+    let alive = std::process::Command::new("/bin/kill")
+        .args(["-0", &pid.to_string()])
+        .status()?;
+    if !alive.success() {
+        return Ok(());
+    }
+    Err(std::io::Error::other(format!(
+        "failed to terminate temporary process {pid}"
+    )))
+}
+
+#[cfg(not(unix))]
+fn terminate_unix_pid(_pid: u32) -> std::io::Result<()> {
+    Ok(())
 }
 
 fn run_bindings(backend: &dyn WebBackend, bindings: &[PayloadBinding]) -> Result<Vec<Value>> {

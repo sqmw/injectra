@@ -117,7 +117,12 @@ fn watch(
                         .iter()
                         .any(|p| p.id == t.reference.key() && p.page == id && p.pid == pid)
             })
-            .ok_or("Specified target is not connected")?
+            .ok_or_else(|| {
+                Error::prepare(
+                    ErrorKind::TargetNotFound,
+                    "Specified target is not connected",
+                )
+            })?
     } else if targets.len() == 1 {
         targets.into_iter().next().unwrap()
     } else {
@@ -125,7 +130,10 @@ fn watch(
             json!({"event":"targets","targets":targets.iter().map(|t|json!({"id":broker.targets().iter().find(|p|p.id==t.reference.key()).map(|p|p.page.clone()),"title":t.title,"url":t.url})).collect::<Vec<_>>()}),
         );
         if !io::stdin().is_terminal() {
-            return Err("Multiple pages; provide --target from the target list".into());
+            return Err(Error::prepare(
+                ErrorKind::AmbiguousTarget,
+                "Multiple pages; provide --target from the target list",
+            ));
         }
         for (i, t) in targets.iter().enumerate() {
             eprintln!("{}: {}  {}", i + 1, t.title, t.url);
@@ -209,11 +217,16 @@ fn watch(
                         Ok(_) => Certainty::Executed,
                         Err(e) => e.certainty,
                     };
-                    let receipt = json!({"event":"execution","request_id":request,"version":revision.hash,"target":target.reference.key(),"files":revision.files,"location":result.as_ref().err().and_then(|e|revision.source_location(&e.to_string())),"certainty":format!("{certainty:?}"),"result":result.as_ref().ok(),"error":result.as_ref().err().map(ToString::to_string)});
+                    let receipt = json!({"event":"execution","request_id":request,"version":revision.hash,"target":target.reference.key(),"files":revision.files,"location":result.as_ref().err().and_then(|e|revision.source_location(&e.to_string())),"certainty":certainty.as_str(),"result":result.as_ref().ok(),"error":result.as_ref().err().map(ToString::to_string)});
                     journal.complete(&receipt, certainty)?;
                     output(receipt);
                     if certainty == Certainty::Unknown {
-                        return Err("Execution result unknown; automatic updates stopped. Review effects, then explicitly use --acknowledge-unknown <request_id> for a new attempt".into());
+                        return Err(Error::new(
+                            ErrorKind::Protocol,
+                            injectra_core::Phase::Execute,
+                            Certainty::Unknown,
+                            "Execution result unknown; automatic updates stopped. Review effects, then explicitly use --acknowledge-unknown <request_id> for a new attempt",
+                        ));
                     }
                 }
                 candidate = Some(revision.hash);

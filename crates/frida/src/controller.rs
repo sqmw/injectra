@@ -38,15 +38,6 @@ pub(crate) fn ensure_windows_x64_supported() -> Result<()> {
     }
     Ok(())
 }
-pub(crate) fn invoke(root: PathBuf, request: Value) -> Result<Value> {
-    invoke_with(
-        root,
-        "main.py",
-        request,
-        Duration::from_secs(25),
-        Certainty::Unknown,
-    )
-}
 
 pub(crate) fn invoke_with(
     root: PathBuf,

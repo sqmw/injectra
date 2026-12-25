@@ -1,5 +1,5 @@
 //! Windows x64 WebView2 COM page adapter through dynamic IID_ICoreWebView2 discovery.
-use injectra_core::{BackendId, Certainty, Error, ErrorKind, Result, TargetRef};
+use injectra_core::{BackendId, Certainty, Error, ErrorKind, Phase, Result, TargetRef};
 use injectra_frida::{ensure_windows_x64_supported, invoke_windows_x64_helper};
 use injectra_web::{PAGE_EVALUATE, PageContext, WebBackend, WebSession, WebTarget};
 use serde_json::{Value, json};
@@ -44,17 +44,29 @@ impl Webview2Backend {
 }
 
 fn decode_targets(backend_id: &BackendId, value: Value) -> Result<Vec<WebTarget>> {
+    let decode_err = |msg: &str| {
+        Error::new(
+            ErrorKind::Protocol,
+            Phase::Decode,
+            Certainty::NotExecuted,
+            msg,
+        )
+    };
     let items = value
         .as_array()
-        .ok_or("Invalid WebView2 target list returned by helper")?;
+        .ok_or_else(|| decode_err("Invalid WebView2 target list returned by helper"))?;
     items
         .iter()
         .map(|entry| {
-            let id = entry["id"].as_str().ok_or("Missing WebView2 target id")?;
+            let id = entry["id"]
+                .as_str()
+                .ok_or_else(|| decode_err("Missing WebView2 target id"))?;
             let title = entry["title"]
                 .as_str()
-                .ok_or("Missing WebView2 target title")?;
-            let url = entry["url"].as_str().ok_or("Missing WebView2 target url")?;
+                .ok_or_else(|| decode_err("Missing WebView2 target title"))?;
+            let url = entry["url"]
+                .as_str()
+                .ok_or_else(|| decode_err("Missing WebView2 target url"))?;
             Ok(WebTarget {
                 reference: TargetRef::new(backend_id, id),
                 title: title.into(),
@@ -180,7 +192,15 @@ mod tests {
         );
         assert_eq!(decoded[0].context, PageContext::MainFrame);
 
-        assert!(decode_targets(&id, json!([{"id": "x", "title": "y"}])).is_err());
-        assert!(decode_targets(&id, json!({})).is_err());
+        let missing = decode_targets(&id, json!([{"id": "x", "title": "y"}])).unwrap_err();
+        assert_eq!(
+            (missing.kind, missing.phase, missing.certainty),
+            (ErrorKind::Protocol, Phase::Decode, Certainty::NotExecuted)
+        );
+        let non_array = decode_targets(&id, json!({})).unwrap_err();
+        assert_eq!(
+            (non_array.kind, non_array.phase, non_array.certainty),
+            (ErrorKind::Protocol, Phase::Decode, Certainty::NotExecuted)
+        );
     }
 }

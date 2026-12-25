@@ -5,10 +5,12 @@ use crate::{
 use injectra_core::{Certainty, Error, ErrorKind, Phase, Result};
 use serde_json::{Value, json};
 use std::collections::{HashMap, HashSet, VecDeque};
-use std::sync::{Mutex, mpsc};
+use std::sync::{Arc, Mutex, mpsc};
 use std::time::{Duration, Instant};
+use tokio::sync::Notify;
 
 const LEASE: Duration = Duration::from_secs(30);
+const MAX_USED_REQUESTS: usize = 100_000;
 struct PendingChallenge {
     hello: Hello,
     nonce: String,
@@ -23,6 +25,7 @@ struct Connection {
     pages: HashMap<String, Page>,
     applied: HashMap<String, String>,
     queue: VecDeque<Command>,
+    notify: Arc<Notify>,
     last_seen: Instant,
 }
 struct Pending {
@@ -38,6 +41,7 @@ struct Inner {
     connections: HashMap<String, Connection>,
     pending: HashMap<String, Pending>,
     used_requests: HashSet<String>,
+    used_request_order: VecDeque<String>,
     events: VecDeque<Event>,
     sequence: u64,
 }
@@ -196,6 +200,7 @@ impl Broker {
                 pages: HashMap::new(),
                 applied: HashMap::new(),
                 queue: VecDeque::new(),
+                notify: Arc::new(Notify::new()),
                 last_seen: Instant::now(),
             },
         );
@@ -209,6 +214,15 @@ impl Broker {
             .ok_or_else(|| invalid("Unknown bridge session"))?
             .last_seen = Instant::now();
         Ok(())
+    }
+    pub(crate) fn poll_notifier(&self, session: &str) -> Result<Arc<Notify>> {
+        let mut i = self.inner.lock().unwrap();
+        sweep(&mut i);
+        Ok(i.connections
+            .get(session)
+            .ok_or_else(|| invalid("Unknown bridge session"))?
+            .notify
+            .clone())
     }
     pub fn poll(&self, session: &str) -> Result<Option<Command>> {
         let mut i = self.inner.lock().unwrap();
@@ -395,10 +409,14 @@ impl Broker {
             if i.used_requests.contains(&request) {
                 return Err(invalid("Request identity was already used; not replayed"));
             }
-            if i.used_requests.len() >= 100_000 {
-                return Err(invalid("Controller request history limit reached"));
+            if i.used_requests.len() >= MAX_USED_REQUESTS {
+                evict_completed_used_requests(&mut i);
+                if i.used_requests.len() >= MAX_USED_REQUESTS {
+                    return Err(invalid("Controller request history limit reached"));
+                }
             }
             i.used_requests.insert(request.clone());
+            i.used_request_order.push_back(request.clone());
             let found = i
                 .connections
                 .iter()
@@ -425,11 +443,9 @@ impl Broker {
                 operation: operation.into(),
                 source: source.into(),
             };
-            i.connections
-                .get_mut(&found.0)
-                .unwrap()
-                .queue
-                .push_back(command.clone());
+            let conn = i.connections.get_mut(&found.0).unwrap();
+            conn.queue.push_back(command.clone());
+            conn.notify.notify_waiters();
             i.pending.insert(
                 request.clone(),
                 Pending {
@@ -586,8 +602,26 @@ fn record_log(i: &mut Inner, session: &str, artifact: &str, instance: &str, mut 
         json!(log),
     );
 }
+fn evict_completed_used_requests(i: &mut Inner) {
+    let mut deferred = VecDeque::new();
+    while i.used_requests.len() >= MAX_USED_REQUESTS {
+        let Some(oldest) = i.used_request_order.pop_front() else {
+            break;
+        };
+        if i.pending.contains_key(&oldest) {
+            deferred.push_back(oldest);
+        } else {
+            i.used_requests.remove(&oldest);
+        }
+    }
+    while let Some(id) = deferred.pop_back() {
+        i.used_request_order.push_front(id);
+    }
+}
 fn invalidate(i: &mut Inner, session: &str, why: &str) {
-    i.connections.remove(session);
+    if let Some(conn) = i.connections.remove(session) {
+        conn.notify.notify_waiters();
+    }
     let ids = i
         .pending
         .iter()

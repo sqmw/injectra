@@ -98,9 +98,26 @@ impl Bridge {
         })
     }
     pub fn request(&self, operation: &str, payload: Value) -> Result<Value> {
-        controller::invoke(
+        self.request_with(
+            operation,
+            payload,
+            Duration::from_secs(25),
+            Certainty::Unknown,
+        )
+    }
+    pub fn request_with(
+        &self,
+        operation: &str,
+        payload: Value,
+        timeout: Duration,
+        timeout_certainty: Certainty,
+    ) -> Result<Value> {
+        controller::invoke_with(
             resources::materialize(&self.resources)?,
+            "main.py",
             json!({"schema":1,"session":self.session,"operation":operation,"payload":payload}),
+            timeout,
+            timeout_certainty,
         )
     }
 }

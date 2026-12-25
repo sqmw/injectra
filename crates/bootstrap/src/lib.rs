@@ -99,7 +99,7 @@ impl WebBackend for BootstrapBackend {
         let all = self.broker.targets();
         Ok(all
             .iter()
-            .filter(|t| t.context_kind.as_deref() != Some("sub-frame"))
+            .filter(|t| matches!(t.context_kind.as_deref(), None | Some("main-frame")))
             .map(|t| self.map_target(t, &all))
             .collect())
     }

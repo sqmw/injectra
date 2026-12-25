@@ -95,21 +95,25 @@ def sign(path,app,data_mode):
     if tmp:tmp.close()
     if r.returncode:raise RuntimeError('Signing failed for '+str(path.relative_to(app))+': '+r.stderr)
 
-def integrity_digest(app,info):
+def integrity_digest(app,info,meta=None):
     framework=app/electron_framework(app)['executable']
     if not framework.is_file():return None
     data=bytearray(framework.read_bytes());sentinel=b'AGbevlPCksUGKNL8TSn7wGmJEuJsXb2A';positions=[];cursor=0
+    previous_digest=None
     while True:
         start=data.find(sentinel,cursor)
         if start<0:break
         at=start+len(sentinel)
         if at+34>len(data):raise RuntimeError('Unsupported integrity digest slot format')
         slot=bytes(data[at:at+34])
-        original=load(Path(owned(app)['source_app'])/'Contents/Info.plist')
-        previous=hashlib.sha256()
-        for name,entry in sorted(original.get('ElectronAsarIntegrity',{}).items()):
-            for value in [name,entry['algorithm'],entry['hash']]:previous.update(value.encode())
-        if slot!=bytes(34) and slot!=b'\x01\x01'+previous.digest():raise RuntimeError('Unsupported integrity digest slot format or baseline')
+        if previous_digest is None:
+            source_meta=meta if meta is not None else owned(app)
+            original=load(Path(source_meta['source_app'])/'Contents/Info.plist')
+            previous=hashlib.sha256()
+            for name,entry in sorted(original.get('ElectronAsarIntegrity',{}).items()):
+                for value in [name,entry['algorithm'],entry['hash']]:previous.update(value.encode())
+            previous_digest=previous.digest()
+        if slot!=bytes(34) and slot!=b'\x01\x01'+previous_digest:raise RuntimeError('Unsupported integrity digest slot format or baseline')
         positions.append(at);cursor=at+34
     if not positions:return None
     if not info.get('ElectronAsarIntegrity'):return None
@@ -140,7 +144,7 @@ try:
             info['CFBundleDisplayName']=info.get('CFBundleDisplayName',info.get('CFBundleName','App'))+' - Injectra'
             if update.get('asar_hash'):info.setdefault('ElectronAsarIntegrity',{})['Resources/app.asar']={'algorithm':'SHA256','hash':update['asar_hash']}
             with (app/'Contents/Info.plist').open('wb') as f:plistlib.dump(info,f)
-            digest=integrity_digest(app,info)
+            digest=integrity_digest(app,info,meta)
             if digest:sign(app/electron_framework(app)['bundle'],app,mode)
             sign(app,app,mode)
             r=subprocess.run(['/usr/bin/codesign','--verify','--deep','--strict',str(app)],capture_output=True,text=True)

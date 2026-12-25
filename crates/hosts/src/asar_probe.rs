@@ -40,7 +40,7 @@ impl AsarArchive {
         file.read_exact(&mut prefix).ok()?;
         let header_size = u32::from_le_bytes(prefix[4..8].try_into().ok()?);
         let json_len = u32::from_le_bytes(prefix[12..16].try_into().ok()?) as usize;
-        if json_len == 0 || json_len > MAX_HEADER_BYTES || (header_size as usize) < json_len {
+        if json_len == 0 || json_len > MAX_HEADER_BYTES || (header_size as usize) < json_len + 8 {
             return None;
         }
         let mut json_buf = vec![0u8; json_len];
@@ -69,7 +69,9 @@ impl AsarArchive {
             return None;
         }
         if node.get("unpacked").and_then(Value::as_bool) == Some(true) {
-            let unpacked_root = asar_path.with_extension("asar.unpacked");
+            let mut unpacked_os = asar_path.as_os_str().to_os_string();
+            unpacked_os.push(".unpacked");
+            let unpacked_root = std::path::PathBuf::from(unpacked_os);
             let candidate = unpacked_root.join(rel_path).canonicalize().ok()?;
             let root_real = unpacked_root.canonicalize().ok()?;
             if !candidate.starts_with(&root_real) {
@@ -390,5 +392,23 @@ mod tests {
             }
         );
         let _ = fs::remove_dir_all(&dir_nested);
+    }
+
+    #[test]
+    fn rejects_malformed_asar_header_missing_pickle_overhead() {
+        let dir = temp_resources("bad-header");
+        let json = br#"{"files":{}}"#;
+        let json_len = json.len() as u32;
+        let mut bad = Vec::new();
+        bad.extend_from_slice(&4u32.to_le_bytes());
+        // header_size == json_len (missing the 8-byte inner pickle overhead) must be rejected.
+        bad.extend_from_slice(&json_len.to_le_bytes());
+        bad.extend_from_slice(&(json_len + 4).to_le_bytes());
+        bad.extend_from_slice(&json_len.to_le_bytes());
+        bad.extend_from_slice(json);
+        let asar_path = dir.join("bad.asar");
+        fs::write(&asar_path, bad).unwrap();
+        assert!(AsarArchive::open(&asar_path).is_none());
+        let _ = fs::remove_dir_all(&dir);
     }
 }

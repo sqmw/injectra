@@ -783,6 +783,12 @@ impl WebSession for GeckoBidiSession {
     }
 
     fn poll_lifecycle(&mut self, timeout: Duration) -> Result<Vec<LifecycleEvent>> {
+        if !self.is_top_level {
+            return Err(Error::prepare(
+                ErrorKind::Unsupported,
+                "WebDriver BiDi lifecycle polling requires a top-level browsing context",
+            ));
+        }
         let mut out = self.drain_lifecycle_buffer();
         if !out.is_empty() || timeout.is_zero() {
             return Ok(out);

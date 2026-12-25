@@ -441,3 +441,17 @@ fn preload_installs_auto_attach_handles_children_and_maps_disconnect_to_unknown(
     drop(sess);
     server.join().unwrap();
 }
+
+#[test]
+fn transport_error_preserves_source_cause_chain() {
+    let err = transport_error(
+        tungstenite::Error::ConnectionClosed,
+        Phase::Execute,
+        Certainty::Unknown,
+    );
+    assert_eq!(
+        (err.kind, err.phase, err.certainty),
+        (ErrorKind::Connection, Phase::Execute, Certainty::Unknown)
+    );
+    assert!(std::error::Error::source(&err).is_some());
+}

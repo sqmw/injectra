@@ -3,7 +3,7 @@ use crate::{
     AcquiredSession, HostFamily, InspectionReport, LaunchPlan,
     acquire::{AcquiredSessionDescriptor, DataDirPolicy},
     inspect::launch_plan_for_host,
-    inspect_app, launch_plan,
+    inspect_app,
     ownership::{launch_failure, owns_temporary},
 };
 use injectra_core::{Error, ErrorKind, Result};
@@ -267,6 +267,8 @@ fn detect_loaded_engine_state(
                     | "nw.dll"
                     | "xul.dll"
                     | "node.dll"
+                    | "qt6webenginecore.dll"
+                    | "qt5webenginecore.dll"
             ) {
                 engine_loaded = true;
             }
@@ -304,23 +306,16 @@ fn detect_loaded_engine_state(
     {
         let _ = (exe, disk_v8_modules);
         let mapped = injectra_platform_macos::list_process_mapped_files(pid);
-        let engine_loaded = mapped.iter().any(|p| {
-            let s = p.to_string_lossy();
-            s.contains("Electron Framework.framework")
-                || s.contains("Chromium Embedded Framework.framework")
-                || s.contains("nwjs Framework.framework")
-                || s.contains("WebKit.framework")
-                || s.ends_with("/XUL")
-                || s.contains(".framework/")
-        }) || report.is_some_and(|r| {
-            matches!(
-                r.host_family,
-                HostFamily::Electron
-                    | HostFamily::Nwjs
-                    | HostFamily::CustomChromium
-                    | HostFamily::Gecko
-            )
-        });
+        let engine_loaded = detect_macos_web_engine_loaded(&mapped)
+            || report.is_some_and(|r| {
+                matches!(
+                    r.host_family,
+                    HostFamily::Electron
+                        | HostFamily::Nwjs
+                        | HostFamily::CustomChromium
+                        | HostFamily::Gecko
+                )
+            });
         (Vec::new(), engine_loaded)
     }
     #[cfg(not(any(target_os = "macos", windows)))]
@@ -328,6 +323,22 @@ fn detect_loaded_engine_state(
         let _ = (pid, exe, disk_v8_modules, report);
         (Vec::new(), false)
     }
+}
+
+#[cfg(target_os = "macos")]
+fn is_macos_web_engine_mapped_file(path: &Path) -> bool {
+    let s = path.to_string_lossy();
+    s.contains("Electron Framework.framework")
+        || s.contains("Chromium Embedded Framework.framework")
+        || s.contains("nwjs Framework.framework")
+        || s.contains("QtWebEngineCore.framework")
+        || s.contains("WebKit.framework")
+        || s.ends_with("/XUL")
+}
+
+#[cfg(target_os = "macos")]
+fn detect_macos_web_engine_loaded(mapped: &[PathBuf]) -> bool {
+    mapped.iter().any(|p| is_macos_web_engine_mapped_file(p))
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -985,21 +996,22 @@ pub fn launch_loopback_session(
         ));
     }
     let canonical_app = injectra_platform_windows::normalize_canonical_path(app)?;
-    if let Ok(running) = discover_running(Some(&canonical_app), None)
-        && !running.main_candidates.is_empty()
-        && user_data_dir.is_none()
+    let report = inspect_app(&canonical_app, None)?;
+    if user_data_dir.is_none()
+        && let Ok((main_candidates, active_cdp_ports, _)) =
+            discover_running_for_executable(&canonical_app, &report.executable)
+        && !main_candidates.is_empty()
     {
         return Err(Error::prepare(
             ErrorKind::Connection,
             format!(
                 "Target application already has {} running main process(es) (active CDP ports: {:?}); pass an isolated --user-data-dir to avoid interfering with the user's running instance",
-                running.main_candidates.len(),
-                running.active_cdp_ports
+                main_candidates.len(),
+                active_cdp_ports
             ),
         ));
     }
 
-    let report = inspect_app(&canonical_app, None)?;
     if route == "gecko-bidi" && report.engine != "gecko" {
         return Err(Error::prepare(
             ErrorKind::Unsupported,
@@ -1035,7 +1047,12 @@ pub fn launch_loopback_session(
         None => allocate_loopback_port()?,
     };
 
-    let plan = launch_plan(&canonical_app, port)?;
+    let plan = crate::inspect::launch_plan_for_host(
+        report.executable.clone(),
+        report.host_family,
+        report.engine,
+        port,
+    )?;
     let user_data_abs = if let Some(dir) = user_data_dir {
         fs::create_dir_all(dir)?;
         Some(injectra_platform_windows::normalize_canonical_path(dir)?)
@@ -1174,5 +1191,23 @@ mod tests {
         assert!(cmd_wv2_iso.get_envs().any(|(k, v)| {
             k == "WEBVIEW2_USER_DATA_FOLDER" && v == Some(sandbox_dir.as_os_str())
         }));
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn macos_web_engine_detection_ignores_generic_system_frameworks() {
+        let system_only = vec![
+            PathBuf::from("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation"),
+            PathBuf::from("/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit"),
+        ];
+        assert!(!detect_macos_web_engine_loaded(&system_only));
+
+        let with_qt = vec![
+            PathBuf::from("/System/Library/Frameworks/AppKit.framework/Versions/C/AppKit"),
+            PathBuf::from(
+                "/Applications/Demo.app/Contents/Frameworks/QtWebEngineCore.framework/QtWebEngineCore",
+            ),
+        ];
+        assert!(detect_macos_web_engine_loaded(&with_qt));
     }
 }

@@ -75,15 +75,21 @@ async fn poll(
     no_browser(&headers)?;
     let token = session(&headers)?;
     b.touch(token).map_err(failure)?;
-    let start = Instant::now();
+    let notify = b.poll_notifier(token).map_err(failure)?;
+    let deadline = Instant::now() + Duration::from_secs(15);
     loop {
+        let notified = notify.notified();
+        tokio::pin!(notified);
+        notified.as_mut().enable();
         if let Some(command) = b.poll(token).map_err(failure)? {
             return Ok(Json(json!({"command":command})));
         }
-        if start.elapsed() > Duration::from_secs(15) {
+        let Some(remaining) = deadline.checked_duration_since(Instant::now()) else {
+            return Ok(Json(json!({"command":null})));
+        };
+        if tokio::time::timeout(remaining, notified).await.is_err() {
             return Ok(Json(json!({"command":null})));
         }
-        tokio::time::sleep(Duration::from_millis(50)).await;
     }
 }
 async fn report(

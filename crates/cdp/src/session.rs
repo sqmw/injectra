@@ -19,7 +19,7 @@ fn failure<E: std::error::Error + Send + Sync + 'static>(
 ) -> Error {
     Error::new(kind, phase, certainty, e.to_string()).caused_by(e)
 }
-fn uncertain(e: tungstenite::Error, phase: Phase) -> Error {
+fn transport_error(e: tungstenite::Error, phase: Phase, certainty: Certainty) -> Error {
     let kind = match &e {
         tungstenite::Error::Io(io)
             if matches!(
@@ -31,7 +31,7 @@ fn uncertain(e: tungstenite::Error, phase: Phase) -> Error {
         }
         _ => ErrorKind::Connection,
     };
-    failure(kind, phase, Certainty::Unknown, e)
+    failure(kind, phase, certainty, e)
 }
 pub(crate) fn validate_socket(address: &str, port: u16) -> Result<Url> {
     let url = Url::parse(address).map_err(|e| {
@@ -68,7 +68,7 @@ pub(crate) struct CdpSession {
     page_enabled: bool,
     auto_attach_enabled: bool,
     preload_sources: Vec<(String, String)>,
-    child_preloads: Vec<(String, String)>,
+    child_preloads: Vec<(String, String, String)>,
     pending_events: Vec<Value>,
 }
 impl CdpSession {
@@ -173,11 +173,14 @@ impl CdpSession {
                 .set_read_timeout(Some(Duration::from_millis(50)));
             match self.socket.read() {
                 Ok(Message::Text(text)) => {
-                    if let Ok(msg) = serde_json::from_str::<Value>(&text)
-                        && let Some(id) = match_default_frame_context(&msg, frame_id)
-                    {
-                        let _ = self.socket.get_mut().set_read_timeout(Some(TIMEOUT));
-                        return Ok(id);
+                    if let Ok(msg) = serde_json::from_str::<Value>(&text) {
+                        if let Some(id) = match_default_frame_context(&msg, frame_id) {
+                            let _ = self.socket.get_mut().set_read_timeout(Some(TIMEOUT));
+                            return Ok(id);
+                        }
+                        if msg.get("method").is_some() {
+                            self.pending_events.push(msg);
+                        }
                     }
                 }
                 Ok(Message::Ping(_)) => {
@@ -281,10 +284,10 @@ impl CdpSession {
                 .get_mut()
                 .set_read_timeout(Some(remaining))
                 .map_err(|e| failure(ErrorKind::Connection, phase, reply_err_certainty, e))?;
-            let read_res = self.socket.read().map_err(|e| {
-                let err = uncertain(e, phase);
-                Error::new(err.kind, phase, reply_err_certainty, err.to_string())
-            });
+            let read_res = self
+                .socket
+                .read()
+                .map_err(|e| transport_error(e, phase, reply_err_certainty));
             let _ = self.socket.get_mut().set_read_timeout(Some(TIMEOUT));
             match read_res? {
                 Message::Text(text) => {
@@ -364,7 +367,7 @@ impl CdpSession {
                 Phase::Execute,
                 Certainty::Unknown,
             );
-            for (_, src) in self.preload_sources.clone() {
+            for (parent_script_id, src) in self.preload_sources.clone() {
                 match self.call_on_session(
                     Some(child_session_id),
                     "Page.addScriptToEvaluateOnNewDocument",
@@ -374,8 +377,11 @@ impl CdpSession {
                 ) {
                     Ok(res) => {
                         if let Some(cid) = res.get("identifier").and_then(Value::as_str) {
-                            self.child_preloads
-                                .push((child_session_id.to_owned(), cid.to_owned()));
+                            self.child_preloads.push((
+                                parent_script_id,
+                                child_session_id.to_owned(),
+                                cid.to_owned(),
+                            ));
                         }
                     }
                     Err(_) => {
@@ -583,8 +589,17 @@ impl WebSession for CdpSession {
             Certainty::Unknown,
         )?;
         self.preload_sources.retain(|(id, _)| id != script_id);
-        let child_ids = std::mem::take(&mut self.child_preloads);
-        for (sid, cid) in child_ids {
+        let mut remaining = Vec::with_capacity(self.child_preloads.len());
+        let mut to_remove = Vec::new();
+        for entry in std::mem::take(&mut self.child_preloads) {
+            if entry.0 == script_id {
+                to_remove.push((entry.1, entry.2));
+            } else {
+                remaining.push(entry);
+            }
+        }
+        self.child_preloads = remaining;
+        for (sid, cid) in to_remove {
             let _ = self.call_on_session(
                 Some(&sid),
                 "Page.removeScriptToEvaluateOnNewDocument",
@@ -597,6 +612,12 @@ impl WebSession for CdpSession {
     }
 
     fn poll_lifecycle(&mut self, timeout: Duration) -> Result<Vec<LifecycleEvent>> {
+        if self.frame_id.is_some() {
+            return Err(Error::prepare(
+                ErrorKind::Unsupported,
+                "lifecycle polling requires a top-level page or OOPIF target",
+            ));
+        }
         let mut out = self.drain_lifecycle_buffer();
         if !out.is_empty() || timeout.is_zero() {
             return Ok(out);
@@ -622,7 +643,7 @@ impl WebSession for CdpSession {
                 Ok(Message::Ping(_)) => {
                     self.socket
                         .flush()
-                        .map_err(|e| uncertain(e, Phase::Execute))?;
+                        .map_err(|e| transport_error(e, Phase::Execute, Certainty::Unknown))?;
                 }
                 Ok(Message::Close(_)) => {
                     return Err(Error::new(
@@ -640,7 +661,7 @@ impl WebSession for CdpSession {
                 {
                     break;
                 }
-                Err(e) => return Err(uncertain(e, Phase::Execute)),
+                Err(e) => return Err(transport_error(e, Phase::Execute, Certainty::Unknown)),
                 Ok(_) => {}
             }
         }

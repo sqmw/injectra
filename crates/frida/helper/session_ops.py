@@ -394,7 +394,7 @@ if __name__ == "__main__":
             "ok": False,
             "error": {
                 "kind": error.kind,
-                "certainty": "NotExecuted",
+                "certainty": error.certainty,
                 "message": str(error),
             },
         }

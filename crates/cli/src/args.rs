@@ -192,7 +192,7 @@ pub struct Endpoint {
     #[arg(
         long,
         required_if_eq_any([("backend", "cdp"), ("backend", "gecko-bidi")]),
-        required_unless_present_any = ["session", "pid", "app"],
+        required_unless_present_any = ["backend", "session", "pid", "app"],
         conflicts_with_all = ["session", "pid", "app"]
     )]
     pub port: Option<u16>,
@@ -780,5 +780,32 @@ mod tests {
             Args::try_parse_from(["injectra", "recipe", "run", "--host", "host.recipe.json"])
                 .is_err()
         );
+    }
+
+    #[test]
+    fn missing_endpoint_errors_never_demand_mutually_exclusive_flags() {
+        let webkit_err = Args::try_parse_from(["injectra", "targets", "--backend", "webkit"])
+            .err()
+            .expect("webkit without --session must fail")
+            .to_string();
+        assert!(webkit_err.contains("--session"), "{webkit_err}");
+        assert!(!webkit_err.contains("--port"), "{webkit_err}");
+
+        let gadget_err =
+            Args::try_parse_from(["injectra", "targets", "--backend", "electron-gadget"])
+                .err()
+                .expect("electron-gadget without --session must fail")
+                .to_string();
+        assert!(gadget_err.contains("--session"), "{gadget_err}");
+        assert!(!gadget_err.contains("--port"), "{gadget_err}");
+
+        // WebView2 requires --pid/--app validated by endpoint resolution, never --port.
+        assert!(Args::try_parse_from(["injectra", "targets", "--backend", "webview2"]).is_ok());
+        // Default omitted backend still requires --port.
+        let default_err = Args::try_parse_from(["injectra", "targets"])
+            .err()
+            .expect("default CDP without --port must fail")
+            .to_string();
+        assert!(default_err.contains("--port"), "{default_err}");
     }
 }

@@ -4,9 +4,14 @@ use crate::{AcquiredSessionDescriptor, DataDirPolicy};
 use injectra_core::{Certainty, Error};
 use std::{io, process::Child};
 
+enum Cleanup {
+    Child(Child),
+    Custom(Box<dyn FnOnce() -> io::Result<()> + Send>),
+}
+
 pub struct AcquiredSession {
     pub descriptor: AcquiredSessionDescriptor,
-    temporary: Option<Child>,
+    temporary: Option<Cleanup>,
 }
 
 impl AcquiredSession {
@@ -17,25 +22,40 @@ impl AcquiredSession {
         }
     }
 
+    pub fn owned_cleanup(
+        descriptor: AcquiredSessionDescriptor,
+        cleanup: Box<dyn FnOnce() -> io::Result<()> + Send>,
+    ) -> Self {
+        Self {
+            descriptor,
+            temporary: Some(Cleanup::Custom(cleanup)),
+        }
+    }
+
     pub(crate) fn launched(
         descriptor: AcquiredSessionDescriptor,
         temporary: Option<Child>,
     ) -> Self {
         Self {
             descriptor,
-            temporary,
+            temporary: temporary.map(Cleanup::Child),
         }
     }
 
     /// On success, dropping the handle leaves the host running. On error,
     /// cleanup depends on both the original handle and target progress.
     pub fn on_failure(&mut self, error: Error) -> Error {
-        let child = self.temporary.take();
+        let handle = self.temporary.take();
         failure(
             error,
             self.descriptor.pid,
             self.descriptor.port,
-            child.map(|mut child| move || reap(&mut child)),
+            handle.map(|cleanup| {
+                move || match cleanup {
+                    Cleanup::Child(mut child) => reap(&mut child),
+                    Cleanup::Custom(f) => f(),
+                }
+            }),
         )
     }
 }

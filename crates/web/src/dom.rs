@@ -263,7 +263,7 @@ impl<'a> Parser<'a> {
             }
             let raw_attr = &self.src[attr_start..self.pos];
             let lower_attr = raw_attr.to_ascii_lowercase();
-            if lower_attr.starts_with("on") && lower_attr.len() > 2 {
+            if lower_attr.starts_with("on") {
                 return Err(self.err(format!(
                     "declarative DOM mode rejects inline event handler attribute {raw_attr}; bind listeners in JS"
                 )));
@@ -296,6 +296,8 @@ impl<'a> Parser<'a> {
                     while self.pos < self.bytes.len()
                         && !self.bytes[self.pos].is_ascii_whitespace()
                         && self.bytes[self.pos] != b'>'
+                        && !(self.bytes[self.pos] == b'/'
+                            && self.bytes.get(self.pos + 1) == Some(&b'>'))
                     {
                         self.pos += 1;
                     }
@@ -372,5 +374,20 @@ mod tests {
             compile_html_to_dom("<div><span></div>").unwrap_err().kind,
             ErrorKind::InvalidInput
         );
+        assert_eq!(
+            compile_html_to_dom(r#"<div on="1">Hi</div>"#)
+                .unwrap_err()
+                .kind,
+            ErrorKind::InvalidInput
+        );
+    }
+
+    #[test]
+    fn unquoted_attribute_stops_before_self_closing_slash_but_keeps_url_slashes() {
+        let dom =
+            compile_html_to_dom(r#"<img src=foo/><a href=https://example.com/a>ok</a>"#).unwrap();
+        assert_eq!(dom.len(), 2);
+        assert_eq!(dom[0]["a"], json!([["src", "foo"]]));
+        assert_eq!(dom[1]["a"], json!([["href", "https://example.com/a"]]));
     }
 }

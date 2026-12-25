@@ -1,5 +1,5 @@
 //! Stateless PayloadBinding v1 loading and multi-binding execution over a single WebBackend.
-use crate::{PreloadOptions, apply, preload_watch, select_targets_wait};
+use crate::{PreloadOptions, execute, preload_watch, select_targets_wait};
 use injectra_core::{Certainty, Error, ErrorKind, Phase, Result};
 use injectra_web::{Bundle, TargetSelector, WebBackend};
 use serde::{Deserialize, Serialize};
@@ -74,6 +74,17 @@ impl PayloadBinding {
             ));
         }
         self.selector.validate()?;
+        if matches!(self.deliver, DeliverySpec::Preload { .. })
+            && self.selector.cardinality == injectra_web::MatchCardinality::AllMatching
+        {
+            return Err(Error::prepare(
+                ErrorKind::InvalidInput,
+                format!(
+                    "Preload delivery requires ExactOne cardinality for binding {}",
+                    self.binding_id
+                ),
+            ));
+        }
         Ok(())
     }
 
@@ -88,12 +99,14 @@ impl PayloadBinding {
                 ErrorKind::Io,
                 format!("Failed to read PayloadBinding {}: {err}", path.display()),
             )
+            .caused_by(err)
         })?;
         let mut binding: Self = serde_json::from_str(&content).map_err(|err| {
             Error::prepare(
                 ErrorKind::InvalidInput,
                 format!("Invalid PayloadBinding {}: {err}", path.display()),
             )
+            .caused_by(err)
         })?;
         if let Some(base) = path.parent()
             && !base.as_os_str().is_empty()
@@ -151,12 +164,12 @@ pub fn execute_binding(
         select_targets_wait(backend, &binding.selector, binding.wait_ms, binding.poll_ms)?;
     match &binding.deliver {
         DeliverySpec::Apply => {
+            let program = injectra_web::apply(&Bundle::load(&binding.bundle_manifest)?)?;
             let mut executions = Vec::with_capacity(matched.len());
             for target in &matched {
-                let outcome =
-                    apply(backend, &target.reference, &binding.bundle_manifest).map_err(|err| {
-                        with_completed(err, "targets", executions.len(), matched.len())
-                    })?;
+                let outcome = execute(backend, &target.reference, &program).map_err(|err| {
+                    with_completed(err, "targets", executions.len(), matched.len())
+                })?;
                 executions.push(json!({
                     "target": target.reference.key(),
                     "title": target.title,
@@ -271,6 +284,22 @@ mod tests {
             PayloadBinding::load(&binding_path).unwrap_err().kind,
             ErrorKind::InvalidInput
         );
+
+        let preload_all = json!({
+            "schema_version": 1,
+            "binding_id": "bad-preload",
+            "bundle_manifest": "bundle.json",
+            "selector": { "url_glob": "*", "cardinality": "all-matching" },
+            "deliver": { "mode": "preload" }
+        });
+        fs::write(&binding_path, serde_json::to_vec(&preload_all).unwrap()).unwrap();
+        let preload_err = PayloadBinding::load(&binding_path).unwrap_err();
+        assert_eq!(preload_err.kind, ErrorKind::InvalidInput);
+
+        let missing_err = PayloadBinding::load(&dir.join("does-not-exist.json")).unwrap_err();
+        assert_eq!(missing_err.kind, ErrorKind::Io);
+        assert!(std::error::Error::source(&missing_err).is_some());
+
         let _ = BackendId::fresh();
         let _ = fs::remove_dir_all(&dir);
     }

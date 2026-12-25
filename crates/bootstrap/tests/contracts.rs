@@ -508,3 +508,41 @@ fn subframes_are_excluded_from_default_targets_and_isolated_on_reload() {
     assert!(backend.connect(&main_target.reference).is_ok());
     assert!(backend.connect(&sub_ref).is_err());
 }
+
+#[test]
+fn guest_views_are_excluded_from_default_targets_but_included_with_frames() {
+    use injectra_web::{PageContext, WebBackend};
+    let (b, s, main) = connected();
+    let guest = Page {
+        id: "1_guest_2".into(),
+        generation: "ggen1".into(),
+        title: "embedded".into(),
+        url: "https://guest.test/".into(),
+        context_kind: Some("guest-view".into()),
+        parent_page: Some("1".into()),
+        frame_id: None,
+        depth: None,
+        name: None,
+        guest_type: Some("webview".into()),
+    };
+    b.report(
+        &s,
+        Report {
+            pages: vec![main, guest],
+            receipts: vec![],
+            logs: vec![],
+        },
+    )
+    .unwrap();
+    let backend = BootstrapBackend::new(b);
+    let default_targets = backend.targets().unwrap();
+    assert_eq!(default_targets.len(), 1);
+    assert_eq!(default_targets[0].context, PageContext::MainFrame);
+    let all_targets = backend.targets_with_frames().unwrap();
+    assert_eq!(all_targets.len(), 2);
+    assert!(
+        all_targets
+            .iter()
+            .any(|t| matches!(t.context, PageContext::GuestView { .. }))
+    );
+}
