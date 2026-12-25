@@ -1,4 +1,4 @@
-// Explicit, optional macOS Firefox validation; not a product backend.
+// Explicit, optional Firefox validation; not a product backend.
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { spawn, execFileSync } from "node:child_process";
@@ -6,23 +6,16 @@ import { once } from "node:events";
 import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { root, cache, binary } from "./test-env.mjs";
+import { geckoHost, geckoEnvironment, verifyGeckoProcess, stopGeckoProcess, remainingGeckoProcesses } from "./gecko-host-env.mjs";
 import { BidiClient } from "../tests/gecko/bidi-client.mjs";
 
-if (process.platform !== "darwin") throw new Error("This validation currently owns macOS Firefox only");
-const pinned = JSON.parse(await readFile(join(root, "tests/gecko/firefox.json"), "utf8"));
-const distribution = join(cache, "gecko-tests/firefox", pinned.version);
-const receipt = JSON.parse(await readFile(join(distribution, "verified.json"), "utf8"));
-assert.equal(receipt.sha512, pinned.sha512);
-assert.equal(receipt.version, pinned.version);
-const app = join(distribution, "distribution/Firefox.app");
-assert.equal(receipt.app, app);
-execFileSync("/usr/bin/codesign", ["--verify", "--deep", "--strict", app]);
+const { pinned, executable } = await geckoHost("firefox");
 await mkdir(join(cache, "runs"), { recursive: true });
 const run = await mkdtemp(join(cache, "runs/firefox-bidi-"));
 const profile = join(run, "profile");
 const home = join(run, "home");
 await mkdir(profile);
-await mkdir(join(home, "Library/Application Support"), { recursive: true });
+const hostEnvironment = await geckoEnvironment(home);
 const preferences = {
   "browser.shell.checkDefaultBrowser": false,
   "browser.aboutwelcome.enabled": false,
@@ -51,7 +44,7 @@ const server = createServer((request, response) => {
 server.listen(0, "127.0.0.1");
 await once(server, "listening");
 const origin = "http://127.0.0.1:" + server.address().port;
-const env = { ...process.env, HOME: home, CFFIXED_USER_HOME: home,
+const env = { ...hostEnvironment,
   MOZ_NO_REMOTE: "1", MOZ_CRASHREPORTER_DISABLE: "1" };
 delete env.MOZ_REMOTE_ALLOW_SYSTEM_ACCESS;
 delete env.MOZ_HEADLESS;
@@ -76,7 +69,8 @@ const body = "globalThis.geckoOwnedCount=0; const button=context.root.querySelec
   "context.onCleanup(()=>{button.removeEventListener('click',click);delete globalThis.geckoOwnedCount;" +
   "globalThis.geckoCleaned=(globalThis.geckoCleaned??0)+1;});";
 try {
-  child = spawn(join(app, "Contents/MacOS/firefox"), [
+  child = spawn(executable, [
+    ...(process.platform === "win32" ? ["-wait-for-browser"] : []),
     "-no-remote", "-new-instance", "-profile", profile, "--remote-debugging-port", "0", "about:blank",
   ], { env, stdio: ["ignore", "pipe", "pipe"] });
   child.on("error", error => { spawnError = error; });
@@ -87,7 +81,7 @@ try {
   child.stderr.on("data", data => { hostLog += data; });
   result.pid = child.pid;
   await writeFile(join(run, "owner.json"), JSON.stringify({
-    pid: child.pid, executable: join(app, "Contents/MacOS/firefox"), profile,
+    pid: child.pid, executable, profile,
   }, null, 2));
   const started = Date.now();
   let endpoint;
@@ -109,7 +103,7 @@ try {
     browserVersion: session.capabilities.browserVersion, platformName: session.capabilities.platformName,
     pid: session.capabilities["moz:processID"], profile: session.capabilities["moz:profile"],
     headless: session.capabilities["moz:headless"], buildID: session.capabilities["moz:buildID"] };
-  assert.equal(session.capabilities["moz:processID"], child.pid);
+  result.processIdentity = verifyGeckoProcess(child, session.capabilities["moz:processID"], executable);
   assert.equal(session.capabilities["moz:profile"], profile);
   assert.equal(session.capabilities["moz:headless"], false);
   assert.equal(session.capabilities.browserName, "firefox");
@@ -268,14 +262,24 @@ try {
 } finally {
   client?.close();
   if (child && !childExited && child.pid) {
-    child.kill("SIGTERM");
+    try { stopGeckoProcess(child, result.processIdentity, executable); } catch (error) { result.stopError = String(error); }
     await Promise.race([once(child, "exit").catch(() => {}), new Promise(resolve => setTimeout(resolve, 5000))]);
-    if (!childExited) {
+    if (!childExited && process.platform !== "win32") {
       child.kill("SIGKILL");
       await Promise.race([once(child, "exit").catch(() => {}), new Promise(resolve => setTimeout(resolve, 3000))]);
     }
   }
   result.ownedProcessExited = childExited;
+  if (process.platform === "win32") {
+    try {
+      result.remainingTestDistributionProcesses = remainingGeckoProcesses(executable);
+      if (result.remainingTestDistributionProcesses.length) {
+        result.passed = false; result.cleanupFailure = "Test distribution still has running processes";
+      }
+    } catch (error) {
+      result.passed = false; result.cleanupFailure = "Remaining process check failed: " + error.message;
+    }
+  }
   if (child?.pid && !childExited) {
     result.passed = false;
     result.cleanupFailure = "Owned Firefox exit not confirmed";

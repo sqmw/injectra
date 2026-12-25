@@ -116,4 +116,6 @@ QQ外部主题预览：[开发加载器](../../scripts/qq-theme-preview.mjs)复�
 
 Windows复验：[逐应用证据](../validation/windows-apps.md)、[交互启动/原生CLI编排](../../scripts/windows-cdp-smoke.py)、[共享ASAR格式](../../crates/preparation/helper/archive.mjs)。Windows Gecko/Hook/资源副本目前是测试工具，不额外宣称正式产品后端支持。
 
+Windows 验证工具的[运行条件和检查](../validation.md#windows-tools)分三处。SSH 编排与[离线汇总](../../scripts/summarize-windows-tests.py)共用[目标与通过判据](../../scripts/windows_validation.py)，[收尾](../../scripts/windows_cleanup.py)核对进程、监听、任务和隧道。固定测试套件由[交互桌面入口](../../scripts/windows-desktop.ps1)和[执行器](../../scripts/windows-worker.mjs)运行。Gecko 的[分发与配置](../../scripts/gecko-host-env.mjs)和[进程归属](../../scripts/windows-process.mjs)只服务测试。
+
 Windows九项复验：[实机与剩余入口](../validation/windows-retries.md)。实验[MSVC V8](../../crates/frida/helper/v8_windows.js)/[受控Node验证](../../tests/windows/v8-fixture.py)、[CEF初始化](../../tests/windows/cef-init.js)、[包内链接复制](../../tests/windows/copy-tree.mjs)分别独立；都不进入公共core或正式适配方案注册。

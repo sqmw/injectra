@@ -1,0 +1,10 @@
+{
+  "version": "160.0",
+  "platform": "win32-x64",
+  "language": "en-US",
+  "url": "https://archive.mozilla.org/pub/firefox/releases/160.0/win64/en-US/Firefox%20Setup%20160.0.exe",
+  "checksums_url": "https://archive.mozilla.org/pub/firefox/releases/160.0/SHA512SUMS",
+  "sha512": "d8775c051cc5f5330386a002fec915d2d057b33bbf7e19037d9f65f094d651f63e2302ada829a4cede9a05a24c015db4acb4f56a34d4147beada984487e9c53c",
+  "archive_name": "Firefox-160.0-win64.exe",
+  "license_url": "https://www.mozilla.org/MPL/2.0/"
+}

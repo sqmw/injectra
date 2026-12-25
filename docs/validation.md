@@ -5,6 +5,15 @@
 
 这里仅定位证据，不重复维护应用状态或历史测试计数。
 
+<a id="windows-tools"></a>
+## Windows 验证工具
+
+- [SSH 验证计划](../scripts/windows-cdp-smoke.py)的 CDP 项需显式给出非空 `target_url`，只接受唯一完整地址匹配。原来省略此字段的计划只能做发现。目标缺失、重复或归属不符时不投送。[页面验证](../scripts/verify-live.mjs)在操作前复核地址、端点和文档标识，检查与执行之间仍有时间窗口。
+- 新记录分列 `behavior_passed`、`cleanup_confirmed` 和 `passed`。后者要求本轮验证及恢复均确认。仅请求关闭、缺启动回执、仍有观测到的后代或监听、任务未注销均不能完整通过。[汇总](../scripts/summarize-windows-tests.py)保留逐次结果，`page_positive` 包括历史页面证据，`lifecycle_passed` 只计有完整新证据的应用名。旧批次不回填。进程快照可能漏掉两次采样间已退出的启动器。
+- Windows x64 专用 Gecko 测试需先运行 [setup-gecko-windows.ps1](../scripts/setup-gecko-windows.ps1)。使用 [Firefox](../tests/gecko/firefox-win32.json) 和 [Thunderbird](../tests/gecko/thunderbird-win32.json) 的固定介质，核对摘要、发布者及程序版本，解包到仓库外的测试缓存。测试只使用套件自有配置。Firefox 保留正式 CLI 断言，Thunderbird 的页面测试仍属于测试客户端。
+- 已登录普通权限桌面可用 [windows-desktop.ps1](../scripts/windows-desktop.ps1) 的 `-Suite gecko` 或 `-Suite recipe`，并以 `-SessionId` 指定预期交互会话。要求已构建调试 CLI、已准备对应测试依赖。调度、执行与注销证据在测试缓存的 `desktop-runs` 下。失败或超时先核对原任务，禁止盲目重跑。该入口不代替产品选页和投送。
+- 离线反例可在仓库根目录运行 `python -B -m unittest discover -s tests/windows -p test_validation.py` 和 `node --test tests/windows/validation.test.mjs tests/windows/live-selection.test.mjs`。Windows 原生任务调度和浏览器实机结果须另行验收。
+
 ## T-138 · 35 款已通过产品接入能力审计与独立复验
 
 [审计与复验](validation/t138/README.md) · [分层统计](validation/t138/metrics.json) · [交互报告](validation/t138/report.html) · [调用链明细](validation/t138/history.json) · [回收](validation/t138/recovery.json)
