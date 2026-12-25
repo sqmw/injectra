@@ -597,6 +597,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "injectra-asar"
+version = "0.1.0"
+dependencies = [
+ "injectra-core",
+ "injectra-platform-common",
+ "serde_json",
+ "sha2",
+ "uuid",
+]
+
+[[package]]
 name = "injectra-bootstrap"
 version = "0.1.0"
 dependencies = [
@@ -618,12 +629,12 @@ dependencies = [
  "injectra-application",
  "injectra-core",
  "injectra-web",
+ "injectra-ws-rpc",
  "serde",
  "serde_json",
  "tempfile",
  "tungstenite",
  "ureq",
- "url",
 ]
 
 [[package]]
@@ -681,16 +692,18 @@ dependencies = [
  "injectra-application",
  "injectra-core",
  "injectra-web",
+ "injectra-ws-rpc",
  "serde_json",
  "tungstenite",
- "url",
 ]
 
 [[package]]
 name = "injectra-hosts"
 version = "0.1.0"
 dependencies = [
+ "injectra-asar",
  "injectra-core",
+ "injectra-platform-common",
  "injectra-platform-macos",
  "injectra-platform-windows",
  "serde",
@@ -706,10 +719,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "injectra-platform-common"
+version = "0.1.0"
+dependencies = [
+ "injectra-core",
+]
+
+[[package]]
 name = "injectra-platform-macos"
 version = "0.1.0"
 dependencies = [
  "injectra-core",
+ "injectra-platform-common",
 ]
 
 [[package]]
@@ -717,6 +738,7 @@ name = "injectra-platform-windows"
 version = "0.1.0"
 dependencies = [
  "injectra-core",
+ "injectra-platform-common",
  "serde",
  "serde_json",
 ]
@@ -725,8 +747,12 @@ dependencies = [
 name = "injectra-preparation"
 version = "0.1.0"
 dependencies = [
+ "injectra-asar",
  "injectra-bootstrap",
  "injectra-core",
+ "injectra-platform-common",
+ "injectra-platform-macos",
+ "injectra-platform-windows",
  "serde",
  "serde_json",
  "sha2",
@@ -762,6 +788,16 @@ dependencies = [
  "injectra-frida",
  "injectra-web",
  "serde_json",
+]
+
+[[package]]
+name = "injectra-ws-rpc"
+version = "0.1.0"
+dependencies = [
+ "injectra-core",
+ "serde_json",
+ "tungstenite",
+ "url",
 ]
 
 [[package]]

@@ -1,5 +1,9 @@
 //! Generic Electron (CJS & ESM) dev-entry preparation across macOS and Windows; only a new owned copy is mutated.
+pub use injectra_asar as asar;
 use injectra_core::{Error, ErrorKind, Result};
+use injectra_platform_common::{
+    normalize_canonical_path as canonical_path, path_starts_with, paths_equal,
+};
 pub use launch::launch;
 pub use model::*;
 use serde::de::DeserializeOwned;
@@ -13,7 +17,6 @@ use std::{
     process::{Command, Stdio},
 };
 use uuid::Uuid;
-pub mod asar;
 mod launch;
 mod model;
 
@@ -22,46 +25,6 @@ pub(crate) fn invalid(message: impl Into<String>) -> Error {
 }
 pub(crate) fn sha(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
-}
-pub(crate) fn canonical_path(path: &Path) -> Result<PathBuf> {
-    let canonical = fs::canonicalize(path)?;
-    #[cfg(windows)]
-    {
-        if let Some(text) = canonical.to_str()
-            && let Some(stripped) = text.strip_prefix(r"\\?\")
-            && !stripped.starts_with(r"UNC\")
-        {
-            return Ok(PathBuf::from(stripped));
-        }
-    }
-    Ok(canonical)
-}
-pub(crate) fn paths_equal(a: &Path, b: &Path) -> bool {
-    if cfg!(windows) {
-        a.to_string_lossy()
-            .replace('/', "\\")
-            .eq_ignore_ascii_case(&b.to_string_lossy().replace('/', "\\"))
-    } else {
-        a == b
-    }
-}
-pub(crate) fn path_starts_with(path: &Path, base: &Path) -> bool {
-    if cfg!(windows) {
-        let p = path
-            .to_string_lossy()
-            .replace('/', "\\")
-            .to_ascii_lowercase();
-        let mut b = base
-            .to_string_lossy()
-            .replace('/', "\\")
-            .to_ascii_lowercase();
-        if !b.ends_with('\\') {
-            b.push('\\');
-        }
-        p == b.trim_end_matches('\\') || p.starts_with(&b)
-    } else {
-        path.starts_with(base)
-    }
 }
 pub(crate) fn private_dir(path: &Path) -> Result<()> {
     fs::create_dir_all(path)?;

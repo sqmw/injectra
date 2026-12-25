@@ -1,13 +1,9 @@
-//! Pure-Rust read-only Electron ASAR and entry probing (zero Node dependency).
+//! Pure-Rust read-only Electron ASAR and entry probing (delegating archive decoding to `injectra-asar`).
+use injectra_asar::{AsarArchive, is_safe_relative};
 use serde::Serialize;
 use serde_json::Value;
-use std::{
-    fs::File,
-    io::{Read, Seek, SeekFrom},
-    path::Path,
-};
+use std::{fs::File, io::Read, path::Path};
 
-const MAX_HEADER_BYTES: usize = 16 * 1024 * 1024;
 const MAX_ENTRY_BYTES: u64 = 16 * 1024 * 1024;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -16,77 +12,6 @@ pub struct PackageSummary {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub main_entry: Option<String>,
     pub entry_kind: &'static str,
-}
-
-struct AsarArchive {
-    data_offset: u64,
-    header: Value,
-}
-
-fn is_safe_relative(rel: &str) -> bool {
-    !rel.is_empty()
-        && !rel.starts_with('/')
-        && !rel.contains('\\')
-        && !rel.contains('\0')
-        && rel
-            .split('/')
-            .all(|seg| !seg.is_empty() && seg != "." && seg != "..")
-}
-
-impl AsarArchive {
-    fn open(path: &Path) -> Option<Self> {
-        let mut file = File::open(path).ok()?;
-        let mut prefix = [0u8; 16];
-        file.read_exact(&mut prefix).ok()?;
-        let header_size = u32::from_le_bytes(prefix[4..8].try_into().ok()?);
-        let json_len = u32::from_le_bytes(prefix[12..16].try_into().ok()?) as usize;
-        if json_len == 0 || json_len > MAX_HEADER_BYTES || (header_size as usize) < json_len + 8 {
-            return None;
-        }
-        let mut json_buf = vec![0u8; json_len];
-        file.read_exact(&mut json_buf).ok()?;
-        let header: Value = serde_json::from_slice(&json_buf).ok()?;
-        let data_offset = 8u64.checked_add(u64::from(header_size))?;
-        Some(Self {
-            data_offset,
-            header,
-        })
-    }
-
-    fn read_entry(&self, asar_path: &Path, rel_path: &str) -> Option<Vec<u8>> {
-        if !is_safe_relative(rel_path) {
-            return None;
-        }
-        let mut node = &self.header;
-        for part in rel_path.split('/') {
-            node = node.get("files")?.get(part)?;
-        }
-        if node.get("files").is_some() || node.get("link").is_some() {
-            return None;
-        }
-        let size = node.get("size")?.as_u64()?;
-        if size > MAX_ENTRY_BYTES {
-            return None;
-        }
-        if node.get("unpacked").and_then(Value::as_bool) == Some(true) {
-            let mut unpacked_os = asar_path.as_os_str().to_os_string();
-            unpacked_os.push(".unpacked");
-            let unpacked_root = std::path::PathBuf::from(unpacked_os);
-            let candidate = unpacked_root.join(rel_path).canonicalize().ok()?;
-            let root_real = unpacked_root.canonicalize().ok()?;
-            if !candidate.starts_with(&root_real) {
-                return None;
-            }
-            return read_bounded(&candidate, MAX_ENTRY_BYTES);
-        }
-        let offset: u64 = node.get("offset")?.as_str()?.parse().ok()?;
-        let mut file = File::open(asar_path).ok()?;
-        file.seek(SeekFrom::Start(self.data_offset.checked_add(offset)?))
-            .ok()?;
-        let mut buf = vec![0u8; size as usize];
-        file.read_exact(&mut buf).ok()?;
-        Some(buf)
-    }
 }
 
 fn read_bounded(path: &Path, limit: u64) -> Option<Vec<u8>> {
@@ -126,9 +51,10 @@ fn read_dir_entry(base: &Path, rel_path: &str) -> Option<ReadEntry> {
                     return None;
                 }
                 let inner = parts[i + 1..].join("/");
-                let archive = AsarArchive::open(&real_archive)?;
+                let archive = AsarArchive::open(&real_archive).ok()?;
                 return archive
-                    .read_entry(&real_archive, &inner)
+                    .read_entry_bounded(&inner, MAX_ENTRY_BYTES)
+                    .ok()
                     .map(ReadEntry::NestedAsar);
             }
         }
@@ -184,6 +110,7 @@ fn candidate_paths(main: &str) -> Vec<String> {
             format!("{main}.cjs"),
             format!("{main}.mjs"),
             format!("{main}/index.js"),
+            format!("{main}/index.mjs"),
         ]
     }
 }
@@ -209,14 +136,14 @@ pub(crate) fn probe_electron_package(resources_dir: &Path) -> PackageSummary {
     }
 
     let (base_layout, pkg_bytes, archive_opt) = if has_asar {
-        let Some(archive) = AsarArchive::open(&asar_path) else {
+        let Ok(archive) = AsarArchive::open(&asar_path) else {
             return PackageSummary {
                 layout: "asar",
                 main_entry: None,
                 entry_kind: "bytecode-or-packed",
             };
         };
-        let Some(pkg) = archive.read_entry(&asar_path, "package.json") else {
+        let Ok(pkg) = archive.read_entry_bounded("package.json", MAX_ENTRY_BYTES) else {
             return PackageSummary {
                 layout: "asar",
                 main_entry: None,
@@ -248,94 +175,96 @@ pub(crate) fn probe_electron_package(resources_dir: &Path) -> PackageSummary {
         .and_then(Value::as_str)
         .unwrap_or("index.js")
         .trim_start_matches("./");
-    if !is_safe_relative(raw_main) {
+    let normalized_main = raw_main.replace('\\', "/");
+    if normalized_main.is_empty() || !is_safe_relative(&normalized_main) {
         return PackageSummary {
             layout: base_layout,
             main_entry: None,
-            entry_kind: "missing",
+            entry_kind: "unknown",
         };
     }
 
     let app_dir = resources_dir.join("app");
-    for candidate in candidate_paths(raw_main) {
-        let found = if let Some(archive) = &archive_opt {
+    for candidate in candidate_paths(&normalized_main) {
+        let found = if let Some(ref archive) = archive_opt {
             archive
-                .read_entry(&asar_path, &candidate)
+                .read_entry_bounded(&candidate, MAX_ENTRY_BYTES)
+                .ok()
                 .map(ReadEntry::Direct)
         } else {
             read_dir_entry(&app_dir, &candidate)
         };
         if let Some(entry) = found {
             let (entry_kind, is_nested) = classify_entry(&candidate, is_module_pkg, &entry);
+            let layout = if is_nested {
+                "nested-asar"
+            } else {
+                base_layout
+            };
             return PackageSummary {
-                layout: if is_nested {
-                    "nested-asar"
-                } else {
-                    base_layout
-                },
+                layout,
                 main_entry: Some(candidate),
                 entry_kind,
             };
         }
     }
 
+    let lower = normalized_main.to_ascii_lowercase();
+    let entry_kind = if lower.ends_with(".jsc") || lower.ends_with(".bin") {
+        "bytecode-or-packed"
+    } else {
+        "missing"
+    };
     PackageSummary {
         layout: base_layout,
-        main_entry: Some(raw_main.to_owned()),
-        entry_kind: "missing",
+        main_entry: Some(normalized_main),
+        entry_kind,
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use injectra_asar::encode_pickle_header;
     use serde_json::json;
-    use std::fs;
+    use std::{fs, path::PathBuf};
 
     fn build_asar(files: &[(&str, &[u8])]) -> Vec<u8> {
-        let mut root_files = serde_json::Map::new();
         let mut payload = Vec::new();
+        let mut map = serde_json::Map::new();
         for (name, bytes) in files {
-            let offset = payload.len().to_string();
+            let offset = payload.len();
             payload.extend_from_slice(bytes);
-            root_files.insert(
+            map.insert(
                 (*name).to_owned(),
-                json!({"size": bytes.len(), "offset": offset}),
+                json!({ "size": bytes.len(), "offset": offset.to_string() }),
             );
         }
-        let header_json = serde_json::to_vec(&json!({"files": root_files})).unwrap();
-        let json_len = header_json.len() as u32;
-        let pad = (4 - (header_json.len() % 4)) % 4;
-        let header_size = (8 + header_json.len() + pad) as u32;
-        let mut out = Vec::new();
-        out.extend_from_slice(&4u32.to_le_bytes());
-        out.extend_from_slice(&header_size.to_le_bytes());
-        out.extend_from_slice(&(header_size - 4).to_le_bytes());
-        out.extend_from_slice(&json_len.to_le_bytes());
-        out.extend_from_slice(&header_json);
-        out.resize(out.len() + pad, 0);
+        let header_json = serde_json::to_string(&json!({ "files": map })).unwrap();
+        let mut out = encode_pickle_header(&header_json);
         out.extend_from_slice(&payload);
         out
     }
 
-    fn temp_resources(label: &str) -> std::path::PathBuf {
-        let nanos = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap()
-            .as_nanos();
-        let dir = std::env::temp_dir().join(format!("injectra-asar-probe-{label}-{nanos}"));
+    fn temp_resources(tag: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!(
+            "injectra-asar-probe-{tag}-{}",
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
         fs::create_dir_all(&dir).unwrap();
         dir
     }
 
     #[test]
-    fn probes_asar_cjs_esm_bytecode_and_nested_asar() {
+    fn classifies_cjs_esm_jsc_and_nested_asar_packages() {
         let dir_cjs = temp_resources("cjs");
-        let pkg = br#"{"name":"app","main":"main.js"}"#;
-        let main = b"const { app } = require('electron');";
+        let pkg_cjs = br#"{"name":"app","main":"main.js"}"#;
         fs::write(
             dir_cjs.join("app.asar"),
-            build_asar(&[("package.json", pkg), ("main.js", main)]),
+            build_asar(&[("package.json", pkg_cjs), ("main.js", b"console.log(1);")]),
         )
         .unwrap();
         assert_eq!(
@@ -401,14 +330,13 @@ mod tests {
         let json_len = json.len() as u32;
         let mut bad = Vec::new();
         bad.extend_from_slice(&4u32.to_le_bytes());
-        // header_size == json_len (missing the 8-byte inner pickle overhead) must be rejected.
         bad.extend_from_slice(&json_len.to_le_bytes());
         bad.extend_from_slice(&(json_len + 4).to_le_bytes());
         bad.extend_from_slice(&json_len.to_le_bytes());
         bad.extend_from_slice(json);
         let asar_path = dir.join("bad.asar");
         fs::write(&asar_path, bad).unwrap();
-        assert!(AsarArchive::open(&asar_path).is_none());
+        assert!(AsarArchive::open(&asar_path).is_err());
         let _ = fs::remove_dir_all(&dir);
     }
 }

@@ -2,12 +2,14 @@
 mod bundle;
 mod contracts;
 pub mod dom;
+pub mod rpc;
 pub mod selector;
 pub use bundle::{Bundle, HtmlMode};
 pub use contracts::{
     LifecycleEvent, PAGE_EVALUATE, PAGE_PRELOAD, PageContext, PreloadRegistration, WebBackend,
     WebSession, WebTarget,
 };
+pub use rpc::{PageRpc, RpcWebBackend, decode_targets};
 pub use selector::{ContextFilter, MatchCardinality, TargetSelector, glob_match};
 
 use injectra_core::Result;

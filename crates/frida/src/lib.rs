@@ -64,46 +64,77 @@ pub struct WindowsV8AttachRequest {
     pub source: String,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum HostPlatform {
+    MacOs,
+    Windows,
+    WindowsX64,
+}
+
+impl HostPlatform {
+    pub fn ensure_supported(self) -> Result<()> {
+        match self {
+            Self::MacOs => controller::ensure_supported(),
+            Self::Windows => controller::ensure_windows_supported(),
+            Self::WindowsX64 => controller::ensure_windows_x64_supported(),
+        }
+    }
+}
+
+/// Unified platform-gated Python/Frida helper invocation client.
+#[derive(Clone)]
+pub struct HelperClient {
+    platform: HostPlatform,
+    entry: &'static str,
+    resources: Vec<(&'static str, &'static str)>,
+}
+
+impl HelperClient {
+    pub fn new(
+        platform: HostPlatform,
+        entry: &'static str,
+        resources: Vec<(&'static str, &'static str)>,
+    ) -> Result<Self> {
+        platform.ensure_supported()?;
+        Ok(Self {
+            platform,
+            entry,
+            resources,
+        })
+    }
+
+    pub fn invoke(
+        &self,
+        request: Value,
+        timeout: Duration,
+        timeout_certainty: Certainty,
+    ) -> Result<Value> {
+        self.platform.ensure_supported()?;
+        let root = resources::materialize(&self.resources)?;
+        controller::invoke_with(root, self.entry, request, timeout, timeout_certainty)
+    }
+}
+
 pub fn ensure_windows_v8_supported() -> Result<()> {
-    controller::ensure_windows_supported()
+    HostPlatform::Windows.ensure_supported()
 }
 
 pub fn ensure_windows_x64_supported() -> Result<()> {
-    controller::ensure_windows_x64_supported()
-}
-
-pub fn invoke_windows_x64_helper(
-    resources: &[(&'static str, &'static str)],
-    entry: &str,
-    request: Value,
-    timeout: Duration,
-    timeout_certainty: Certainty,
-) -> Result<Value> {
-    controller::ensure_windows_x64_supported()?;
-    let root = resources::materialize(resources)?;
-    controller::invoke_with(root, entry, request, timeout, timeout_certainty)
+    HostPlatform::WindowsX64.ensure_supported()
 }
 
 #[derive(Clone)]
 pub struct Bridge {
     session: PathBuf,
-    resources: Vec<(&'static str, &'static str)>,
+    client: HelperClient,
 }
 impl Bridge {
     pub fn new(session: &Path, resources: Vec<(&'static str, &'static str)>) -> Result<Self> {
-        controller::ensure_supported()?;
+        let client = HelperClient::new(HostPlatform::MacOs, "main.py", resources)?;
         Ok(Self {
             session: std::path::absolute(session)?,
-            resources,
+            client,
         })
-    }
-    pub fn request(&self, operation: &str, payload: Value) -> Result<Value> {
-        self.request_with(
-            operation,
-            payload,
-            Duration::from_secs(25),
-            Certainty::Unknown,
-        )
     }
     pub fn request_with(
         &self,
@@ -112,9 +143,7 @@ impl Bridge {
         timeout: Duration,
         timeout_certainty: Certainty,
     ) -> Result<Value> {
-        controller::invoke_with(
-            resources::materialize(&self.resources)?,
-            "main.py",
+        self.client.invoke(
             json!({"schema":1,"session":self.session,"operation":operation,"payload":payload}),
             timeout,
             timeout_certainty,

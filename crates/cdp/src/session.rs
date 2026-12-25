@@ -1,76 +1,77 @@
 use injectra_core::{Capability, Certainty, Error, ErrorKind, Phase, Result, TargetRef};
 use injectra_web::{LifecycleEvent, PAGE_EVALUATE, PAGE_PRELOAD, PreloadRegistration, WebSession};
+use injectra_ws_rpc::{RpcDialect, WsRpcClient, validate_loopback_ws_url};
 use serde_json::{Value, json};
-use std::{
-    net::{Ipv4Addr, SocketAddr, TcpStream},
-    time::{Duration, Instant},
-};
-use tungstenite::{Message, WebSocket};
-use url::Url;
+use std::time::{Duration, Instant};
 
 const TIMEOUT: Duration = Duration::from_secs(5);
 const PAGE_PRELOAD_CAPS: &[Capability] = &[PAGE_EVALUATE, PAGE_PRELOAD];
 const EVAL_ONLY_CAPS: &[Capability] = &[PAGE_EVALUATE];
-fn failure<E: std::error::Error + Send + Sync + 'static>(
-    kind: ErrorKind,
-    phase: Phase,
-    certainty: Certainty,
-    e: E,
-) -> Error {
-    Error::new(kind, phase, certainty, e.to_string()).caused_by(e)
-}
-fn transport_error(e: tungstenite::Error, phase: Phase, certainty: Certainty) -> Error {
-    let kind = match &e {
-        tungstenite::Error::Io(io)
-            if matches!(
-                io.kind(),
-                std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock
-            ) =>
-        {
-            ErrorKind::Timeout
-        }
-        _ => ErrorKind::Connection,
-    };
-    failure(kind, phase, certainty, e)
-}
-pub(crate) fn validate_socket(address: &str, port: u16) -> Result<Url> {
-    let url = Url::parse(address).map_err(|e| {
-        failure(
+
+pub(crate) fn validate_socket(address: &str, port: u16) -> Result<injectra_ws_rpc::Url> {
+    let url = validate_loopback_ws_url(address, port)?;
+    if !(url.path().starts_with("/devtools/page/") || url.path().starts_with("/devtools/iframe/")) {
+        return Err(Error::prepare(
             ErrorKind::InvalidInput,
-            Phase::Connect,
-            Certainty::NotExecuted,
-            e,
-        )
-    })?;
-    if url.scheme() != "ws"
-        || url.host_str() != Some("127.0.0.1")
-        || url.port_or_known_default() != Some(port)
-        || !url.username().is_empty()
-        || url.password().is_some()
-        || url.fragment().is_some()
-        || !(url.path().starts_with("/devtools/page/")
-            || url.path().starts_with("/devtools/iframe/"))
-    {
-        return Err(Error::new(
-            ErrorKind::InvalidInput,
-            Phase::Connect,
-            Certainty::NotExecuted,
-            "debugger WebSocket must be a page or iframe on the specified 127.0.0.1 port",
+            "CDP page socket must target /devtools/page/ or /devtools/iframe/",
         ));
     }
     Ok(url)
 }
+
+struct CdpDialect;
+
+impl RpcDialect for CdpDialect {
+    fn build_request(&self, id: u64, method: &str, params: Value, session: Option<&str>) -> Value {
+        let mut payload = json!({"id": id, "method": method, "params": params});
+        if let Some(sid) = session {
+            payload["sessionId"] = json!(sid);
+        }
+        payload
+    }
+
+    fn is_event(&self, message: &Value) -> bool {
+        message.get("method").is_some()
+    }
+
+    fn parse_response(&self, message: &Value, phase: Phase, certainty: Certainty) -> Result<Value> {
+        if let Some(error) = message.get("error") {
+            return Err(Error::new(
+                ErrorKind::Protocol,
+                phase,
+                certainty,
+                format!("CDP error: {error}"),
+            ));
+        }
+        message.get("result").cloned().ok_or_else(|| {
+            Error::new(
+                ErrorKind::Protocol,
+                Phase::Decode,
+                certainty,
+                "CDP reply missing result",
+            )
+        })
+    }
+
+    fn timeout_message(&self, _method: &str) -> String {
+        "CDP command timed out".into()
+    }
+
+    fn closed_message(&self) -> &'static str {
+        "debugger connection closed"
+    }
+}
+
 pub(crate) struct CdpSession {
-    socket: WebSocket<TcpStream>,
-    next_id: u64,
+    rpc: WsRpcClient<CdpDialect>,
     target: TargetRef,
     frame_id: Option<String>,
     page_enabled: bool,
     auto_attach_enabled: bool,
     preload_sources: Vec<(String, String)>,
     child_preloads: Vec<(String, String, String)>,
-    pending_events: Vec<Value>,
 }
+
 impl CdpSession {
     pub(crate) fn connect(address: &str, port: u16, target: TargetRef) -> Result<Self> {
         Self::connect_with_frame(address, port, target, None)
@@ -83,43 +84,15 @@ impl CdpSession {
         frame_id: Option<String>,
     ) -> Result<Self> {
         let url = validate_socket(address, port)?;
-        let configure = |e| {
-            failure(
-                ErrorKind::Connection,
-                Phase::Connect,
-                Certainty::NotExecuted,
-                e,
-            )
-        };
-        let stream =
-            TcpStream::connect_timeout(&SocketAddr::from((Ipv4Addr::LOCALHOST, port)), TIMEOUT)
-                .map_err(configure)?;
-        stream.set_read_timeout(Some(TIMEOUT)).map_err(configure)?;
-        stream.set_write_timeout(Some(TIMEOUT)).map_err(configure)?;
-        let config = tungstenite::protocol::WebSocketConfig::default()
-            .max_message_size(Some(4 * 1024 * 1024))
-            .max_frame_size(Some(4 * 1024 * 1024));
-        let (socket, _) =
-            tungstenite::client::client_with_config(url.as_str(), stream, Some(config)).map_err(
-                |e| {
-                    failure(
-                        ErrorKind::Connection,
-                        Phase::Connect,
-                        Certainty::NotExecuted,
-                        e,
-                    )
-                },
-            )?;
+        let rpc = WsRpcClient::connect_loopback(&url, port, TIMEOUT, TIMEOUT, CdpDialect)?;
         Ok(Self {
-            socket,
-            next_id: 1,
+            rpc,
             target,
             frame_id,
             page_enabled: false,
             auto_attach_enabled: false,
             preload_sources: Vec::new(),
             child_preloads: Vec::new(),
-            pending_events: Vec::new(),
         })
     }
 
@@ -130,12 +103,17 @@ impl CdpSession {
             Phase::Discover,
             Certainty::NotExecuted,
         )
-        .map(|(res, _)| res)
+        .map(|(v, _)| v)
     }
 
     pub(crate) fn validate_frame_present(&mut self, frame_id: &str) -> Result<()> {
-        let tree = self.frame_tree()?;
-        if let Some(root) = tree.get("frameTree")
+        let tree = self.call_collecting(
+            "Page.getFrameTree",
+            json!({}),
+            Phase::Connect,
+            Certainty::NotExecuted,
+        )?;
+        if let Some(root) = tree.0.get("frameTree")
             && frame_tree_contains(root, frame_id)
         {
             return Ok(());
@@ -165,32 +143,13 @@ impl CdpSession {
                 return Ok(id);
             }
         }
-        let deadline = Instant::now() + Duration::from_millis(250);
-        while Instant::now() < deadline {
-            let _ = self
-                .socket
-                .get_mut()
-                .set_read_timeout(Some(Duration::from_millis(50)));
-            match self.socket.read() {
-                Ok(Message::Text(text)) => {
-                    if let Ok(msg) = serde_json::from_str::<Value>(&text) {
-                        if let Some(id) = match_default_frame_context(&msg, frame_id) {
-                            let _ = self.socket.get_mut().set_read_timeout(Some(TIMEOUT));
-                            return Ok(id);
-                        }
-                        if msg.get("method").is_some() {
-                            self.pending_events.push(msg);
-                        }
-                    }
-                }
-                Ok(Message::Ping(_)) => {
-                    let _ = self.socket.flush();
-                }
-                Ok(Message::Close(_)) => break,
-                _ => {}
-            }
+        if let Some(id) = self.rpc.wait_for_event(
+            Duration::from_millis(250),
+            Duration::from_millis(50),
+            |msg| match_default_frame_context(msg, frame_id),
+        ) {
+            return Ok(id);
         }
-        let _ = self.socket.get_mut().set_read_timeout(Some(TIMEOUT));
         Err(Error::prepare(
             ErrorKind::TargetNotFound,
             "subframe main-world execution context unavailable",
@@ -202,16 +161,10 @@ impl CdpSession {
         method: &str,
         params: Value,
         phase: Phase,
-        send_err_certainty: Certainty,
+        certainty: Certainty,
     ) -> Result<(Value, Vec<Value>)> {
-        self.call_inner(
-            method,
-            params,
-            None,
-            phase,
-            send_err_certainty,
-            send_err_certainty,
-            true,
+        self.rpc.call(
+            None, method, params, phase, certainty, certainty, TIMEOUT, true,
         )
     }
 
@@ -223,119 +176,15 @@ impl CdpSession {
         phase: Phase,
         certainty: Certainty,
     ) -> Result<Value> {
-        self.call_inner(
-            method, params, session_id, phase, certainty, certainty, false,
-        )
-        .map(|(res, _)| res)
+        self.rpc
+            .call(
+                session_id, method, params, phase, certainty, certainty, TIMEOUT, false,
+            )
+            .map(|(res, _)| res)
     }
 
     fn call(&mut self, method: &str, params: Value) -> Result<Value> {
-        self.call_inner(
-            method,
-            params,
-            None,
-            Phase::Execute,
-            Certainty::Unknown,
-            Certainty::Unknown,
-            false,
-        )
-        .map(|(res, _)| res)
-    }
-
-    #[allow(clippy::too_many_arguments)]
-    fn call_inner(
-        &mut self,
-        method: &str,
-        params: Value,
-        session_id: Option<&str>,
-        phase: Phase,
-        send_err_certainty: Certainty,
-        reply_err_certainty: Certainty,
-        collect_events: bool,
-    ) -> Result<(Value, Vec<Value>)> {
-        let id = self.next_id;
-        self.next_id += 1;
-        let mut payload = json!({"id": id, "method": method, "params": params});
-        if let Some(sid) = session_id {
-            payload["sessionId"] = json!(sid);
-        }
-        let send_phase = if matches!(phase, Phase::Execute) {
-            Phase::Submit
-        } else {
-            phase
-        };
-        self.socket
-            .send(Message::Text(payload.to_string().into()))
-            .map_err(|e| failure(ErrorKind::Connection, send_phase, send_err_certainty, e))?;
-        let deadline = Instant::now() + TIMEOUT;
-        let mut collected = Vec::new();
-        loop {
-            let remaining = deadline
-                .checked_duration_since(Instant::now())
-                .ok_or_else(|| {
-                    Error::new(
-                        ErrorKind::Timeout,
-                        phase,
-                        reply_err_certainty,
-                        "CDP command timed out",
-                    )
-                })?;
-            self.socket
-                .get_mut()
-                .set_read_timeout(Some(remaining))
-                .map_err(|e| failure(ErrorKind::Connection, phase, reply_err_certainty, e))?;
-            let read_res = self
-                .socket
-                .read()
-                .map_err(|e| transport_error(e, phase, reply_err_certainty));
-            let _ = self.socket.get_mut().set_read_timeout(Some(TIMEOUT));
-            match read_res? {
-                Message::Text(text) => {
-                    let response: Value = serde_json::from_str(&text).map_err(|e| {
-                        failure(ErrorKind::Protocol, Phase::Decode, reply_err_certainty, e)
-                    })?;
-                    if response["id"].as_u64() != Some(id) {
-                        if response.get("method").is_some() {
-                            if collect_events {
-                                collected.push(response.clone());
-                            }
-                            self.pending_events.push(response);
-                        }
-                        continue;
-                    }
-                    if let Some(error) = response.get("error") {
-                        return Err(Error::new(
-                            ErrorKind::Protocol,
-                            phase,
-                            reply_err_certainty,
-                            format!("CDP error: {error}"),
-                        ));
-                    }
-                    let res = response.get("result").cloned().ok_or_else(|| {
-                        Error::new(
-                            ErrorKind::Protocol,
-                            Phase::Decode,
-                            reply_err_certainty,
-                            "CDP reply missing result",
-                        )
-                    })?;
-                    return Ok((res, collected));
-                }
-                Message::Close(_) => {
-                    return Err(Error::new(
-                        ErrorKind::Connection,
-                        phase,
-                        reply_err_certainty,
-                        "debugger connection closed",
-                    ));
-                }
-                Message::Ping(_) => self
-                    .socket
-                    .flush()
-                    .map_err(|e| failure(ErrorKind::Connection, phase, reply_err_certainty, e))?,
-                _ => {}
-            }
-        }
+        self.call_on_session(None, method, params, Phase::Execute, Certainty::Unknown)
     }
 
     fn ensure_page_enabled(&mut self) -> Result<()> {
@@ -403,7 +252,7 @@ impl CdpSession {
     }
 
     fn drain_lifecycle_buffer(&mut self) -> Vec<LifecycleEvent> {
-        let buffered = std::mem::take(&mut self.pending_events);
+        let buffered = self.rpc.drain_events();
         let mut events = Vec::new();
         for ev in buffered {
             match ev["method"].as_str().unwrap_or("") {
@@ -491,6 +340,7 @@ impl WebSession for CdpSession {
     fn target(&self) -> &TargetRef {
         &self.target
     }
+
     fn capabilities(&self) -> &[Capability] {
         if self.frame_id.is_none() {
             PAGE_PRELOAD_CAPS
@@ -498,6 +348,7 @@ impl WebSession for CdpSession {
             EVAL_ONLY_CAPS
         }
     }
+
     fn evaluate_page(&mut self, source: &str) -> Result<Value> {
         let mut params =
             json!({"expression":source,"returnByValue":true,"awaitPromise":true,"timeout":4000});
@@ -625,48 +476,20 @@ impl WebSession for CdpSession {
         let deadline = Instant::now() + timeout;
         while let Some(remaining) = deadline.checked_duration_since(Instant::now()) {
             let step = remaining.min(Duration::from_millis(200));
-            let _ = self.socket.get_mut().set_read_timeout(Some(step));
-            let read_res = self.socket.read();
-            let _ = self.socket.get_mut().set_read_timeout(Some(TIMEOUT));
-            match read_res {
-                Ok(Message::Text(text)) => {
-                    if let Ok(msg) = serde_json::from_str::<Value>(&text)
-                        && msg.get("method").is_some()
-                    {
-                        self.pending_events.push(msg);
-                        out.extend(self.drain_lifecycle_buffer());
-                        if !out.is_empty() {
-                            break;
-                        }
-                    }
-                }
-                Ok(Message::Ping(_)) => {
-                    self.socket
-                        .flush()
-                        .map_err(|e| transport_error(e, Phase::Execute, Certainty::Unknown))?;
-                }
-                Ok(Message::Close(_)) => {
-                    return Err(Error::new(
-                        ErrorKind::Connection,
-                        Phase::Execute,
-                        Certainty::Unknown,
-                        "debugger connection closed",
-                    ));
-                }
-                Err(tungstenite::Error::Io(io))
-                    if matches!(
-                        io.kind(),
-                        std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock
-                    ) =>
-                {
+            if let Some(msg) = self
+                .rpc
+                .read_next_event(step, Phase::Execute, Certainty::Unknown)?
+            {
+                self.rpc.push_event(msg);
+                out.extend(self.drain_lifecycle_buffer());
+                if !out.is_empty() {
                     break;
                 }
-                Err(e) => return Err(transport_error(e, Phase::Execute, Certainty::Unknown)),
-                Ok(_) => {}
             }
         }
         Ok(out)
     }
 }
+
 #[cfg(test)]
 mod tests;

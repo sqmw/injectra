@@ -7,5 +7,6 @@ publish.workspace = true
 
 [dependencies]
 injectra-core.workspace = true
+injectra-platform-common.workspace = true
 serde.workspace = true
 serde_json.workspace = true

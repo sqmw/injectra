@@ -1,4 +1,6 @@
 use super::*;
+use std::net::Ipv4Addr;
+use tungstenite::Message;
 
 fn reply_from_server(reply: Value) -> Result<Value> {
     let listener = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0))?;
@@ -204,7 +206,9 @@ fn subframe_session_resolves_default_main_world_context_and_rejects_missing_fram
 
 mod failure_contract {
     use super::*;
+    use std::net::Ipv4Addr;
     use std::net::TcpListener;
+    use tungstenite::Message;
     fn exchange(reply: Option<Value>) -> Error {
         let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
         let port = listener.local_addr().unwrap().port();
@@ -444,7 +448,7 @@ fn preload_installs_auto_attach_handles_children_and_maps_disconnect_to_unknown(
 
 #[test]
 fn transport_error_preserves_source_cause_chain() {
-    let err = transport_error(
+    let err = injectra_ws_rpc::transport_error(
         tungstenite::Error::ConnectionClosed,
         Phase::Execute,
         Certainty::Unknown,

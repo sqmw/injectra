@@ -113,51 +113,18 @@ pub(crate) fn preflight(a: &PreparedArtifact) -> Result<()> {
 
 fn find_running_exact(executable: &Path, expected_pid: Option<u32>) -> Result<Option<u32>> {
     #[cfg(target_os = "macos")]
-    {
-        let list = Command::new("/bin/ps")
-            .args(["-axo", "pid=,comm="])
-            .output()?;
-        for row in String::from_utf8_lossy(&list.stdout).lines() {
-            let row = row.trim();
-            if let Some((pid_s, path)) = row.split_once(char::is_whitespace)
-                && paths_equal(Path::new(path.trim()), executable)
-            {
-                let pid: u32 = pid_s
-                    .parse()
-                    .map_err(|_| invalid("Invalid process identity"))?;
-                if expected_pid.is_none_or(|want| want == pid) {
-                    return Ok(Some(pid));
-                }
-            }
-        }
-        Ok(None)
-    }
+    let processes = injectra_platform_macos::list_running_processes()?;
     #[cfg(target_os = "windows")]
-    {
-        let script = "Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath } | ForEach-Object { \"$($_.ProcessId)`t$($_.ExecutablePath)\" }";
-        let list = Command::new("powershell.exe")
-            .args(["-NoProfile", "-NonInteractive", "-Command", script])
-            .output()?;
-        for row in String::from_utf8_lossy(&list.stdout).lines() {
-            if let Some((pid_s, path)) = row.trim().split_once('\t')
-                && paths_equal(Path::new(path.trim()), executable)
-            {
-                let pid: u32 = pid_s
-                    .trim()
-                    .parse()
-                    .map_err(|_| invalid("Invalid process identity"))?;
-                if expected_pid.is_none_or(|want| want == pid) {
-                    return Ok(Some(pid));
-                }
-            }
-        }
-        Ok(None)
-    }
+    let processes = injectra_platform_windows::list_running_processes()?;
     #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-    {
-        let _ = (executable, expected_pid);
-        Ok(None)
-    }
+    let processes: Vec<injectra_platform_common::RunningProcess> = Vec::new();
+
+    Ok(processes
+        .into_iter()
+        .find(|p| {
+            paths_equal(&p.executable, executable) && expected_pid.is_none_or(|want| want == p.pid)
+        })
+        .map(|p| p.pid))
 }
 
 pub fn launch(a: &PreparedArtifact) -> Result<u32> {

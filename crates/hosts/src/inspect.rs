@@ -853,7 +853,7 @@ fn classify_directory_or_executable(
                 reason_codes: Vec::new(),
                 suggested_routes: Vec::new(),
             }];
-            if injectra_platform_windows::find_v8_modules(path).is_ok_and(|mods| !mods.is_empty()) {
+            if !injectra_platform_windows::find_v8_modules_in_layout(layout).is_empty() {
                 routes.push(windows_v8_route(layout.pe_arch));
             }
             return Ok(build_inspection_report(
@@ -883,7 +883,7 @@ pub fn inspect_app(path: &Path, port: Option<u16>) -> Result<InspectionReport> {
             "debugging port must be nonzero",
         ));
     }
-    let canonical = injectra_platform_windows::normalize_canonical_path(path)?;
+    let canonical = injectra_platform_common::normalize_canonical_path(path)?;
     if cfg!(target_os = "macos") && canonical.extension().and_then(|s| s.to_str()) == Some("app") {
         let info = injectra_platform_macos::inspect_app(&canonical)?;
         let electron_fw_exe = info
@@ -978,12 +978,6 @@ mod tests {
         ApplicationInfo {
             bundle_path: PathBuf::from("/tmp/Test.app"),
             executable: PathBuf::from("/tmp/Test.app/Contents/MacOS/Test"),
-            bundle_id: Some("io.test.app".into()),
-            version: Some("1.0.0".into()),
-            frameworks: frameworks
-                .iter()
-                .map(|f| f.dir_name.clone().into())
-                .collect(),
             framework_details: frameworks,
             resources_dir,
             linked_libraries: linked_libraries.into_iter().map(str::to_owned).collect(),

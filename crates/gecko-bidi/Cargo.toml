@@ -8,9 +8,9 @@ publish.workspace = true
 [dependencies]
 injectra-core.workspace = true
 injectra-web.workspace = true
+injectra-ws-rpc.workspace = true
 serde_json.workspace = true
-tungstenite.workspace = true
-url.workspace = true
 
 [dev-dependencies]
 injectra-application.workspace = true
+tungstenite.workspace = true

@@ -25,7 +25,7 @@
 | --- | --- | --- | --- |
 | 阶段 1 | [T-088](../TODO.md#t-088) | 商业宿主 Trusted Types 与正式 CLI 真机回测 | 在 macOS 与 Lenovo Windows 受控隔离环境下完成上述四类代表宿主正式 CLI 闭环测试，沉淀结构化实测证据；若暴露通用宿主时序或路径缺陷则按正规分层修复并补回归测试 |
 | 阶段 2 | [T-089](../TODO.md#t-089) | 兼容性总表刷新与正式 CLI 证据索引收口 | 更新[current-matrix.md](../compatibility/current-matrix.md)过时阅读口径（清理旧未推送与非正式 CLI 过期表述），增补 `M-002`/`M-003` 正式 CLI 路线、机器契约与实测边界索引，保持旧普查原貌 |
-| 阶段 3 | [T-090](../TODO.md#t-090) | 准备器纯 Rust ASAR 统一切换与 npm 依赖收口 | 扩展纯 Rust [asar.rs](../../crates/preparation/src/asar.rs) 覆盖目录与 macOS 符号链接重建，移除准备工具集中的 `@electron/asar`（含 11 个间接包），同步[依赖减重评估](../architecture/dependency-reduction.md)并通过双端全布局实测 |
+| 阶段 3 | [T-090](../TODO.md#t-090) | 准备器纯 Rust ASAR 统一切换与 npm 依赖收口 | 扩展纯 Rust [asar](../../crates/asar/src/lib.rs) 覆盖目录与 macOS 符号链接重建，移除准备工具集中的 `@electron/asar`（含 11 个间接包），同步[依赖减重评估](../architecture/dependency-reduction.md)并通过双端全布局实测 |
 
 ## 按需触发项与明确不纳入范围
 

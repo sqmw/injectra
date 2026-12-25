@@ -102,7 +102,7 @@ fn enumerate_processes() -> Result<Vec<RawProcess>> {
 }
 
 fn norm_key(path: &Path) -> String {
-    let canonical = injectra_platform_windows::normalize_canonical_path(path)
+    let canonical = injectra_platform_common::normalize_canonical_path(path)
         .unwrap_or_else(|_| path.to_path_buf());
     let text = canonical.to_string_lossy();
     if cfg!(windows) {
@@ -421,7 +421,7 @@ pub fn discover_running_for_executable(
     executable: &Path,
 ) -> Result<(Vec<DiscoveredProcess>, Vec<u16>, usize)> {
     let processes = enumerate_processes()?;
-    let canonical_app = injectra_platform_windows::normalize_canonical_path(app)?;
+    let canonical_app = injectra_platform_common::normalize_canonical_path(app)?;
     Ok(collect_process_candidates(
         &processes,
         Some(&canonical_app),
@@ -443,7 +443,7 @@ pub fn discover_running(app: Option<&Path>, pid: Option<u32>) -> Result<ProcessD
 
     let processes = enumerate_processes()?;
     let target_path = if let Some(app_path) = app {
-        Some(injectra_platform_windows::normalize_canonical_path(
+        Some(injectra_platform_common::normalize_canonical_path(
             app_path,
         )?)
     } else if let Some(target_pid) = pid {
@@ -537,7 +537,7 @@ pub fn resolve_windows_v8_target(
                 "Target PID must be nonzero",
             ));
         }
-        let exe_canon = injectra_platform_windows::normalize_canonical_path(exe_path)
+        let exe_canon = injectra_platform_common::normalize_canonical_path(exe_path)
             .unwrap_or_else(|_| exe_path.to_path_buf());
         let resolved_module = if let Some(explicit_mod) = module {
             Some(explicit_mod.to_path_buf())
@@ -738,7 +738,7 @@ fn unique_sandbox_profile_dir() -> Result<PathBuf> {
     fs::create_dir_all(&base)?;
     let dir = base.join(format!("profile-{}-{nanos}", std::process::id()));
     fs::create_dir(&dir)?;
-    injectra_platform_windows::normalize_canonical_path(&dir)
+    injectra_platform_common::normalize_canonical_path(&dir)
 }
 
 pub(crate) fn prepare_loopback_command(
@@ -883,7 +883,7 @@ pub fn acquire_managed_loopback(
             format!("Route gecko-bidi requires a Gecko host (cached engine: {engine})"),
         ));
     }
-    let canon_exe = injectra_platform_windows::normalize_canonical_path(executable)
+    let canon_exe = injectra_platform_common::normalize_canonical_path(executable)
         .unwrap_or_else(|_| executable.to_path_buf());
 
     let user_data_abs = match data_policy {
@@ -935,7 +935,7 @@ pub fn acquire_managed_loopback(
         }
         DataDirPolicy::IsolatedSandbox { dir: Some(dir) } => {
             fs::create_dir_all(dir)?;
-            Some(injectra_platform_windows::normalize_canonical_path(dir)?)
+            Some(injectra_platform_common::normalize_canonical_path(dir)?)
         }
         DataDirPolicy::IsolatedSandbox { dir: None } => Some(unique_sandbox_profile_dir()?),
     };
@@ -995,7 +995,7 @@ pub fn launch_loopback_session(
             format!("Unsupported loopback session launch route: {route}"),
         ));
     }
-    let canonical_app = injectra_platform_windows::normalize_canonical_path(app)?;
+    let canonical_app = injectra_platform_common::normalize_canonical_path(app)?;
     let report = inspect_app(&canonical_app, None)?;
     if user_data_dir.is_none()
         && let Ok((main_candidates, active_cdp_ports, _)) =
@@ -1055,7 +1055,7 @@ pub fn launch_loopback_session(
     )?;
     let user_data_abs = if let Some(dir) = user_data_dir {
         fs::create_dir_all(dir)?;
-        Some(injectra_platform_windows::normalize_canonical_path(dir)?)
+        Some(injectra_platform_common::normalize_canonical_path(dir)?)
     } else {
         None
     };

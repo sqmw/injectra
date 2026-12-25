@@ -75,7 +75,7 @@ impl HostRecipe {
     }
 
     pub fn compile(app: &Path, acquire: AcquisitionSpec) -> Result<Self> {
-        let canonical_app = injectra_platform_windows::normalize_canonical_path(app)?;
+        let canonical_app = injectra_platform_common::normalize_canonical_path(app)?;
         let report = inspect_app(&canonical_app, None)?;
         let route_name = acquire.route_name();
         let matched = report.routes.iter().find(|r| r.route == route_name);
@@ -193,7 +193,7 @@ impl HostRecipe {
         let check: FingerprintCheckResult =
             verify_host_fingerprint(target_app, self.exe_digest.as_ref(), &self.host_fingerprint)?;
         let updated_recipe = (check.status == FingerprintStatus::Renewed).then(|| {
-            let updated_app = injectra_platform_windows::normalize_canonical_path(target_app)
+            let updated_app = injectra_platform_common::normalize_canonical_path(target_app)
                 .unwrap_or_else(|_| target_app.to_path_buf());
             Self {
                 schema_version: self.schema_version,

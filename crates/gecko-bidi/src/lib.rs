@@ -4,13 +4,9 @@ use injectra_web::{
     LifecycleEvent, PAGE_EVALUATE, PAGE_PRELOAD, PageContext, PreloadRegistration, WebBackend,
     WebSession, WebTarget,
 };
+use injectra_ws_rpc::{RpcDialect, WsRpcClient, validate_loopback_ws_url};
 use serde_json::{Value, json};
-use std::{
-    net::{Ipv4Addr, SocketAddr, TcpStream},
-    time::{Duration, Instant},
-};
-use tungstenite::{Message, WebSocket};
-use url::Url;
+use std::time::Duration;
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const COMMAND_TIMEOUT: Duration = Duration::from_secs(10);
@@ -22,7 +18,7 @@ fn failure(kind: ErrorKind, phase: Phase, certainty: Certainty, message: String)
     Error::new(kind, phase, certainty, message)
 }
 
-pub(crate) fn validate_bidi_url(port: u16) -> Result<Url> {
+pub(crate) fn validate_bidi_url(port: u16) -> Result<String> {
     if port == 0 {
         return Err(Error::prepare(
             ErrorKind::InvalidInput,
@@ -30,22 +26,76 @@ pub(crate) fn validate_bidi_url(port: u16) -> Result<Url> {
         ));
     }
     let raw = format!("ws://127.0.0.1:{port}/session");
-    Url::parse(&raw).map_err(|e| {
-        failure(
-            ErrorKind::InvalidInput,
-            Phase::Connect,
-            Certainty::NotExecuted,
-            e.to_string(),
-        )
-        .caused_by(e)
-    })
+    validate_loopback_ws_url(&raw, port).map(|u| u.to_string())
+}
+
+struct BidiDialect;
+
+impl RpcDialect for BidiDialect {
+    fn build_request(&self, id: u64, method: &str, params: Value, _session: Option<&str>) -> Value {
+        json!({"id": id, "method": method, "params": params})
+    }
+
+    fn is_event(&self, message: &Value) -> bool {
+        message.get("type").and_then(Value::as_str) == Some("event")
+            || message.get("method").is_some()
+    }
+
+    fn parse_response(&self, message: &Value, phase: Phase, certainty: Certainty) -> Result<Value> {
+        if message.get("type").and_then(Value::as_str) == Some("error") {
+            let err_code = message
+                .get("error")
+                .and_then(Value::as_str)
+                .unwrap_or("unknown error");
+            let text = message
+                .get("message")
+                .and_then(Value::as_str)
+                .unwrap_or(err_code);
+            if err_code == "unsupported operation" && text.contains("System access is required") {
+                return Err(Error::new(
+                    ErrorKind::PolicyBlocked,
+                    phase,
+                    Certainty::NotExecuted,
+                    format!("BiDi {err_code}: {text}"),
+                ));
+            }
+            if matches!(err_code, "no such frame" | "no such window") {
+                return Err(Error::new(
+                    ErrorKind::TargetNotFound,
+                    phase,
+                    Certainty::NotExecuted,
+                    format!("BiDi {err_code}: {text}"),
+                ));
+            }
+            return Err(Error::new(
+                ErrorKind::Protocol,
+                phase,
+                certainty,
+                format!("BiDi {err_code}: {text}"),
+            ));
+        }
+        message.get("result").cloned().ok_or_else(|| {
+            Error::new(
+                ErrorKind::Protocol,
+                Phase::Decode,
+                certainty,
+                "WebDriver BiDi reply missing result",
+            )
+        })
+    }
+
+    fn timeout_message(&self, method: &str) -> String {
+        format!("WebDriver BiDi {method} timed out")
+    }
+
+    fn closed_message(&self) -> &'static str {
+        "WebDriver BiDi connection closed"
+    }
 }
 
 struct BidiConnection {
-    socket: WebSocket<TcpStream>,
-    next_id: u64,
+    rpc: WsRpcClient<BidiDialect>,
     session_active: bool,
-    pending_events: Vec<Value>,
 }
 
 impl BidiConnection {
@@ -54,62 +104,18 @@ impl BidiConnection {
     }
 
     fn open_with_timeout(port: u16, connect_timeout: Duration) -> Result<Self> {
-        let url = validate_bidi_url(port)?;
-        let stream = TcpStream::connect_timeout(
-            &SocketAddr::from((Ipv4Addr::LOCALHOST, port)),
+        let raw = validate_bidi_url(port)?;
+        let url = validate_loopback_ws_url(&raw, port)?;
+        let rpc = WsRpcClient::connect_loopback(
+            &url,
+            port,
             connect_timeout,
-        )
-        .map_err(|e| {
-            Error::new(
-                ErrorKind::Connection,
-                Phase::Connect,
-                Certainty::NotExecuted,
-                e.to_string(),
-            )
-            .caused_by(e)
-        })?;
-        stream
-            .set_read_timeout(Some(connect_timeout))
-            .map_err(|e| {
-                Error::new(
-                    ErrorKind::Connection,
-                    Phase::Connect,
-                    Certainty::NotExecuted,
-                    e.to_string(),
-                )
-                .caused_by(e)
-            })?;
-        stream
-            .set_write_timeout(Some(connect_timeout))
-            .map_err(|e| {
-                Error::new(
-                    ErrorKind::Connection,
-                    Phase::Connect,
-                    Certainty::NotExecuted,
-                    e.to_string(),
-                )
-                .caused_by(e)
-            })?;
-        let config = tungstenite::protocol::WebSocketConfig::default()
-            .max_message_size(Some(4 * 1024 * 1024))
-            .max_frame_size(Some(4 * 1024 * 1024));
-        let (socket, _) =
-            tungstenite::client::client_with_config(url.as_str(), stream, Some(config)).map_err(
-                |e| {
-                    Error::new(
-                        ErrorKind::Connection,
-                        Phase::Connect,
-                        Certainty::NotExecuted,
-                        e.to_string(),
-                    )
-                    .caused_by(e)
-                },
-            )?;
+            COMMAND_TIMEOUT,
+            BidiDialect,
+        )?;
         let mut conn = Self {
-            socket,
-            next_id: 1,
+            rpc,
             session_active: false,
-            pending_events: Vec::new(),
         };
         if let Err(err) = conn.call(
             "session.new",
@@ -118,8 +124,6 @@ impl BidiConnection {
             Certainty::NotExecuted,
             connect_timeout,
         ) {
-            // If `session.new` timed out after the server queued/created the singleton session,
-            // attempt a bounded `session.end` on Drop so future CLI calls are not locked out.
             if err.kind == ErrorKind::Timeout {
                 conn.session_active = true;
             }
@@ -137,141 +141,41 @@ impl BidiConnection {
         default_certainty: Certainty,
         timeout: Duration,
     ) -> Result<Value> {
-        let id = self.next_id;
-        self.next_id += 1;
-        self.socket
-            .send(Message::Text(
-                json!({"id": id, "method": method, "params": params})
-                    .to_string()
-                    .into(),
-            ))
-            .map_err(|e| {
-                Error::new(
-                    ErrorKind::Connection,
-                    Phase::Submit,
-                    Certainty::NotExecuted,
-                    e.to_string(),
-                )
-                .caused_by(e)
-            })?;
-        let deadline = Instant::now() + timeout;
-        loop {
-            let remaining = deadline
-                .checked_duration_since(Instant::now())
-                .ok_or_else(|| {
-                    Error::new(
-                        ErrorKind::Timeout,
-                        phase,
-                        default_certainty,
-                        format!("WebDriver BiDi {method} timed out"),
-                    )
-                })?;
-            self.socket
-                .get_mut()
-                .set_read_timeout(Some(remaining))
-                .map_err(|e| {
-                    Error::new(
-                        ErrorKind::Connection,
-                        phase,
-                        default_certainty,
-                        e.to_string(),
-                    )
-                    .caused_by(e)
-                })?;
-            let read_res = self.socket.read().map_err(|e| {
-                let kind = match &e {
-                    tungstenite::Error::Io(io)
-                        if matches!(
-                            io.kind(),
-                            std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock
-                        ) =>
-                    {
-                        ErrorKind::Timeout
-                    }
-                    _ => ErrorKind::Connection,
-                };
-                Error::new(kind, phase, default_certainty, e.to_string()).caused_by(e)
-            });
-            let _ = self
-                .socket
-                .get_mut()
-                .set_read_timeout(Some(COMMAND_TIMEOUT));
-            match read_res? {
-                Message::Text(text) => {
-                    let response: Value = serde_json::from_str(&text).map_err(|e| {
-                        Error::new(
-                            ErrorKind::Protocol,
-                            Phase::Decode,
-                            default_certainty,
-                            e.to_string(),
-                        )
-                        .caused_by(e)
-                    })?;
-                    if response.get("id").and_then(Value::as_u64) != Some(id) {
-                        if response.get("type").and_then(Value::as_str) == Some("event")
-                            || response.get("method").is_some()
-                        {
-                            self.pending_events.push(response);
-                        }
-                        continue;
-                    }
-                    if response.get("type").and_then(Value::as_str) == Some("error") {
-                        let err_code = response
-                            .get("error")
-                            .and_then(Value::as_str)
-                            .unwrap_or("unknown error");
-                        let message = response
-                            .get("message")
-                            .and_then(Value::as_str)
-                            .unwrap_or(err_code);
-                        if err_code == "unsupported operation"
-                            && message.contains("System access is required")
-                        {
-                            return Err(Error::new(
-                                ErrorKind::PolicyBlocked,
-                                phase,
-                                Certainty::NotExecuted,
-                                format!("BiDi {err_code}: {message}"),
-                            ));
-                        }
-                        if matches!(err_code, "no such frame" | "no such window") {
-                            return Err(Error::new(
-                                ErrorKind::TargetNotFound,
-                                phase,
-                                Certainty::NotExecuted,
-                                format!("BiDi {err_code}: {message}"),
-                            ));
-                        }
-                        return Err(Error::new(
-                            ErrorKind::Protocol,
-                            phase,
-                            default_certainty,
-                            format!("BiDi {err_code}: {message}"),
-                        ));
-                    }
-                    return response.get("result").cloned().ok_or_else(|| {
-                        Error::new(
-                            ErrorKind::Protocol,
-                            Phase::Decode,
-                            default_certainty,
-                            "WebDriver BiDi reply missing result",
-                        )
-                    });
-                }
-                Message::Close(_) => {
-                    return Err(Error::new(
-                        ErrorKind::Connection,
-                        phase,
-                        default_certainty,
-                        "WebDriver BiDi connection closed",
-                    ));
-                }
-                Message::Ping(_) => {
-                    let _ = self.socket.flush();
-                }
-                _ => {}
-            }
-        }
+        self.rpc
+            .call(
+                None,
+                method,
+                params,
+                phase,
+                Certainty::NotExecuted,
+                default_certainty,
+                timeout,
+                false,
+            )
+            .map(|(v, _)| v)
+    }
+
+    fn drain_events(&mut self) -> Vec<Value> {
+        self.rpc.drain_events()
+    }
+
+    fn poll_until<T, F>(
+        &mut self,
+        timeout: Duration,
+        phase: Phase,
+        certainty: Certainty,
+        mut map_batch: F,
+    ) -> Result<Vec<T>>
+    where
+        F: FnMut(Vec<Value>) -> Vec<T>,
+    {
+        self.rpc.poll_until(
+            timeout,
+            Duration::from_millis(200),
+            phase,
+            certainty,
+            |client| map_batch(client.drain_events()),
+        )
     }
 
     fn end_session(&mut self) {
@@ -285,7 +189,7 @@ impl BidiConnection {
                 CLOSE_TIMEOUT,
             );
         }
-        let _ = self.socket.close(None);
+        self.rpc.close();
     }
 }
 
@@ -578,8 +482,7 @@ struct GeckoBidiSession {
 }
 
 impl GeckoBidiSession {
-    fn drain_lifecycle_buffer(&mut self) -> Vec<LifecycleEvent> {
-        let buffered = std::mem::take(&mut self.conn.pending_events);
+    fn map_lifecycle_events(buffered: Vec<Value>) -> Vec<LifecycleEvent> {
         let mut events = Vec::new();
         for ev in buffered {
             let method = ev.get("method").and_then(Value::as_str).unwrap_or("");
@@ -627,6 +530,10 @@ impl GeckoBidiSession {
             }
         }
         events
+    }
+
+    fn drain_lifecycle_buffer(&mut self) -> Vec<LifecycleEvent> {
+        Self::map_lifecycle_events(self.conn.drain_events())
     }
 }
 
@@ -789,75 +696,24 @@ impl WebSession for GeckoBidiSession {
                 "WebDriver BiDi lifecycle polling requires a top-level browsing context",
             ));
         }
-        let mut out = self.drain_lifecycle_buffer();
-        if !out.is_empty() || timeout.is_zero() {
-            return Ok(out);
-        }
-        let deadline = Instant::now() + timeout;
-        while let Some(remaining) = deadline.checked_duration_since(Instant::now()) {
-            let step = remaining.min(Duration::from_millis(200));
-            let _ = self.conn.socket.get_mut().set_read_timeout(Some(step));
-            let read_res = self.conn.socket.read();
-            let _ = self
-                .conn
-                .socket
-                .get_mut()
-                .set_read_timeout(Some(COMMAND_TIMEOUT));
-            match read_res {
-                Ok(Message::Text(text)) => {
-                    if let Ok(msg) = serde_json::from_str::<Value>(&text)
-                        && (msg.get("type").and_then(Value::as_str) == Some("event")
-                            || msg.get("method").is_some())
-                    {
-                        self.conn.pending_events.push(msg);
-                        out.extend(self.drain_lifecycle_buffer());
-                        if !out.is_empty() {
-                            break;
-                        }
-                    }
-                }
-                Ok(Message::Ping(_)) => {
-                    let _ = self.conn.socket.flush();
-                }
-                Ok(Message::Close(_)) => {
-                    return Err(Error::new(
-                        ErrorKind::Connection,
-                        Phase::Execute,
-                        Certainty::Unknown,
-                        "WebDriver BiDi connection closed",
-                    ));
-                }
-                Err(tungstenite::Error::Io(io))
-                    if matches!(
-                        io.kind(),
-                        std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock
-                    ) =>
-                {
-                    break;
-                }
-                Err(e) => {
-                    return Err(Error::new(
-                        ErrorKind::Connection,
-                        Phase::Execute,
-                        Certainty::Unknown,
-                        e.to_string(),
-                    )
-                    .caused_by(e));
-                }
-                Ok(_) => {}
-            }
-        }
-        Ok(out)
+        self.conn.poll_until(
+            timeout,
+            Phase::Execute,
+            Certainty::Unknown,
+            Self::map_lifecycle_events,
+        )
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::net::{Ipv4Addr, TcpStream};
     use std::sync::{
         Arc,
         atomic::{AtomicBool, Ordering},
     };
+    use tungstenite::Message;
 
     #[test]
     fn bidi_backend_handles_frames_eval_errors_and_releases_session_on_drop() {

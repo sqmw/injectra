@@ -1,5 +1,25 @@
 [workspace]
-members = ["crates/core", "crates/web", "crates/application", "crates/native", "crates/hosts", "crates/cdp", "crates/gecko-bidi", "crates/platform-macos", "crates/platform-windows", "crates/cli", "crates/frida", "crates/electron-gadget", "crates/webkit", "crates/webview2", "crates/bootstrap", "crates/preparation"]
+members = [
+  "crates/core",
+  "crates/platform-common",
+  "crates/asar",
+  "crates/ws-rpc",
+  "crates/web",
+  "crates/application",
+  "crates/native",
+  "crates/hosts",
+  "crates/cdp",
+  "crates/gecko-bidi",
+  "crates/platform-macos",
+  "crates/platform-windows",
+  "crates/cli",
+  "crates/frida",
+  "crates/electron-gadget",
+  "crates/webkit",
+  "crates/webview2",
+  "crates/bootstrap",
+  "crates/preparation",
+]
 resolver = "3"
 
 [workspace.package]
@@ -19,6 +39,9 @@ tungstenite = { version = "0.30", default-features = false, features = ["handsha
 url = "2.5"
 uuid = { version = "1", features = ["v4"] }
 injectra-core = { path = "crates/core" }
+injectra-platform-common = { path = "crates/platform-common" }
+injectra-asar = { path = "crates/asar" }
+injectra-ws-rpc = { path = "crates/ws-rpc" }
 injectra-web = { path = "crates/web" }
 injectra-application = { path = "crates/application" }
 injectra-cdp = { path = "crates/cdp" }

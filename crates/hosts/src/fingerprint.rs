@@ -206,12 +206,11 @@ pub fn compute_exe_digest(executable: &Path) -> Result<ExeDigest> {
 }
 
 /// Resolve the host's main executable path using lightweight layout inspection only
-/// (never triggers full binary marker scanning).
+/// (never triggers full binary marker scanning or codesign/otool).
 pub fn resolve_fast_executable(app: &Path) -> Result<PathBuf> {
-    let canonical = injectra_platform_windows::normalize_canonical_path(app)?;
+    let canonical = injectra_platform_common::normalize_canonical_path(app)?;
     if cfg!(target_os = "macos") && canonical.extension().and_then(|s| s.to_str()) == Some("app") {
-        let info = injectra_platform_macos::inspect_app(&canonical)?;
-        return Ok(info.executable);
+        return injectra_platform_macos::resolve_executable(&canonical);
     }
     let layout = injectra_platform_windows::inspect_layout(&canonical)?;
     Ok(layout.executable)
@@ -229,7 +228,7 @@ pub fn verify_host_fingerprint(
         ));
     }
 
-    let canonical = injectra_platform_windows::normalize_canonical_path(app)?;
+    let canonical = injectra_platform_common::normalize_canonical_path(app)?;
     let (fast_executable, snapshot, format) = if cfg!(target_os = "macos")
         && canonical.extension().and_then(|s| s.to_str()) == Some("app")
     {
