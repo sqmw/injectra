@@ -21,7 +21,7 @@ pub(super) struct Request {
 }
 
 impl Request {
-    pub fn create(root: &Path) -> io::Result<Self> {
+    pub(super) fn create(root: &Path) -> io::Result<Self> {
         fs::create_dir_all(root)?;
         if let Err(e) = prune(root, LIMIT) {
             warn(root, &e);
@@ -51,18 +51,18 @@ impl Request {
         })
     }
 
-    pub fn path(&self) -> &Path {
+    pub(super) fn path(&self) -> &Path {
         &self.dir
     }
-    pub fn started(&mut self) {
+    pub(super) fn started(&mut self) {
         self.started = true;
     }
 
-    pub fn exited(&mut self, success: bool) {
+    pub(super) fn exited(&mut self, success: bool) {
         self.clean_exit = success;
     }
 
-    pub fn finish<T>(self, result: Result<T>) -> Result<T> {
+    pub(super) fn finish<T>(self, result: Result<T>) -> Result<T> {
         let retain = !self.clean_exit
             || result.as_ref().is_err_and(|err| {
                 err.certainty == Certainty::Unknown

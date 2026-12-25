@@ -727,3 +727,33 @@ D-006参考归档边界补充：接入、桥接与验证工具可以保留，可
 ```
 
 [T-128](TODO.md#t-128) · [复核依据与增量](validation/t128/sampling.md) · [v1 与 v2 记录](archive/T-128.md#t-128)
+
+<a id="d-028"></a>
+## D-028 · 全仓低耦合高内聚重构、内部支撑 Crate 拓扑与冗余清理边界
+
+```tracking-decision
+{
+  "id": "D-028",
+  "date": "2026-12-25",
+  "status": "accepted",
+  "conclusion": "按 7 大软件设计原则与 23 种设计模式对 Injectra 实施分阶段架构重构与冗余清理：工作区由 16 crate 演进为 19 crate，新增三个仅依赖 core 的纯内部支撑 crate（platform-common、asar、ws-rpc）以编译期 DAG 强制消除跨 crate 重复与跨平台反向依赖，D-010 适配策略计数保持 10/32 不变；WebSession 通过 PreloadSession 对象安全扩展端口（as_preload）落实 ISP/LSP；同步修复全仓审计核实的 10 项正确性与性能 Bug；清理 Tier 1 死代码/冗余依赖、合并 Tier 2 重复脚手架、按授权退役代码零引用历史脚本及拖带已废弃 @electron/asar 的旧 resource-patch 工具链，保留 D-004 native 契约、D-006 references 及历史验证证据正文。",
+  "trigger": "用户在完成多轮实机验证扩样后明确要求暂停新功能推进，全面评审代码质量、拆分可复用组件、增强内聚并清理长期只增不减累积的垃圾与死代码，并于 2026-12-25 批准分阶段重构计划。",
+  "context": "承接 0eff95a 基线与 D-004/D-006/D-007/D-010/D-022；覆盖并升格原 P3 候选 T-108，将全仓重构登记为 T-139，与后续 QtWebEngine 及配方多操作新功能分期解耦。",
+  "affects": [
+    "工作区 16→19 crate 拓扑与 scripts/check-architecture.mjs 依赖白名单",
+    "WebSession/PreloadSession 扩展端口与 web::rpc/frida::HelperClient 共享适配层",
+    "hosts/gecko-bidi/cdp/bootstrap/cli/preparation/frida 多语言模块拆分与 10 项 Bug 修复",
+    "Tier 1-3 死代码与过时 resource-patch 工具链清理及文档引用同步"
+  ],
+  "alternatives": [
+    "维持 16 crate 不变：hosts 与 preparation 无法共享纯 Rust ASAR，hosts 在 macOS 仍跨依赖 platform-windows，cdp 与 gecko-bidi 无法共用回环 WS-RPC",
+    "保留胖 WebSession 接口：4/6 后端与全部子帧继续背负空拒绝实现并滋生 poll_lifecycle 守卫不对称",
+    "在重构中混入 QtWebEngine 识别与配方 remove 新功能：放大回归面，违背小步可撤销提交原则",
+    "直接删除 tests/validation 或 references 历史证据：违反 D-006 与历史证据不可变红线"
+  ],
+  "commit": "本条所在提交",
+  "supersedes": []
+}
+```
+
+[T-139](TODO.md#t-139) · [T-108](TODO.md#t-108) · [架构边界](architecture/boundaries.md) · [代码地图](architecture/code-map.md)

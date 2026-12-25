@@ -10,7 +10,7 @@ pub(super) struct Journal {
     root: PathBuf,
 }
 impl Journal {
-    pub fn open(root: &Path, ack: Option<&str>) -> Result<Self> {
+    pub(super) fn open(root: &Path, ack: Option<&str>) -> Result<Self> {
         let this = Self { root: root.into() };
         let pending = this.root.join("pending.json");
         if pending.exists() {
@@ -52,13 +52,13 @@ impl Journal {
         fs::File::open(&self.root)?.sync_all()?;
         Ok(())
     }
-    pub fn begin(&self, id: &str, version: &str, target: &str, files: &Value) -> Result<()> {
+    pub(super) fn begin(&self, id: &str, version: &str, target: &str, files: &Value) -> Result<()> {
         self.write(
             "pending.json",
             &json!({"request_id":id,"version":version,"target":target,"files":files}),
         )
     }
-    pub fn complete(&self, value: &Value, certainty: Certainty) -> Result<()> {
+    pub(super) fn complete(&self, value: &Value, certainty: Certainty) -> Result<()> {
         self.write("receipt.json", value)?;
         if certainty != Certainty::Unknown {
             fs::remove_file(self.root.join("pending.json"))?;

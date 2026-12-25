@@ -16,7 +16,6 @@ injectra-web.workspace = true
 injectra-cdp.workspace = true
 injectra-gecko-bidi.workspace = true
 injectra-hosts.workspace = true
-serde.workspace = true
 serde_json.workspace = true
 clap = { version = "4.6", features = ["derive"] }
 
@@ -27,7 +26,9 @@ injectra-frida.workspace = true
 
 injectra-bootstrap.workspace = true
 injectra-preparation.workspace = true
-tokio = { version = "1", features = ["rt-multi-thread", "net", "signal", "sync", "time"] }
-axum = "0.8"
+tokio = { workspace = true, features = ["rt-multi-thread", "net", "signal", "sync", "time"] }
+axum.workspace = true
 fs2 = "0.4"
+
+[target.'cfg(unix)'.dependencies]
 libc = "0.2"

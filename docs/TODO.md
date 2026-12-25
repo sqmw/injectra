@@ -158,6 +158,42 @@
 
 ## 当前执行
 
+<a id="t-139"></a>
+### T-139 · 全仓代码质量重构、内聚拆分与冗余清理
+
+```tracking-task
+{
+  "id": "T-139",
+  "name": "全仓代码质量重构、内聚拆分与冗余清理",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "in_progress",
+  "priority": "P0",
+  "unplanned_reason": "用户明确要求暂停新功能推进，按 7 大软件设计原则与 23 种设计模式开展全仓代码质量评审、低耦合高内聚重构与冗余/死代码清理。",
+  "goal": "分 6 个可独立验证与回退的阶段完成死代码与依赖清理、10 项已核实 Bug 根因修复、底层支撑 crate 抽取（platform-common/asar/ws-rpc）、高体量核心模块拆分（同步闭环 T-108）、WebSession ISP 扩展端口拆分、CLI 与多语言 Helper 收敛及外围测试/脚本整理。",
+  "scope": "遵循 D-028，保持 core 零依赖、native D-004 独立、references D-006 不动、D-010 策略计数 10/32 不变及历史验收证据不可变；不混入 QtWebEngine 或配方 remove 新功能。",
+  "execution_ref": "TODO.md#t-139",
+  "acceptance": "Phase 0 至 Phase 5 逐阶段小步提交，每阶段通过 make check 与专项回归；全仓重构收口时通过 make check、make check-workspace、clippy -W unreachable_pub、make test-frida/test-electron/test-recipe/test-preparation 及文档/代码地图同步。",
+  "acceptance_evidence": []
+}
+```
+
+[D-028](DECISIONS.md#d-028) · [T-108](#t-108)
+
+```tracking-execution
+{
+  "id": "T-139/E-001",
+  "name": "全仓分阶段架构重构与冗余清理",
+  "task_id": "T-139",
+  "task_version": "v1",
+  "status": "running",
+  "authorization": "2026-12-25 用户审阅全仓代码质量评审与分阶段重构计划后明确批准按推荐方案推进：16→19 内部支撑 crate（platform-common/asar/ws-rpc）、WebSession 拆分 PreloadSession ISP 扩展端口、Phase 0-5 纯重构+修 Bug 与 Tier 1/2/3（清理零引用旧脚本及废弃 @electron/asar resource-patch 工具链，保留历史探针/验证证据与 references）。",
+  "scope": "Phase 0 清理与依赖收敛 → Phase 1 十项 Bug 修复 → Phase 2 共享支撑 crate 与 web::rpc → Phase 3 核心模块拆分与 DIP/ISP 修复 → Phase 4 CLI 与多语言 Helper 收敛 → Phase 5 外围脚本测试与文档收敛。",
+  "steps": [],
+  "evidence": []
+}
+```
+
 <a id="t-122"></a>
 ### T-122 · 联想 Windows 交互桌面与六款应用复验
 

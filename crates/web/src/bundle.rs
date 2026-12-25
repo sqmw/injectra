@@ -32,7 +32,7 @@ pub struct Bundle {
     pub html_mode: HtmlMode,
 }
 
-pub fn validate_id(id: &str) -> Result<()> {
+pub(crate) fn validate_id(id: &str) -> Result<()> {
     if id.is_empty()
         || id.len() > 80
         || !id

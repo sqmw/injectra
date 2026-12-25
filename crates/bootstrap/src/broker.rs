@@ -210,18 +210,6 @@ impl Broker {
             .last_seen = Instant::now();
         Ok(())
     }
-    pub fn invalidate_instance(&self, artifact: &str, instance: &str) {
-        let mut i = self.inner.lock().unwrap();
-        let ids = i
-            .connections
-            .iter()
-            .filter(|(_, c)| c.artifact == artifact && c.instance == instance)
-            .map(|(id, _)| id.clone())
-            .collect::<Vec<_>>();
-        for id in ids {
-            invalidate(&mut i, &id, "Owned process exited");
-        }
-    }
     pub fn poll(&self, session: &str) -> Result<Option<Command>> {
         let mut i = self.inner.lock().unwrap();
         sweep(&mut i);
@@ -341,11 +329,7 @@ impl Broker {
                     name: p.name.clone(),
                     guest_type: p.guest_type.clone(),
                     applied_revision: c.applied.get(&p.id).cloned(),
-                    capabilities: vec![
-                        "web.page.evaluate".into(),
-                        "web.page.reload".into(),
-                        "web.page.logs".into(),
-                    ],
+                    capabilities: vec!["web.page.evaluate".into()],
                 })
             })
             .collect()
@@ -385,9 +369,6 @@ impl Broker {
             timeout,
             Some(request_id),
         )
-    }
-    pub fn reload(&self, target: &str, timeout: Duration) -> Result<Value> {
-        self.dispatch(target, "", "reload", "", timeout, None)
     }
     fn dispatch(
         &self,

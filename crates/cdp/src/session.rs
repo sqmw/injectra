@@ -72,11 +72,11 @@ pub(crate) struct CdpSession {
     pending_events: Vec<Value>,
 }
 impl CdpSession {
-    pub fn connect(address: &str, port: u16, target: TargetRef) -> Result<Self> {
+    pub(crate) fn connect(address: &str, port: u16, target: TargetRef) -> Result<Self> {
         Self::connect_with_frame(address, port, target, None)
     }
 
-    pub fn connect_with_frame(
+    pub(crate) fn connect_with_frame(
         address: &str,
         port: u16,
         target: TargetRef,

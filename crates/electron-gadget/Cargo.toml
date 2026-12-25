@@ -12,4 +12,4 @@ serde_json.workspace = true
 
 [dev-dependencies]
 injectra-application.workspace = true
-tempfile = "3"
+tempfile.workspace = true

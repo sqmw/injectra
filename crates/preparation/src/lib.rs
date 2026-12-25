@@ -201,9 +201,6 @@ fn run<T: DeserializeOwned>(request: Value) -> Result<T> {
     serde_json::from_value(value["value"].clone())
         .map_err(|e| Error::prepare(ErrorKind::Protocol, "Invalid preparation result").caused_by(e))
 }
-pub fn probe(app: &Path) -> Result<Probe> {
-    run(json!({"operation":"probe","source_app":app}))
-}
 pub fn plan(request: &PrepareRequest) -> Result<PreparationPlan> {
     run(json!({"operation":"plan","source_app":request.source_app,"data_mode":request.data_mode}))
 }

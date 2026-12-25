@@ -10,6 +10,3 @@ injectra-core.workspace = true
 injectra-web.workspace = true
 injectra-frida.workspace = true
 serde_json.workspace = true
-
-[dev-dependencies]
-injectra-application.workspace = true

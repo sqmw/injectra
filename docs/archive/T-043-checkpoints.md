@@ -89,7 +89,7 @@ plan为显式外部JSON数组（name/exe/version/可选args），不在产品核
 
 ## pre-runtime实验准备（尚未等同正式Windows prepare/dev）
 
-新增[受控副本工具](../../tests/windows/prepare-copy.mjs)，按显式包路径处理目录/ASAR及版本化资源根；入口和[共享ASAR重建](../../crates/preparation/helper/archive.mjs)复用原准备器，不按软件品牌分支。[Windows PE完整性](../../tests/windows/pe-integrity.mjs)按[Electron官方格式](https://www.electronjs.org/docs/latest/tutorial/asar-integrity)更新匹配的原头摘要，不关闭fuse；变更PE资源的副本不承诺保留原Authenticode签名，原文件不修改。
+新增受控副本工具（原 `tests/windows/prepare-copy.mjs`，已随 T-139 退役，由正式 `crates/preparation` 替代），按显式包路径处理目录/ASAR及版本化资源根；入口和[共享ASAR重建](../../crates/preparation/helper/archive.mjs)复用原准备器，不按软件品牌分支。[Windows PE完整性](../../tests/windows/pe-integrity.mjs)按[Electron官方格式](https://www.electronjs.org/docs/latest/tutorial/asar-integrity)更新匹配的原头摘要，不关闭fuse；变更PE资源的副本不承诺保留原Authenticode签名，原文件不修改。
 
 [PE32/PE64格式测试](../../tests/windows/pe-integrity.test.mjs)验证只更新匹配记录、错误基线不写、拒绝越界。依赖由[独立锁文件](../../tests/windows/tools/package.json)声明，安装到仓库外；既有runtime CLI不因此要求Node。[可选远程Electron合同](../../crates/bootstrap/tests/remote_live.rs)使用真实Bootstrap/WebBackend和单一Web runtime验证更新与清理，默认ignored，需要显式私有配置及回环SSH桥。
 

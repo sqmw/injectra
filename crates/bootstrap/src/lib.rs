@@ -13,9 +13,7 @@ use injectra_web::{PAGE_EVALUATE, PageContext, WebBackend, WebSession, WebTarget
 use serde_json::Value;
 use std::sync::Arc;
 use std::time::Duration;
-pub const PAGE_RELOAD: Capability = Capability("web.page.reload");
-pub const PAGE_LOGS: Capability = Capability("web.page.logs");
-const CAPABILITIES: &[Capability] = &[PAGE_EVALUATE, PAGE_RELOAD, PAGE_LOGS];
+const CAPABILITIES: &[Capability] = &[PAGE_EVALUATE];
 pub const EVALUATION_SOURCE: &str = include_str!("../helper/evaluation.cjs");
 pub const BOOTSTRAP_SOURCE: &str = include_str!("../helper/bootstrap.cjs");
 
@@ -43,13 +41,6 @@ impl BootstrapBackend {
             submission: Some((request.into(), revision.into())),
         }
     }
-    pub fn with_timeout(mut self, timeout: Duration) -> Self {
-        self.timeout = timeout;
-        self
-    }
-    pub fn broker(&self) -> &Arc<Broker> {
-        &self.broker
-    }
     pub fn evaluate_revision(
         &self,
         target: &TargetRef,
@@ -59,10 +50,6 @@ impl BootstrapBackend {
         target.ensure_backend(&self.id)?;
         self.broker
             .submit(target.key(), revision, source, self.timeout)
-    }
-    pub fn reload(&self, target: &TargetRef) -> Result<Value> {
-        target.ensure_backend(&self.id)?;
-        self.broker.reload(target.key(), self.timeout)
     }
 }
 impl BootstrapBackend {

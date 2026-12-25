@@ -4,7 +4,6 @@ mod asar_probe;
 mod companions;
 pub use companions::CompanionSentinel;
 pub mod discover;
-pub mod electron;
 pub mod fingerprint;
 pub mod inspect;
 mod ownership;
@@ -15,9 +14,8 @@ pub use acquire::{AcquiredSessionDescriptor, AcquisitionSpec, DataDirPolicy};
 pub use asar_probe::PackageSummary;
 pub use discover::{
     DiscoveredProcess, ProcessDiscoveryReport, ResolvedWindowsV8Target, WaitDiscoveryReport,
-    WaitStage, acquire_loopback_from_cached_host, acquire_managed_loopback, discover_running,
-    discover_running_for_executable, launch_loopback_session, resolve_windows_v8_target,
-    wait_for_host_stage,
+    WaitStage, acquire_managed_loopback, discover_running, discover_running_for_executable,
+    launch_loopback_session, resolve_windows_v8_target, wait_for_host_stage,
 };
 pub use fingerprint::{
     ExeDigest, FingerprintCheckResult, FingerprintStatus, HostFingerprint, compute_exe_digest,

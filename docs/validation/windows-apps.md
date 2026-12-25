@@ -95,7 +95,7 @@ Folo根Folo.exe经7-Zip证实为Setup.exe，原便携部署只留下安装器。
 
 - Mac维护源码，经Git放入仓库外Windows source-69ddebc验证checkout，不覆盖D:\language同步目录。WindowsRust1.96.1/MSVC编译CLI，Node24.18.0执行测试。core/native/web/application/cdp单测与doc tests通过；曾误用mise rustdoc的失败保留，后续仅在命令环境指定既有RUSTDOC修正。
 - [交互启动与原生执行](../../scripts/windows-cdp-smoke.py)、[SSH传输](../../scripts/windows_remote.py)、[只核对自有进程的收尾](../../scripts/windows-clean-owned.py)、[结果汇总](../../scripts/summarize-windows-tests.py)。清理默认dry-run，用户已明确批准后才对核验过的本轮PID/创建时间/路径操作，初始会话排除。
-- [Gecko测试客户端](../../scripts/windows-gecko-verify.mjs)、[Win32 Hook](../../scripts/windows-frida-hook.py)/[agent](../../tests/windows/dispatch-hook.js)、[副本准备](../../tests/windows/prepare-copy.mjs)、[PE完整性](../../tests/windows/pe-integrity.mjs)、[ASAR增量保留](../../tests/windows/append-asar.mjs)、[真实Bootstrap合同](../../crates/bootstrap/tests/remote_live.rs)。后三者是测试工具，不是正式Windows准备器。
+- [Gecko测试客户端](../../scripts/windows-gecko-verify.mjs)、[Win32 Hook](../../scripts/windows-frida-hook.py)/[agent](../../tests/windows/dispatch-hook.js)、历史副本准备器（原 `tests/windows/prepare-copy.mjs`，已随 T-139 退役）、[PE完整性](../../tests/windows/pe-integrity.mjs)、[ASAR增量保留](../../tests/windows/append-asar.mjs)、[真实Bootstrap合同](../../crates/bootstrap/tests/remote_live.rs)。后三者是测试工具，不是正式Windows准备器。
 - 新资源路径保持[Electron完整性格式](https://www.electronjs.org/docs/latest/tutorial/asar-integrity)，不关闭fuse；变更PE资源的副本不保证原Authenticode签名。仅源基线匹配的自有副本可修改，原安装程序/数据保留。
 - Mac make check、三类Electron准备回归、四项入口测试、PE32/64与ASAR元数据保留格式测试通过。Windows特有探针已完成真实验证的范围按上表，其余格式测试不是App兼容性证明。
 

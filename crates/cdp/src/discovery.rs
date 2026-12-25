@@ -17,11 +17,15 @@ pub(crate) struct Page {
 }
 
 impl Page {
-    pub fn target(&self, backend: &BackendId) -> WebTarget {
+    pub(crate) fn target(&self, backend: &BackendId) -> WebTarget {
         self.target_with_context(backend, PageContext::MainFrame)
     }
 
-    pub fn target_with_context(&self, backend: &BackendId, context: PageContext) -> WebTarget {
+    pub(crate) fn target_with_context(
+        &self,
+        backend: &BackendId,
+        context: PageContext,
+    ) -> WebTarget {
         WebTarget {
             reference: TargetRef::new(backend, self.id.clone()),
             context,

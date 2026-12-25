@@ -9,8 +9,15 @@ rust-version = "1.93"
 publish = false
 
 [workspace.dependencies]
+axum = "0.8"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
+sha2 = "0.10"
+tempfile = "3"
+tokio = "1"
+tungstenite = { version = "0.30", default-features = false, features = ["handshake"] }
+url = "2.5"
+uuid = { version = "1", features = ["v4"] }
 injectra-core = { path = "crates/core" }
 injectra-web = { path = "crates/web" }
 injectra-application = { path = "crates/application" }
@@ -20,14 +27,9 @@ injectra-platform-macos = { path = "crates/platform-macos" }
 injectra-platform-windows = { path = "crates/platform-windows" }
 injectra-native = { path = "crates/native" }
 injectra-hosts = { path = "crates/hosts" }
-
 injectra-frida = { path = "crates/frida" }
 injectra-electron-gadget = { path = "crates/electron-gadget" }
-
 injectra-webkit = { path = "crates/webkit" }
-
 injectra-webview2 = { path = "crates/webview2" }
-
 injectra-bootstrap = { path = "crates/bootstrap" }
-
 injectra-preparation = { path = "crates/preparation" }

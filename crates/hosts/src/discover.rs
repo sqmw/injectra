@@ -849,32 +849,6 @@ fn spawn_and_wait_loopback(
 }
 
 #[allow(clippy::too_many_arguments)]
-pub fn acquire_loopback_from_cached_host(
-    app: &Path,
-    executable: &Path,
-    host_family: HostFamily,
-    engine: &str,
-    route: &str,
-    requested_port: Option<u16>,
-    data_policy: &DataDirPolicy,
-    extra_args: &[String],
-    wait_ms: u64,
-) -> Result<AcquiredSessionDescriptor> {
-    acquire_managed_loopback(
-        app,
-        executable,
-        host_family,
-        engine,
-        route,
-        requested_port,
-        data_policy,
-        extra_args,
-        wait_ms,
-    )
-    .map(|session| session.descriptor)
-}
-
-#[allow(clippy::too_many_arguments)]
 pub fn acquire_managed_loopback(
     app: &Path,
     executable: &Path,

@@ -18,9 +18,12 @@ build:
 	sh scripts/cargo.sh build --workspace --locked
 
 
-test: test-webkit-host test-gecko-html-unit
+test: test-webkit-host test-gecko-html-unit test-bootstrap-eval
 	sh scripts/cargo.sh test --workspace --locked
 	$(MAKE) test-web
+
+test-bootstrap-eval:
+	node --test crates/bootstrap/tests/evaluation.test.cjs
 
 test-web:
 	node --test tests/runtime.test.mjs

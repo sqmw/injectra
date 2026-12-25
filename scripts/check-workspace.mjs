@@ -56,7 +56,12 @@ for (const file of ["Cargo.lock", "tests/package-lock.json", "tests/windows/tool
   console.log(file, "sha256", createHash("sha256").update(readFileSync(resolve(root, file))).digest("hex"));
 }
 
-const suite = ["tests/runtime.test.mjs", "tests/webkit/host-contract.test.mjs", "tests/gecko/parsed-html.test.mjs"];
+const suite = [
+  "tests/runtime.test.mjs",
+  "tests/webkit/host-contract.test.mjs",
+  "tests/gecko/parsed-html.test.mjs",
+  "crates/bootstrap/tests/evaluation.test.cjs",
+];
 const windows = readdirSync(resolve(root, "tests/windows"))
   .filter(name => name.endsWith(".test.mjs")).sort();
 for (const name of ["append-asar", "cef-init", "copy-tree", "pe-integrity"]) {

@@ -186,7 +186,7 @@ fn candidate_paths(main: &str) -> Vec<String> {
     }
 }
 
-pub fn probe_electron_package(resources_dir: &Path) -> PackageSummary {
+pub(crate) fn probe_electron_package(resources_dir: &Path) -> PackageSummary {
     let asar_path = resources_dir.join("app.asar");
     let dir_pkg_path = resources_dir.join("app/package.json");
     let has_asar = asar_path.is_file();

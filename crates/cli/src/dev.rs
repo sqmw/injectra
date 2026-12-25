@@ -21,7 +21,7 @@ use journal::Journal;
 fn output(value: Value) {
     println!("{value}");
 }
-pub fn run(
+pub(crate) fn run(
     artifact: &Path,
     bundle: &Path,
     selected: Option<&str>,
