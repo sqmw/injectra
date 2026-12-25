@@ -208,13 +208,15 @@ function track(wc) {
     catch { return; }
     if (wc.isDestroyed() || p.generation !== generation || !sameFrame(p)) return;
     p.ready = true;
-    await syncSubframes(p);
     flush().catch(() => {});
+    await syncSubframes(p);
+    if (p.subframes && p.subframes.size > 0) flush().catch(() => {});
   }
-  wc.on('did-start-navigation', (_event, url, inPlace, mainFrame) => {
-    // New Electron event-detail forms are handled conservatively.
-    if (typeof url === 'object') { if (url.isMainFrame !== false && !url.isSameDocument) invalidate(p); }
-    else if (mainFrame !== false && !inPlace) invalidate(p);
+  // Invalidate only on committed non-same-document main-frame navigation so
+  // cancelled `will-navigate` (`event.preventDefault()`) never bricks a live page.
+  wc.on('did-navigate', () => {
+    invalidate(p);
+    flush().catch(() => {});
   });
   wc.on('did-frame-navigate', (_event, _url, _code, _status, isMainFrame, frameProcessId, frameRoutingId) => {
     if (!isMainFrame && p.subframes && frameProcessId !== undefined && frameRoutingId !== undefined) {

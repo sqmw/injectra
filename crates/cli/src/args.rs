@@ -61,7 +61,7 @@ pub enum SessionCommand {
         #[arg(long, default_value_t = 250)]
         poll_ms: u64,
     },
-    /// Launch an isolated target instance (loopback CDP or macOS Gadget/WebKit session).
+    /// Launch an isolated target instance (loopback CDP/Gecko BiDi or macOS Gadget/WebKit session).
     Launch {
         #[arg(long)]
         app: PathBuf,
@@ -317,7 +317,7 @@ pub enum Command {
         /// Explicitly allow a new attempt after this unresolved request.
         #[arg(long)]
         acknowledge_unknown: Option<String>,
-        /// Opt-in: re-apply the current increment after same-page reload with identical origin/URL and clean journal.
+        /// Opt-in: re-apply the current increment after same-page reload with identical URL and clean journal (active on bootstrap, cdp, and gecko-bidi; no-op on on-demand Frida backends).
         #[arg(long)]
         reapply_on_reload: bool,
     },
@@ -358,7 +358,7 @@ pub enum Command {
         #[arg(long)]
         ignore_case: bool,
     },
-    /// Arm document-start preload across navigations and child targets until stopped or duration expires.
+    /// Arm document-start preload across navigations on supported top-level CDP or Gecko BiDi targets until stopped or duration expires.
     Preload {
         #[command(flatten)]
         endpoint: Endpoint,
@@ -431,14 +431,14 @@ pub enum Command {
         #[arg(long)]
         port: Option<u16>,
     },
-    /// Print a read-only loopback CDP launch plan; never starts an application.
+    /// Print a read-only launch plan (loopback CDP, QtWebEngine/WebView2 env, or Gecko BiDi); never starts an application.
     LaunchPlan {
         #[arg(long)]
         app: PathBuf,
         #[arg(long)]
         port: u16,
     },
-    /// Manage isolated Gadget/WKWebView session descriptors (launch, register, verify).
+    /// Discover running hosts, wait for readiness, launch isolated instances, attach Windows V8, or manage Gadget/WKWebView sessions.
     Session {
         #[command(subcommand)]
         action: SessionCommand,

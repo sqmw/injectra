@@ -161,13 +161,31 @@ fn bundle_present(list_value: &Value, bundle_id: &str) -> bool {
     })
 }
 
+const BOOTSTRAP_REBOUND_TIMEOUT: Duration = Duration::from_secs(15);
+
 fn find_bootstrap_rebound_target(
     backend: &BootstrapBackend,
     broker: &Broker,
     affinity: &BootstrapAffinity,
     stop: &AtomicBool,
 ) -> Result<Option<WebTarget>> {
-    let deadline = Instant::now() + Duration::from_secs(5);
+    find_bootstrap_rebound_target_with_timeout(
+        backend,
+        broker,
+        affinity,
+        stop,
+        BOOTSTRAP_REBOUND_TIMEOUT,
+    )
+}
+
+fn find_bootstrap_rebound_target_with_timeout(
+    backend: &BootstrapBackend,
+    broker: &Broker,
+    affinity: &BootstrapAffinity,
+    stop: &AtomicBool,
+    timeout: Duration,
+) -> Result<Option<WebTarget>> {
+    let deadline = Instant::now() + timeout;
     while Instant::now() < deadline {
         if stop.load(Ordering::Relaxed) {
             return Ok(None);
@@ -184,6 +202,15 @@ fn find_bootstrap_rebound_target(
             .find(|t| t.reference.key() == matched.id)
         {
             return Ok(Some(web_target));
+        }
+        // Fail fast if the same page finished loading a different URL (D-031 same-URL contract).
+        if statuses.iter().any(|s| {
+            s.instance == affinity.instance
+                && s.pid == affinity.pid
+                && s.page == affinity.page
+                && s.url != affinity.url
+        }) {
+            return Ok(None);
         }
         thread::sleep(Duration::from_millis(100));
     }
@@ -761,5 +788,101 @@ mod tests {
         assert!(bundle_present(&v, "a.b"));
         assert!(!bundle_present(&v, "missing"));
         assert!(!bundle_present(&json!({}), "a.b"));
+    }
+
+    #[test]
+    fn bootstrap_rebound_fast_fails_on_url_change_and_rebinds_on_same_url() {
+        use injectra_bootstrap::{Broker, Hello, Page, Register, Report, proof, random_token};
+        use std::sync::Arc;
+        let broker = Arc::new(Broker::new());
+        let key = random_token();
+        broker.register_artifact("art", &key).unwrap();
+        let hello = Hello {
+            artifact: "art".into(),
+            instance: "inst".into(),
+            pid: 99,
+            client_nonce: random_token(),
+        };
+        let ch = broker.challenge(hello.clone()).unwrap();
+        let cp = proof(
+            &key,
+            "client",
+            &hello.artifact,
+            &hello.instance,
+            hello.pid,
+            &hello.client_nonce,
+            &ch.server_nonce,
+        )
+        .unwrap();
+        let reg = broker
+            .authenticate(Register {
+                challenge_id: ch.challenge_id,
+                client_proof: cp,
+            })
+            .unwrap();
+        let make_page = |generation: &str, url: &str| Page {
+            id: "1".into(),
+            generation: generation.into(),
+            title: "T".into(),
+            url: url.into(),
+            context_kind: None,
+            parent_page: None,
+            frame_id: None,
+            depth: None,
+            name: None,
+            guest_type: None,
+        };
+        let affinity = BootstrapAffinity {
+            instance: "inst".into(),
+            pid: 99,
+            page: "1".into(),
+            url: "https://host.test/a".into(),
+        };
+        let backend = BootstrapBackend::new(Arc::clone(&broker));
+        let stop = AtomicBool::new(false);
+
+        // 1. Different URL on same page -> immediate fast-fail (well below 10s timeout).
+        broker
+            .report(
+                &reg.session,
+                Report {
+                    pages: vec![make_page("gen2", "https://host.test/b")],
+                    receipts: vec![],
+                    logs: vec![],
+                },
+            )
+            .unwrap();
+        let t0 = Instant::now();
+        let missed = find_bootstrap_rebound_target_with_timeout(
+            &backend,
+            &broker,
+            &affinity,
+            &stop,
+            Duration::from_secs(10),
+        )
+        .unwrap();
+        assert!(missed.is_none());
+        assert!(t0.elapsed() < Duration::from_secs(2));
+
+        // 2. Identical URL with fresh generation -> rebinds cleanly.
+        broker
+            .report(
+                &reg.session,
+                Report {
+                    pages: vec![make_page("gen3", "https://host.test/a")],
+                    receipts: vec![],
+                    logs: vec![],
+                },
+            )
+            .unwrap();
+        let rebound = find_bootstrap_rebound_target_with_timeout(
+            &backend,
+            &broker,
+            &affinity,
+            &stop,
+            Duration::from_secs(2),
+        )
+        .unwrap();
+        assert!(rebound.is_some());
     }
 }

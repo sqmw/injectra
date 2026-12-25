@@ -257,7 +257,8 @@ impl SessionStore {
     }
 
     pub(super) fn targets(&self) -> Vec<TargetStatus> {
-        self.connections
+        let mut out: Vec<TargetStatus> = self
+            .connections
             .values()
             .flat_map(|c| {
                 c.pages.values().map(|p| TargetStatus {
@@ -279,6 +280,26 @@ impl SessionStore {
                     capabilities: vec!["web.page.evaluate".into()],
                 })
             })
-            .collect()
+            .collect();
+        out.sort_by(|a, b| {
+            a.artifact
+                .cmp(&b.artifact)
+                .then_with(|| a.pid.cmp(&b.pid))
+                .then_with(|| a.instance.cmp(&b.instance))
+                .then_with(|| page_sort_key(&a.page).cmp(&page_sort_key(&b.page)))
+                .then_with(|| a.generation.cmp(&b.generation))
+                .then_with(|| a.id.cmp(&b.id))
+        });
+        out
     }
+}
+
+fn page_sort_key(page: &str) -> (u8, u64, &str) {
+    let digits = page.bytes().take_while(|b| b.is_ascii_digit()).count();
+    if digits > 0
+        && let Ok(num) = page[..digits].parse::<u64>()
+    {
+        return (0, num, &page[digits..]);
+    }
+    (1, 0, page)
 }

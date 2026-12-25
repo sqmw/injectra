@@ -546,3 +546,31 @@ fn guest_views_are_excluded_from_default_targets_but_included_with_frames() {
             .any(|t| matches!(t.context, PageContext::GuestView { .. }))
     );
 }
+
+#[test]
+fn targets_are_deterministically_ordered_across_multi_window_pages() {
+    let (b, s, _) = connected();
+    let mk = |id: &str| Page {
+        id: id.into(),
+        generation: format!("g-{id}"),
+        title: format!("Page {id}"),
+        url: format!("https://example.test/{id}"),
+        context_kind: None,
+        parent_page: None,
+        frame_id: None,
+        depth: None,
+        name: None,
+        guest_type: None,
+    };
+    b.report(
+        &s,
+        Report {
+            pages: vec![mk("10"), mk("2"), mk("1_frame_2_3"), mk("1")],
+            receipts: vec![],
+            logs: vec![],
+        },
+    )
+    .unwrap();
+    let ordered: Vec<String> = b.targets().into_iter().map(|t| t.page).collect();
+    assert_eq!(ordered, vec!["1", "1_frame_2_3", "2", "10"]);
+}
