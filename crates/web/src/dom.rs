@@ -217,20 +217,8 @@ impl<'a> Parser<'a> {
 
     fn parse_element(&mut self, in_svg: bool, depth: usize) -> Result<DomNode> {
         self.pos += 1; // '<'
-        let tag_start = self.pos;
-        if self.pos >= self.bytes.len() || !self.bytes[self.pos].is_ascii_alphabetic() {
-            return Err(self.err("invalid HTML tag name in declarative DOM"));
-        }
-        while self.pos < self.bytes.len() && is_name_char(self.bytes[self.pos]) {
-            self.pos += 1;
-        }
-        let raw_tag = &self.src[tag_start..self.pos];
-        let lower_tag = raw_tag.to_ascii_lowercase();
-        if lower_tag == "script" {
-            return Err(self.err(
-                "declarative DOM mode rejects <script> elements; put behavior in the bundle JS file",
-            ));
-        }
+        let (raw_tag, lower_tag) = self.parse_tag_name()?;
+        self.validate_safe_tag(&lower_tag)?;
         let svg = in_svg || lower_tag == "svg";
         let tag = if svg {
             raw_tag.to_owned()
@@ -238,77 +226,7 @@ impl<'a> Parser<'a> {
             lower_tag.clone()
         };
 
-        let mut attrs = Vec::new();
-        let mut self_closing = false;
-        loop {
-            self.skip_ws();
-            if self.pos >= self.bytes.len() {
-                return Err(self.err(format!("unterminated opening tag <{raw_tag}>")));
-            }
-            if self.bytes[self.pos] == b'>' {
-                self.pos += 1;
-                break;
-            }
-            if self.src[self.pos..].starts_with("/>") {
-                self.pos += 2;
-                self_closing = true;
-                break;
-            }
-            let attr_start = self.pos;
-            while self.pos < self.bytes.len() && is_name_char(self.bytes[self.pos]) {
-                self.pos += 1;
-            }
-            if self.pos == attr_start {
-                return Err(self.err(format!("invalid attribute syntax inside <{raw_tag}>")));
-            }
-            let raw_attr = &self.src[attr_start..self.pos];
-            let lower_attr = raw_attr.to_ascii_lowercase();
-            if lower_attr.starts_with("on") {
-                return Err(self.err(format!(
-                    "declarative DOM mode rejects inline event handler attribute {raw_attr}; bind listeners in JS"
-                )));
-            }
-            let attr_name = if svg { raw_attr.to_owned() } else { lower_attr };
-            self.skip_ws();
-            let attr_val = if self.pos < self.bytes.len() && self.bytes[self.pos] == b'=' {
-                self.pos += 1;
-                self.skip_ws();
-                if self.pos >= self.bytes.len() {
-                    return Err(self.err(format!("missing value for attribute {attr_name}")));
-                }
-                let quote = self.bytes[self.pos];
-                if quote == b'"' || quote == b'\'' {
-                    self.pos += 1;
-                    let val_start = self.pos;
-                    while self.pos < self.bytes.len() && self.bytes[self.pos] != quote {
-                        self.pos += 1;
-                    }
-                    if self.pos >= self.bytes.len() {
-                        return Err(
-                            self.err(format!("unterminated attribute value for {attr_name}"))
-                        );
-                    }
-                    let val = decode_entities(&self.src[val_start..self.pos]);
-                    self.pos += 1;
-                    val
-                } else {
-                    let val_start = self.pos;
-                    while self.pos < self.bytes.len()
-                        && !self.bytes[self.pos].is_ascii_whitespace()
-                        && self.bytes[self.pos] != b'>'
-                        && !(self.bytes[self.pos] == b'/'
-                            && self.bytes.get(self.pos + 1) == Some(&b'>'))
-                    {
-                        self.pos += 1;
-                    }
-                    decode_entities(&self.src[val_start..self.pos])
-                }
-            } else {
-                String::new()
-            };
-            attrs.push((attr_name, attr_val));
-        }
-
+        let (attrs, self_closing) = self.parse_attributes(raw_tag, svg)?;
         self.bump_node()?;
         let children = if self_closing || (!svg && is_void_html_tag(&lower_tag)) {
             Vec::new()
@@ -322,6 +240,107 @@ impl<'a> Parser<'a> {
             attrs,
             children,
         })
+    }
+
+    fn parse_tag_name(&mut self) -> Result<(&'a str, String)> {
+        let tag_start = self.pos;
+        if self.pos >= self.bytes.len() || !self.bytes[self.pos].is_ascii_alphabetic() {
+            return Err(self.err("invalid HTML tag name in declarative DOM"));
+        }
+        while self.pos < self.bytes.len() && is_name_char(self.bytes[self.pos]) {
+            self.pos += 1;
+        }
+        let raw_tag = &self.src[tag_start..self.pos];
+        Ok((raw_tag, raw_tag.to_ascii_lowercase()))
+    }
+
+    fn validate_safe_tag(&self, lower_tag: &str) -> Result<()> {
+        if lower_tag == "script" {
+            return Err(self.err(
+                "declarative DOM mode rejects <script> elements; put behavior in the bundle JS file",
+            ));
+        }
+        Ok(())
+    }
+
+    fn validate_safe_attr(&self, raw_attr: &str, lower_attr: &str) -> Result<()> {
+        if lower_attr.starts_with("on") {
+            return Err(self.err(format!(
+                "declarative DOM mode rejects inline event handler attribute {raw_attr}; bind listeners in JS"
+            )));
+        }
+        Ok(())
+    }
+
+    fn parse_attributes(
+        &mut self,
+        raw_tag: &str,
+        svg: bool,
+    ) -> Result<(Vec<(String, String)>, bool)> {
+        let mut attrs = Vec::new();
+        loop {
+            self.skip_ws();
+            if self.pos >= self.bytes.len() {
+                return Err(self.err(format!("unterminated opening tag <{raw_tag}>")));
+            }
+            if self.bytes[self.pos] == b'>' {
+                self.pos += 1;
+                return Ok((attrs, false));
+            }
+            if self.src[self.pos..].starts_with("/>") {
+                self.pos += 2;
+                return Ok((attrs, true));
+            }
+            let attr_start = self.pos;
+            while self.pos < self.bytes.len() && is_name_char(self.bytes[self.pos]) {
+                self.pos += 1;
+            }
+            if self.pos == attr_start {
+                return Err(self.err(format!("invalid attribute syntax inside <{raw_tag}>")));
+            }
+            let raw_attr = &self.src[attr_start..self.pos];
+            let lower_attr = raw_attr.to_ascii_lowercase();
+            self.validate_safe_attr(raw_attr, &lower_attr)?;
+            let attr_name = if svg { raw_attr.to_owned() } else { lower_attr };
+            let attr_val = self.parse_attr_value(&attr_name)?;
+            attrs.push((attr_name, attr_val));
+        }
+    }
+
+    fn parse_attr_value(&mut self, attr_name: &str) -> Result<String> {
+        self.skip_ws();
+        if self.pos >= self.bytes.len() || self.bytes[self.pos] != b'=' {
+            return Ok(String::new());
+        }
+        self.pos += 1;
+        self.skip_ws();
+        if self.pos >= self.bytes.len() {
+            return Err(self.err(format!("missing value for attribute {attr_name}")));
+        }
+        let quote = self.bytes[self.pos];
+        if quote == b'"' || quote == b'\'' {
+            self.pos += 1;
+            let val_start = self.pos;
+            while self.pos < self.bytes.len() && self.bytes[self.pos] != quote {
+                self.pos += 1;
+            }
+            if self.pos >= self.bytes.len() {
+                return Err(self.err(format!("unterminated attribute value for {attr_name}")));
+            }
+            let val = decode_entities(&self.src[val_start..self.pos]);
+            self.pos += 1;
+            Ok(val)
+        } else {
+            let val_start = self.pos;
+            while self.pos < self.bytes.len()
+                && !self.bytes[self.pos].is_ascii_whitespace()
+                && self.bytes[self.pos] != b'>'
+                && !(self.bytes[self.pos] == b'/' && self.bytes.get(self.pos + 1) == Some(&b'>'))
+            {
+                self.pos += 1;
+            }
+            Ok(decode_entities(&self.src[val_start..self.pos]))
+        }
     }
 }
 

@@ -1,8 +1,13 @@
 //! Reusable Web injection use cases; concrete backends are supplied by the caller.
-use injectra_core::{Certainty, Error, ErrorKind, Phase, Result, TargetRef, require_capability};
-use injectra_web::{Bundle, PAGE_EVALUATE, TargetSelector, WebBackend, WebTarget};
+use injectra_core::{
+    Capability, Certainty, Error, ErrorKind, Phase, Result, TargetRef, require_capability,
+};
+use injectra_web::{
+    Bundle, PAGE_EVALUATE, POLICY_ERROR_PREFIX, TargetSelector, WebBackend, WebSession, WebTarget,
+};
 use serde_json::Value;
 use std::{
+    ops::ControlFlow,
     path::Path,
     thread,
     time::{Duration, Instant},
@@ -10,7 +15,7 @@ use std::{
 
 fn classify_policy_error(error: Error) -> Error {
     let message = error.to_string();
-    if error.kind == ErrorKind::Execution && message.contains("[injectra:policy:") {
+    if error.kind == ErrorKind::Execution && message.contains(POLICY_ERROR_PREFIX) {
         Error::new(
             ErrorKind::PolicyBlocked,
             error.phase,
@@ -21,6 +26,49 @@ fn classify_policy_error(error: Error) -> Error {
     } else {
         error
     }
+}
+
+fn poll_until<T, E>(
+    wait_ms: u64,
+    poll_ms: u64,
+    mut step: impl FnMut() -> ControlFlow<Result<T>, E>,
+    on_timeout: impl FnOnce(E) -> Error,
+) -> Result<T> {
+    let deadline = (wait_ms > 0).then(|| Instant::now() + Duration::from_millis(wait_ms));
+    let interval = Duration::from_millis(poll_ms.clamp(50, 2000));
+    loop {
+        let retry_state = match step() {
+            ControlFlow::Break(done) => return done,
+            ControlFlow::Continue(state) => state,
+        };
+        let Some(limit) = deadline else {
+            return Err(on_timeout(retry_state));
+        };
+        let now = Instant::now();
+        if now >= limit {
+            return Err(on_timeout(retry_state));
+        }
+        thread::sleep((limit - now).min(interval));
+    }
+}
+
+pub(crate) fn connect_checked(
+    backend: &dyn WebBackend,
+    target: &TargetRef,
+    required: &[Capability],
+) -> Result<Box<dyn WebSession>> {
+    target.ensure_backend(backend.id())?;
+    let session = backend.connect(target)?;
+    if session.target() != target {
+        return Err(Error::prepare(
+            ErrorKind::InvalidInput,
+            "backend connected a different target",
+        ));
+    }
+    for cap in required {
+        require_capability(session.capabilities(), *cap)?;
+    }
+    Ok(session)
 }
 
 pub fn targets(backend: &dyn WebBackend) -> Result<Vec<WebTarget>> {
@@ -46,33 +94,31 @@ pub fn targets_wait(
     if wait_ms == 0 {
         return query();
     }
-    let deadline = Instant::now() + Duration::from_millis(wait_ms);
-    let interval = Duration::from_millis(poll_ms.clamp(50, 2000));
-    loop {
-        let last_error: Option<String> = match query() {
-            Ok(list) if !list.is_empty() => return Ok(list),
-            Ok(_) => None,
+    poll_until(
+        wait_ms,
+        poll_ms,
+        || match query() {
+            Ok(list) if !list.is_empty() => ControlFlow::Break(Ok(list)),
+            Ok(_) => ControlFlow::Continue(None),
             Err(err)
                 if err.kind == ErrorKind::Connection && err.certainty == Certainty::NotExecuted =>
             {
-                Some(err.to_string())
+                ControlFlow::Continue(Some(err.to_string()))
             }
-            Err(err) => return Err(err),
-        };
-        let now = Instant::now();
-        if now >= deadline {
+            Err(err) => ControlFlow::Break(Err(err)),
+        },
+        |last_error| {
             let detail = last_error
                 .map(|msg| format!(" ({msg})"))
                 .unwrap_or_default();
-            return Err(Error::new(
+            Error::new(
                 ErrorKind::Timeout,
                 Phase::Discover,
                 Certainty::NotExecuted,
                 format!("Timed out after {wait_ms}ms waiting for debuggable target{detail}"),
-            ));
-        }
-        thread::sleep((deadline - now).min(interval));
-    }
+            )
+        },
+    )
 }
 
 pub fn select_targets_wait(
@@ -90,31 +136,24 @@ pub fn select_targets_wait(
             backend.targets()
         }
     };
-    let deadline = (wait_ms > 0).then(|| Instant::now() + Duration::from_millis(wait_ms));
-    let interval = Duration::from_millis(poll_ms.clamp(50, 2000));
-    loop {
-        let retry_error = match query() {
+    poll_until(
+        wait_ms,
+        poll_ms,
+        || match query() {
             Ok(list) => match selector.select(&list) {
-                Ok(matched) => return Ok(matched.into_iter().cloned().collect()),
-                Err(err) if err.kind == ErrorKind::TargetNotFound => err,
-                Err(err) => return Err(err),
+                Ok(matched) => ControlFlow::Break(Ok(matched.into_iter().cloned().collect())),
+                Err(err) if err.kind == ErrorKind::TargetNotFound => ControlFlow::Continue(err),
+                Err(err) => ControlFlow::Break(Err(err)),
             },
             Err(err)
                 if err.kind == ErrorKind::Connection && err.certainty == Certainty::NotExecuted =>
             {
-                err
+                ControlFlow::Continue(err)
             }
-            Err(err) => return Err(err),
-        };
-        let Some(limit) = deadline else {
-            return Err(retry_error);
-        };
-        let now = Instant::now();
-        if now >= limit {
-            return Err(retry_error);
-        }
-        thread::sleep((limit - now).min(interval));
-    }
+            Err(err) => ControlFlow::Break(Err(err)),
+        },
+        |retry_error| retry_error,
+    )
 }
 
 mod preload;
@@ -141,15 +180,7 @@ pub fn eval(backend: &dyn WebBackend, target: &TargetRef, expression: &str) -> R
     )
 }
 pub fn execute(backend: &dyn WebBackend, target: &TargetRef, program: &str) -> Result<Value> {
-    target.ensure_backend(backend.id())?;
-    let mut session = backend.connect(target)?;
-    if session.target() != target {
-        return Err(Error::prepare(
-            ErrorKind::InvalidInput,
-            "backend connected a different target",
-        ));
-    }
-    require_capability(session.capabilities(), PAGE_EVALUATE)?;
+    let mut session = connect_checked(backend, target, &[PAGE_EVALUATE])?;
     session
         .evaluate_page(program)
         .map_err(classify_policy_error)

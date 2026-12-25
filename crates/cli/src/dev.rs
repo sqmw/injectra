@@ -217,7 +217,7 @@ fn watch(
                         Ok(_) => Certainty::Executed,
                         Err(e) => e.certainty,
                     };
-                    let receipt = json!({"event":"execution","request_id":request,"version":revision.hash,"target":target.reference.key(),"files":revision.files,"location":result.as_ref().err().and_then(|e|revision.source_location(&e.to_string())),"certainty":certainty.as_str(),"result":result.as_ref().ok(),"error":result.as_ref().err().map(ToString::to_string)});
+                    let receipt = json!({"event":"execution","request_id":request,"version":revision.hash,"target":target.reference.key(),"files":revision.files,"location":result.as_ref().err().and_then(|e|revision.source_location_with(&e.to_string(), injectra_bootstrap::is_request_frame_for_revision)),"certainty":certainty.as_str(),"result":result.as_ref().ok(),"error":result.as_ref().err().map(ToString::to_string)});
                     journal.complete(&receipt, certainty)?;
                     output(receipt);
                     if certainty == Certainty::Unknown {

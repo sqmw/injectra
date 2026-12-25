@@ -1,4 +1,4 @@
-use injectra_core::{BackendId, Capability, Error, ErrorKind, Result, TargetRef};
+use injectra_core::{BackendId, Capability, Result, TargetRef};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::time::Duration;
@@ -62,29 +62,24 @@ pub trait WebSession {
     fn capabilities(&self) -> &[Capability];
     fn evaluate_page(&mut self, source: &str) -> Result<Value>;
 
-    /// Register a document-initialization script executed automatically on future navigations.
-    fn add_preload_script(&mut self, _source: &str) -> Result<PreloadRegistration> {
-        Err(Error::prepare(
-            ErrorKind::Unsupported,
-            "session backend does not support document-start preload scripts",
-        ))
+    /// Optional extension port for sessions that support document-start preload scripts
+    /// and lifecycle event observation.
+    fn as_preload(&mut self) -> Option<&mut dyn PreloadSession> {
+        None
     }
+}
+
+/// Optional extension of [`WebSession`] for backends that support document-start
+/// preload script registration and navigation/child-target lifecycle observation.
+pub trait PreloadSession: WebSession {
+    /// Register a document-initialization script executed automatically on future navigations.
+    fn add_preload_script(&mut self, source: &str) -> Result<PreloadRegistration>;
 
     /// Unregister a previously installed document-initialization script.
-    fn remove_preload_script(&mut self, _script_id: &str) -> Result<()> {
-        Err(Error::prepare(
-            ErrorKind::Unsupported,
-            "session backend does not support document-start preload scripts",
-        ))
-    }
+    fn remove_preload_script(&mut self, script_id: &str) -> Result<()>;
 
     /// Drain pending navigation or child-target lifecycle events up to `timeout`.
-    fn poll_lifecycle(&mut self, _timeout: Duration) -> Result<Vec<LifecycleEvent>> {
-        Err(Error::prepare(
-            ErrorKind::Unsupported,
-            "session backend does not support lifecycle event polling",
-        ))
-    }
+    fn poll_lifecycle(&mut self, timeout: Duration) -> Result<Vec<LifecycleEvent>>;
 }
 
 pub trait WebBackend {

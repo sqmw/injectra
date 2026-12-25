@@ -8,8 +8,8 @@ mod fixture {
 use injectra_application::{DeliverySpec, PayloadBinding, execute_bindings};
 use injectra_core::{BackendId, Capability, Certainty, Error, ErrorKind, Phase, Result, TargetRef};
 use injectra_web::{
-    MatchCardinality, PAGE_EVALUATE, PAGE_PRELOAD, PageContext, PreloadRegistration,
-    TargetSelector, WebBackend, WebSession, WebTarget,
+    LifecycleEvent, MatchCardinality, PAGE_EVALUATE, PAGE_PRELOAD, PageContext,
+    PreloadRegistration, PreloadSession, TargetSelector, WebBackend, WebSession, WebTarget,
 };
 use serde_json::Value;
 use std::{
@@ -120,6 +120,11 @@ impl WebSession for Session {
         self.calls.evaluations.set(n);
         Ok(Value::Null)
     }
+    fn as_preload(&mut self) -> Option<&mut dyn PreloadSession> {
+        Some(self)
+    }
+}
+impl PreloadSession for Session {
     fn add_preload_script(&mut self, _: &str) -> Result<PreloadRegistration> {
         self.calls
             .registrations
@@ -140,6 +145,9 @@ impl WebSession for Session {
             ));
         }
         Ok(())
+    }
+    fn poll_lifecycle(&mut self, _: std::time::Duration) -> Result<Vec<LifecycleEvent>> {
+        Ok(vec![])
     }
 }
 fn binding(f: &fixture::BundleFixture) -> PayloadBinding {

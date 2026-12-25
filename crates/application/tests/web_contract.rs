@@ -264,7 +264,7 @@ fn policy_blocked_mount_error_is_separated_from_script_execution_error() {
 #[test]
 fn preload_watch_and_targets_wait_enforce_capabilities_lifecycle_and_no_retry_on_unknown() {
     use injectra_application::{PreloadOptions, preload_watch, targets_wait};
-    use injectra_web::{LifecycleEvent, PAGE_PRELOAD, PreloadRegistration};
+    use injectra_web::{LifecycleEvent, PAGE_PRELOAD, PreloadRegistration, PreloadSession};
     use std::sync::atomic::AtomicBool;
     use std::time::Duration;
 
@@ -326,6 +326,11 @@ fn preload_watch_and_targets_wait_enforce_capabilities_lifecycle_and_no_retry_on
             }
             Ok(json!({"status":"applied"}))
         }
+        fn as_preload(&mut self) -> Option<&mut dyn PreloadSession> {
+            Some(self)
+        }
+    }
+    impl PreloadSession for LifecycleSession {
         fn add_preload_script(&mut self, source: &str) -> Result<PreloadRegistration> {
             assert!(source.contains(r#""waitMs":10000"#));
             Ok(PreloadRegistration {

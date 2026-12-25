@@ -149,12 +149,7 @@ pub(crate) fn directory(layout: &WindowsAppLayout) -> Result<CompanionSentinel> 
         ]
         .iter()
         .any(|f| name.eq_ignore_ascii_case(f))
-            || (path != &layout.executable
-                && path.parent() == Some(&layout.component_dir)
-                && path
-                    .extension()
-                    .is_some_and(|e| e.eq_ignore_ascii_case("exe"))
-                && !injectra_platform_windows::is_auxiliary_exe_path(path))
+            || crate::inspect::evidence::is_sibling_primary_exe(path, layout)
         {
             files.push(path.clone());
         }

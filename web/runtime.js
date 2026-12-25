@@ -1,6 +1,7 @@
 async function injectraRuntime(request, execute) {
   const key = Symbol.for("injectra.runtime.v1");
-  const registry = globalThis[key] ??= new Map();
+  const state = globalThis[key] ??= { entries: new Map(), busy: new Set() };
+  const { entries: registry, busy } = state;
   if (!request || typeof request !== "object") throw new Error("Invalid runtime request");
   if (request.operation === "list") {
     return {
@@ -12,7 +13,6 @@ async function injectraRuntime(request, execute) {
     };
   }
   const { id } = request;
-  const busy = registry.busy ??= new Set();
   if (busy.has(id)) throw new Error(`Bundle operation already in progress: ${id}`);
   busy.add(id);
 

@@ -17,6 +17,11 @@ const CAPABILITIES: &[Capability] = &[PAGE_EVALUATE];
 pub const EVALUATION_SOURCE: &str = include_str!("../helper/evaluation.cjs");
 pub const BOOTSTRAP_SOURCE: &str = include_str!("../helper/bootstrap.cjs");
 
+/// Match a stack frame emitted by `evaluation.cjs` (`injectra://request/<id>?revision=<hash>&...`).
+pub fn is_request_frame_for_revision(frame: &str, revision_hash: &str) -> bool {
+    frame.contains("injectra://request/") && frame.contains(&format!("?revision={revision_hash}&"))
+}
+
 pub struct BootstrapBackend {
     id: BackendId,
     broker: Arc<Broker>,
@@ -54,8 +59,8 @@ impl BootstrapBackend {
 }
 impl BootstrapBackend {
     fn map_target(&self, t: &TargetStatus, all: &[TargetStatus]) -> WebTarget {
-        let context = match t.context_kind.as_deref() {
-            Some("sub-frame") => {
+        let context = match t.context_kind {
+            Some(ContextKind::SubFrame) => {
                 let raw_parent = t.parent_page.as_deref().unwrap_or("");
                 let resolved_parent = all
                     .iter()
@@ -69,7 +74,7 @@ impl BootstrapBackend {
                     name: t.name.clone(),
                 }
             }
-            Some("guest-view") => {
+            Some(ContextKind::GuestView) => {
                 let resolved_parent = t.parent_page.as_deref().map(|raw| {
                     all.iter()
                         .find(|p| p.pid == t.pid && p.instance == t.instance && p.page == raw)
@@ -81,7 +86,7 @@ impl BootstrapBackend {
                     guest_type: t.guest_type.clone().unwrap_or_else(|| "webview".to_owned()),
                 }
             }
-            _ => PageContext::MainFrame,
+            None | Some(ContextKind::MainFrame) => PageContext::MainFrame,
         };
         WebTarget {
             reference: TargetRef::new(&self.id, t.id.clone()),
@@ -99,7 +104,7 @@ impl WebBackend for BootstrapBackend {
         let all = self.broker.targets();
         Ok(all
             .iter()
-            .filter(|t| matches!(t.context_kind.as_deref(), None | Some("main-frame")))
+            .filter(|t| matches!(t.context_kind, None | Some(ContextKind::MainFrame)))
             .map(|t| self.map_target(t, &all))
             .collect())
     }

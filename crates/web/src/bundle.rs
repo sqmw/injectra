@@ -24,6 +24,13 @@ struct Manifest {
     html_mode: HtmlMode,
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BundleAssets {
+    pub css: Option<String>,
+    pub html: Option<String>,
+    pub js: Option<String>,
+}
+
 pub struct Bundle {
     pub id: String,
     pub css: String,
@@ -63,6 +70,10 @@ fn read_small(path: &Path) -> Result<String> {
 
 impl Bundle {
     pub fn load(path: &Path) -> Result<Self> {
+        Ok(Self::load_with_assets(path)?.0)
+    }
+
+    pub fn load_with_assets(path: &Path) -> Result<(Self, BundleAssets)> {
         let path = path.canonicalize()?;
         let manifest: Manifest = serde_json::from_str(&read_small(&path)?)
             .map_err(|e| Error::prepare(ErrorKind::InvalidInput, e.to_string()).caused_by(e))?;
@@ -71,11 +82,11 @@ impl Bundle {
         }
         validate_id(&manifest.id)?;
         let root = path.parent().ok_or("bundle has no parent directory")?;
-        let read = |name: Option<String>| -> Result<String> {
+        let read = |name: Option<&str>| -> Result<String> {
             match name {
                 None => Ok(String::new()),
                 Some(name) => {
-                    if Path::new(&name).is_absolute() {
+                    if Path::new(name).is_absolute() {
                         return Err("bundle assets must be relative paths".into());
                     }
                     let asset = root.join(name).canonicalize()?;
@@ -86,17 +97,22 @@ impl Bundle {
                 }
             }
         };
+        let assets = BundleAssets {
+            css: manifest.css,
+            html: manifest.html,
+            js: manifest.js,
+        };
         let bundle = Self {
             id: manifest.id,
-            css: read(manifest.css)?,
-            html: read(manifest.html)?,
-            js: read(manifest.js)?,
+            css: read(assets.css.as_deref())?,
+            html: read(assets.html.as_deref())?,
+            js: read(assets.js.as_deref())?,
             html_mode: manifest.html_mode,
         };
         if bundle.css.is_empty() && bundle.html.is_empty() && bundle.js.is_empty() {
             return Err("bundle must contain CSS, HTML or JavaScript".into());
         }
-        Ok(bundle)
+        Ok((bundle, assets))
     }
 }
 

@@ -4,7 +4,8 @@ use injectra_core::{Error, ErrorKind, Result};
 use injectra_frida::{LaunchSessionRequest, LauncherMode, SessionRoute, launch_session};
 use injectra_hosts::{
     AcquiredSession, AcquiredSessionDescriptor, AcquisitionSpec, DataDirPolicy, HostFamily,
-    HostRecipe, acquire_managed_loopback, discover_running_for_executable, resolve_fast_executable,
+    HostRecipe, LoopbackAcquireRequest, acquire_managed_loopback, discover_running_for_executable,
+    resolve_fast_executable,
 };
 use injectra_web::WebBackend;
 use serde_json::{Value, json};
@@ -122,17 +123,17 @@ fn acquire_once(
             wait_ms,
         } => {
             let route = acquire.route_name();
-            let mut session = acquire_managed_loopback(
+            let mut session = acquire_managed_loopback(&LoopbackAcquireRequest {
                 app,
                 executable,
                 host_family,
                 engine,
                 route,
-                None,
+                requested_port: None,
                 data_policy,
                 extra_args,
-                *wait_ms,
-            )?;
+                wait_ms: *wait_ms,
+            })?;
             let backend = session
                 .descriptor
                 .port

@@ -1,0 +1,362 @@
+use super::{
+    discover_running_for_executable,
+    probe::{
+        is_cdp_endpoint_ready, is_tcp_loopback_open, parse_bidi_log_port,
+        read_devtools_active_port, resolve_requested_port, session_log_path,
+        unique_sandbox_profile_dir,
+    },
+};
+use crate::{
+    AcquiredSession, HostFamily, LaunchPlan,
+    acquire::{AcquiredSessionDescriptor, DataDirPolicy},
+    inspect::launch_plan_for_host,
+    inspect_app,
+    ownership::{launch_failure, owns_temporary},
+};
+use injectra_core::{Error, ErrorKind, Result};
+use serde_json::{Value, json};
+use std::{
+    fs::{self, OpenOptions},
+    path::{Path, PathBuf},
+    process::{Command, Stdio},
+    thread,
+    time::{Duration, Instant},
+};
+
+pub struct LoopbackAcquireRequest<'a> {
+    pub app: &'a Path,
+    pub executable: &'a Path,
+    pub host_family: HostFamily,
+    pub engine: &'a str,
+    pub route: &'a str,
+    pub requested_port: Option<u16>,
+    pub data_policy: &'a DataDirPolicy,
+    pub extra_args: &'a [String],
+    pub wait_ms: u64,
+}
+
+pub(crate) fn prepare_loopback_command(
+    plan: &LaunchPlan,
+    engine: &str,
+    route: &str,
+    user_data_abs: Option<&Path>,
+    extra_args: &[String],
+) -> (Command, Vec<String>) {
+    let mut cmd = Command::new(&plan.executable);
+    cmd.env_remove("ELECTRON_RUN_AS_NODE");
+    let mut final_args = Vec::new();
+    if route == "gecko-bidi" {
+        if let Some(profile_dir) = user_data_abs {
+            final_args.push("-profile".into());
+            final_args.push(profile_dir.to_string_lossy().into_owned());
+        }
+        final_args.extend(plan.arguments.iter().cloned());
+    } else {
+        final_args.extend(plan.arguments.iter().cloned());
+        if let Some(dir) = user_data_abs {
+            if engine == "webview2" {
+                cmd.env("WEBVIEW2_USER_DATA_FOLDER", dir);
+            } else {
+                final_args.push(format!("--user-data-dir={}", dir.display()));
+            }
+        }
+    }
+    for (k, v) in &plan.environment {
+        cmd.env(k, v);
+    }
+    final_args.extend(extra_args.iter().cloned());
+    cmd.args(&final_args);
+    (cmd, final_args)
+}
+
+fn spawn_and_wait_loopback(
+    mut cmd: Command,
+    executable: &Path,
+    route: &str,
+    port: u16,
+    user_data_abs: Option<&Path>,
+    wait_ms: u64,
+    temporary: bool,
+) -> Result<(std::process::Child, u16, PathBuf)> {
+    let log_path = session_log_path(route)?;
+    let stdout_file = OpenOptions::new()
+        .create(true)
+        .write(true)
+        .truncate(true)
+        .open(&log_path)?;
+    let stderr_file = stdout_file.try_clone()?;
+    cmd.stdin(Stdio::null())
+        .stdout(Stdio::from(stdout_file))
+        .stderr(Stdio::from(stderr_file));
+
+    let mut child = cmd.spawn().map_err(|e| {
+        Error::prepare(
+            ErrorKind::Connection,
+            format!("Failed to launch {}: {e}", executable.display()),
+        )
+    })?;
+    let child_pid = child.id();
+
+    let deadline = Instant::now() + Duration::from_millis(wait_ms.max(1000));
+    let mut confirmed_port = port;
+    loop {
+        if let Some(status) = child
+            .try_wait()
+            .map_err(|err| launch_failure(err.into(), &mut child, confirmed_port, temporary))?
+        {
+            let log_tail = fs::read_to_string(&log_path).unwrap_or_default();
+            return Err(Error::prepare(
+                ErrorKind::Connection,
+                format!(
+                    "Launched process exited early with {status} before {route} became ready (pid={child_pid}, log: {}): {}",
+                    log_path.display(),
+                    log_tail
+                        .lines()
+                        .rev()
+                        .take(5)
+                        .collect::<Vec<_>>()
+                        .join(" | ")
+                ),
+            ));
+        }
+        if route == "cdp" {
+            if is_cdp_endpoint_ready(confirmed_port) {
+                break;
+            }
+            if let Some(dir) = user_data_abs
+                && let Some(active) = read_devtools_active_port(dir)
+                && is_cdp_endpoint_ready(active)
+            {
+                confirmed_port = active;
+                break;
+            }
+        } else if let Some(logged_port) = parse_bidi_log_port(&log_path) {
+            confirmed_port = logged_port;
+            if is_tcp_loopback_open(confirmed_port) {
+                break;
+            }
+        } else if is_tcp_loopback_open(confirmed_port) {
+            break;
+        }
+        if Instant::now() >= deadline {
+            let err = Error::prepare(
+                ErrorKind::Timeout,
+                format!(
+                    "Timed out after {wait_ms}ms waiting for {route} on 127.0.0.1:{confirmed_port} (log: {})",
+                    log_path.display()
+                ),
+            );
+            return Err(launch_failure(err, &mut child, confirmed_port, temporary));
+        }
+        thread::sleep(Duration::from_millis(100));
+    }
+    Ok((child, confirmed_port, log_path))
+}
+
+pub fn acquire_managed_loopback(req: &LoopbackAcquireRequest<'_>) -> Result<AcquiredSession> {
+    if req.route != "cdp" && req.route != "gecko-bidi" {
+        return Err(Error::prepare(
+            ErrorKind::InvalidInput,
+            format!("Unsupported loopback session launch route: {}", req.route),
+        ));
+    }
+    if req.route == "gecko-bidi" && req.engine != "gecko" {
+        return Err(Error::prepare(
+            ErrorKind::Unsupported,
+            format!(
+                "Route gecko-bidi requires a Gecko host (cached engine: {})",
+                req.engine
+            ),
+        ));
+    }
+    let canon_exe = injectra_platform_common::normalize_canonical_path(req.executable)
+        .unwrap_or_else(|_| req.executable.to_path_buf());
+
+    let user_data_abs = match req.data_policy {
+        DataDirPolicy::UserProfile {
+            allow_attach_running,
+        } => {
+            let (main_candidates, active_cdp_ports, _aux) =
+                discover_running_for_executable(req.app, &canon_exe)?;
+            if req.route == "cdp" && *allow_attach_running {
+                if active_cdp_ports.len() > 1 {
+                    return Err(Error::prepare(
+                        ErrorKind::AmbiguousTarget,
+                        format!(
+                            "Multiple active CDP debugging ports matched {}: {:?}; specify an explicit port or stop extra instances",
+                            req.app.display(),
+                            active_cdp_ports
+                        ),
+                    ));
+                }
+                if let Some(&active_port) = active_cdp_ports.first() {
+                    let matched_pid = main_candidates
+                        .iter()
+                        .find(|c| c.remote_debugging_port == Some(active_port) || c.cdp_ready)
+                        .map(|c| c.pid);
+                    return Ok(AcquiredSession::retained(AcquiredSessionDescriptor {
+                        route: req.route.to_owned(),
+                        backend: req.route.to_owned(),
+                        pid: matched_pid,
+                        port: Some(active_port),
+                        session_file: None,
+                        executable: canon_exe,
+                        user_data_dir: None,
+                        log_file: None,
+                        spawned_new_process: false,
+                        ready: true,
+                    }));
+                }
+            }
+            if !main_candidates.is_empty() {
+                return Err(Error::prepare(
+                    ErrorKind::Connection,
+                    format!(
+                        "Target application already has {} running main process(es) without an attachable {} endpoint; refusing to terminate or overwrite the user's running instance",
+                        main_candidates.len(),
+                        req.route
+                    ),
+                ));
+            }
+            None
+        }
+        DataDirPolicy::IsolatedSandbox { dir: Some(dir) } => {
+            fs::create_dir_all(dir)?;
+            Some(injectra_platform_common::normalize_canonical_path(dir)?)
+        }
+        DataDirPolicy::IsolatedSandbox { dir: None } => Some(unique_sandbox_profile_dir()?),
+    };
+
+    let port = resolve_requested_port(req.requested_port)?;
+    let plan = launch_plan_for_host(canon_exe.clone(), req.host_family, req.engine, port)?;
+    let (cmd, _final_args) = prepare_loopback_command(
+        &plan,
+        req.engine,
+        req.route,
+        user_data_abs.as_deref(),
+        req.extra_args,
+    );
+    let temporary = owns_temporary(req.data_policy, req.extra_args);
+    let (child, confirmed_port, log_path) = spawn_and_wait_loopback(
+        cmd,
+        &plan.executable,
+        req.route,
+        port,
+        user_data_abs.as_deref(),
+        req.wait_ms,
+        temporary,
+    )?;
+
+    Ok(AcquiredSession::launched(
+        AcquiredSessionDescriptor {
+            route: req.route.to_owned(),
+            backend: req.route.to_owned(),
+            pid: Some(child.id()),
+            port: Some(confirmed_port),
+            session_file: None,
+            executable: plan.executable,
+            user_data_dir: user_data_abs,
+            log_file: Some(log_path),
+            spawned_new_process: true,
+            ready: true,
+        },
+        temporary.then_some(child),
+    ))
+}
+
+pub fn launch_loopback_session(
+    app: &Path,
+    route: &str,
+    requested_port: Option<u16>,
+    user_data_dir: Option<&Path>,
+    extra_args: &[String],
+    wait_ms: u64,
+) -> Result<Value> {
+    if route != "cdp" && route != "gecko-bidi" {
+        return Err(Error::prepare(
+            ErrorKind::InvalidInput,
+            format!("Unsupported loopback session launch route: {route}"),
+        ));
+    }
+    let canonical_app = injectra_platform_common::normalize_canonical_path(app)?;
+    let report = inspect_app(&canonical_app, None)?;
+    if user_data_dir.is_none()
+        && let Ok((main_candidates, active_cdp_ports, _)) =
+            discover_running_for_executable(&canonical_app, &report.executable)
+        && !main_candidates.is_empty()
+    {
+        return Err(Error::prepare(
+            ErrorKind::Connection,
+            format!(
+                "Target application already has {} running main process(es) (active CDP ports: {:?}); pass an isolated --user-data-dir to avoid interfering with the user's running instance",
+                main_candidates.len(),
+                active_cdp_ports
+            ),
+        ));
+    }
+
+    if route == "gecko-bidi" && report.engine != "gecko" {
+        return Err(Error::prepare(
+            ErrorKind::Unsupported,
+            format!(
+                "Route gecko-bidi requires a Gecko host (detected engine: {})",
+                report.engine
+            ),
+        ));
+    }
+    if route == "cdp"
+        && !report
+            .routes
+            .iter()
+            .any(|r| r.route == "cdp" && r.supported)
+    {
+        return Err(Error::prepare(
+            ErrorKind::Unsupported,
+            format!(
+                "Target engine ({}) does not support CDP loopback launch",
+                report.engine
+            ),
+        ));
+    }
+
+    let port = resolve_requested_port(requested_port)?;
+    let plan = launch_plan_for_host(
+        report.executable.clone(),
+        report.host_family,
+        report.engine,
+        port,
+    )?;
+    let user_data_abs = if let Some(dir) = user_data_dir {
+        fs::create_dir_all(dir)?;
+        Some(injectra_platform_common::normalize_canonical_path(dir)?)
+    } else {
+        None
+    };
+    let (cmd, final_args) = prepare_loopback_command(
+        &plan,
+        report.engine,
+        route,
+        user_data_abs.as_deref(),
+        extra_args,
+    );
+    let (child, confirmed_port, log_path) = spawn_and_wait_loopback(
+        cmd,
+        &plan.executable,
+        route,
+        port,
+        user_data_abs.as_deref(),
+        wait_ms,
+        false,
+    )?;
+
+    Ok(json!({
+        "pid": child.id(),
+        "route": route,
+        "port": confirmed_port,
+        "executable": plan.executable,
+        "arguments": final_args,
+        "user_data_dir": user_data_abs,
+        "log_file": log_path,
+        "ready": true,
+    }))
+}

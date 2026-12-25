@@ -1,6 +1,14 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum ContextKind {
+    MainFrame,
+    SubFrame,
+    GuestView,
+}
+
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Page {
@@ -9,7 +17,7 @@ pub struct Page {
     pub title: String,
     pub url: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub context_kind: Option<String>,
+    pub context_kind: Option<ContextKind>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub parent_page: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -102,7 +110,7 @@ pub struct TargetStatus {
     pub title: String,
     pub url: String,
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub context_kind: Option<String>,
+    pub context_kind: Option<ContextKind>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub parent_page: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]

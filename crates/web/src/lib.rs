@@ -4,10 +4,10 @@ mod contracts;
 pub mod dom;
 pub mod rpc;
 pub mod selector;
-pub use bundle::{Bundle, HtmlMode};
+pub use bundle::{Bundle, BundleAssets, HtmlMode};
 pub use contracts::{
-    LifecycleEvent, PAGE_EVALUATE, PAGE_PRELOAD, PageContext, PreloadRegistration, WebBackend,
-    WebSession, WebTarget,
+    LifecycleEvent, PAGE_EVALUATE, PAGE_PRELOAD, PageContext, PreloadRegistration, PreloadSession,
+    WebBackend, WebSession, WebTarget,
 };
 pub use rpc::{PageRpc, RpcWebBackend, decode_targets};
 pub use selector::{ContextFilter, MatchCardinality, TargetSelector, glob_match};
@@ -17,6 +17,13 @@ use serde_json::{Value, json};
 
 const RUNTIME: &str = include_str!("../../../web/runtime.js");
 const PRELOAD_WAIT_MS: u64 = 10_000;
+pub const POLICY_ERROR_PREFIX: &str = "[injectra:policy:";
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CompiledProgram {
+    pub source: String,
+    pub user_js_start_line: usize,
+}
 
 fn build_apply_request(bundle: &Bundle, wait_ms: Option<u64>) -> Result<Value> {
     let mut request = match bundle.html_mode {
@@ -47,24 +54,33 @@ fn build_apply_request(bundle: &Bundle, wait_ms: Option<u64>) -> Result<Value> {
     Ok(request)
 }
 
-fn compile_apply_program(bundle: &Bundle, wait_ms: Option<u64>) -> Result<String> {
+fn compile_apply_program(bundle: &Bundle, wait_ms: Option<u64>) -> Result<CompiledProgram> {
     let request = build_apply_request(bundle, wait_ms)?;
     // The script is deliberately executable source, whereas CSS/HTML/DOM/id are JSON data.
     // Never interpolate those data fields into executable JavaScript literals.
-    Ok(format!(
-        "({RUNTIME})({}, async (context) => {{\n{}\n}})",
-        serde_json::to_string(&request).expect("request serializes"),
-        bundle.js
-    ))
+    let prefix = format!(
+        "({RUNTIME})({}, async (context) => {{\n",
+        serde_json::to_string(&request).expect("request serializes")
+    );
+    let user_js_start_line = prefix.bytes().filter(|b| *b == b'\n').count() + 1;
+    let source = format!("{prefix}{}\n}})", bundle.js);
+    Ok(CompiledProgram {
+        source,
+        user_js_start_line,
+    })
+}
+
+pub fn compile_apply(bundle: &Bundle) -> Result<CompiledProgram> {
+    compile_apply_program(bundle, None)
 }
 
 pub fn apply(bundle: &Bundle) -> Result<String> {
-    compile_apply_program(bundle, None)
+    Ok(compile_apply(bundle)?.source)
 }
 
 /// Compile a bundle program configured with a longer DOM readiness window for DocumentStart preload.
 pub fn preload_apply(bundle: &Bundle) -> Result<String> {
-    compile_apply_program(bundle, Some(PRELOAD_WAIT_MS))
+    Ok(compile_apply_program(bundle, Some(PRELOAD_WAIT_MS))?.source)
 }
 
 pub fn remove(id: &str) -> Result<String> {
@@ -135,5 +151,23 @@ mod tests {
         let preload_program = preload_apply(&ok_bundle).unwrap();
         assert!(preload_program.contains(r#""waitMs":10000"#));
         assert!(preload_program.contains(r#""dom":[{"a":[["data-k","1"]]"#));
+    }
+
+    #[test]
+    fn compile_apply_reports_exact_user_js_start_line() {
+        let bundle = Bundle {
+            id: "line.check".into(),
+            css: String::new(),
+            html: String::new(),
+            js: "const marker = 42;\nreturn marker;".into(),
+            html_mode: HtmlMode::InnerHtml,
+        };
+        let compiled = compile_apply(&bundle).unwrap();
+        let line = compiled
+            .source
+            .lines()
+            .nth(compiled.user_js_start_line - 1)
+            .unwrap();
+        assert_eq!(line, "const marker = 42;");
     }
 }

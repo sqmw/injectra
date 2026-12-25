@@ -1,7 +1,7 @@
 //! A confirmed registration is an executed target operation even if the
 //! initial evaluation, local ready marker or observer subsequently fails.
-use crate::classify_policy_error;
-use injectra_core::{Certainty, Error, ErrorKind, Result, TargetRef, require_capability};
+use crate::{classify_policy_error, connect_checked};
+use injectra_core::{Certainty, Error, ErrorKind, Result, TargetRef};
 use injectra_web::{Bundle, LifecycleEvent, PAGE_EVALUATE, PAGE_PRELOAD, WebBackend};
 use serde_json::{Value, json};
 use std::{
@@ -31,23 +31,21 @@ pub fn preload_watch(
     let apply_program = injectra_web::apply(&parsed)?;
     let preload_program = injectra_web::preload_apply(&parsed)?;
 
-    let mut session = backend.connect(target)?;
-    if session.target() != target {
-        return Err(Error::prepare(
-            ErrorKind::InvalidInput,
-            "backend connected a different target",
-        ));
-    }
-    require_capability(session.capabilities(), PAGE_EVALUATE)?;
-    require_capability(session.capabilities(), PAGE_PRELOAD)?;
+    let mut session = connect_checked(backend, target, &[PAGE_EVALUATE, PAGE_PRELOAD])?;
+    let preload = session.as_preload().ok_or_else(|| {
+        Error::prepare(
+            ErrorKind::Unsupported,
+            "session backend does not support document-start preload scripts",
+        )
+    })?;
 
-    let registration = session.add_preload_script(&preload_program)?;
+    let registration = preload.add_preload_script(&preload_program)?;
 
     let watched = (|| -> Result<_> {
         let initial_apply = opts
             .apply_now
             .then(|| {
-                session
+                preload
                     .evaluate_page(&apply_program)
                     .map_err(classify_policy_error)
             })
@@ -82,7 +80,7 @@ pub fn preload_watch(
             } else {
                 Duration::from_millis(150)
             };
-            let events = session.poll_lifecycle(step)?;
+            let events = preload.poll_lifecycle(step)?;
             for event in events {
                 match event {
                     LifecycleEvent::Navigated { .. } => navigations += 1,
@@ -96,7 +94,7 @@ pub fn preload_watch(
     })();
 
     // Remove only our own registration, including on local I/O failure.
-    let unregistered = session.remove_preload_script(&registration.script_id);
+    let unregistered = preload.remove_preload_script(&registration.script_id);
     let (initial_apply, navigations, auto_attached) = match (watched, unregistered) {
         (Ok(progress), Ok(())) => progress,
         (Err(err), Err(cleanup)) => {
@@ -108,7 +106,7 @@ pub fn preload_watch(
     };
     let removed_current = if opts.remove_on_exit {
         Some(
-            session
+            preload
                 .evaluate_page(&injectra_web::remove(&parsed.id).map_err(registered)?)
                 .map_err(classify_policy_error)
                 .map_err(registered)?,
