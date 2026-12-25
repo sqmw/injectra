@@ -3,7 +3,7 @@
 <a id="m-010"></a>
 ## M-010 · 核心通用能力硬化、传输减重与双端自有夹具实测闭环（2026-12-25）
 
-- [M-010 收口归档](archive/T-149.md#m-010)对应代码基线 `025ce39`（分阶段提交 `4b51052`、`96195b4`、`fee4d07`，以及双端实机验收阶段沉淀的 WebView2 根因硬化提交 `07d2646`、`f991d64`、`95629a3`、`03f546d`、`025ce39` 与收口文档提交），CLI 包版本仍为 `0.1.0`。停留在本地 `main`（未推送远端、未创建 tag 或安装包）。
+- [M-010 收口归档](archive/T-149.md#m-010)对应代码基线 `025ce39`（分阶段提交 `4b51052`、`96195b4`、`fee4d07`，以及双端实机验收阶段沉淀的 WebView2 根因硬化提交 `07d2646`、`f991d64`、`95629a3`、`03f546d`、`025ce39`、收口文档提交 `f5e89fe` 与 [T-150](archive/T-150.md#t-150) 远端同步记录），CLI 包版本仍为 `0.1.0`。已随 T-150 快进同步至 `origin/main`，未创建 tag 或预编译安装包。
 - 包含四个已完成阶段：[T-146](archive/T-146.md#t-146) 落地跨引擎 `WebBackend::discovery_capabilities()` 快速 `Unsupported`、CDP `undefined -> null` 归一、Gecko BiDi 懒加载预过滤紧超时 fail-open 真实 `document.title` 并固化 macOS Hardened Runtime `WKWebView`/`Tauri` OS 安全墙边界；[T-147](archive/T-147.md#t-147) 落地 `GeckoBidiBackend` 单次运行内部连接槽复用（遇错即 poison、`PreloadSession` 隔离）与 `PageRpc::validates_target_on_eval()` 消除 `connect()` 阶段 33% 冗余 Frida 附着；[T-148](archive/T-148.md#t-148) 落地 `web/runtime.js` 静默 CSP `style-src` 拦截检测（`!style.sheet` → `PolicyBlocked`）、显式 opt-in `css_mode`（`adopted-stylesheet`）与 `mount_mode`（`shadow`）、XHTML/XML 命名空间安全与 `dom.rs` `iframe[srcdoc]` 拦截；[T-149](archive/T-149.md#t-149) 在 macOS Apple Silicon 与联想 Windows x64 完成全量多引擎实机验收（并在实机排查中根治 WPF 43× 堆扫描膨胀、非侵入式 `WH_CALLWNDPROC` + `WM_NULL` 同步卸载屏障、Frida 连续附着卸载等待及孤立单虚表指针误析构导致的 `0xc0000374` 堆损坏，实现自有 Win32 / WinForms / 纯 WPF 三宿主 WebView2 全部 `0x0` 退出闭环）与文档收口。
 
 <a id="m-009"></a>

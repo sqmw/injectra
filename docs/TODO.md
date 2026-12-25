@@ -201,6 +201,31 @@
 
 ## 当前执行
 
+<a id="t-150"></a>
+### T-150 · M-010 远端同步与双端多引擎商业回测清单只读勘察
+
+```tracking-task
+{
+  "id": "T-150",
+  "name": "M-010 远端同步与双端多引擎商业回测清单只读勘察",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "done",
+  "priority": "P1",
+  "unplanned_reason": "用户在 M-010 收口后授权按建议推进远端同步，并在启动商业多引擎回测前先完成只读样本与隔离边界勘察。",
+  "goal": "将已通过双端实机验收的 M-010 提交序列快进同步至 origin/main，并对双端当前空闲的多引擎商业候选执行只读 inspect-app 勘察以产出待批准回测清单。",
+  "scope": "仅新增任务归档与发布映射、执行 git push origin main 及只读 inspect-app 勘察，不修改产品源码、不创建 tag、不启动任何商业应用。",
+  "execution_ref": "archive/T-150.md#t-150",
+  "acceptance": "make doc-check 与 tracking_check.py 全绿；origin/main 与本地 main 零分叉；产出经只读核实的双端空闲多引擎候选与隔离口径。",
+  "acceptance_evidence": [
+    "make doc-check 与 tracking_check.py --root . 全绿；M-010（4b51052..f5e89fe）及本归档提交已快进推送至 origin/main 且 ls-remote 哈希一致。",
+    "完成 macOS 与联想 Windows x64 运行中进程只读排除与空闲商业多引擎候选只读 inspect-app 核查。"
+  ]
+}
+```
+
+[执行归档](archive/T-150.md#t-150) · [M-010 收口](archive/T-149.md#m-010) · [交付映射](releases.md#m-010)
+
 <a id="t-146"></a>
 ### T-146 · 跨引擎发现能力显式化、BiDi 懒加载真实标题与 OS 边界固化
 

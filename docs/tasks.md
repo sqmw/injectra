@@ -46,6 +46,7 @@
 
 | 任务 | 标准名称 | 定义版本 |
 | --- | --- | --- |
+| <a id="t-150"></a>[T-150](TODO.md#t-150) | [M-010 远端同步与双端多引擎商业回测清单只读勘察](archive/T-150.md#t-150) | v1 |
 | <a id="t-149"></a>[T-149](TODO.md#t-149) | [M-010 双端多引擎实机闭环（含 WebView2 附着降幅与自有 WPF/WinUI 3 验真）与文档收口](archive/T-149.md#t-149) | v1 |
 | <a id="t-148"></a>[T-148](TODO.md#t-148) | [web/runtime.js 静默 CSP 检测、Opt-in 样式/Shadow 与 XHTML/DOM 安全加固](archive/T-148.md#t-148) | v1 |
 | <a id="t-147"></a>[T-147](TODO.md#t-147) | [单次执行内 BiDi 连接复用与 Frida 冗余附着消除](archive/T-147.md#t-147) | v1 |
