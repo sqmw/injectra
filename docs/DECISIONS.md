@@ -818,3 +818,34 @@ D-006参考归档边界补充：接入、桥接与验证工具可以保留，可
 ```
 
 [M-010](TODO.md#m-010) · [规划](plans/milestone-10-core-hardening-and-calibration.md) · [WebKit 边界](webkit-backend.md) · [架构边界](architecture/boundaries.md)
+
+<a id="d-031"></a>
+## D-031 · pre-runtime 通用化分层、Bootstrap 传输硬化与跨引擎零改包 DevTransport 边界
+
+```tracking-decision
+{
+  "id": "D-031",
+  "date": "2026-12-26",
+  "status": "accepted",
+  "conclusion": "按 M-011 四阶段完成 pre-runtime 通用化分层与跨引擎实时 dev 泛化，同时严格守护 19 crate 拓扑、injectra-core 零依赖、injectra-preparation 与 injectra-hosts 隔离、crates/preparation/tools <= 3 锁定 npm 包、HostRecipe v1 严格无状态、\"prepare-dev\" 路由名不变与 D-010 10/32：第一，在 crates/preparation 退役 642 行单块 prepare.mjs，落地纯 Rust 4 阶段管线（Identify/Stage/Patch/Finalize）、不可绕过 workspace 安全基座、宿主无关 OS 打包层（packaging/{macos,windows} 与去 Electron 化 platform.py）、惰性 node_ops.mjs 与向后兼容增量 PreparedArtifact v1 / LaunchSpec；第二，硬化 Bootstrap 传输（独立线程 BootstrapHost、24 hex 确定性 public_id、401/503 + Connection: close 快速唤醒、解析前 Origin + 回环 Host 403 中间件、bootstrap.cjs agent:false 与 flush() 重入修复）并向 targets/apply/remove/list/eval 统一开放 --backend bootstrap --artifact（读观测无 pending 阻塞、写操作受 dev.lock + Journal 围栏、preload 明确返回 Unsupported 退出码 3）及 recipe run --artifact；第三，将 dev --reapply-on-reload 作为默认关闭的显式 opt-in 能力（严格限定同页同 URL 且干净 Journal）；第四，通过 DevTransport（BootstrapDevTransport / RuntimeDevTransport）在不改包不增策略的前提下把 injectra dev 泛化至 cdp/gecko-bidi/webview2/electron-gadget/webkit（外部缓存独立 dev.lock + Journal，Frida 后端空闲零轮询）；显式拒绝新增 NW.js 磁盘改包准备器、拒绝浏览器侧在线 page-bootstrap.js 反连、拒绝离线 static-embed，且 D-030 两项运行态遥测门控（ready_when 与 WebView2 P-002）保持 HOLD。",
+  "trigger": "用户在 M-010 与 T-152 收口后要求系统评审 pre-runtime 通用化方案，并通过 5 项核心架构决策 × 双 Gemini Neon (XHigh) 独立对抗评估后批准全方案与默认选项落地。",
+  "context": "承接 26397c3 基线、D-010/D-013/D-014/D-020/D-022/D-028/D-029/D-030 及 Anchor 0 双端实测数据。",
+  "affects": [
+    "crates/preparation 纯 Rust 管线、packaging 宿主无关分层与 PreparedArtifact v1 增量字段",
+    "crates/bootstrap Host/Origin 中间件、BootstrapHost 生命周期、确定性 public_id 与 bootstrap.cjs 重连协议",
+    "crates/cli 统一 --backend bootstrap、recipe run --artifact、opt-in dev --reapply-on-reload 与 DevTransport 跨引擎 dev",
+    "scripts/check-architecture.mjs preparation/tools <= 3 机检与 docs/architecture/dev-mode.md"
+  ],
+  "alternatives": [
+    "新增 NW.js 磁盘改包准备器或新增 2 个磁盘/配置准备策略：拉高 D-010 策略计数且 NW.js 标准 CDP + RuntimeDevTransport 已零改包覆盖",
+    "在浏览器页面内联在线 page-bootstrap.js 反向轮询 CLI：触碰严格 CSP connect-src、Origin: null 与 DNS 重绑定攻击面",
+    "默认开启页面重载自动重注入或放宽为按标题/模糊 URL 重绑：违反显式单页执行语义并在导航跳页时产生意外副作用",
+    "将 prepare/artifact 状态写入无状态 HostRecipe v1：破坏无状态可复放契约与 D-022 NotExecuted 确定性",
+    "把离线 static-embed 纳入核心：偏离通用动态注入核心边界并引入分发耦合"
+  ],
+  "commit": "本条所在提交",
+  "supersedes": []
+}
+```
+
+[M-011](TODO.md#m-011) · [规划](plans/milestone-11-pre-runtime-generalization.md) · [双端验证报告](validation/m11-pre-runtime/README.md) · [dev 模式边界](architecture/dev-mode.md)

@@ -1,5 +1,11 @@
 # 版本与交付映射
 
+<a id="m-011"></a>
+## M-011 · pre-runtime 通用化分层、Bootstrap 传输硬化与跨引擎零改包 DevTransport（2026-12-26）
+
+- [M-011 收口归档](archive/T-156.md#m-011)对应代码基线 `af68252`（分阶段提交 `9f730df`、`e610e21`、`b6fa8b9`、`7c9aa8a`、`af68252` 及收口文档提交），CLI 包版本仍为 `0.1.0`。提交暂留本地 `main`，未创建 tag、预编译安装包或推送远端。
+- 包含四个已完成阶段：[T-153](archive/T-153.md#t-153) 采集 Anchor 0 基线并修复 `dev` 哈希、`routes.rs` 解析前 `Origin` + 回环 `Host` `403` 中间件、4 项 `inspect-app` ↔ `prepare` 契约失配、NTFS `ReadOnly`（Bug #8）、Windows `esm_asar` 5/5 补齐与 `preparation/tools <= 3` 机检；[T-154](archive/T-154.md#t-154) 退役 642 行 `prepare.mjs`，落地纯 Rust 4 阶段管线、不可绕过安全 `workspace`、宿主无关打包层（去 Electron 化 `platform.py`）、惰性 `node_ops.mjs` 与数据驱动 `LaunchSpec`（`draw.io.app` `prepare_ms` 降 57.7%，Windows `Folo` 降 71.2%）；[T-155](archive/T-155.md#t-155) 落地独立线程 `BootstrapHost`、确定性 24 hex `public_id`、`401`/`503` 快速唤醒、`bootstrap.cjs` 重入与断连修复、`with_ctrl_c_flag` 修复、统一 `--backend bootstrap` + `pending.json` 读写围栏、`recipe run --artifact` 与默认关闭的 `dev --reapply-on-reload`；[T-156](archive/T-156.md#t-156) 落地零改包跨引擎 `DevTransport`（`cdp`/`gecko-bidi`/`webview2`/`electron-gadget`/`webkit`）、修复 Windows `nested_asar` 路径对称 `canonicalize`，并在 macOS Apple Silicon（Electron 21/21 + Firefox 160.0 `gecko-bidi` 运行态 `dev` + 商业 `draw.io.app`）与联想 Windows x64（归档 SHA-256 `40f099bf...`、5/5 形式验收、商业 `drawio`/`Folo`、运行态 CDP `dev`）完成零残留闭环，详见[双端验证报告](validation/m11-pre-runtime/README.md)。
+
 <a id="m-010"></a>
 ## M-010 · 核心通用能力硬化、传输减重与双端自有夹具实测闭环（2026-12-25）
 

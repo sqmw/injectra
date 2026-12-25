@@ -57,9 +57,9 @@
 | Windows 目录/深层布局、PE 架构、`INTEGRITY`/`ELECTRONASAR`、`.edata` V8 导出、Import/Delay-Import 与进程/回环端口枚举 | [platform-windows](../../crates/platform-windows/src/lib.rs) | 仅依赖 `injectra-core`、`platform-common` |
 | 跨宿主只读识别（`inspect-app` 含 QtWebEngine/JCEF/Fuse v1）、运行态进程/回环端口/BiDi 发现（`discover_running`）、受控启动（`launch_loopback_session`）与 `launch-plan` | [hosts](../../crates/hosts/src/inspect.rs) | 依赖 `core`、`platform-common`、`asar`、`platform-macos`、`platform-windows` |
 | 正式 Firefox WebDriver BiDi 协议后端（含递归子帧、`gecko-tab:` 稳定标识与退出 `session.end`） | [gecko-bidi](../../crates/gecko-bidi/src/lib.rs) | 依赖 `core`、`web` |
-| 跨平台 Electron 派生副本准备、ESM/CJS 入口处理、预检与派生实例启动/重连 | [preparation](../../crates/preparation/src/lib.rs) | 依赖 `core`、`bootstrap` |
+| 跨平台 Electron 派生副本准备、纯 Rust 4 阶段管线、宿主无关打包层、ESM/CJS 入口处理、预检与数据驱动派生实例启动/重连 | [preparation](../../crates/preparation/src/lib.rs) | 依赖 `core`、`bootstrap`、`platform-common`、`asar`、`platform-macos`、`platform-windows`（与 `hosts` 水平隔离） |
 | 可选 Frida 会话管理（macOS Gadget `launch/register/verify` 与 Windows `attach-v8`） | [frida](../../crates/frida/src/lib.rs) | 仅依赖 `core` |
-| 认证回环 Bootstrap 桥接（含 `${wcId}_frame_${proc}_${rout}` 子帧）与共享页面后端 | [bootstrap](../../crates/bootstrap/src/lib.rs) | 依赖 `core`、`web` |
+| 认证回环 Bootstrap 桥接（独立线程 `BootstrapHost`、`Origin`+回环 `Host` `403` 中间件、确定性 `public_id` 与 `${wcId}_frame_${proc}_${rout}` 子帧）与共享页面后端 | [bootstrap](../../crates/bootstrap/src/lib.rs) | 依赖 `core`、`web` |
 
 ## 明确 `Unsupported` 与切层引导边界
 

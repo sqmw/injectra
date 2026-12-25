@@ -4,6 +4,28 @@
 
 ## 里程碑
 
+<a id="m-011"></a>
+### M-011 · pre-runtime 通用化分层、Bootstrap 传输硬化与跨引擎零改包 DevTransport
+
+```tracking-milestone
+{
+  "id": "M-011",
+  "name": "pre-runtime 通用化分层、Bootstrap 传输硬化与跨引擎零改包 DevTransport",
+  "status": "done",
+  "goal": "按 D-031 分四阶段完成 pre-runtime 基线契约与安全修补、纯 Rust 宿主无关打包与准备管线分层、无状态 --backend bootstrap 统一控制面与 BootstrapHost 传输硬化，以及零改包跨引擎 DevTransport 泛化与双端实机闭环。",
+  "scope": "覆盖 Stage 0（T-153）Anchor 0 建档与安全/契约基线修复、Stage 1（T-154）纯 Rust 4 阶段 preparation 管线与宿主无关 packaging/platform.py 重构、Stage 2（T-155）BootstrapHost 硬化/统一 --backend bootstrap/recipe run --artifact/opt-in dev --reapply-on-reload、Stage 3（T-156）跨引擎零改包 DevTransport 与双端终验归档。维持 19 crate、injectra-core 零依赖、injectra-preparation 与 injectra-hosts 隔离、preparation/tools <= 3、HostRecipe v1 无状态与 D-010 10/32；显式拒绝 NW.js 准备器、页面侧在线 page-bootstrap.js 与离线 static-embed；D-030 门控保持 HOLD。",
+  "acceptance": "T-153 至 T-156 均验收关闭；macOS Apple Silicon 与联想 Windows x64 双端通过全工作区合同、clippy -W unreachable_pub、5/5 Electron 准备布局、无状态 --backend bootstrap、recipe run --artifact、跨引擎零改包 dev（Electron CDP 与 Firefox 160.0 gecko-bidi）及隔离商业样本配对实测（零残留），文档与追踪校验零告警。",
+  "acceptance_evidence": [
+    "Stage 0（T-153，9f730df）与 Stage 1（T-154，e610e21）完成 Anchor 0 建档、dev 哈希/Host+Origin 中间件/4 项契约对齐/NTFS ReadOnly Bug #8 修复/Windows 5/5 补齐/preparation/tools <= 3 机检，以及 642 行 prepare.mjs 退役与纯 Rust 4 阶段管线 + 宿主无关打包层重构。",
+    "Stage 2（T-155，b6fa8b9）与 Stage 3（T-156，7c9aa8a + af68252）落地独立线程 BootstrapHost、确定性 public_id、401/503 快速唤醒、bootstrap.cjs 重入/断连修复、with_ctrl_c_flag 修复、统一 --backend bootstrap 与 pending.json 读写围栏、recipe run --artifact、opt-in --reapply-on-reload、DevTransport 跨引擎零改包 dev 与 Windows nested_asar 路径对称 canonicalize 修复。",
+    "双端终验全绿零残留：macOS（af68252，make check / clippy -W unreachable_pub / test-electron 21/21 含运行态 CDP dev / test-recipe / test-preparation 5/5 + Stage 2 回归 / Firefox 160.0 gecko-bidi 运行态 dev / 商业 draw.io.app prepare 13762→5816 ms -57.7%）；联想 Windows x64（af68252 归档 SHA-256 40f099bf...，clippy 0 告警，check-workspace win32 x64，windows-formal-smoke 5/5，商业 drawio FAIL→4084 ms PASS，商业 Folo 12677→3650 ms -71.2%，Windows 运行态 CDP dev 全绿，WIN_ZERO_LEFTOVERS）。"
+  ],
+  "closure_ref": "archive/T-156.md#m-011"
+}
+```
+
+[四阶段规划](plans/milestone-11-pre-runtime-generalization.md) · [关闭条件](plans/milestone-11-pre-runtime-generalization.md#m11-close) · [双端验证报告](validation/m11-pre-runtime/README.md) · [收口归档](archive/T-156.md#m-011) · [D-031](DECISIONS.md#d-031)。
+
 <a id="m-010"></a>
 ### M-010 · 核心通用能力硬化、传输减重与双端自有夹具实测闭环
 
@@ -200,6 +222,107 @@
 [规划与架构边界](plans/milestone-2-core-engine.md) · [D-015](DECISIONS.md#d-015) · [里程碑收口](archive/T-086.md#m-002)。
 
 ## 当前执行
+
+<a id="t-156"></a>
+### T-156 · 跨引擎零改包 DevTransport 泛化、双端终验与 M-011 归档收口
+
+```tracking-task
+{
+  "id": "T-156",
+  "name": "跨引擎零改包 DevTransport 泛化、双端终验与 M-011 归档收口",
+  "version": "v1",
+  "mode": "lightweight",
+  "milestone": "M-011",
+  "status": "done",
+  "priority": "P0",
+  "goal": "通过 DevTransport（BootstrapDevTransport / RuntimeDevTransport）将 injectra dev 零改包泛化至全部主流运行态后端（cdp/gecko-bidi/webview2/electron-gadget/webkit），完成 macOS 与联想 Windows x64 全量及隔离商业样本终验并归档关闭 M-011。",
+  "scope": "覆盖 crates/cli/src/dev{,.rs,/transport.rs}、args/endpoint/main/Cargo.toml、application/dev Revision.bundle_id、scripts/electron-smoke.mjs 及 Windows 实机暴露的 nested_asar 规范化修复，以及 M-011 文档/报告/归档收口；保持 19 crate、D-010 10/32，不推送远端。",
+  "execution_ref": "archive/T-156.md#t-156",
+  "acceptance": "双端归档 SHA-256 一致、全工作区合同与 clippy -W unreachable_pub 零告警、macOS（Electron CDP + Firefox 160.0 gecko-bidi + 商业 draw.io.app）与 Windows（5/5 形式验收 + 商业 drawio/Folo + 运行态 CDP dev）全绿零残留，make doc-check 与 tracking_check.py 全绿。",
+  "acceptance_evidence": [
+    "7c9aa8a 落地 DevTransport 与运行态 dev 外部缓存作用域锁/Journal（Frida 后端空闲零轮询）并将 CDP runtime dev 回归固化进 electron-smoke.mjs；af68252 修复 Windows nested_asar 路径双侧对称 canonicalize。",
+    "macOS Apple Silicon（af68252）：clippy --lib -W unreachable_pub（0 告警）、make check、make test-electron（21/21）、make test-recipe、make test-preparation（5/5 + Stage 2 回归）、Firefox 160.0 gecko-bidi 零改包 dev 与商业 /Applications/draw.io.app（prepare=5816 ms，-57.7% vs Anchor 0）全绿且 MAC_ZERO_LEFTOVERS。",
+    "联想 Windows x64（af68252 归档 SHA-256 40f099bf...）：clippy --lib -W unreachable_pub（0 告警）、check-workspace.mjs（win32 x64）、windows-formal-smoke.mjs（5/5）、商业 drawio（4084 ms + bootstrap CLI + recipe --artifact）、商业 Folo（3650 ms，-71.2% vs Anchor 0 12677 ms）与 Windows 运行态 CDP dev 全绿且 WIN_ZERO_LEFTOVERS；文档与追踪检查全绿。"
+  ]
+}
+```
+
+[执行归档](archive/T-156.md#t-156) · [M-011 收口](archive/T-156.md#m-011) · [双端验证报告](validation/m11-pre-runtime/README.md) · [D-031](DECISIONS.md#d-031)
+
+<a id="t-155"></a>
+### T-155 · Bootstrap 传输硬化、统一 --backend bootstrap CLI、recipe --artifact 与 opt-in 重载重绑
+
+```tracking-task
+{
+  "id": "T-155",
+  "name": "Bootstrap 传输硬化、统一 --backend bootstrap CLI、recipe --artifact 与 opt-in 重载重绑",
+  "version": "v1",
+  "mode": "lightweight",
+  "milestone": "M-011",
+  "status": "done",
+  "priority": "P0",
+  "goal": "硬化 Bootstrap 传输与客户端重连（独立线程 BootstrapHost、确定性 public_id、401/503 快速唤醒、agent:false 与 flush() 重入修复），修复 with_ctrl_c_flag SIGINT 悬挂，并统一 --backend bootstrap CLI、recipe run --artifact 与默认关闭的 dev --reapply-on-reload。",
+  "scope": "覆盖 crates/bootstrap、crates/cli、scripts/adaptation-strategies.mjs 与 scripts/preparation-smoke.mjs；不改写无状态 HostRecipe Schema，preload --backend bootstrap 明确返回 Unsupported（exit 3），D-010 维持 10/32。",
+  "execution_ref": "archive/T-155.md#t-155",
+  "acceptance": "BootstrapHost 单元合同与真实 Electron 8 步 E2E（冷启连发 targets 确定性 public_id、apply/list/eval/remove、preload exit 3、pending.json 读写围栏、recipe run --artifact、dev --reapply-on-reload、SIGINT 退出 0）全绿，make check 与 make test-preparation 5/5 全绿。",
+  "acceptance_evidence": [
+    "b6fa8b9 落地 BootstrapHost、确定性 24 hex public_id、401/503 + Connection: close、bootstrap.cjs 重入/断连修复、with_ctrl_c_flag 独立信号线程、ManagedBootstrapBackend、recipe run --artifact 与 opt-in dev --reapply-on-reload。",
+    "macOS（b6fa8b9）：clippy --lib -W unreachable_pub（0 告警）、make check、make test-windows-format、make test-preparation（5/5 + Stage 2 永久回归）与 8 步真实 Electron E2E（冷启 targets 123/76 ms 同 public_id、pending 围栏、recipe 3 步绑定、reload target-rebound）全绿。"
+  ]
+}
+```
+
+[执行归档](archive/T-155.md#t-155) · [M-011 规划](plans/milestone-11-pre-runtime-generalization.md) · [D-031](DECISIONS.md#d-031)
+
+<a id="t-154"></a>
+### T-154 · preparation 纯 Rust 管线重构、宿主无关打包层与数据驱动 LaunchSpec
+
+```tracking-task
+{
+  "id": "T-154",
+  "name": "preparation 纯 Rust 管线重构、宿主无关打包层与数据驱动 LaunchSpec",
+  "version": "v1",
+  "mode": "lightweight",
+  "milestone": "M-011",
+  "status": "done",
+  "priority": "P0",
+  "goal": "退役 642 行单块 prepare.mjs 与旧 prepare.rs，在 crates/preparation 落地纯 Rust 4 阶段编排管线、不可绕过安全 workspace、宿主无关 OS 打包层与数据驱动 LaunchSpec，显著降低商业包准备耗时并保持旧 v1 产物兼容。",
+  "scope": "覆盖 crates/preparation、Cargo.toml（sha2 dev 优化）与 scripts/adaptation-strategies.mjs；不新增 crate 或 npm 依赖，维持 preparation 与 hosts 隔离及 D-010 10/32。",
+  "execution_ref": "archive/T-154.md#t-154",
+  "acceptance": "clippy --lib -W unreachable_pub 0 告警、make check / make test-preparation 5/5 全绿、旧 v1 产物向后兼容单测通过、macOS draw.io.app prepare_ms 较 Anchor 0 显著下降。",
+  "acceptance_evidence": [
+    "e610e21 落地 pipeline/workspace/packaging/{macos,windows}/strategies/electron/{mod,integrity_macos}、去 Electron 化 platform.py（5-6→2 调用）、惰性 node_ops.mjs、向后兼容增量 PreparedArtifact v1 与数据驱动 launch.rs。",
+    "macOS（e610e21）：clippy --lib -W unreachable_pub（0 告警）、make check、make test-windows-format、make test-preparation（5/5 + .jsc）全绿；配对商业 draw.io.app prepare_ms 从 Anchor 0 的 13,762 ms 降至 6,665 ms（-51.6%，后续 Stage 3 5,816 ms）。"
+  ]
+}
+```
+
+[执行归档](archive/T-154.md#t-154) · [M-011 规划](plans/milestone-11-pre-runtime-generalization.md) · [D-031](DECISIONS.md#d-031)
+
+<a id="t-153"></a>
+### T-153 · Anchor 0 双端基线建档、安全守卫补强与 Stage 0 契约缺陷修复
+
+```tracking-task
+{
+  "id": "T-153",
+  "name": "Anchor 0 双端基线建档、安全守卫补强与 Stage 0 契约缺陷修复",
+  "version": "v1",
+  "mode": "lightweight",
+  "milestone": "M-011",
+  "status": "done",
+  "priority": "P0",
+  "goal": "采集 Anchor 0 双端实测对照基线，修复 dev 哈希漏计 css_mode/mount_mode、routes.rs 解析前 Origin+回环 Host 403 守卫、4 项 inspect-app ↔ prepare 契约失配与 Windows NTFS ReadOnly 阻断（Bug #8），并补齐 Windows esm_asar 5/5 与 preparation/tools <= 3 机检。",
+  "scope": "覆盖 crates/application/src/dev、crates/bootstrap/src/routes.rs、crates/hosts/src/{inspect,asar_probe}、crates/preparation、scripts/{windows-formal-smoke,check-architecture}.mjs 与对应测试。",
+  "execution_ref": "archive/T-153.md#t-153",
+  "acceptance": "双端 Anchor 0 基线留证；macOS 与联想 Windows x64 通过全量检查、5/5 准备布局与商业 D:\\exe\\drawio 实机转绿。",
+  "acceptance_evidence": [
+    "Anchor 0（26397c3）建档：macOS draw.io.app prepare=13762ms、Windows Folo prepare=12677ms、Windows drawio 暴露 NTFS ReadOnly os error 5（Bug #8）。",
+    "9f730df 修复上述全部基线缺陷并双端验真：macOS make check / test-windows-format / test-preparation 5/5 全绿；联想 Windows x64（归档 SHA-256 ecfaffbd...）check-workspace win32 x64、windows-formal-smoke 5/5（含新增 esm_asar）与商业 D:\\exe\\drawio（prepare=5658ms、Executed、0 残留）全绿。"
+  ]
+}
+```
+
+[执行归档](archive/T-153.md#t-153) · [M-011 规划](plans/milestone-11-pre-runtime-generalization.md) · [D-031](DECISIONS.md#d-031)
 
 <a id="t-152"></a>
 ### T-152 · 静态应用识别补齐（嵌套 Helper 包、兄弟 JBR JCEF 与 dylib 过滤）与远端同步

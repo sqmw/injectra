@@ -4,6 +4,8 @@
 
 ## 里程碑
 
+[M-011 · pre-runtime 通用化分层、Bootstrap 传输硬化与跨引擎零改包 DevTransport](TODO.md#m-011)（**已完成**）。[收口归档](archive/T-156.md#m-011) · [四阶段规划](plans/milestone-11-pre-runtime-generalization.md) · [关闭条件](plans/milestone-11-pre-runtime-generalization.md#m11-close) · [双端验证报告](validation/m11-pre-runtime/README.md) · [交付映射](releases.md#m-011) · [D-031](DECISIONS.md#d-031)。
+
 [M-010 · 核心通用能力硬化、传输减重与双端自有夹具实测闭环](TODO.md#m-010)（**已完成**）。[收口归档](archive/T-149.md#m-010) · [四阶段规划](plans/milestone-10-core-hardening-and-calibration.md) · [关闭条件](plans/milestone-10-core-hardening-and-calibration.md#m10-close) · [交付映射](releases.md#m-010) · [D-030](DECISIONS.md#d-030)。
 
 [M-009 · 通用多引擎注入底座与零句柄配方演进](TODO.md#m-009)（**已完成**）。[收口归档](archive/T-144.md#m-009) · [四阶段规划](plans/milestone-9-general-multi-engine.md) · [关闭条件](plans/milestone-9-general-multi-engine.md#m9-close) · [交付映射](releases.md#m-009) · [D-029](DECISIONS.md#d-029)。
@@ -46,6 +48,10 @@
 
 | 任务 | 标准名称 | 定义版本 |
 | --- | --- | --- |
+| <a id="t-156"></a>[T-156](TODO.md#t-156) | [跨引擎零改包 DevTransport 泛化、双端终验与 M-011 归档收口](archive/T-156.md#t-156) | v1 |
+| <a id="t-155"></a>[T-155](TODO.md#t-155) | [Bootstrap 传输硬化、统一 --backend bootstrap CLI、recipe --artifact 与 opt-in 重载重绑](archive/T-155.md#t-155) | v1 |
+| <a id="t-154"></a>[T-154](TODO.md#t-154) | [preparation 纯 Rust 管线重构、宿主无关打包层与数据驱动 LaunchSpec](archive/T-154.md#t-154) | v1 |
+| <a id="t-153"></a>[T-153](TODO.md#t-153) | [Anchor 0 双端基线建档、安全守卫补强与 Stage 0 契约缺陷修复](archive/T-153.md#t-153) | v1 |
 | <a id="t-152"></a>[T-152](TODO.md#t-152) | [静态应用识别补齐（嵌套 Helper 包、兄弟 JBR JCEF 与 dylib 过滤）与远端同步](archive/T-152.md#t-152) | v1 |
 | <a id="t-151"></a>[T-151](TODO.md#t-151) | [M-010 商业多引擎双端隔离回测与 D-030 遥测评估](archive/T-151.md#t-151) | v1 |
 | <a id="t-150"></a>[T-150](TODO.md#t-150) | [M-010 远端同步与双端多引擎商业回测清单只读勘察](archive/T-150.md#t-150) | v1 |
