@@ -14,6 +14,10 @@
 - 已登录普通权限桌面可用 [windows-desktop.ps1](../scripts/windows-desktop.ps1) 的 `-Suite gecko` 或 `-Suite recipe`，并以 `-SessionId` 指定预期交互会话。要求已构建调试 CLI、已准备对应测试依赖。调度、执行与注销证据在测试缓存的 `desktop-runs` 下。失败或超时先核对原任务，禁止盲目重跑。该入口不代替产品选页和投送。
 - 离线反例可在仓库根目录运行 `python -B -m unittest discover -s tests/windows -p test_validation.py` 和 `node --test tests/windows/validation.test.mjs tests/windows/live-selection.test.mjs`。Windows 原生任务调度和浏览器实机结果须另行验收。
 
+## T-151 · M-010 商业多引擎双端隔离回测与 D-030 遥测评估
+
+[双端 10 款商业应用实测报告与 D-030/M-011 遥测结论](validation/m10-commercial/README.md) · [任务归档](archive/T-151.md#t-151)
+
 ## T-138 · 35 款已通过产品接入能力审计与独立复验
 
 [审计与复验](validation/t138/README.md) · [分层统计](validation/t138/metrics.json) · [交互报告](validation/t138/report.html) · [调用链明细](validation/t138/history.json) · [回收](validation/t138/recovery.json)

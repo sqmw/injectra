@@ -22,7 +22,7 @@
 | 联想 Windows 交互桌面、窗口归属与六款应用复核 | [VS Code 欢迎窗口与多页面对照](validation/t122/vscode/README.md) · [剩余五项](validation/t122/five/README.md) · [Logseq 重启复验](validation/t122/logseq/README.md) · [窗口观测](validation/t122/README.md) · [业务角色与持续就绪](validation/t122/roles/README.md) · [前轮结论](validation/t122/roles/results.csv) · [运行索引](validation/t122/roles/runs.csv) |
 | 原配置复验、页面身份、连续就绪、重启绑定 | [T-121 报告](validation/t121/README.md) · [13 项复核](validation/t121/results.csv) · [D-026](DECISIONS.md#d-026) · [离线重放](../tests/validation/replay.test.mjs) |
 | 主流软件实机复验、空图谱、同名双页和弹层校验 | [T-120 结果](validation/t120/README.md) · [19 项对照](validation/t120/results.csv) · [判据核对](validation/t120/checks.csv) |
-| 核心通用能力硬化、传输减重与 M-010 规划 | [M-010 规划](plans/milestone-10-core-hardening-and-calibration.md) · [M-010 状态](TODO.md#m-010) · [D-030](DECISIONS.md#d-030) |
+| 核心通用能力硬化、传输减重与 M-010 规划 | [M-010 规划](plans/milestone-10-core-hardening-and-calibration.md) · [M-010 状态](TODO.md#m-010) · [M-010 商业多引擎双端回测](validation/m10-commercial/README.md) · [D-030](DECISIONS.md#d-030) |
 | 通用多引擎演进、零句柄配方与 M-009 规划 | [M-009 规划](plans/milestone-9-general-multi-engine.md) · [M-009 状态](TODO.md#m-009) · [收口归档](archive/T-144.md#m-009) · [D-029](DECISIONS.md#d-029) |
 | M-008 双端兼容性基线、豆包、样本与复验、版本回归 | [基线与指标](validation/m8-baseline/README.md) · [配对表](validation/m8-baseline/pairs.csv) · [回归规则](validation/m8-baseline/regression.md) · [规划](plans/milestone-8-cross-app-validation.md) · [收口归档](archive/T-118.md#m-008) · [历史核对](validation/cross-app-recheck.md) |
 | M-007 工程加固、工作区检查与按需拆分 | [规划](plans/milestone-7-engineering-hardening.md) · [收口](archive/T-107.md#m-007) · [按需拆分](plans/milestone-7-engineering-hardening.md#t-108) · [D-022](DECISIONS.md#d-022) · [评审依据](archive/T-109.md#t-109) |

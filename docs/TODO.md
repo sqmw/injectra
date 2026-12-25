@@ -201,6 +201,32 @@
 
 ## 当前执行
 
+<a id="t-151"></a>
+### T-151 · M-010 商业多引擎双端隔离回测与 D-030 遥测评估
+
+```tracking-task
+{
+  "id": "T-151",
+  "name": "M-010 商业多引擎双端隔离回测与 D-030 遥测评估",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "done",
+  "priority": "P1",
+  "unplanned_reason": "用户在 T-150 只读勘察后批准对双端 10 款闲置商业软件 + 1 组只读 WKWebView 对照执行严格隔离的 M-010 实机回测，并采集 D-030 门禁遥测与静态识别缺口证据以评估 M-011。",
+  "goal": "在 macOS Apple Silicon 与联想 Windows x64（Session 1）上对 10 款跨引擎闲置商业软件（Electron/QtWebEngine/CEF/Gecko/WebView2）与 1 组只读 WKWebView 负向对照完成严格隔离实机回测，核对 m8-v1 可比对与 M-010 核心能力，并汇总 D-030 门禁（ready_when、WebView2 P-002 子帧）及两处静态识别缺口遥测以给出 M-011 评估结论。",
+  "scope": "仅运行仓库外严格隔离验证与新增 docs/validation/m10-commercial/ 报告及任务归档，不修改产品源码（不提前修补 Doubao.app 与 studio64.exe 静态识别缺口），不改写历史 m8-v1 证据，不登录账号，不碰触任何既有运行中用户进程或用户数据，不自行推送远端。",
+  "execution_ref": "archive/T-151.md#t-151",
+  "acceptance": "10 款商业软件与 1 组负向对照均按严格隔离口径执行并如实记录版本、CLI 摘要、逐步断言、阻塞/限制与零残留回收证据；产出 docs/validation/m10-commercial/README.md 含 m8-v1 可比对与 D-030/M-011 遥测结论；make doc-check、make check 与 tracking_check.py 全绿。",
+  "acceptance_evidence": [
+    "macOS Apple Silicon（CLI SHA-256 999cf7f2...）：draw.io 32.8.8、Super Productivity 16.5.3（附首启 Shepherd 层标注）、ONLYOFFICE 10.0.0（-ApplePersistenceIgnoreState YES）、Zen 1.27.1b（9 步仅 1 次 session.new/session.end + style-src 'none' 对照）完整通过；Sigil 2.8.7 在 application/xhtml+xml 挂载/样式/Shadow/清理通过且因宿主默认禁脚本记部分通过；Hoppscotch 26.11.1 负向对照确认 hardened_runtime_blocks_dyld；MACOS_ZERO_LEFTOVERS。",
+    "联想 Windows x64 Session 1（CLI SHA-256 9cae553b...）：draw.io 32.6.10.0、Devin 3.12.43（inner-html PolicyBlocked 对比 dom 全通）、Pot 3.0.7 与 Hoppscotch 26.11.1（免 CDP webview2、sub-frame 0 附着、4 步挂载 8 附着 / 3 步清理 6 附着、domIframeCount=0、maxPostExitWaitMs=0）、LibreWolf 162.0-1 全部通过；TASK_RESULT=0、WIN_LEFT_TASKS=0、WIN_LEFT_PROCS=0。",
+    "产出 docs/validation/m10-commercial/README.md 给出 D-030 门禁未触发（暂不开设 M-011）及静态识别缺口遥测结论；make doc-check、make check 与 tracking_check.py --root . 全绿。"
+  ]
+}
+```
+
+[执行归档](archive/T-151.md#t-151) · [商业回测与遥测报告](validation/m10-commercial/README.md) · [M-010 收口](archive/T-149.md#m-010)
+
 <a id="t-150"></a>
 ### T-150 · M-010 远端同步与双端多引擎商业回测清单只读勘察
 
