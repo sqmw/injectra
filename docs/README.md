@@ -22,7 +22,7 @@
 | 联想 Windows 交互桌面、窗口归属与六款应用复核 | [VS Code 欢迎窗口与多页面对照](validation/t122/vscode/README.md) · [剩余五项](validation/t122/five/README.md) · [Logseq 重启复验](validation/t122/logseq/README.md) · [窗口观测](validation/t122/README.md) · [业务角色与持续就绪](validation/t122/roles/README.md) · [前轮结论](validation/t122/roles/results.csv) · [运行索引](validation/t122/roles/runs.csv) |
 | 原配置复验、页面身份、连续就绪、重启绑定 | [T-121 报告](validation/t121/README.md) · [13 项复核](validation/t121/results.csv) · [D-026](DECISIONS.md#d-026) · [离线重放](../tests/validation/replay.test.mjs) |
 | 主流软件实机复验、空图谱、同名双页和弹层校验 | [T-120 结果](validation/t120/README.md) · [19 项对照](validation/t120/results.csv) · [判据核对](validation/t120/checks.csv) |
-| 通用多引擎演进、零句柄配方与 M-009 规划 | [M-009 规划](plans/milestone-9-general-multi-engine.md) · [M-009 状态](TODO.md#m-009) · [D-029](DECISIONS.md#d-029) |
+| 通用多引擎演进、零句柄配方与 M-009 规划 | [M-009 规划](plans/milestone-9-general-multi-engine.md) · [M-009 状态](TODO.md#m-009) · [收口归档](archive/T-144.md#m-009) · [D-029](DECISIONS.md#d-029) |
 | M-008 双端兼容性基线、豆包、样本与复验、版本回归 | [基线与指标](validation/m8-baseline/README.md) · [配对表](validation/m8-baseline/pairs.csv) · [回归规则](validation/m8-baseline/regression.md) · [规划](plans/milestone-8-cross-app-validation.md) · [收口归档](archive/T-118.md#m-008) · [历史核对](validation/cross-app-recheck.md) |
 | M-007 工程加固、工作区检查与按需拆分 | [规划](plans/milestone-7-engineering-hardening.md) · [收口](archive/T-107.md#m-007) · [按需拆分](plans/milestone-7-engineering-hardening.md#t-108) · [D-022](DECISIONS.md#d-022) · [评审依据](archive/T-109.md#t-109) |
 | M-006 配方重放与双端验证 | [规划](plans/milestone-6-deterministic-recipe-replay.md) · [收口](archive/T-105.md#m-006) · [无 CDP 配方实测](validation/m6-recipe.md#webview2-independent) · [D-023](DECISIONS.md#d-023) |
@@ -42,7 +42,7 @@
 | GitHub双语介绍、协作模板、CI、软件引用 | [仓库与协作入口](github.md) |
 | 任务与执行 | [任务索引](tasks.md)、[STEPS](STEPS.md) |
 | 长期约束与取舍 | [决策](DECISIONS.md) |
-| 里程碑验收、版本与源码映射 | [交付记录](releases.md) · [M-008 映射](releases.md#m-008) · [M-006 / M-007 同步记录](TODO.md#t-111) |
+| 里程碑验收、版本与源码映射 | [交付记录](releases.md) · [M-009 映射](releases.md#m-009) · [M-008 映射](releases.md#m-008) · [M-006 / M-007 同步记录](TODO.md#t-111) |
 
 `make doc-check`检查本地链接、显式锚点和文档可达性；任务结构通过全局project-tracking-check单独校验。历史从任务关闭索引进入，不默认加载。
 

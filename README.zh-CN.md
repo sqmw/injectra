@@ -21,12 +21,12 @@ Qin Sun (2026). *Injectra: Retrofitting Extensibility into Web-Based Desktop App
 
 | 能力 | 用途 |
 | --- | --- |
-| runtime 运行期注入 | 发现运行中的应用，用 `session wait` 等待引擎或 CDP 就绪，再用 `targets` 筛选页面。CDP 和 Gecko BiDi 支持子帧选择。可选的 Windows WebView2、Electron Gadget、WKWebView 和 Windows MSVC V8 路线各有接入前提。 |
-| 会话与配方 | 在显式会话中使用 `preload`。通过 `recipe compile`、`recipe verify` 和 `recipe run` 跨启动复用目标选择规则，配方不保存瞬态进程、端口或页面 ID。 |
+| runtime 运行期注入 | 通过进程回环端口与协议探活发现运行中的应用（`web_ready_cdp` / `web_ready_bidi`），用 `session wait` 等待引擎或 CDP 就绪，再用 `targets`（`--url-exact`/`--url-prefix`/`--url-glob`/`--url-exclude-glob`/`--title-exact`/`--title-contains`/`--title-glob`/`--context`/`--ignore-case`）筛选页面。CDP 和 Gecko BiDi 支持子帧选择。可选的 Windows WebView2（支持按 STA 线程编组与 `get_DocumentTitle` 真实标题）、Electron Gadget、WKWebView 和 Windows MSVC V8 路线各有接入前提。 |
+| 会话与配方 | 在显式会话中使用 `preload`。通过 `recipe compile`、`recipe verify` 和 `recipe run` 跨启动执行全生命周期无状态操作（`apply`/`preload`/`remove`/`list`/`eval`/`state` 与单次运行内 `bind_as` → `target_alias` 身份复验），配方不保存瞬态进程、端口或页面 ID。 |
 | 轻量 pre-runtime 开发 | 对**派生应用副本**准备少量 Bootstrap 引导，通过 `prepare` / `dev` 监听外部页面增量；日常修改载荷无需重新准备应用，静态受限布局（如 `.jsc`/系统 WebView）给出结构化 `reason_codes` 与 `suggested_routes` 切层引导。 |
 | 单一共享 Web runtime | 加载 JS/HTML/CSS、按相同 ID 更新 Bundle，并提供自有节点移除和已登记的清理回调。 |
-| 明确的执行反馈 | 保留目标身份，区分 `NotExecuted`、`Executed`、`Unknown`；不自动重放不确定结果。 |
-| 可替换的接入实现 | 协议、宿主布局、平台操作和执行域分别隔离；通过通用二进制特征识别 `CustomChromium` 与 `Gecko`，不在共享 runtime 按应用品牌分支。 |
+| 明确的执行反馈 | 保留目标身份、零命中时输出 `observed`/`rejected_by`/`samples` 选择器诊断，并区分 `NotExecuted`、`Executed`、`Unknown`；不自动重放不确定结果。 |
+| 可替换的接入实现 | 协议、宿主布局、平台操作和执行域分别隔离；通过通用结构、PE 导入表与二进制特征识别 `Electron`（含 Fuse v1 位）、`QtWebEngine`、`CEF`/`JCEF`、`NW.js`、`CustomChromium`、`Gecko` 与系统 WebView，不在共享 runtime 按应用品牌分支。 |
 
 **两种时机，同一执行路径：** runtime 连接已有入口；pre-runtime 在开发实例启动前建立入口，后续页面更新继续复用 Web 契约与共享 runtime。
 
@@ -72,8 +72,8 @@ flowchart TD
 | Trusted Types / CSP | 声明式安全 DOM 挂载（`html_mode: "dom"`）与 `PolicyBlocked` 策略错误分离已在严格 Trusted Types 夹具（`trusted-types 'none'`）及真实商业宿主（macOS `Devin.app`、Windows `Devin`、Windows `Quark`）完成实机验收。 |
 | Windows | 既有历史批次（`T-043`/`T-044`）的 **38 款安装应用中，35 款取得页面注入证据**（包含本机 CLI/CDP、Gecko 测试客户端与早期实验 Bootstrap/V8，历史计数原样保留）。后续以正式 CLI 完成的代表商业宿主回测单列于 `T-088`。 |
 | Windows 缺口 | 优酷：启动/Widevine 依赖失败；百度网盘、企业微信：观测到原生欢迎/登录窗口时仍未取得 Web 入口。FlowUs、Manus 按用户要求另行跳过。 |
-| [配方重放](docs/validation/m6-recipe.md) | macOS 和 Windows 的自有 Electron 45.2.1 副本通过 CDP 重放。联想 Windows x64、WebView2 Runtime 159.0.4402.55 上，自有 Win32 窗口经独立 `webview2` 路线两次通过。WinForms 对照通过 CDP 验证，独立路线连接失败。详见 [WebView2 计时与清理](docs/validation/m7-webview2-latency.md)和单列的 [Electron 管道限制](docs/dev.md#machine-output)。 |
-| Gecko | 正式 Firefox WebDriver BiDi CLI 后端（`--backend gecko-bidi`）已在 macOS Firefox 160.0 与 Windows x64 Firefox 160.0.1（无桌面 SSH 会话下 `--headless`；均含 `targets --include-frames`、`html_mode: "dom"` 与退出自动 `session.end` 释放）完成实机验证；Thunderbird Marionette 仍为独立测试客户端路线。 |
+| [配方重放](docs/validation/m6-recipe.md) | macOS 和 Windows 的自有 Electron 45.2.1 副本通过 CDP 重放（M-009 已在双端补齐 7 步零句柄 `bind_as` → `target_alias` 全生命周期重放）。M-006 原批次（WebView2 Runtime 159.0.4402.55）中，Win32 自有宿主经 `webview2` 通过而 WinForms 失败；M-009（[T-143](docs/archive/T-143.md#t-143) / [T-144](docs/archive/T-144.md#m-009)，WebView2 Runtime 159.0.4402.78）已在 Win32 与 WinForms 两类自有 WebView2 宿主上双通免 CDP 多操作配方重放，且 `targets` 标题与页面 `document.title` 一致、退出后管道等待 0 ms、无残留。详见 [WebView2 计时与清理](docs/validation/m7-webview2-latency.md)和单列的 [Electron 管道限制](docs/dev.md#machine-output)。 |
+| Gecko | 正式 Firefox WebDriver BiDi CLI 后端（`--backend gecko-bidi`）已在 macOS Firefox 160.0（含运行中实例 `web_ready_bidi` 发现与零重启 `recipe run` 复用）与 Windows x64 Firefox 160.0.1（无桌面 SSH 会话下 `--headless`；均含 `targets --include-frames`、`html_mode: "dom"` 与退出自动 `session.end` 释放）完成实机验证；Thunderbird Marionette 仍为独立测试客户端路线。 |
 | Linux 与原生内存 | 没有 Linux 真实应用兼容性声明；原生内存操作仅有自有缓冲区合同测试。 |
 
 验证单位是**版本 × 平台 × 路线 × 页面 × 验证合同**。存在 DLL、开放端口、附加成功或测试替身通过，都不等于页面执行成功。不同历史批次不合并成一次实验；本页不宣称一个统一的 macOS 成功率。
@@ -136,10 +136,10 @@ injectra recipe verify --help
 injectra recipe run --help
 ```
 
-- **等待就绪**时，即使已达到 `web-engine-loaded` 阶段，页面也可能尚未出现。可用 `--url-glob`、`--title-glob` 或 `--title-contains` 过滤 `targets`，再核对目标。过滤结果可能有多个。
+- **等待就绪**时，即使已达到 `web-engine-loaded` 阶段，页面也可能尚未出现。可用 `--url-exact`、`--url-prefix`、`--url-glob`、`--url-exclude-glob`、`--title-exact`、`--title-contains`、`--title-glob`、`--context` 与 `--ignore-case` 过滤 `targets`，再核对目标。过滤结果可能有多个。
 - **跨导航预载**由 `preload` 显式持有受支持的 CDP 或 Gecko BiDi 顶层会话。默认应用到当前页面，并在会话存续期间为后续文档注册预载。`--skip-initial-apply` 跳过当前页面，正值 `--duration-ms` 限定时长。结束会话不会撤销任意脚本副作用。
-- **配方重放**时，`recipe compile` 为应用和路线生成 `HostRecipe`，`recipe verify` 核对兼容性。`recipe run` 通过 `--host` 读取宿主配方，通过 `--binding` 读取一份或多份外部 `PayloadBinding`，每份绑定指定清单、选择器与投递方式。绑定按顺序执行，`ExactOne` 遇到歧义即拒绝。后续失败时可能已有操作执行，重试前先看[执行确定性](docs/dev.md#machine-output)。
-- **Windows WebView2** 的独立路线 `--backend webview2` 要求 Windows x64 宿主已运行并加载 WebView2，且已准备 [Frida 环境](docs/frida-backends.md)。用 `--app` 或 `--pid` 指定获授权的实例。该路线只声明页面求值能力，不提供子帧或预载支持，无需 CDP 端口或重启应用。
+- **配方重放**时，`recipe compile` 为应用和路线生成无状态 `HostRecipe`（可选 `--env` 与 `--executable-override`），`recipe verify` 核对兼容性。`recipe run` 通过 `--host` 读取宿主配方，通过 `--binding` 读取一份或多份外部 `PayloadBinding`，支持 `apply`、`preload`、`remove`、`list`、`eval`、`state` 与单次运行内 `bind_as` → `target_alias` 实时身份复验。绑定按顺序执行，`ExactOne` 遇到歧义即拒绝。后续失败时可能已有操作执行，重试前先看[执行确定性](docs/dev.md#machine-output)。
+- **Windows WebView2** 的独立路线 `--backend webview2` 要求 Windows x64 宿主已运行并加载 WebView2，且已准备 [Frida 环境](docs/frida-backends.md)。用 `--app` 或 `--pid` 指定获授权的实例。该路线按 STA UI 线程分组编组并读取 `ICoreWebView2::get_DocumentTitle` 真实标题，只声明页面求值能力，不提供子帧或预载支持，无需 CDP 端口或重启应用。
 
 详见 [CLI 选项](docs/dev.md#runtime-access)、[配方兼容性](docs/dev.md#recipe-compatibility)与[双端验证报告](docs/validation/m6-recipe.md)。
 

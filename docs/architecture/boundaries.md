@@ -57,18 +57,18 @@ flowchart TD
 | platform-common | 跨平台共享基础支撑：路径规范化与根逃逸校验、文件 SHA-256 与魔数/子串二进制探测、进程命令行切分与回环端口/辅助进程判定；只依赖 `core` |
 | asar | 纯 Rust ASAR 二进制格式与完整性校验：Chromium Pickle 读写、条目查询/提取、流式重建与增量 `append_rewrite`、`4 MiB` SHA-256 块完整性；依赖 `core`、`platform-common` |
 | ws-rpc | 共享本地回环 JSON-over-WebSocket 传输层（`LoopbackWebSocket`、有界超时读写与请求 ID 关联）；供 `cdp` 与 `gecko-bidi` 复用，只依赖 `core` |
-| web | WebTarget、PageContext、声明式`TargetSelector`（含`ContextFilter`/`MatchCardinality`）、`WebBackend`/`WebSession` 及 ISP 扩展端口 `PreloadSession`（`as_preload`）；共享 `web::rpc`（`PageRpc`/`RpcWebBackend` 适配器）、manifest v1（含`html_mode: inner-html|dom`）单次资产加载与纯Rust安全DOM编译、`POLICY_ERROR_PREFIX` 与共享程序生成；JSON返回值只属于Web域 |
-| application | targets/`select_targets_wait`/apply/remove/list/eval/`preload_watch`/`execute_binding`（`PayloadBinding` v1）与 `dev` 增量编排库用例；后端参数注入，通过 `as_preload` 与 `source_location_with` 保持对具体传输/引导实现解耦 |
+| web | WebTarget、PageContext、声明式`TargetSelector`（含`url_exclude_globs`/`frame_name`/`parent_url_glob`/`guest_type`/`ignore_case`与失败诊断）、`WebBackend`/`WebSession` 及 ISP 扩展端口 `PreloadSession`（`as_preload`）；共享 `web::rpc`（`PageRpc`/`RpcWebBackend` 适配器）、manifest v1（含`html_mode: inner-html|dom`）单次资产加载与纯Rust安全DOM编译、`POLICY_ERROR_PREFIX`、`validate_id`、`page_state` 与共享程序生成；JSON返回值只属于Web域 |
+| application | targets/`select_targets_wait`/apply/remove/list/eval/`page_state`/`preload_watch`/`preflight_bindings`/`execute_binding`（`PayloadBinding` v1 多操作 `apply`/`preload`/`remove`/`list`/`eval`/`state` 与单次执行内 `bind_as`/`target_alias` 身份复验）与 `dev` 增量编排库用例；后端参数注入，通过 `as_preload` 与 `source_location_with` 保持对具体传输/引导实现解耦 |
 | cdp | 既有CDP Web后端（按 `discovery`、`session/{frame,preload}` 拆分）；基于 `ws-rpc` 实现回环端口、顶层页与同源iframe/OOPIF/webview主世界上下文、预载与CDP响应/异常映射；不包含应用名称、载荷加载或原生方法 |
 | gecko-bidi | 正式Firefox WebDriver BiDi Web后端（按 `identity`/`session` 拆分）；基于 `ws-rpc` 实现无状态CLI边界自动`session.new`/`session.end`、递归`SubFrame`、预载与`gecko-tab:`跨会话映射；只依赖core/web/ws-rpc |
 | frida | 可选助手通信、身份核对、截止、macOS `session_ops`（按 `session_register`/`session_launch`/`session_verify`/`bootstrap_macos.js` 拆分）、Windows MSVC V8 `v8_attach`（支持唯一短模块名）与公共 `rpc_io.py`；只依赖core，无Web/Node/应用业务假设 |
-| electron-gadget / webkit / webview2 | 复用 `web::rpc::RpcWebBackend` 并列实现WebBackend/WebSession，各自持有宿主桥接（Electron Gadget拆出独立 `electron_pages.js`；`webview2` 拆分为 `win32_ui.js`/`com_discovery.js`/`com_exec.js`/`webview2_agent.js`，面向 Windows x64 免重启 `ICoreWebView2` 组件层注入，仅声明 `PAGE_EVALUATE`）；依赖core/web/frida |
+| electron-gadget / webkit / webview2 | 复用 `web::rpc::RpcWebBackend` 并列实现WebBackend/WebSession，各自持有宿主桥接（Electron Gadget拆出独立 `electron_pages.js`；`webview2` 拆分为 `win32_ui.js`/`com_discovery.js`/`com_exec.js`/`webview2_agent.js`，面向 Windows x64 免重启 `ICoreWebView2` 组件层注入，支持按 STA UI 线程分组编组、COM 引用计数、真实 `get_DocumentTitle` 标题与分块大堆扫描，仅声明 `PAGE_EVALUATE`）；依赖core/web/frida |
 | native | NativeTarget、目标架构/地址、NativeSession及独立MemoryRead/MemoryWrite；受控测试与生产契约分开，无真实后端或Web依赖 |
-| platform-macos | inspect_app（纯 Rust XML plist 解析与按需签名/链接检查）与只读进程/动态库映射枚举；依赖 `core`/`platform-common`，不识别宿主或自动结束进程 |
-| platform-windows | inspect_layout、进程/模块枚举与纯Rust只读PE解析（按 `pe/{rsrc,exports}` 拆分）：Windows目录/版本子目录布局、PE架构（x86/x64/arm64）、`INTEGRITY`/`ELECTRONASAR`与`.edata` MSVC V8导出检测；无unsafe、不识别浏览器策略 |
-| hosts | 跨宿主只读识别（`inspect/{binary_scan,evidence,routes,launch_plan,detectors}`，惰性缓存 `HostEvidence` 与 `HostDetector` 责任链）、L1/L2双层指纹校验（`verify_host_fingerprint`、`CompanionSentinel`）、去重扫描会话获取（`discover/{process,probe,v8_target,wait,loopback}`、`acquire_managed_loopback`/`DataDirPolicy`）与受控启动规划；依赖 `platform-common`/`asar`/`platform-macos`/`platform-windows`，不强制终止既有用户进程 |
+| platform-macos | inspect_app（纯 Rust XML plist 解析、子可执行 `.app` 上溯、`alternate_executables`/有界嵌套框架扫描与按需签名/链接检查）与只读进程/动态库映射/回环监听端口枚举；依赖 `core`/`platform-common`，不识别宿主或自动结束进程 |
+| platform-windows | inspect_layout（`bin/` 上溯、深度 ≤7 引擎扫描、`alternate_executables`）、进程/模块/回环监听端口枚举与纯Rust只读PE解析（按 `pe/{rsrc,exports,imports}` 拆分）：PE架构（x86/x64/arm64）、`INTEGRITY`/`ELECTRONASAR`、`.edata` MSVC V8导出与 Import/Delay-Import 表检测；无unsafe、不识别浏览器策略 |
+| hosts | 跨宿主只读识别（`inspect/{binary_scan,evidence,routes,launch_plan,detectors}`，含 `QtWebEngine`/JCEF/Electron Fuse v1 与 Chromium 136+ 说明、惰性缓存 `HostEvidence` 与 `HostDetector` 责任链）、L1/L2双层指纹校验（`verify_host_fingerprint`、`CompanionSentinel`）、去重扫描会话获取（`discover/{process,probe,v8_target,wait,loopback}`，含进程回环端口与 CDP/BiDi 探活、`web_ready_bidi`、`acquire_managed_loopback`/`DataDirPolicy` 及 `extra_env`/`executable_override`）与受控启动规划；依赖 `platform-common`/`asar`/`platform-macos`/`platform-windows`，不强制终止既有用户进程 |
 | preparation | 派生副本准备与引导装配（按 `artifact`/`prepare`/`attach`/`launch`/`rpc` 拆分，按 OS 仅物化所需 helper，JS 侧 `prepare.mjs` 统一模板流程）；依赖 `core`/`bootstrap`/`platform-common`/`asar`/`platform-macos`/`platform-windows` |
-| cli | 薄装配层（按 `args`/`output`/`endpoint`/`backend`/`commands/{page,session}`/`recipe`/`dev` 拆分），统一解析端点、构造后端与输出兼容JSON或`--machine`信封；不承载注入用例流程 |
+| cli | 薄装配层（按 `args`/`output`/`endpoint`/`backend`/`commands/{page,session}`/`recipe`/`dev` 拆分），统一解析端点、构造后端、对齐 `targets` 过滤参数与 `recipe compile --env`/`--executable-override` 并输出兼容JSON或`--machine`信封；不承载注入用例流程 |
 
 公共基础与原生契约可独立构建，不依赖浏览器库、Frida或原生FFI。当前采用静态crate装配；动态插件ABI和调度器不是此架构的必要前提。
 
@@ -143,7 +143,7 @@ CDP发送或等待响应后失联、超时或无法解析响应保守记为Unkno
 
 ## 平台与宿主
 
-platform-macos::inspect_app返回通用的macOS应用包元数据并支持只读进程/动态库映射枚举；platform-windows::inspect_layout返回Windows目录/版本子目录布局、PE架构、只读`INTEGRITY`/`ELECTRONASAR`、`exports_msvc_v8`与进程/模块枚举。hosts::inspect_app基于包结构、目录及通用BMH二进制标记只读识别Electron、NW.js、CEF、CustomChromium、Gecko与SystemWebview，评估可用路线并输出结构化`reason_codes`/`suggested_routes`；hosts::discover_running分离主进程与`--type=*`辅助进程并探测活动CDP/V8就绪态；hosts::launch_plan/launch_loopback_session分别负责只读规划与受控隔离启动，不自动终止既有用户进程。
+platform-macos::inspect_app返回通用的macOS应用包元数据（支持子可执行上溯、多可执行清单与有界嵌套框架扫描）并支持只读进程/动态库映射/回环监听端口枚举；platform-windows::inspect_layout返回Windows目录/深层子目录布局、PE架构、只读`INTEGRITY`/`ELECTRONASAR`、`exports_msvc_v8`、Import/Delay-Import 表与进程/模块/回环监听端口枚举。hosts::inspect_app基于包结构、目录、PE导入表及通用BMH二进制标记只读识别Electron（含Fuse v1位）、QtWebEngine、NW.js、CEF/JCEF、CustomChromium、Gecko与SystemWebview，评估可用路线并输出结构化`reason_codes`/`suggested_routes`；hosts::discover_running分离主进程与`--type=*`/引擎辅助进程，枚举进程实际回环监听端口并探测活动CDP/BiDi（`web_ready_bidi`）/V8就绪态；hosts::launch_plan/launch_loopback_session分别负责只读规划与受控隔离启动，不自动终止既有用户进程。
 
 ## 验收句柄
 

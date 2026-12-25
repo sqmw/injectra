@@ -1,5 +1,11 @@
 # 版本与交付映射
 
+<a id="m-009"></a>
+## M-009 · 通用多引擎注入底座与零句柄配方演进（2026-12-25）
+
+- [M-009 收口归档](archive/T-144.md#m-009)对应代码基线 `8ee46f4`（分阶段提交 `05462ab`、`9cc3ee6`、`bab6ccd`、`8ee46f4` 与收口文档提交），CLI 包版本仍为 `0.1.0`。本次交付停留在本地 `main` 源码与文档，未创建 tag、预编译安装包或推送远端。
+- 包含四个已完成阶段：[T-141](archive/T-141.md#t-141) 落地无状态多操作配方（`remove`/`list`/`eval`/`state`）、单次执行内 `bind_as` → `target_alias` 身份复验与选择器诊断；[T-142](archive/T-142.md#t-142) 落地 `QtWebEngine`/JCEF/Electron Fuse v1 识别、macOS 多可执行与嵌套扫描、Windows 零 `unsafe` PE Import/Delay-Import 与深层扫描、跨平台回环监听端口与 RFC 6455 `/session` + `GET /status` BiDi 探活；[T-143](archive/T-143.md#t-143) 修复 Windows WebView2 COM 多 STA UI 线程编组、超时 UAF、COM 引用计数、真实 `get_DocumentTitle` 标题与大堆分块扫描并在自有 Win32 与 WinForms 宿主双通；[T-144](archive/T-144.md#t-144) 完成架构/双语文档同步与 macOS Apple Silicon + 联想 Windows x64 全量闭环验证。
+
 <a id="m-008"></a>
 ## M-008 · 跨应用通用性复验与兼容性基线建设（2026-12-19）
 
