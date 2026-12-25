@@ -49,6 +49,19 @@ fn read_plist_raw(plist_path: &Path, key: &str) -> Option<String> {
     }
 }
 
+/// Return true when `path` is a regular file beginning with the macOS Finder
+/// bookmark/alias header (`book\0\0\0\0mark\0\0\0\0`).
+pub fn is_finder_alias_file(path: &Path) -> bool {
+    if !path.is_file() {
+        return false;
+    }
+    let Ok(mut file) = fs::File::open(path) else {
+        return false;
+    };
+    let mut header = [0u8; 16];
+    matches!(file.read_exact(&mut header), Ok(())) && &header == b"book\0\0\0\0mark\0\0\0\0"
+}
+
 /// Locate the nearest enclosing `.app` bundle directory for either a `.app` bundle path
 /// or any nested executable/resource inside `<App>.app/Contents/...`.
 pub fn find_enclosing_app_bundle(path: &Path) -> Option<PathBuf> {

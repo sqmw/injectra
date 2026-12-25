@@ -37,6 +37,51 @@ pub struct LoopbackAcquireRequest<'a> {
     pub wait_ms: u64,
 }
 
+fn apply_qtwebengine_sandbox_env(cmd: &mut Command, dir: &Path) {
+    #[cfg(target_os = "macos")]
+    {
+        cmd.env("HOME", dir);
+        cmd.env("CFFIXED_USER_HOME", dir);
+        cmd.env("XDG_CONFIG_HOME", dir.join(".config"));
+        cmd.env("XDG_CACHE_HOME", dir.join(".cache"));
+        cmd.env("XDG_DATA_HOME", dir.join(".local/share"));
+    }
+    #[cfg(target_os = "windows")]
+    {
+        // Note: Win32 apps calling SHGetKnownFolderPath directly may still require app-specific flags.
+        cmd.env("USERPROFILE", dir);
+        cmd.env("APPDATA", dir.join("AppData").join("Roaming"));
+        cmd.env("LOCALAPPDATA", dir.join("AppData").join("Local"));
+    }
+    #[cfg(all(unix, not(target_os = "macos")))]
+    {
+        cmd.env("HOME", dir);
+        cmd.env("XDG_CONFIG_HOME", dir.join(".config"));
+        cmd.env("XDG_CACHE_HOME", dir.join(".cache"));
+        cmd.env("XDG_DATA_HOME", dir.join(".local/share"));
+    }
+}
+
+fn ensure_qtwebengine_sandbox_dirs(dir: &Path) {
+    #[cfg(target_os = "macos")]
+    for sub in [
+        "Library/Application Support",
+        ".config",
+        ".cache",
+        ".local/share",
+    ] {
+        let _ = fs::create_dir_all(dir.join(sub));
+    }
+    #[cfg(target_os = "windows")]
+    for sub in ["AppData/Roaming", "AppData/Local"] {
+        let _ = fs::create_dir_all(dir.join(sub));
+    }
+    #[cfg(all(unix, not(target_os = "macos")))]
+    for sub in [".config", ".cache", ".local/share"] {
+        let _ = fs::create_dir_all(dir.join(sub));
+    }
+}
+
 pub(crate) fn prepare_loopback_command(
     plan: &LaunchPlan,
     host_family: HostFamily,
@@ -60,7 +105,9 @@ pub(crate) fn prepare_loopback_command(
         if let Some(dir) = user_data_abs {
             if engine == "webview2" {
                 cmd.env("WEBVIEW2_USER_DATA_FOLDER", dir);
-            } else if host_family != HostFamily::QtWebEngine {
+            } else if host_family == HostFamily::QtWebEngine {
+                apply_qtwebengine_sandbox_env(&mut cmd, dir);
+            } else {
                 final_args.push(format!("--user-data-dir={}", dir.display()));
             }
         }
@@ -250,6 +297,11 @@ pub fn acquire_managed_loopback(req: &LoopbackAcquireRequest<'_>) -> Result<Acqu
 
     let port = resolve_requested_port(req.requested_port)?;
     let plan = launch_plan_for_host(canon_exe.clone(), req.host_family, req.engine, port)?;
+    if req.host_family == HostFamily::QtWebEngine
+        && let Some(dir) = user_data_abs.as_deref()
+    {
+        ensure_qtwebengine_sandbox_dirs(dir);
+    }
     let (cmd, _final_args) = prepare_loopback_command(
         &plan,
         req.host_family,
@@ -352,7 +404,11 @@ pub fn launch_loopback_session(
     )?;
     let user_data_abs = if let Some(dir) = user_data_dir {
         fs::create_dir_all(dir)?;
-        Some(injectra_platform_common::normalize_canonical_path(dir)?)
+        let abs = injectra_platform_common::normalize_canonical_path(dir)?;
+        if report.host_family == HostFamily::QtWebEngine {
+            ensure_qtwebengine_sandbox_dirs(&abs);
+        }
+        Some(abs)
     } else {
         None
     };

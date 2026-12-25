@@ -214,6 +214,7 @@ pub fn resolve_fast_executable(app: &Path) -> Result<PathBuf> {
     {
         return injectra_platform_macos::resolve_executable(&canonical);
     }
+    crate::inspect::reject_macos_non_bundle_app_file(&canonical)?;
     let layout = injectra_platform_windows::inspect_layout(&canonical)?;
     Ok(layout.executable)
 }
@@ -238,6 +239,7 @@ pub fn verify_host_fingerprint(
         let snapshot = crate::companions::macos(&info);
         (info.executable, snapshot, "macos-app")
     } else {
+        crate::inspect::reject_macos_non_bundle_app_file(&canonical)?;
         let layout = injectra_platform_windows::inspect_layout(&canonical)?;
         let snapshot = crate::companions::directory(&layout);
         (

@@ -168,7 +168,7 @@ fn prepare_loopback_command_respects_user_profile_vs_isolated_sandbox() {
             .any(|a| a == &format!("--user-data-dir={}", sandbox_dir.display()))
     );
 
-    // QtWebEngine never appends --user-data-dir on argv and activates CDP via environment variables.
+    // QtWebEngine never appends --user-data-dir on argv, activates CDP via env, and isolates via sandbox env.
     let qt_plan =
         launch_plan_for_host(exe.clone(), HostFamily::QtWebEngine, "chromium", 9225).unwrap();
     let (cmd_qt, args_qt) = prepare_loopback_command(
@@ -183,6 +183,73 @@ fn prepare_loopback_command_respects_user_profile_vs_isolated_sandbox() {
     assert!(args_qt.is_empty());
     assert!(cmd_qt.get_envs().any(|(k, v)| {
         k == "QTWEBENGINE_REMOTE_DEBUGGING" && v == Some(std::ffi::OsStr::new("127.0.0.1:9225"))
+    }));
+    #[cfg(target_os = "macos")]
+    {
+        assert!(
+            cmd_qt
+                .get_envs()
+                .any(|(k, v)| { k == "HOME" && v == Some(sandbox_dir.as_os_str()) })
+        );
+        assert!(
+            cmd_qt
+                .get_envs()
+                .any(|(k, v)| { k == "CFFIXED_USER_HOME" && v == Some(sandbox_dir.as_os_str()) })
+        );
+        assert!(cmd_qt.get_envs().any(|(k, v)| {
+            k == "XDG_CONFIG_HOME" && v == Some(sandbox_dir.join(".config").as_os_str())
+        }));
+    }
+    #[cfg(target_os = "windows")]
+    {
+        assert!(
+            cmd_qt
+                .get_envs()
+                .any(|(k, v)| { k == "USERPROFILE" && v == Some(sandbox_dir.as_os_str()) })
+        );
+        assert!(cmd_qt.get_envs().any(|(k, v)| {
+            k == "APPDATA" && v == Some(sandbox_dir.join("AppData").join("Roaming").as_os_str())
+        }));
+    }
+
+    // UserProfile (None) must not inject sandbox HOME/USERPROFILE overrides; extra_env overrides sandbox defaults.
+    let (cmd_qt_user, _) = prepare_loopback_command(
+        &qt_plan,
+        HostFamily::QtWebEngine,
+        "chromium",
+        "cdp",
+        None,
+        &[],
+        &empty_env,
+    );
+    assert!(
+        !cmd_qt_user
+            .get_envs()
+            .any(|(k, _)| k == "HOME" || k == "USERPROFILE")
+    );
+    let mut custom_env = std::collections::BTreeMap::new();
+    #[cfg(unix)]
+    custom_env.insert("HOME".into(), "/tmp/custom-qt-home".into());
+    #[cfg(windows)]
+    custom_env.insert("USERPROFILE".into(), r"C:\custom-qt-home".into());
+    let (cmd_qt_override, _) = prepare_loopback_command(
+        &qt_plan,
+        HostFamily::QtWebEngine,
+        "chromium",
+        "cdp",
+        Some(&sandbox_dir),
+        &[],
+        &custom_env,
+    );
+    #[cfg(unix)]
+    assert!(
+        cmd_qt_override.get_envs().any(|(k, v)| {
+            k == "HOME" && v == Some(std::ffi::OsStr::new("/tmp/custom-qt-home"))
+        })
+    );
+    #[cfg(windows)]
+    assert!(cmd_qt_override.get_envs().any(|(k, v)| {
+        k == "USERPROFILE" && v == Some(std::ffi::OsStr::new(r"C:\custom-qt-home"))
     }));
 
     let gecko_plan = launch_plan_for_host(exe.clone(), HostFamily::Gecko, "gecko", 9333).unwrap();

@@ -758,6 +758,82 @@ fn macos_nested_electron_outer_wrapper_marks_prepare_dev_unsupported() {
     let _ = fs::remove_dir_all(&root);
 }
 
+#[cfg(target_os = "macos")]
+#[test]
+fn macos_alias_app_file_never_falls_through_to_parent_directory() {
+    let root = temp_dir("macos-alias-app");
+    // Place unrelated Electron + WebView2 files in the same parent folder to simulate /Applications.
+    let sibling_res = root.join("SiblingApp/resources");
+    fs::create_dir_all(&sibling_res).unwrap();
+    fs::write(sibling_res.join("app.asar"), b"placeholder").unwrap();
+    fs::write(root.join("WebView2Loader.dll"), b"MZ").unwrap();
+
+    let alias_app = root.join("AliasTarget.app");
+    let mut alias_bytes = b"book\0\0\0\0mark\0\0\0\0".to_vec();
+    alias_bytes.extend_from_slice(&[0u8; 936]);
+    fs::write(&alias_app, &alias_bytes).unwrap();
+
+    let err = inspect_app(&alias_app, Some(9222)).unwrap_err();
+    assert_eq!(err.kind, injectra_core::ErrorKind::InvalidInput);
+    let err_fast = crate::resolve_fast_executable(&alias_app).unwrap_err();
+    assert_eq!(err_fast.kind, injectra_core::ErrorKind::InvalidInput);
+
+    // Non-.app bookmark alias is also rejected on macOS.
+    let raw_alias = root.join("PlainAlias");
+    fs::write(&raw_alias, &alias_bytes).unwrap();
+    assert_eq!(
+        inspect_app(&raw_alias, None).unwrap_err().kind,
+        injectra_core::ErrorKind::InvalidInput
+    );
+
+    let _ = fs::remove_dir_all(&root);
+}
+
+#[test]
+fn classifies_utf8_static_webview2_loader_and_rejects_single_marker_decoy() {
+    let root = temp_dir("utf8-wv2-static");
+
+    // 1. Both narrow/UTF-8 markers in primary executable -> SystemWebview (webview2).
+    let both_dir = root.join("BothMarkers");
+    fs::create_dir_all(&both_dir).unwrap();
+    let mut both_bin = vec![0u8; 70 * 1024];
+    both_bin[0..2].copy_from_slice(b"MZ");
+    both_bin[512..512 + b"EmbeddedBrowserWebView".len()].copy_from_slice(b"EmbeddedBrowserWebView");
+    both_bin[1024..1024 + b"CreateCoreWebView2EnvironmentWithOptions".len()]
+        .copy_from_slice(b"CreateCoreWebView2EnvironmentWithOptions");
+    fs::write(both_dir.join("client.exe"), &both_bin).unwrap();
+    let rep = inspect_app(&both_dir, Some(9444)).unwrap();
+    assert_eq!(rep.host_family, HostFamily::SystemWebview);
+    assert_eq!(rep.engine, "webview2");
+
+    // 2. Only CreateCoreWebView2EnvironmentWithOptions (e.g. optional auth SDK) -> Unsupported.
+    let api_only = root.join("ApiOnly");
+    fs::create_dir_all(&api_only).unwrap();
+    let mut api_bin = vec![0u8; 70 * 1024];
+    api_bin[0..2].copy_from_slice(b"MZ");
+    api_bin[1024..1024 + b"CreateCoreWebView2EnvironmentWithOptions".len()]
+        .copy_from_slice(b"CreateCoreWebView2EnvironmentWithOptions");
+    fs::write(api_only.join("native.exe"), &api_bin).unwrap();
+    assert_eq!(
+        inspect_app(&api_only, None).unwrap_err().kind,
+        injectra_core::ErrorKind::Unsupported
+    );
+
+    // 3. Only ASCII EmbeddedBrowserWebView string (e.g. crash/diagnostic utility) -> Unsupported.
+    let dll_only = root.join("DllOnly");
+    fs::create_dir_all(&dll_only).unwrap();
+    let mut dll_bin = vec![0u8; 70 * 1024];
+    dll_bin[0..2].copy_from_slice(b"MZ");
+    dll_bin[512..512 + b"EmbeddedBrowserWebView".len()].copy_from_slice(b"EmbeddedBrowserWebView");
+    fs::write(dll_only.join("diag.exe"), &dll_bin).unwrap();
+    assert_eq!(
+        inspect_app(&dll_only, None).unwrap_err().kind,
+        injectra_core::ErrorKind::Unsupported
+    );
+
+    let _ = fs::remove_dir_all(&root);
+}
+
 fn build_minimal_pe64_importing(dll_name: &str) -> Vec<u8> {
     let pe_off = 0x80usize;
     let opt_size = 240u16;

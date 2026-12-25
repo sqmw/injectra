@@ -6,7 +6,7 @@ mod process;
 
 pub use bundle::{
     ApplicationInfo, FrameworkInfo, find_enclosing_app_bundle, find_nested_app_bundles,
-    inspect_app, resolve_executable,
+    inspect_app, is_finder_alias_file, resolve_executable,
 };
 pub use codesign::CodeSignSummary;
 pub use injectra_platform_common::{ExecutableResolver, ProcessEnumerator, RunningProcess};

@@ -51,6 +51,23 @@ pub struct InspectionReport {
     pub launch_plan: Option<LaunchPlan>,
 }
 
+pub(crate) fn reject_macos_non_bundle_app_file(canonical: &Path) -> Result<()> {
+    if !cfg!(target_os = "macos") || !canonical.is_file() {
+        return Ok(());
+    }
+    let has_app_ext = canonical
+        .extension()
+        .and_then(|s| s.to_str())
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("app"));
+    if has_app_ext || injectra_platform_macos::is_finder_alias_file(canonical) {
+        return Err(Error::prepare(
+            ErrorKind::InvalidInput,
+            "Target path is a regular file (such as a macOS Finder alias), not an application bundle directory; pass the resolved .app bundle path",
+        ));
+    }
+    Ok(())
+}
+
 pub fn inspect_app(path: &Path, port: Option<u16>) -> Result<InspectionReport> {
     if port == Some(0) {
         return Err(Error::prepare(
@@ -80,6 +97,7 @@ pub fn inspect_app(path: &Path, port: Option<u16>) -> Result<InspectionReport> {
             Err(err) => return Err(err),
         }
     }
+    reject_macos_non_bundle_app_file(&canonical)?;
     let layout = injectra_platform_windows::inspect_layout(&canonical)?;
     let mut evidence = HostEvidence::from_directory(&canonical, &layout);
     let mut report = HostDetectorRegistry::for_evidence(&evidence).detect(&mut evidence, port)?;
