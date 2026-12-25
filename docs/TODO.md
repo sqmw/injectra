@@ -201,6 +201,32 @@
 
 ## 当前执行
 
+<a id="t-152"></a>
+### T-152 · 静态应用识别补齐（嵌套 Helper 包、兄弟 JBR JCEF 与 dylib 过滤）与远端同步
+
+```tracking-task
+{
+  "id": "T-152",
+  "name": "静态应用识别补齐（嵌套 Helper 包、兄弟 JBR JCEF 与 dylib 过滤）与远端同步",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "done",
+  "priority": "P1",
+  "unplanned_reason": "用户在 T-151 商业回测收口后授权按建议落地静态识别单点补齐（嵌套 Helper .app、Windows 兄弟 jbr/bin/jcef.dll、macOS alternate_executables .dylib 过滤）并推送 T-151/T-152 至 origin/main。",
+  "goal": "以零品牌硬编码、零运行时契约变更、零 D-010 策略增量的方式补齐 macOS 外层原生包装壳对嵌套子 .app 的静态识别、macOS Contents/MacOS .dylib 过滤与 Windows bin/ 启动器兄弟运行时目录 JCEF 识别，完成双端单测与只读实机验收后同步 origin/main。",
+  "scope": "覆盖 crates/platform-macos、crates/platform-windows、crates/hosts 静态识别与对应单测/文档，不修改运行时注入链路，不新增 D-010 策略，不启动用户商业应用。",
+  "execution_ref": "archive/T-152.md#t-152",
+  "acceptance": "新增合成布局单测通过；macOS 与联想 Windows x64 全工作区检查、clippy -W unreachable_pub、只读 inspect-app（Doubao.app / Zen.app / Hoppscotch.app / studio64.exe）均达标；docs/tracking 校验全绿并快进推送 origin/main。",
+  "acceptance_evidence": [
+    "1050e0d 落地 macOS 嵌套 Contents/Helpers/*.app 与 Applications/*.app 回退及严格磁盘重建 L1 校验、零 unsafe Mach-O 共享库（含 Universal Fat XUL）过滤、Windows bin/ 兄弟运行时（jbr/jre/runtime）与 jcef_helper.exe 扩展及正反合成布局单测；macOS clippy --lib -W unreachable_pub（0 告警）与 make check 全绿，只读验证 Doubao.app -> custom-chromium + L1 fast-hit、Zen.app alternate_executables 收敛至 2 项真可执行体、Hoppscotch.app 负向对照不变。",
+    "联想 Windows x64（1050e0d 归档 SHA-256 f5d132d5...，CLI SHA-256 57b83b8a...）通过 check-workspace.mjs（injectra-contracts-kz0IXY）与 clippy --lib -W unreachable_pub（0 告警），并经盘面实证确认 Windows android-studio 261.23567.138.0-AI 仅含 Java stub jar 无原生 JCEF 二进制，studio64.exe 报 Unsupported 为真阴性。",
+    "文档同步后通过 make doc-check、tracking_check.py --root . 与 make check，并将 T-151/T-152 快进推送至 origin/main（ls-remote 一致）。"
+  ]
+}
+```
+
+[执行归档](archive/T-152.md#t-152) · [多架构宿主机制](architecture/host-mechanisms.md) · [关联商业回测 T-151](validation/m10-commercial/README.md)
+
 <a id="t-151"></a>
 ### T-151 · M-010 商业多引擎双端隔离回测与 D-030 遥测评估
 
