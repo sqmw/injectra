@@ -36,9 +36,13 @@ class FakeScript:
     def __init__(self, exports):
         self.exports_sync = exports
         self.loaded = False
+        self.unloaded = False
 
     def load(self):
         self.loaded = True
+
+    def unload(self):
+        self.unloaded = True
 
 
 class FakeSession:
@@ -124,6 +128,7 @@ class Webview2RouteContractTests(unittest.TestCase):
             self.assertTrue(sess1.detached)
             self.assertEqual(sess1.runtime, "qjs")
             self.assertTrue(sess1._script.exports_sync.shutdown_called)
+            self.assertTrue(sess1._script.unloaded)
             self.assertEqual(res[0]["id"], tid)
 
             # Evaluate matched target
@@ -224,6 +229,19 @@ class Webview2RouteContractTests(unittest.TestCase):
         self.assertIn("SetWindowsHookExW", src)
         self.assertIn("WH_CALLWNDPROC", src)
         self.assertIn("WM_NULL", src)
+
+    def test_wait_frida_agent_unloaded_polls_until_module_absent(self):
+        import target_windows  # noqa: E402
+
+        states = iter([True, None, False])
+        sleeps = []
+        with (
+            mock.patch.object(sys, "platform", "win32"),
+            mock.patch.object(target_windows, "_has_frida_agent_module", side_effect=lambda _pid: next(states)),
+            mock.patch.object(target_windows.time, "sleep", side_effect=lambda d: sleeps.append(d)),
+        ):
+            target_windows.wait_frida_agent_unloaded(42, timeout=1.0, settle_after_detach=True)
+        self.assertEqual(sleeps, [0.02, 0.02, 0.06])
 
 
 if __name__ == "__main__":

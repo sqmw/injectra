@@ -48,6 +48,9 @@ def _drain_script(script):
             timeout=3.0,
             timeout_message="Native WebView2 callback still outstanding; detach refused",
         )
+    unload = getattr(script, "unload", None)
+    if callable(unload):
+        unload()
 
 
 def run_request(request, frida_mod=None, identity_fn=None, agent_source=None):
