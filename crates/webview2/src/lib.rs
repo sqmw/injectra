@@ -19,6 +19,10 @@ impl PageRpc for Webview2Rpc {
         "WebView2"
     }
 
+    fn validates_target_on_eval(&self) -> bool {
+        true
+    }
+
     fn fetch_targets(&self, _include_frames: bool) -> Result<Value> {
         self.client.invoke(
             json!({

@@ -4,7 +4,10 @@ use injectra_web::{
 };
 use injectra_ws_rpc::{RpcDialect, WsRpcClient, validate_loopback_ws_url};
 use serde_json::{Value, json};
-use std::time::Duration;
+use std::{
+    sync::{Arc, Mutex},
+    time::Duration,
+};
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 pub(crate) const COMMAND_TIMEOUT: Duration = Duration::from_secs(10);
@@ -193,31 +196,54 @@ impl Drop for BidiConnection {
     }
 }
 
+pub(crate) type ConnectionPool = Arc<Mutex<Option<BidiConnection>>>;
+
+pub(crate) fn return_pooled_connection(pool: &ConnectionPool, conn: BidiConnection) {
+    let mut slot = pool.lock().unwrap_or_else(|e| e.into_inner());
+    if slot.is_none() {
+        *slot = Some(conn);
+    }
+    // Otherwise `conn` drops here and sends `session.end`.
+}
+
 pub(crate) struct GeckoBidiSession {
-    conn: BidiConnection,
+    conn: Option<BidiConnection>,
+    pool: ConnectionPool,
     target: TargetRef,
     live_context: String,
     top_level_context: String,
     is_top_level: bool,
     subscribed: bool,
+    poisoned: bool,
+    used_preload: bool,
 }
 
 impl GeckoBidiSession {
     pub(crate) fn new(
         conn: BidiConnection,
+        pool: ConnectionPool,
         target: TargetRef,
         live_context: String,
         top_level_context: String,
         is_top_level: bool,
     ) -> Self {
         Self {
-            conn,
+            conn: Some(conn),
+            pool,
             target,
             live_context,
             top_level_context,
             is_top_level,
             subscribed: false,
+            poisoned: false,
+            used_preload: false,
         }
+    }
+
+    fn conn_mut(&mut self) -> &mut BidiConnection {
+        self.conn
+            .as_mut()
+            .expect("GeckoBidiSession connection is present until Drop")
     }
 
     fn map_lifecycle_events(buffered: Vec<Value>) -> Vec<LifecycleEvent> {
@@ -271,7 +297,18 @@ impl GeckoBidiSession {
     }
 
     fn drain_lifecycle_buffer(&mut self) -> Vec<LifecycleEvent> {
-        Self::map_lifecycle_events(self.conn.drain_events())
+        Self::map_lifecycle_events(self.conn_mut().drain_events())
+    }
+}
+
+impl Drop for GeckoBidiSession {
+    fn drop(&mut self) {
+        if !self.poisoned
+            && !self.used_preload
+            && let Some(conn) = self.conn.take()
+        {
+            return_pooled_connection(&self.pool, conn);
+        }
     }
 }
 
@@ -292,20 +329,28 @@ impl WebSession for GeckoBidiSession {
         let wrapped = format!(
             "(async()=>{{\n  const __injectraBiDi = await (\n{source}\n  );\n  try {{ return '1:' + JSON.stringify(__injectraBiDi === undefined ? null : __injectraBiDi); }}\n  catch (e) {{ return '0:' + String(e); }}\n}})()"
         );
-        let result = self.conn.call(
+        let live_context = self.live_context.clone();
+        let result = match self.conn_mut().call(
             "script.evaluate",
             json!({
                 "expression": wrapped,
-                "target": { "context": self.live_context },
+                "target": { "context": live_context },
                 "awaitPromise": true,
                 "resultOwnership": "none",
             }),
             Phase::Execute,
             Certainty::Unknown,
             COMMAND_TIMEOUT,
-        )?;
+        ) {
+            Ok(res) => res,
+            Err(err) => {
+                self.poisoned = true;
+                return Err(err);
+            }
+        };
         match result.get("type").and_then(Value::as_str) {
             Some("exception") => {
+                self.poisoned = true;
                 let text = result["exceptionDetails"]["text"]
                     .as_str()
                     .map(str::to_owned)
@@ -319,6 +364,7 @@ impl WebSession for GeckoBidiSession {
             }
             Some("success") => {
                 let encoded = result["result"]["value"].as_str().ok_or_else(|| {
+                    self.poisoned = true;
                     Error::new(
                         ErrorKind::ResultEncoding,
                         Phase::Decode,
@@ -328,6 +374,7 @@ impl WebSession for GeckoBidiSession {
                 })?;
                 if let Some(json_str) = encoded.strip_prefix("1:") {
                     serde_json::from_str(json_str).map_err(|e| {
+                        self.poisoned = true;
                         Error::new(
                             ErrorKind::ResultEncoding,
                             Phase::Decode,
@@ -337,6 +384,7 @@ impl WebSession for GeckoBidiSession {
                         .caused_by(e)
                     })
                 } else {
+                    self.poisoned = true;
                     let msg = encoded.strip_prefix("0:").unwrap_or(encoded);
                     Err(Error::new(
                         ErrorKind::ResultEncoding,
@@ -346,12 +394,15 @@ impl WebSession for GeckoBidiSession {
                     ))
                 }
             }
-            other => Err(Error::new(
-                ErrorKind::Protocol,
-                Phase::Decode,
-                Certainty::Unknown,
-                format!("Unexpected BiDi evaluation reply type: {other:?}"),
-            )),
+            other => {
+                self.poisoned = true;
+                Err(Error::new(
+                    ErrorKind::Protocol,
+                    Phase::Decode,
+                    Certainty::Unknown,
+                    format!("Unexpected BiDi evaluation reply type: {other:?}"),
+                ))
+            }
         }
     }
 
@@ -362,6 +413,7 @@ impl WebSession for GeckoBidiSession {
 
 impl PreloadSession for GeckoBidiSession {
     fn add_preload_script(&mut self, source: &str) -> Result<PreloadRegistration> {
+        self.used_preload = true;
         if !self.is_top_level {
             return Err(Error::prepare(
                 ErrorKind::Unsupported,
@@ -369,11 +421,12 @@ impl PreloadSession for GeckoBidiSession {
             ));
         }
         let fn_decl = format!("() => {{\n  void (\n{source}\n  );\n}}");
-        let res = self.conn.call(
+        let top = self.top_level_context.clone();
+        let res = self.conn_mut().call(
             "script.addPreloadScript",
             json!({
                 "functionDeclaration": fn_decl,
-                "contexts": [self.top_level_context],
+                "contexts": [top],
             }),
             Phase::Execute,
             Certainty::Unknown,
@@ -391,9 +444,10 @@ impl PreloadSession for GeckoBidiSession {
                 )
             })?
             .to_owned();
-        if !self.subscribed
-            && self
-                .conn
+        if !self.subscribed {
+            let top = self.top_level_context.clone();
+            if self
+                .conn_mut()
                 .call(
                     "session.subscribe",
                     json!({
@@ -402,28 +456,30 @@ impl PreloadSession for GeckoBidiSession {
                             "browsingContext.contextCreated",
                             "browsingContext.contextDestroyed"
                         ],
-                        "contexts": [self.top_level_context],
+                        "contexts": [top],
                     }),
                     Phase::Execute,
                     Certainty::Unknown,
                     COMMAND_TIMEOUT,
                 )
                 .is_ok()
-        {
-            self.subscribed = true;
+            {
+                self.subscribed = true;
+            }
         }
         let _ = self.drain_lifecycle_buffer();
         Ok(PreloadRegistration { script_id })
     }
 
     fn remove_preload_script(&mut self, script_id: &str) -> Result<()> {
+        self.used_preload = true;
         if !self.is_top_level {
             return Err(Error::prepare(
                 ErrorKind::Unsupported,
                 "WebDriver BiDi preload scripts require a top-level browsing context",
             ));
         }
-        self.conn.call(
+        self.conn_mut().call(
             "script.removePreloadScript",
             json!({ "script": script_id }),
             Phase::Execute,
@@ -434,13 +490,14 @@ impl PreloadSession for GeckoBidiSession {
     }
 
     fn poll_lifecycle(&mut self, timeout: Duration) -> Result<Vec<LifecycleEvent>> {
+        self.used_preload = true;
         if !self.is_top_level {
             return Err(Error::prepare(
                 ErrorKind::Unsupported,
                 "WebDriver BiDi lifecycle polling requires a top-level browsing context",
             ));
         }
-        self.conn.poll_until(
+        self.conn_mut().poll_until(
             timeout,
             Phase::Execute,
             Certainty::Unknown,

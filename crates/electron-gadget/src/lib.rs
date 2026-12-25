@@ -29,6 +29,10 @@ impl PageRpc for ElectronGadgetRpc {
         DISCOVERY_CAPS
     }
 
+    fn validates_target_on_eval(&self) -> bool {
+        true
+    }
+
     fn fetch_targets(&self, include_frames: bool) -> Result<Value> {
         self.bridge.request_with(
             "targets",

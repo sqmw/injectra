@@ -165,7 +165,10 @@ fn bidi_backend_handles_frames_eval_errors_and_releases_session_on_drop() {
         .certainty,
         Certainty::NotExecuted
     );
-    assert!(session_ended_count.load(Ordering::Relaxed) >= 5);
+    // Drop backend to flush the pooled BiDi connection via session.end.
+    drop(backend);
+    // Two poisoned eval failures + final pooled backend drop = 3 clean session.end calls.
+    assert_eq!(session_ended_count.load(Ordering::Relaxed), 3);
 
     stop_flag.store(true, Ordering::Relaxed);
     let _ = TcpStream::connect((Ipv4Addr::LOCALHOST, port));
@@ -532,6 +535,148 @@ fn lazy_title_resolution_skips_privileged_caps_at_eight_and_fails_open() {
     assert_eq!(targets[9].title, "Title for CTX-P7"); // 8th probed normal context
     assert_eq!(targets[10].title, "http://127.0.0.1/p8"); // beyond cap=8
     assert_eq!(targets[11].title, "http://127.0.0.1/p9");
+
+    drop(backend);
+    stop_flag.store(true, Ordering::Relaxed);
+    let _ = TcpStream::connect((Ipv4Addr::LOCALHOST, port));
+    server.join().unwrap();
+}
+
+#[test]
+fn bidi_pools_single_session_across_happy_path_and_excludes_preload() {
+    let listener = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let new_count = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let end_count = Arc::new(std::sync::atomic::AtomicUsize::new(0));
+    let stop_flag = Arc::new(AtomicBool::new(false));
+    let n_srv = Arc::clone(&new_count);
+    let e_srv = Arc::clone(&end_count);
+    let s_srv = Arc::clone(&stop_flag);
+
+    let server = std::thread::spawn(move || {
+        while !s_srv.load(Ordering::Relaxed) {
+            let Ok((stream, _)) = listener.accept() else {
+                break;
+            };
+            if s_srv.load(Ordering::Relaxed) {
+                break;
+            }
+            let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
+            let Ok(mut ws) = tungstenite::accept(stream) else {
+                continue;
+            };
+            while let Ok(msg) = ws.read() {
+                if msg.is_close() {
+                    break;
+                }
+                let Ok(text) = msg.to_text() else { continue };
+                let req: Value = serde_json::from_str(text).unwrap();
+                let id = req["id"].clone();
+                match req["method"].as_str().unwrap_or("") {
+                    "session.new" => {
+                        n_srv.fetch_add(1, Ordering::Relaxed);
+                        let _ = ws.send(Message::Text(
+                            json!({"type":"success","id":id,"result":{"sessionId":"s-pool","capabilities":{}}})
+                                .to_string()
+                                .into(),
+                        ));
+                    }
+                    "session.end" => {
+                        e_srv.fetch_add(1, Ordering::Relaxed);
+                        let _ = ws.send(Message::Text(
+                            json!({"type":"success","id":id,"result":{}})
+                                .to_string()
+                                .into(),
+                        ));
+                        break;
+                    }
+                    "browsingContext.getTree" => {
+                        let _ = ws.send(Message::Text(
+                            json!({
+                                "type": "success",
+                                "id": id,
+                                "result": {
+                                    "contexts": [{ "context": "CTX-1", "url": "http://127.0.0.1/app", "children": [] }]
+                                }
+                            })
+                            .to_string()
+                            .into(),
+                        ));
+                    }
+                    "script.evaluate" => {
+                        let expr = req["params"]["expression"].as_str().unwrap_or("");
+                        let value = if expr.contains("document.title")
+                            && !expr.contains("__injectraBiDi")
+                        {
+                            "Pooled Title"
+                        } else {
+                            "1:\"ok\""
+                        };
+                        let _ = ws.send(Message::Text(
+                            json!({
+                                "type": "success",
+                                "id": id,
+                                "result": { "type": "success", "result": { "type": "string", "value": value } }
+                            })
+                            .to_string()
+                            .into(),
+                        ));
+                    }
+                    "script.addPreloadScript" => {
+                        let _ = ws.send(Message::Text(
+                            json!({"type":"success","id":id,"result":{"script":"pre-1"}})
+                                .to_string()
+                                .into(),
+                        ));
+                    }
+                    "session.subscribe" => {
+                        let _ = ws.send(Message::Text(
+                            json!({"type":"success","id":id,"result":{}})
+                                .to_string()
+                                .into(),
+                        ));
+                    }
+                    _ => {}
+                }
+            }
+        }
+    });
+
+    // 1. Multi-step happy path reuses ONE session.new until backend drop.
+    {
+        let backend = GeckoBidiBackend::new(port).unwrap();
+        let mut t = backend.targets().unwrap();
+        backend.resolve_target_titles(&mut t).unwrap();
+        assert_eq!(t[0].title, "Pooled Title");
+        assert_eq!(
+            injectra_application::eval(&backend, &t[0].reference, "'a'").unwrap(),
+            json!("ok")
+        );
+        assert_eq!(
+            injectra_application::eval(&backend, &t[0].reference, "'b'").unwrap(),
+            json!("ok")
+        );
+        assert_eq!(backend.targets_with_frames().unwrap().len(), 1);
+        assert_eq!(new_count.load(Ordering::Relaxed), 1);
+        assert_eq!(end_count.load(Ordering::Relaxed), 0);
+    }
+    assert_eq!(new_count.load(Ordering::Relaxed), 1);
+    assert_eq!(end_count.load(Ordering::Relaxed), 1);
+
+    // 2. Preload session is NEVER returned to the pool; drops immediately with session.end.
+    {
+        let backend = GeckoBidiBackend::new(port).unwrap();
+        let t = backend.targets().unwrap();
+        {
+            let mut sess = backend.connect(&t[0].reference).unwrap();
+            sess.as_preload().unwrap().add_preload_script("1").unwrap();
+        }
+        // Preload drop already ended session #2 before backend dropped.
+        assert_eq!(new_count.load(Ordering::Relaxed), 2);
+        assert_eq!(end_count.load(Ordering::Relaxed), 2);
+    }
+    assert_eq!(new_count.load(Ordering::Relaxed), 2);
+    assert_eq!(end_count.load(Ordering::Relaxed), 2);
 
     stop_flag.store(true, Ordering::Relaxed);
     let _ = TcpStream::connect((Ipv4Addr::LOCALHOST, port));

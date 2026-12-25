@@ -24,9 +24,7 @@
 
 ## 当前任务
 
-[T-147 · 单次执行内 BiDi 连接复用与 Frida 冗余附着消除 @v1](TODO.md#t-147)（M-010 Stage 2，进行中）。
-
-[T-148 · web/runtime.js 静默 CSP 检测、Opt-in 样式/Shadow 与 XHTML/DOM 安全加固 @v1](TODO.md#t-148)（M-010 Stage 3，待执行）。
+[T-148 · web/runtime.js 静默 CSP 检测、Opt-in 样式/Shadow 与 XHTML/DOM 安全加固 @v1](TODO.md#t-148)（M-010 Stage 3，进行中）。
 
 [T-149 · M-010 双端多引擎实机闭环（含 WebView2 附着降幅与自有 WPF/WinUI 3 验真）与文档收口 @v1](TODO.md#t-149)（M-010 Stage 4，待执行）。
 
@@ -52,6 +50,7 @@
 
 | 任务 | 标准名称 | 定义版本 |
 | --- | --- | --- |
+| <a id="t-147"></a>[T-147](TODO.md#t-147) | [单次执行内 BiDi 连接复用与 Frida 冗余附着消除](archive/T-147.md#t-147) | v1 |
 | <a id="t-146"></a>[T-146](TODO.md#t-146) | [跨引擎发现能力显式化、BiDi 懒加载真实标题与 OS 边界固化](archive/T-146.md#t-146) | v1 |
 | <a id="t-145"></a>[T-145](TODO.md#t-145) | [Frida 单测临时目录并发防重名与 M-009 远端同步](archive/T-145.md#t-145) | v1 |
 | <a id="t-144"></a>[T-144](TODO.md#t-144) | [M-009 文档同步与 macOS/Windows 双端多引擎全量验收收口](archive/T-144.md#t-144) | v1 |

@@ -17,6 +17,10 @@ impl PageRpc for WebkitRpc {
         "WKWebView"
     }
 
+    fn validates_target_on_eval(&self) -> bool {
+        true
+    }
+
     fn fetch_targets(&self, _include_frames: bool) -> Result<Value> {
         self.bridge
             .request_with("targets", json!({}), TIMEOUT, Certainty::NotExecuted)

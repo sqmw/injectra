@@ -231,31 +231,19 @@
   "version": "v1",
   "mode": "lightweight",
   "milestone": "M-010",
-  "status": "in_progress",
+  "status": "done",
   "priority": "P0",
   "goal": "在不破坏 T-107 零管道悬挂与崩溃隔离契约的前提下，为 GeckoBidiBackend 增加内部连接槽复用，为 PageRpc 增加 validates_target_on_eval() 消除 connect() 阶段 33% 冗余 Frida 附着。",
   "scope": "覆盖 crates/gecko-bidi、crates/web/src/rpc.rs、crates/webview2、crates/electron-gadget、crates/webkit；绝不引入常驻 stdio 管道 Frida Worker。",
-  "execution_ref": "TODO.md#t-147",
+  "execution_ref": "archive/T-147.md#t-147",
   "acceptance": "BiDi 单次多步连接复用（遇错即 poison、Preload 隔离）与 RpcWebBackend 去冗余附着单测通过；make check、clippy --lib -W unreachable_pub 与 make test-frida 全绿。",
-  "acceptance_evidence": []
+  "acceptance_evidence": [
+    "make check、clippy --workspace --lib --offline -- -D warnings -W unreachable_pub（0 告警）与 make test-frida（49/49）全绿；BiDi 单连接复用与 Preload 隔离单测、RpcWebBackend 去冗余附着单测全部通过。"
+  ]
 }
 ```
 
-[M-010 规划](plans/milestone-10-core-hardening-and-calibration.md) · [D-030](DECISIONS.md#d-030)
-
-```tracking-execution
-{
-  "id": "T-147/E-001",
-  "name": "M-010 Stage 2 BiDi 连接复用与 Frida 冗余附着消除落地",
-  "task_id": "T-147",
-  "task_version": "v1",
-  "status": "running",
-  "authorization": "2026-12-25 用户审阅双路评估汇总方案后明确指令“按照当前方案开始落地代码”。",
-  "scope": "按 D-030 落地 GeckoBidiBackend 内部连接槽复用与 PageRpc::validates_target_on_eval()，并补齐单测与全量检查。",
-  "steps": [],
-  "evidence": []
-}
-```
+[执行归档](archive/T-147.md#t-147) · [M-010 规划](plans/milestone-10-core-hardening-and-calibration.md) · [D-030](DECISIONS.md#d-030)
 
 <a id="t-148"></a>
 ### T-148 · web/runtime.js 静默 CSP 检测、Opt-in 样式/Shadow 与 XHTML/DOM 安全加固
@@ -267,13 +255,29 @@
   "version": "v1",
   "mode": "lightweight",
   "milestone": "M-010",
-  "status": "pending",
+  "status": "in_progress",
   "priority": "P0",
   "goal": "消除浏览器静默拦截 style-src 导致的假 applied 漏洞，支持显式 opt-in css_mode (adopted-stylesheet) 与 mount_mode (shadow)、补齐 XHTML/XML 命名空间安全，并在 dom.rs 拦截 iframe[srcdoc] TrustedHTML 沉槽。",
   "scope": "覆盖 web/runtime.js、crates/web/src/{bundle,dom,lib}.rs、tests/runtime.test.mjs 与 scripts/electron-smoke.mjs；禁止偷取宿主 CSP nonce 或内置 MutationObserver 守护。",
   "execution_ref": "TODO.md#t-148",
   "acceptance": "runtime.test.mjs、crates/web 单测与真实 Electron 严格 style-src 'none' / adopted-stylesheet / shadow / XHTML 验证全绿；默认 v1 manifest 与 m8-v1 路径零回归。",
   "acceptance_evidence": []
+}
+```
+
+[M-010 规划](plans/milestone-10-core-hardening-and-calibration.md) · [D-030](DECISIONS.md#d-030)
+
+```tracking-execution
+{
+  "id": "T-148/E-001",
+  "name": "M-010 Stage 3 web/runtime.js 与 dom.rs 抗策略/Shadow/XHTML 加固落地",
+  "task_id": "T-148",
+  "task_version": "v1",
+  "status": "running",
+  "authorization": "2026-12-25 用户审阅双路评估汇总方案后明确指令“按照当前方案开始落地代码”。",
+  "scope": "按 D-030 落地静默 CSP style-src 检测、opt-in css_mode/mount_mode、XHTML 命名空间与属性安全、dom.rs 拒绝 iframe[srcdoc] 及真实 Electron 严苛 CSP 实测。",
+  "steps": [],
+  "evidence": []
 }
 ```
 
