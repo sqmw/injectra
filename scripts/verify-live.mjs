@@ -9,7 +9,7 @@ import { parseArgs } from "node:util";
 import { binary, cache } from "./test-env.mjs";
 import { inspectLivePanel } from "./live-panel.mjs";
 
-const { values } = parseArgs({ options: { port: { type: "string" }, target: { type: "string" }, dom: { type: "boolean", default: false }, "no-screenshot": {type:"boolean",default:false} } });
+const { values } = parseArgs({ options: { port: { type: "string" }, target: { type: "string" }, "expect-url": {type:"string"}, dom: { type: "boolean", default: false }, "no-screenshot": {type:"boolean",default:false} } });
 const port = Number(values.port);
 assert.ok(Number.isInteger(port) && port > 0 && port <= 65535 && values.target,
   "Usage: node scripts/verify-live.mjs --port PORT --target EXACT_PAGE_ID");
@@ -23,9 +23,19 @@ function cli(command, tail) {
   assert.equal(result.status, 0, result.stderr);
   return JSON.parse(result.stdout);
 }
-const pages = await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(3000) }).then(r => r.json());
-const page = pages.find(p => p.id === values.target && p.type === "page");
-assert.ok(page, "Exact page not found");
+const expected = values["expect-url"];
+async function exactPage() {
+  const response = await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(3000) });
+  const pages = (await response.json()).filter(p => p.type === "page");
+  const hits = pages.filter(p => p.id === values.target);
+  assert.equal(hits.length, 1, "Missing or ambiguous page ID");
+  if (expected !== undefined) {
+    assert.ok(expected && hits[0].url === expected, "Target URL changed");
+    assert.equal(pages.filter(p => p.url === expected).length, 1, "Target URL is ambiguous");
+  }
+  return hits[0];
+}
+const page = await exactPage();
 const endpoint = new URL(page.webSocketDebuggerUrl);
 assert.equal(endpoint.hostname, "127.0.0.1");
 assert.equal(endpoint.port, String(port));
@@ -66,13 +76,28 @@ root.dataset.clicks='0';const click=()=>{root.dataset.clicks=String(Number(root.
 }
 const pageUrl = new URL(page.url);
 const report = { id, platform: process.platform, route: `${pageUrl.protocol}//${pageUrl.host}`, mode: values.dom ? "js-dom" : "html-string", checks: {}, cleaned: false };
+let documentIdentity, submitted = false;
+async function verifyDocument() {
+  if (expected === undefined) return;
+  const current = await exactPage();
+  assert.equal(current.webSocketDebuggerUrl, page.webSocketDebuggerUrl, "Endpoint changed");
+  const { frameTree: { frame } } = await call("Page.getFrameTree", {});
+  assert.ok(frame.id && frame.loaderId && await evaluate("location.href") === expected, "Unconfirmed page");
+  const identity = [frame.id, frame.loaderId];
+  documentIdentity ??= identity;
+  assert.deepEqual(identity, documentIdentity, "Document changed");
+}
 try {
+  await verifyDocument();
   report.checks.before = await evaluate(inspect);
   assert.equal(report.checks.before.nodes, 0);
+  await verifyDocument();
+  submitted = true;
   report.checks.apply = cli("apply", ["--bundle", resolve(run, "manifest.json")]);
   report.checks.mounted = await evaluate(inspect);
   assert.equal(report.checks.mounted.nodes, 2);
   assert.equal(report.checks.mounted.background, "rgb(76, 85, 213)");
+  await verifyDocument();
   await evaluate(`document.querySelector(${selector} + ' button').click(); true`);
   report.checks.interaction = await evaluate(inspect);
   assert.equal(report.checks.interaction.clicks, "1");
@@ -81,23 +106,30 @@ try {
   const screenshot = await call("Page.captureScreenshot", { format: "png", clip });
   await writeFile(resolve(run, "injected-panel.png"), Buffer.from(screenshot.data, "base64"));
   } else report.screenshot = "not-requested";
+  await verifyDocument();
   report.checks.update = cli("apply", ["--bundle", resolve(run, "manifest.json")]);
   assert.equal(report.checks.update.status, "updated");
   report.checks.updated = await evaluate(inspect);
   assert.equal(report.checks.updated.nodes, 2);
   assert.equal(report.checks.updated.clicks, "0");
+  await verifyDocument();
   report.checks.remove = cli("remove", ["--id", id]);
   report.checks.after = await evaluate(inspect);
   assert.equal(report.checks.after.nodes, 0);
-  assert.equal(cli("remove", ["--id", id]).status, "absent");
+  await verifyDocument();
+  report.checks.again = cli("remove", ["--id", id]);
+  assert.equal(report.checks.again.status, "absent");
+  await verifyDocument();
+  assert.equal((await evaluate(inspect)).nodes, 0);
+  if (expected !== undefined) report.verifiedTarget = values.target;
   report.cleaned = true;
   report.passed = true;
 } catch (error) {
   report.error = String(error);
   throw error;
 } finally {
-  if (!report.cleaned) {
-    try { cli("remove", ["--id", id]); report.cleaned = (await evaluate(inspect)).nodes === 0; }
+  if (!report.cleaned && submitted) {
+    try { await verifyDocument(); cli("remove", ["--id", id]); report.cleaned = (await evaluate(inspect)).nodes === 0; }
     catch (error) { report.cleanupError = String(error); }
   }
   await writeFile(resolve(run, "result.json"), JSON.stringify(report, null, 2));

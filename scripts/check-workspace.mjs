@@ -75,6 +75,7 @@ for (const file of ["tests/runtime.test.mjs", "tests/gecko/parsed-html.test.mjs"
 }
 expectMissing("tests/windows/pe-integrity.test.mjs", "resedit", { INJECTRA_WIN_TEST_TOOLS: empty });
 run(node, ["--test", ...suite]);
+run("python", ["-B", "-m", "unittest", "discover", "-s", "tests/windows", "-p", "test_validation.py"]);
 run("python", ["-B", "-m", "unittest", "tests.frida.test_webview2_route", "tests.frida.test_request_runner"]);
 run("cargo", ["fmt", "--all", "--", "--check"]);
 run("cargo", ["build", "--workspace", "--locked"]);

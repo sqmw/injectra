@@ -4,9 +4,11 @@ Runs owned scheduled interactive launches, never quits baseline user processes.
 Inventory/paths, remote endpoint and output roots are explicit inputs, not adapters.
 """
 from types import SimpleNamespace
-import argparse, base64, gzip, json, re, os, pathlib, socket, subprocess, time, urllib.request, uuid
+import argparse, base64, json, re, os, pathlib, socket, subprocess, time, urllib.request, uuid
 
-from windows_remote import run_powershell, powershell_command, quoted
+from windows_remote import run_powershell, quoted
+from windows_cleanup import WAIT_FOR_STOP, finish_resources
+from windows_validation import TargetRejected, finalize, select_page
 
 def main():
     parser=argparse.ArgumentParser(__doc__)
@@ -26,7 +28,7 @@ def main():
             report['status']=spec.get('status','missing');(run/'result.json').write_text(json.dumps(report,ensure_ascii=False,indent=2));continue
         spec['exe']=str(pathlib.PureWindowsPath(spec['exe']))
         marker=uuid.uuid4().hex;root=args.remote_root+'\\'+marker;task='Injectra-'+marker;tunnel=None
-        report['remote_root']=root;report['task']=task
+        report.update(schema=2,run_id=marker,remote_root=root,task=task)
         try:
             port=remote("$l=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,0);$l.Start();$n=$l.LocalEndpoint.Port;$l.Stop();@{port=$n}|ConvertTo-Json -Compress")["port"]
             if not args.native_root:
@@ -47,8 +49,9 @@ def main():
                 if not re.fullmatch('[A-Za-z_][A-Za-z0-9_]*',key):raise ValueError('Invalid environment variable name')
                 env+='$env:'+key+'='+quoted(value.format(port=port,profile=profile))+';'
             launch=(preset+env+"$p=Start-Process -FilePath "+quoted(spec['exe'])+" -RedirectStandardOutput "+quoted(root+'\\app.stdout')+" -RedirectStandardError "+quoted(root+'\\app.stderr')+" -WorkingDirectory "+quoted(str(pathlib.PureWindowsPath(spec['exe']).parent))+" -ArgumentList @("+','.join(quoted(v) for v in flags)+") -PassThru;"+
-                    "$stamp=0;try{$stamp=$p.StartTime.ToUniversalTime().Ticks}catch{};[IO.File]::WriteAllText("+quoted(out)+",(@{pid=$p.Id;started=$stamp;exe="+quoted(spec['exe'])+";profile="+quoted(profile)+"}|ConvertTo-Json -Compress));"+
-                    "for($i=0;$i -lt 180;$i++){$p.Refresh();if($p.HasExited){break};if(Test-Path "+quoted(root+'\\stop')+"){break};Start-Sleep -Seconds 1};$p.Refresh();$exited=$p.HasExited;$exitCode=$null;$exitTicks=$null;if($exited){try{$exitCode=$p.ExitCode;if($p.ExitTime){$exitTicks=$p.ExitTime.ToUniversalTime().Ticks}}catch{}};$closed=$false;if(!$exited){$closed=$p.CloseMainWindow()};[IO.File]::WriteAllText("+quoted(root+'\\cleanup.json')+",(@{closed_requested=$closed;exited_before_cleanup=$exited;exit_code=$exitCode;exit_ticks=$exitTicks}|ConvertTo-Json -Compress))")
+                    "$dir="+quoted(root)+";$runId="+quoted(marker)+";$sessionId=$p.SessionId;$stamp=$p.StartTime.ToUniversalTime().Ticks;"+
+                    "[IO.File]::WriteAllText("+quoted(out)+",(@{pid=$p.Id;started=$stamp;startedMs=([DateTimeOffset]$p.StartTime).ToUnixTimeMilliseconds();sessionId=$sessionId;runId=$runId;exe="+quoted(spec['exe'])+";profile="+quoted(profile)+"}|ConvertTo-Json -Compress));"+
+                    WAIT_FOR_STOP)
             launch="try{"+launch+"}catch{[IO.File]::WriteAllText("+quoted(root+'\\launch-error.txt')+",[string]$_.Exception.Message)}"
             encoded='-NoProfile -NonInteractive -EncodedCommand '+base64.b64encode(('Invoke-Expression ([IO.File]::ReadAllText('+quoted(root+'\\launch-code.txt')+'))').encode('utf-16le')).decode()
             create=("New-Item -ItemType Directory -Force "+quoted(root)+"|Out-Null;[IO.File]::WriteAllText("+quoted(root+'\\launch-code.txt')+","+quoted(launch)+");"+
@@ -57,7 +60,11 @@ def main():
                     "Register-ScheduledTask -TaskName "+quoted(task)+" -Action $a -Principal $p -Force|Out-Null;Start-ScheduledTask -TaskName "+quoted(task)+";"+
                     "for($i=0;$i -lt 60;$i++){if((Test-Path "+quoted(out)+") -or (Test-Path "+quoted(root+'\\launch-error.txt')+")){break};Start-Sleep -Milliseconds 250};"+
                     "if(Test-Path "+quoted(root+'\\launch-error.txt')+"){throw ([IO.File]::ReadAllText("+quoted(root+'\\launch-error.txt')+"))};if(!(Test-Path "+quoted(out)+")){throw 'Interactive launch report not created'};[IO.File]::ReadAllText("+quoted(out)+")")
+            report['task_requested']=True
             launch_result=remote(create);report['launch']=launch_result
+            if (launch_result.get('runId') != marker or not launch_result.get('sessionId')
+                    or not launch_result.get('started') or not launch_result.get('pid')):
+                raise RuntimeError('Unconfirmed desktop launch identity')
             if not args.native_root:tunnel=subprocess.Popen(ssh[:-1]+['-o','ExitOnForwardFailure=yes','-N','-L',f'{port}:127.0.0.1:{port}',ssh[-1]],stdout=subprocess.DEVNULL,stderr=(run/'tunnel.log').open('w'))
             start=time.monotonic();pages=[];signature=None;stable_since=start;ready=False;opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
             if protocol!='cdp':
@@ -73,16 +80,31 @@ def main():
                     current=json.dumps(sorted((p['id'],p.get('url',''))for p in pages))
                     if current!=signature:signature=current;stable_since=time.monotonic()
                     if pages and time.monotonic()-stable_since>=1 and time.monotonic()-start>=3:ready=True;break
-                except Exception:pass
+                except Exception:
+                    pages=[]; signature=None
                 time.sleep(.5)
             if protocol=='cdp':report['pages']=[{k:p.get(k) for k in ['id','type','title','url']} for p in pages]
             else:report['probe_kind']=protocol
             if not pages:report['status']='no-cdp-page'
             elif not ready:report['status']='page-not-stable'
             else:
-                page=next((p for p in pages if spec.get('target_url') and p.get('url')==spec['target_url']),None) or next((p for p in pages if p.get('url','').startswith(('file:','app:','chrome:','edge:'))),pages[0]);report['selected']=page['id']
-                verify_args=['scripts/verify-live.mjs','--no-screenshot','--port',str(port),'--target',page['id']]+(['--dom'] if args.dom else [])
-                if protocol!='cdp':
+                if protocol=='cdp':
+                    page=select_page(spec,pages)
+                    report['selected']=page['id']
+                    if remote(
+                        "$p=Get-Process -Id "+str(int(launch_result['pid']))+" -ErrorAction Stop;"
+                        "$listeners=@(Get-NetTCPConnection -LocalPort "+str(int(port))+" -State Listen -ErrorAction Stop);"
+                        "($p.StartTime.ToUniversalTime().Ticks -eq "+str(int(launch_result['started']))+
+                        " -and $p.SessionId -eq "+str(int(launch_result['sessionId']))+
+                        " -and $p.Path -eq "+quoted(spec['exe'])+
+                        " -and $listeners.Count -eq 1 -and $listeners[0].OwningProcess -eq $p.Id"
+                        " -and $listeners[0].LocalAddress -eq '127.0.0.1')|ConvertTo-Json"
+                    ) is not True:
+                        raise TargetRejected('owner-unconfirmed')
+                    report['owner_verified']=True
+                    verify_args=['scripts/verify-live.mjs','--no-screenshot','--port',str(port),
+                                 '--target',page['id'],'--expect-url',page['url']]+(['--dom'] if args.dom else [])
+                else:
                     verify_args=['scripts/windows-gecko-verify.mjs','--port',str(port),'--protocol',protocol,'--owner',out]
                     report['route']='Gecko/'+protocol;report['product_backend']=False
                 executable=args.native_node
@@ -99,17 +121,13 @@ def main():
                 (run/'verify.stdout').write_text(result.stdout);(run/'verify.stderr').write_text(result.stderr)
                 try:report['verification']=json.loads(result.stdout)
                 except ValueError:pass
-                report['passed']=result.returncode==0;report['status']='passed' if report['passed'] else 'contract-failed'
+                report['verification_exit']=result.returncode
+        except TargetRejected as error:
+            report.update(status=str(error),certainty='NotExecuted')
         except Exception as error:report['status']='error';report['error']=str(error)
         finally:
-            if tunnel:tunnel.terminate();tunnel.wait(timeout=5)
-            if 'launch' in report:
-                try:
-                    cleanup=("[IO.File]::WriteAllText("+quoted(root+'\\stop')+",'stop');for($i=0;$i -lt 20;$i++){if(Test-Path "+quoted(root+'\\cleanup.json')+"){break};Start-Sleep -Milliseconds 200};"+
-                        "Unregister-ScheduledTask -TaskName "+quoted(task)+" -Confirm:$false -ErrorAction SilentlyContinue;"+
-                        "if(Test-Path "+quoted(root+'\\cleanup.json')+"){[IO.File]::ReadAllText("+quoted(root+'\\cleanup.json')+")}else{'{\"closed_requested\":false,\"reason\":\"interactive_cleanup_unconfirmed\"}'}")
-                    report['cleanup']=remote(cleanup)
-                except Exception as error:report['cleanup_error']=str(error)
+            finish_resources(report,tunnel,remote)
+            finalize(report)
             (run/'result.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
             print(json.dumps({'application':spec['name'],'status':report.get('status'),'run':str(run)},ensure_ascii=False),flush=True)
 if __name__=='__main__':main()
