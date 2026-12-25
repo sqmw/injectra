@@ -111,28 +111,36 @@ fn collect(
 }
 
 pub(crate) fn macos(info: &ApplicationInfo) -> Result<CompanionSentinel> {
+    macos_within(&info.bundle_path, info)
+}
+
+pub(crate) fn macos_nested(
+    outer_root: &Path,
+    nested: &ApplicationInfo,
+) -> Result<CompanionSentinel> {
+    macos_within(outer_root, nested)
+}
+
+fn macos_within(root: &Path, info: &ApplicationInfo) -> Result<CompanionSentinel> {
     let mut files: Vec<_> = info
         .framework_details
         .iter()
         .filter_map(|f| f.executable.clone())
         .collect();
     for nested in &info.nested_components {
-        if nested.starts_with(&info.bundle_path) && nested.is_file() {
+        if nested.starts_with(root) && nested.is_file() {
             files.push(nested.clone());
         }
     }
-    for path in ["Contents/Info.plist", "Contents/MacOS/XUL"] {
-        let path = info.bundle_path.join(path);
-        if path.try_exists()? {
-            files.push(path);
+    for base in [root, info.bundle_path.as_path()] {
+        for rel in ["Contents/Info.plist", "Contents/MacOS/XUL"] {
+            let path = base.join(rel);
+            if path.try_exists()? {
+                files.push(path);
+            }
         }
     }
-    collect(
-        &info.bundle_path,
-        &info.executable,
-        Some(&info.resources_dir),
-        files,
-    )
+    collect(root, &info.executable, Some(&info.resources_dir), files)
 }
 
 pub(crate) fn directory(layout: &WindowsAppLayout) -> Result<CompanionSentinel> {

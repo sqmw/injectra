@@ -270,6 +270,40 @@ pub fn verify_host_fingerprint(
         });
     }
 
+    // For macOS wrapper `.app` bundles that delegate to nested `Contents/Helpers/*.app`
+    // or `Contents/Applications/*.app`, rebuild nested candidates from disk (never
+    // opening cached paths) so L1 FastHit still avoids full binary scanning.
+    if cfg!(target_os = "macos")
+        && format == "macos-app"
+        && let Some(expected) = expected_exe_digest
+        && expected_fingerprint.platform_format == "macos-app"
+        && expected.companions.is_some()
+        && let Some(outer_bundle) = injectra_platform_macos::find_enclosing_app_bundle(&canonical)
+    {
+        for nested_app in injectra_platform_macos::find_nested_app_bundles(&outer_bundle) {
+            let Ok(nested_info) = injectra_platform_macos::inspect_app(&nested_app) else {
+                continue;
+            };
+            let Ok(mut nested_digest) = compute_exe_digest(&nested_info.executable) else {
+                continue;
+            };
+            nested_digest.companions =
+                crate::companions::macos_nested(&outer_bundle, &nested_info).ok();
+            if expected.companions == nested_digest.companions
+                && expected.size_bytes == nested_digest.size_bytes
+                && expected.sha256 == nested_digest.sha256
+            {
+                return Ok(FingerprintCheckResult {
+                    status: FingerprintStatus::FastHit,
+                    executable: nested_info.executable,
+                    exe_digest: nested_digest,
+                    host_fingerprint: expected_fingerprint.clone(),
+                    scanned_full_host: false,
+                });
+            }
+        }
+    }
+
     // L2 structural fallback: full inspect_app checks whether injection architecture stayed compatible.
     let report = inspect_app(app, None)?;
     if report.host_fingerprint == *expected_fingerprint {

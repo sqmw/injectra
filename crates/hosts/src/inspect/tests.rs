@@ -464,6 +464,195 @@ fn classifies_qtwebengine_jcef_and_electron_fuse_bits() {
     let _ = fs::remove_dir_all(&qt_pe_dir);
 }
 
+#[test]
+fn classifies_windows_bin_launcher_with_sibling_jbr_jcef_and_rejects_jcef_free_jbr() {
+    use crate::{
+        HostRecipe,
+        acquire::{AcquisitionSpec, DataDirPolicy},
+        fingerprint::FingerprintStatus,
+    };
+
+    // Positive: bin/idea64.exe + sibling ../jbr/bin/{jcef.dll,libcef.dll} even with >600 decoy files.
+    let ide = temp_dir("win-bin-jbr-jcef");
+    let bin_dir = ide.join("bin");
+    let jbr_bin = ide.join("jbr/bin");
+    let decoys = ide.join("a_plugins/lib");
+    fs::create_dir_all(&bin_dir).unwrap();
+    fs::create_dir_all(&jbr_bin).unwrap();
+    fs::create_dir_all(&decoys).unwrap();
+    for idx in 0..600 {
+        fs::write(decoys.join(format!("decoy_{idx:04}.jar")), b"jar").unwrap();
+    }
+    let launcher = bin_dir.join("idea64.exe");
+    fs::write(&launcher, b"MZ-idea").unwrap();
+    fs::write(jbr_bin.join("jcef.dll"), b"MZ-jcef").unwrap();
+    fs::write(jbr_bin.join("libcef.dll"), b"MZ-cef").unwrap();
+
+    let rep = inspect_app(&launcher, Some(9557)).unwrap();
+    assert_eq!(rep.host_family, HostFamily::Cef);
+    assert_eq!(rep.engine, "chromium");
+    assert_eq!(rep.executable.file_name().unwrap(), "idea64.exe");
+    assert!(rep.detected_components.iter().any(|c| c == "jcef"));
+    assert!(
+        rep.routes[0]
+            .reason_codes
+            .contains(&"jcef_jvm_debug_property")
+    );
+
+    let recipe = HostRecipe::compile(
+        &launcher,
+        AcquisitionSpec::LoopbackCdp {
+            data_policy: DataDirPolicy::UserProfile {
+                allow_attach_running: true,
+            },
+            extra_args: Vec::new(),
+            extra_env: std::collections::BTreeMap::new(),
+            executable_override: None,
+            wait_ms: 5000,
+        },
+    )
+    .unwrap();
+    let v = recipe.verify(None).unwrap();
+    assert_eq!(v.status, FingerprintStatus::FastHit);
+    assert!(!v.scanned_full_host);
+    let _ = fs::remove_dir_all(&ide);
+
+    // Negative: bin/studio64.exe + JCEF-free JBR (only Java stub jar, zero native CEF/JCEF binaries).
+    let studio = temp_dir("win-bin-jbr-no-jcef");
+    fs::create_dir_all(studio.join("bin")).unwrap();
+    fs::create_dir_all(studio.join("jbr/bin")).unwrap();
+    fs::create_dir_all(studio.join("lib")).unwrap();
+    let studio_exe = studio.join("bin/studio64.exe");
+    fs::write(&studio_exe, b"MZ-studio").unwrap();
+    fs::write(studio.join("jbr/bin/java.dll"), b"MZ-java").unwrap();
+    fs::write(studio.join("lib/intellij.libraries.jcef.jar"), b"PK").unwrap();
+
+    let err = inspect_app(&studio_exe, None).unwrap_err();
+    assert_eq!(err.kind, ErrorKind::Unsupported);
+    let _ = fs::remove_dir_all(&studio);
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn inspects_and_verifies_macos_wrapper_app_with_nested_helper_bundle() {
+    use crate::{
+        HostRecipe,
+        acquire::{AcquisitionSpec, DataDirPolicy},
+        fingerprint::FingerprintStatus,
+    };
+    use std::os::unix::fs::PermissionsExt;
+
+    let root = temp_dir("mac-wrapper-nested");
+    let outer = root.join("OuterWrapper.app");
+    let outer_macos = outer.join("Contents/MacOS");
+    let native_helper = outer.join("Contents/Helpers/AuxNative.app");
+    let browser_helper = outer.join("Contents/Helpers/Embedded Browser.app");
+    let browser_fw =
+        browser_helper.join("Contents/Frameworks/Embedded Browser Framework.framework/Versions/A");
+    fs::create_dir_all(&outer_macos).unwrap();
+    fs::create_dir_all(native_helper.join("Contents/MacOS")).unwrap();
+    fs::create_dir_all(browser_helper.join("Contents/MacOS")).unwrap();
+    fs::create_dir_all(browser_fw.join("Resources")).unwrap();
+
+    let plist = |exe: &str| {
+        format!(
+            r#"<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict><key>CFBundleExecutable</key><string>{exe}</string></dict></plist>"#
+        )
+    };
+    fs::write(outer.join("Contents/Info.plist"), plist("OuterWrapper")).unwrap();
+    fs::write(
+        native_helper.join("Contents/Info.plist"),
+        plist("AuxNative"),
+    )
+    .unwrap();
+    fs::write(
+        browser_helper.join("Contents/Info.plist"),
+        plist("Embedded Browser"),
+    )
+    .unwrap();
+    fs::write(
+        browser_fw.join("Resources/Info.plist"),
+        plist("Embedded Browser Framework"),
+    )
+    .unwrap();
+    std::os::unix::fs::symlink(
+        "A",
+        browser_helper
+            .join("Contents/Frameworks/Embedded Browser Framework.framework/Versions/Current"),
+    )
+    .unwrap();
+
+    for exe_path in [
+        outer_macos.join("OuterWrapper"),
+        native_helper.join("Contents/MacOS/AuxNative"),
+        browser_helper.join("Contents/MacOS/Embedded Browser"),
+    ] {
+        fs::write(&exe_path, b"#!/bin/sh\n").unwrap();
+        let mut perms = fs::metadata(&exe_path).unwrap().permissions();
+        perms.set_mode(0o755);
+        fs::set_permissions(&exe_path, perms).unwrap();
+    }
+
+    let mut fw_bin = vec![0u8; 70 * 1024];
+    fw_bin[1024..1024 + b"remote-debugging-port".len()].copy_from_slice(b"remote-debugging-port");
+    fw_bin[2048..2048 + b"DevToolsActivePort".len()].copy_from_slice(b"DevToolsActivePort");
+    fs::write(browser_fw.join("Embedded Browser Framework"), &fw_bin).unwrap();
+
+    let report = inspect_app(&outer, Some(9777)).unwrap();
+    assert_eq!(report.host_family, HostFamily::CustomChromium);
+    assert_eq!(report.engine, "chromium");
+    assert_eq!(report.target_path, outer.canonicalize().unwrap());
+    assert_eq!(
+        report.executable,
+        browser_helper
+            .join("Contents/MacOS/Embedded Browser")
+            .canonicalize()
+            .unwrap()
+    );
+    assert!(
+        report
+            .detected_components
+            .iter()
+            .any(|c| c == "nested-bundle:Contents/Helpers/Embedded Browser.app")
+    );
+    assert_eq!(
+        report.launch_plan.as_ref().unwrap().executable,
+        report.executable
+    );
+
+    let recipe = HostRecipe::compile(
+        &outer,
+        AcquisitionSpec::LoopbackCdp {
+            data_policy: DataDirPolicy::UserProfile {
+                allow_attach_running: true,
+            },
+            extra_args: Vec::new(),
+            extra_env: std::collections::BTreeMap::new(),
+            executable_override: None,
+            wait_ms: 5000,
+        },
+    )
+    .unwrap();
+    let v1 = recipe.verify(None).unwrap();
+    assert_eq!(v1.status, FingerprintStatus::FastHit);
+    assert!(!v1.scanned_full_host);
+    assert_eq!(v1.executable, report.executable);
+
+    // Minor update to embedded browser executable triggers L2 Renewed.
+    fs::write(
+        browser_helper.join("Contents/MacOS/Embedded Browser"),
+        b"#!/bin/sh\n# v2\n",
+    )
+    .unwrap();
+    let v2 = recipe.verify(None).unwrap();
+    assert_eq!(v2.status, FingerprintStatus::Renewed);
+    assert!(v2.scanned_full_host);
+
+    let _ = fs::remove_dir_all(&root);
+}
+
 fn build_minimal_pe64_importing(dll_name: &str) -> Vec<u8> {
     let pe_off = 0x80usize;
     let opt_size = 240u16;

@@ -64,12 +64,21 @@ pub fn inspect_app(path: &Path, port: Option<u16>) -> Result<InspectionReport> {
     {
         let info = injectra_platform_macos::inspect_app(&canonical)?;
         let mut evidence = HostEvidence::from_macos(&info);
-        let mut report =
-            HostDetectorRegistry::for_evidence(&evidence).detect(&mut evidence, port)?;
-        if let Some(digest) = &mut report.exe_digest {
-            digest.companions = Some(crate::companions::macos(&info)?);
+        match HostDetectorRegistry::for_evidence(&evidence).detect(&mut evidence, port) {
+            Ok(mut report) => {
+                if let Some(digest) = &mut report.exe_digest {
+                    digest.companions = Some(crate::companions::macos(&info)?);
+                }
+                return Ok(report);
+            }
+            Err(err) if err.kind == ErrorKind::Unsupported => {
+                if let Some(report) = inspect_nested_macos_apps(&info.bundle_path, port)? {
+                    return Ok(report);
+                }
+                return Err(err);
+            }
+            Err(err) => return Err(err),
         }
-        return Ok(report);
     }
     let layout = injectra_platform_windows::inspect_layout(&canonical)?;
     let mut evidence = HostEvidence::from_directory(&canonical, &layout);
@@ -78,6 +87,41 @@ pub fn inspect_app(path: &Path, port: Option<u16>) -> Result<InspectionReport> {
         digest.companions = Some(crate::companions::directory(&layout)?);
     }
     Ok(report)
+}
+
+fn inspect_nested_macos_apps(
+    outer_bundle: &Path,
+    port: Option<u16>,
+) -> Result<Option<InspectionReport>> {
+    let mut fallback: Option<InspectionReport> = None;
+    for nested_app in injectra_platform_macos::find_nested_app_bundles(outer_bundle) {
+        let Ok(nested_info) = injectra_platform_macos::inspect_app(&nested_app) else {
+            continue;
+        };
+        let mut nested_evidence = HostEvidence::from_macos(&nested_info);
+        let Ok(mut report) =
+            HostDetectorRegistry::for_evidence(&nested_evidence).detect(&mut nested_evidence, port)
+        else {
+            continue;
+        };
+        report.target_path = outer_bundle.to_path_buf();
+        if let Ok(rel) = nested_info.bundle_path.strip_prefix(outer_bundle) {
+            let tag = format!("nested-bundle:{}", rel.display());
+            if !report.detected_components.iter().any(|c| c == &tag) {
+                report.detected_components.push(tag);
+            }
+        }
+        if let Some(digest) = &mut report.exe_digest {
+            digest.companions = Some(crate::companions::macos_nested(outer_bundle, &nested_info)?);
+        }
+        if !report.host_fingerprint.supported_routes.is_empty() {
+            return Ok(Some(report));
+        }
+        if fallback.is_none() {
+            fallback = Some(report);
+        }
+    }
+    Ok(fallback)
 }
 
 #[cfg(test)]

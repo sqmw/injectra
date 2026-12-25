@@ -123,6 +123,7 @@ fn is_known_engine_binary(path: &Path) -> bool {
             | "libcef.dll"
             | "libcef.so"
             | "jcef.dll"
+            | "jcef_helper.exe"
             | "libjcef.so"
             | "webview2loader.dll"
             | "nw.dll"
@@ -196,6 +197,8 @@ fn infer_file_root_dir(parent: &Path) -> PathBuf {
             "lib",
             "resources",
             "jbr",
+            "jre",
+            "runtime",
             "plugins",
             "app",
             "PyQt6",

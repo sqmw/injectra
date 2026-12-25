@@ -5,6 +5,7 @@ use crate::{
 use injectra_core::{Error, ErrorKind, Result};
 use std::{
     fs,
+    io::{Read, Seek, SeekFrom},
     path::{Path, PathBuf},
     process::Command,
 };
@@ -75,6 +76,109 @@ fn is_macos_executable_file(path: &Path) -> bool {
         }
     }
     false
+}
+
+fn macho_header_is_shared_library(hdr: &[u8; 16]) -> Option<bool> {
+    let magic = [hdr[0], hdr[1], hdr[2], hdr[3]];
+    let filetype = match magic {
+        // MH_MAGIC / MH_MAGIC_64 (little-endian on x86_64/arm64)
+        [0xce, 0xfa, 0xed, 0xfe] | [0xcf, 0xfa, 0xed, 0xfe] => {
+            u32::from_le_bytes([hdr[12], hdr[13], hdr[14], hdr[15]])
+        }
+        // MH_CIGAM / MH_CIGAM_64 (big-endian)
+        [0xfe, 0xed, 0xfa, 0xce] | [0xfe, 0xed, 0xfa, 0xcf] => {
+            u32::from_be_bytes([hdr[12], hdr[13], hdr[14], hdr[15]])
+        }
+        _ => return None,
+    };
+    // MH_DYLIB (6), MH_DYLINKER (7), MH_BUNDLE (8), MH_DYLIB_STUB (9)
+    Some(matches!(filetype, 6..=9))
+}
+
+fn is_macos_shared_library(path: &Path) -> bool {
+    if path.extension().and_then(|s| s.to_str()).is_some_and(|e| {
+        e.eq_ignore_ascii_case("dylib")
+            || e.eq_ignore_ascii_case("so")
+            || e.eq_ignore_ascii_case("bundle")
+    }) {
+        return true;
+    }
+    let Ok(mut file) = fs::File::open(path) else {
+        return false;
+    };
+    let mut head = [0u8; 32];
+    let Ok(read) = file.read(&mut head) else {
+        return false;
+    };
+    if read < 16 {
+        return false;
+    }
+    let first16: [u8; 16] = head[..16].try_into().unwrap();
+    if let Some(is_lib) = macho_header_is_shared_library(&first16) {
+        return is_lib;
+    }
+    // Universal / Fat Mach-O (FAT_MAGIC = 0xCAFEBABE, FAT_MAGIC_64 = 0xCAFEBABF, big-endian)
+    let fat_magic = [head[0], head[1], head[2], head[3]];
+    let nfat_arch = u32::from_be_bytes([head[4], head[5], head[6], head[7]]);
+    if nfat_arch == 0 || nfat_arch > 32 {
+        return false;
+    }
+    let slice_offset = match fat_magic {
+        [0xca, 0xfe, 0xba, 0xbe] if read >= 20 => {
+            u64::from(u32::from_be_bytes([head[16], head[17], head[18], head[19]]))
+        }
+        [0xca, 0xfe, 0xba, 0xbf] if read >= 24 => u64::from_be_bytes([
+            head[16], head[17], head[18], head[19], head[20], head[21], head[22], head[23],
+        ]),
+        _ => return false,
+    };
+    if file.seek(SeekFrom::Start(slice_offset)).is_err() {
+        return false;
+    }
+    let mut slice_hdr = [0u8; 16];
+    if file.read_exact(&mut slice_hdr).is_err() {
+        return false;
+    }
+    macho_header_is_shared_library(&slice_hdr).unwrap_or(false)
+}
+
+/// Discover direct nested `.app` bundles under standard macOS wrapper subdirectories
+/// (`Contents/Helpers/*.app`, `Contents/Applications/*.app`).
+pub fn find_nested_app_bundles(bundle_root: &Path) -> Vec<PathBuf> {
+    let Ok(canonical_root) = bundle_root.canonicalize() else {
+        return Vec::new();
+    };
+    let mut nested = Vec::new();
+    for subdir in ["Contents/Helpers", "Contents/Applications"] {
+        let dir = canonical_root.join(subdir);
+        let Ok(entries) = fs::read_dir(dir) else {
+            continue;
+        };
+        let mut children: Vec<PathBuf> = entries.flatten().map(|e| e.path()).collect();
+        children.sort();
+        for path in children {
+            if path.is_symlink() || !path.is_dir() {
+                continue;
+            }
+            if path.extension().and_then(|s| s.to_str()) != Some("app") {
+                continue;
+            }
+            if !(path.join("Contents/Info.plist").is_file() || path.join("Contents/MacOS").is_dir())
+            {
+                continue;
+            }
+            if let Ok(canon) = path.canonicalize()
+                && canon.starts_with(&canonical_root)
+                && canon != canonical_root
+                && !nested.iter().any(|existing| existing == &canon)
+            {
+                nested.push(canon);
+            }
+        }
+    }
+    nested.sort();
+    nested.dedup();
+    nested
 }
 
 fn is_macos_auxiliary_binary(path: &Path) -> bool {
@@ -299,7 +403,10 @@ fn collect_alternate_executables(app: &Path, primary: &Path) -> Vec<PathBuf> {
     let mut alts = Vec::new();
     for entry in entries.flatten() {
         let path = entry.path();
-        if path.is_symlink() || !is_macos_executable_file(&path) || is_macos_auxiliary_binary(&path)
+        if path.is_symlink()
+            || !is_macos_executable_file(&path)
+            || is_macos_auxiliary_binary(&path)
+            || is_macos_shared_library(&path)
         {
             continue;
         }
@@ -420,6 +527,81 @@ mod tests {
                 .iter()
                 .any(|p| p.file_name().and_then(|s| s.to_str()) == Some("libjcef.dylib"))
         );
+
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn filters_shared_libraries_from_alternates_and_finds_nested_helper_apps() {
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let root = std::env::temp_dir().join(format!("injectra-mac-dylib-nested-{nanos}"));
+        let app = root.join("Outer.app");
+        let macos = app.join("Contents/MacOS");
+        let helper_app = app.join("Contents/Helpers/Inner Browser.app");
+        let helper_macos = helper_app.join("Contents/MacOS");
+        fs::create_dir_all(&macos).unwrap();
+        fs::create_dir_all(&helper_macos).unwrap();
+
+        fs::write(
+            app.join("Contents/Info.plist"),
+            r#"<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict><key>CFBundleExecutable</key><string>Outer</string></dict></plist>"#,
+        )
+        .unwrap();
+        fs::write(
+            helper_app.join("Contents/Info.plist"),
+            r#"<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict><key>CFBundleExecutable</key><string>Inner Browser</string></dict></plist>"#,
+        )
+        .unwrap();
+
+        // Synthetic 64-bit Mach-O MH_EXECUTE (filetype=2) and MH_DYLIB (filetype=6) headers.
+        let mut mh_exec = [0u8; 32];
+        mh_exec[0..4].copy_from_slice(&[0xcf, 0xfa, 0xed, 0xfe]);
+        mh_exec[12..16].copy_from_slice(&2u32.to_le_bytes());
+
+        let mut mh_dylib = [0u8; 32];
+        mh_dylib[0..4].copy_from_slice(&[0xcf, 0xfa, 0xed, 0xfe]);
+        mh_dylib[12..16].copy_from_slice(&6u32.to_le_bytes());
+
+        // Universal Fat Mach-O wrapping a single MH_DYLIB slice at offset 32.
+        let mut fat_dylib = vec![0u8; 64];
+        fat_dylib[0..4].copy_from_slice(&[0xca, 0xfe, 0xba, 0xbe]);
+        fat_dylib[4..8].copy_from_slice(&1u32.to_be_bytes());
+        fat_dylib[16..20].copy_from_slice(&32u32.to_be_bytes());
+        fat_dylib[32..64].copy_from_slice(&mh_dylib);
+
+        for (name, bytes) in [
+            ("Outer", mh_exec.as_slice()),
+            ("real-tool", mh_exec.as_slice()),
+            ("libfoo.dylib", mh_dylib.as_slice()),
+            ("XUL", fat_dylib.as_slice()),
+        ] {
+            let p = macos.join(name);
+            fs::write(&p, bytes).unwrap();
+            let mut perms = fs::metadata(&p).unwrap().permissions();
+            perms.set_mode(0o755);
+            fs::set_permissions(&p, perms).unwrap();
+        }
+        let helper_exe = helper_macos.join("Inner Browser");
+        fs::write(&helper_exe, mh_exec).unwrap();
+        let mut perms = fs::metadata(&helper_exe).unwrap().permissions();
+        perms.set_mode(0o755);
+        fs::set_permissions(&helper_exe, perms).unwrap();
+
+        let info = inspect_app(&app).unwrap();
+        assert_eq!(
+            info.alternate_executables,
+            vec![macos.join("real-tool").canonicalize().unwrap()]
+        );
+
+        let nested = find_nested_app_bundles(&info.bundle_path);
+        assert_eq!(nested, vec![helper_app.canonicalize().unwrap()]);
 
         let _ = fs::remove_dir_all(&root);
     }
