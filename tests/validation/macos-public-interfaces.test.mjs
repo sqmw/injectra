@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { SHA256_RE, loadReportSnapshot, loadValidationJson, readValidationText } from "./archive-helpers.mjs";
 
-const read = path => readFileSync(new URL("../../docs/validation/" + path, import.meta.url), "utf8");
-const load = name => JSON.parse(read("t137/" + name + ".json"));
-const snapshot = batch => JSON.parse(read(batch + "/report.html").match(/id="snapshot">(.*?)<\/script>/s)[1]);
+const read = readValidationText;
+const load = name => loadValidationJson("t137/" + name + ".json");
+const snapshot = loadReportSnapshot;
 const { typora, safari, tauri, devon } = load("interfaces");
 const { fileSha, runs } = load("typora");
-const hash = /^[a-f0-9]{64}$/;
+const hash = SHA256_RE;
 
 test("an app dictionary, a browser dictionary and an application marker give different evidence", () => {
   assert.equal(typora.check.scriptable, 1);

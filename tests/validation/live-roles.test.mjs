@@ -1,9 +1,9 @@
 // Validate the anonymized target and peer roles separately from the CLI action receipts.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { loadValidationJson } from "./archive-helpers.mjs";
 
-const load = name => JSON.parse(readFileSync(new URL("../../docs/validation/t123/" + name, import.meta.url)));
+const load = name => loadValidationJson("t123/" + name);
 const { runs, inputs } = load("proof.json");
 const native = load("native.json");
 const completed = runs.filter(r => r.passed);

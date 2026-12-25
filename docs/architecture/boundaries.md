@@ -16,46 +16,59 @@ flowchart TD
   CLI --> WV2[webview2 组件后端]
   CLI --> BOOT[bootstrap 引导通道]
   CLI --> PREP[preparation 派生准备]
+  CLI --> HOST[hosts 宿主诊断/发现与规划]
+  CLI --> FRIDA[frida 可选通信]
+  APP --> WEB[web 页面契约/载荷与web::rpc]
+  CDP --> WEB
+  CDP --> WSRPC[ws-rpc 回环WS/JSON-RPC传输]
   GB --> WEB
+  GB --> WSRPC
   EG --> WEB
   WK --> WEB
   WV2 --> WEB
   BOOT --> WEB
-  PREP --> BOOT
-  EG --> FRIDA[frida 可选通信]
+  EG --> FRIDA
   WK --> FRIDA
   WV2 --> FRIDA
-  FRIDA --> CORE
-  CLI --> HOST[hosts 宿主诊断/发现与规划]
-  CLI --> FRIDA
-  APP --> WEB[web 页面契约与载荷]
-  CDP --> WEB
-  WEB --> CORE[core 通用基础]
+  PREP --> BOOT
+  PREP --> ASAR[asar 纯Rust ASAR读写]
+  PREP --> PCOM[platform-common 路径/摘要/命令行公共层]
+  PREP --> MAC[platform-macos 元数据与进程枚举]
+  PREP --> WIN[platform-windows 布局/PE与进程枚举]
+  HOST --> ASAR
+  HOST --> PCOM
+  HOST --> MAC
+  HOST --> WIN
+  ASAR --> PCOM
+  MAC --> PCOM
+  WIN --> PCOM
+  WSRPC --> CORE[core 通用基础]
+  PCOM --> CORE
+  WEB --> CORE
   APP --> CORE
-  CDP --> CORE
+  FRIDA --> CORE
   NATIVE[native 原生契约] --> CORE
-  HOST --> MAC[platform-macos 元数据与进程枚举]
-  HOST --> WIN[platform-windows 布局/PE与进程枚举]
-  HOST --> CORE
-  MAC --> CORE
-  WIN --> CORE
   WEB --> JS[唯一 web/runtime.js]
 ```
 
 | 模块 | 职责与边界 |
 | --- | --- |
 | core | BackendId、TargetRef、Capability、错误类别（含`PolicyBlocked`策略拦截、`AmbiguousTarget`多目标歧义与`RecipeStale`配方过期）/阶段/执行确定性；无项目crate依赖、无serde_json，无页面/进程操作方法 |
-| web | WebTarget、PageContext、声明式`TargetSelector`（含`ContextFilter`/`MatchCardinality`）、WebBackend/WebSession；manifest v1（含`html_mode: inner-html|dom`）加载、纯Rust安全DOM编译与共享程序生成；JSON返回值只属于Web域 |
-| application | targets/`select_targets_wait`/apply/remove/list/eval/`execute_binding`（`PayloadBinding` v1）库用例；后端参数注入，连接前检查实例身份，执行前核对会话目标与页面能力 |
-| cdp | 既有CDP Web后端；回环端口、顶层页与同源iframe/OOPIF/webview主世界上下文、CDP响应/异常映射；不包含应用名称、载荷加载或原生方法 |
-| gecko-bidi | 正式Firefox WebDriver BiDi Web后端（无状态CLI边界自动`session.new`/`session.end`、递归`SubFrame`与`gecko-tab:`跨会话映射）；只依赖core/web |
-| frida | 可选助手通信、身份核对、截止、macOS `session_ops`、Windows MSVC V8 `v8_attach`（支持唯一短模块名）与 Windows x64 Frida 助手调用入口；只依赖core，无Web/Node/应用业务假设 |
-| electron-gadget / webkit / webview2 | 并列实现WebBackend/WebSession，各自持有宿主桥接（Electron Gadget支持帧子树；`webview2` 面向 Windows x64 免重启 `ICoreWebView2` 组件层注入，仅声明 `PAGE_EVALUATE`）；依赖core/web/frida |
+| platform-common | 跨平台共享基础支撑：路径规范化与根逃逸校验、文件 SHA-256 与魔数/子串二进制探测、进程命令行切分与回环端口/辅助进程判定；只依赖 `core` |
+| asar | 纯 Rust ASAR 二进制格式与完整性校验：Chromium Pickle 读写、条目查询/提取、流式重建与增量 `append_rewrite`、`4 MiB` SHA-256 块完整性；依赖 `core`、`platform-common` |
+| ws-rpc | 共享本地回环 JSON-over-WebSocket 传输层（`LoopbackWebSocket`、有界超时读写与请求 ID 关联）；供 `cdp` 与 `gecko-bidi` 复用，只依赖 `core` |
+| web | WebTarget、PageContext、声明式`TargetSelector`（含`ContextFilter`/`MatchCardinality`）、`WebBackend`/`WebSession` 及 ISP 扩展端口 `PreloadSession`（`as_preload`）；共享 `web::rpc`（`PageRpc`/`RpcWebBackend` 适配器）、manifest v1（含`html_mode: inner-html|dom`）单次资产加载与纯Rust安全DOM编译、`POLICY_ERROR_PREFIX` 与共享程序生成；JSON返回值只属于Web域 |
+| application | targets/`select_targets_wait`/apply/remove/list/eval/`preload_watch`/`execute_binding`（`PayloadBinding` v1）与 `dev` 增量编排库用例；后端参数注入，通过 `as_preload` 与 `source_location_with` 保持对具体传输/引导实现解耦 |
+| cdp | 既有CDP Web后端（按 `discovery`、`session/{frame,preload}` 拆分）；基于 `ws-rpc` 实现回环端口、顶层页与同源iframe/OOPIF/webview主世界上下文、预载与CDP响应/异常映射；不包含应用名称、载荷加载或原生方法 |
+| gecko-bidi | 正式Firefox WebDriver BiDi Web后端（按 `identity`/`session` 拆分）；基于 `ws-rpc` 实现无状态CLI边界自动`session.new`/`session.end`、递归`SubFrame`、预载与`gecko-tab:`跨会话映射；只依赖core/web/ws-rpc |
+| frida | 可选助手通信、身份核对、截止、macOS `session_ops`（按 `session_register`/`session_launch`/`session_verify`/`bootstrap_macos.js` 拆分）、Windows MSVC V8 `v8_attach`（支持唯一短模块名）与公共 `rpc_io.py`；只依赖core，无Web/Node/应用业务假设 |
+| electron-gadget / webkit / webview2 | 复用 `web::rpc::RpcWebBackend` 并列实现WebBackend/WebSession，各自持有宿主桥接（Electron Gadget拆出独立 `electron_pages.js`；`webview2` 拆分为 `win32_ui.js`/`com_discovery.js`/`com_exec.js`/`webview2_agent.js`，面向 Windows x64 免重启 `ICoreWebView2` 组件层注入，仅声明 `PAGE_EVALUATE`）；依赖core/web/frida |
 | native | NativeTarget、目标架构/地址、NativeSession及独立MemoryRead/MemoryWrite；受控测试与生产契约分开，无真实后端或Web依赖 |
-| platform-macos | inspect_app与只读进程/动态库映射枚举：.app可执行路径、Framework详情、otool动态库链接、codesign摘要与`list_running_processes`；不识别宿主或自动结束进程 |
-| platform-windows | inspect_layout、进程/模块枚举与纯Rust只读PE解析：Windows目录/版本子目录布局、PE架构（x86/x64/arm64）、`INTEGRITY`/`ELECTRONASAR`与`.edata` MSVC V8导出检测；无unsafe、不识别浏览器策略 |
-| hosts | 跨宿主只读识别（`inspect_app`，输出`host_fingerprint`/`exe_digest`）、L1/L2双层指纹校验（`verify_host_fingerprint`、`CompanionSentinel`）、去重扫描会话获取（`acquire_managed_loopback`/`DataDirPolicy`）、纯Rust ASAR探测、`discover_running`与受控启动规划；依赖platform-macos与platform-windows，不强制终止既有用户进程 |
-| cli | 解析参数、装配CDP/Gecko BiDi/Gadget/WK/WebView2/Frida会话管理、无状态配方重放（`recipe compile|verify|run`）、`targets --include-frames`及可选过滤、跨平台`prepare`/`dev`与宿主诊断、投影兼容JSON或`--machine`信封；不承载注入用例流程 |
+| platform-macos | inspect_app（纯 Rust XML plist 解析与按需签名/链接检查）与只读进程/动态库映射枚举；依赖 `core`/`platform-common`，不识别宿主或自动结束进程 |
+| platform-windows | inspect_layout、进程/模块枚举与纯Rust只读PE解析（按 `pe/{rsrc,exports}` 拆分）：Windows目录/版本子目录布局、PE架构（x86/x64/arm64）、`INTEGRITY`/`ELECTRONASAR`与`.edata` MSVC V8导出检测；无unsafe、不识别浏览器策略 |
+| hosts | 跨宿主只读识别（`inspect/{binary_scan,evidence,routes,launch_plan,detectors}`，惰性缓存 `HostEvidence` 与 `HostDetector` 责任链）、L1/L2双层指纹校验（`verify_host_fingerprint`、`CompanionSentinel`）、去重扫描会话获取（`discover/{process,probe,v8_target,wait,loopback}`、`acquire_managed_loopback`/`DataDirPolicy`）与受控启动规划；依赖 `platform-common`/`asar`/`platform-macos`/`platform-windows`，不强制终止既有用户进程 |
+| preparation | 派生副本准备与引导装配（按 `artifact`/`prepare`/`attach`/`launch`/`rpc` 拆分，按 OS 仅物化所需 helper，JS 侧 `prepare.mjs` 统一模板流程）；依赖 `core`/`bootstrap`/`platform-common`/`asar`/`platform-macos`/`platform-windows` |
+| cli | 薄装配层（按 `args`/`output`/`endpoint`/`backend`/`commands/{page,session}`/`recipe`/`dev` 拆分），统一解析端点、构造后端与输出兼容JSON或`--machine`信封；不承载注入用例流程 |
 
 公共基础与原生契约可独立构建，不依赖浏览器库、Frida或原生FFI。当前采用静态crate装配；动态插件ABI和调度器不是此架构的必要前提。
 
@@ -111,7 +124,7 @@ CDP发送或等待响应后失联、超时或无法解析响应保守记为Unkno
 
 - WebTarget具有TargetRef、title/url和`PageContext`（`MainFrame`、`SubFrame`、`GuestView`）。默认`targets`仅返回兼容性顶层页字段（`id`/`title`/`url`），传入`--include-frames`时在`frames`语义下发现嵌套同源iframe、跨源OOPIF与Electron `<webview>`并保留`parent_target`/`frame_id`/`url`等元数据；不包含worker或原生插桩环境。
 - WebBackend提供id/targets/`targets_with_frames`/connect；connect只能接受其本实例TargetRef，并返回绑定该目标的WebSession。
-- WebSession提供target/capabilities/evaluate_page；页面求值等待Promise、以JSON值返回，脚本异常必须保留。某个JS引擎可执行脚本并不足以声明`web.page.evaluate`。
+- WebSession提供target/capabilities/evaluate_page；页面求值等待Promise、以JSON值返回，脚本异常必须保留。文档初始化预载与生命周期监听拆分为独立ISP扩展端口 `PreloadSession: WebSession`（通过 `as_preload(&mut self) -> Option<&mut dyn PreloadSession>` 显式暴露），不支持预载的后端无需承载空实现。某个JS引擎可执行脚本并不足以声明`web.page.evaluate`。
 - application公开targets/`targets_with_frames`/apply/remove/list/eval/execute；后端由调用者注入，不导入具体适配。apply保持manifest v1的目录/大小校验和原有共享程序生成；list读取共享runtime注册表；eval委托给web::evaluate_expression并走同一execute能力与目标门禁；execute核对后端身份、会话目标与页面能力。
 - CLI在单次命令边界将显式端口和原target ID转换为内部TargetRef；输出投影回原id/title/url，不暴露实例ID。默认命令仍装配CDP，显式`gecko-bidi`/`electron-gadget`/`webkit`/`webview2`选择对应并列后端（其中`webview2`经`--app`或`--pid`定位Windows x64进程，且当前仅声明`PAGE_EVALUATE`）。全局`--machine`开关向`stdout`投影单行JSON信封（含`ErrorKind`/`Phase`/`Certainty`与`causes`）并按确定性返回退出码`0/2/3/4/5`，同时保留默认模式输出与退出码`0/1/2`。
 

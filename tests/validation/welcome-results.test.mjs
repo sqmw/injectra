@@ -1,13 +1,13 @@
 // Only previously recorded observations. Never opens an editor or a live session.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { loadValidationJson, readValidationCsv, readValidationText } from "./archive-helpers.mjs";
 import { reviewReadiness } from "./readiness.mjs";
 
-const read = path => readFileSync(new URL("../../docs/validation/" + path, import.meta.url), "utf8");
-const rows = path => read(path).trim().split(/\r?\n/).slice(1).map(s => s.slice(1, -1).split('","'));
-const { runs, history, variant, cli, content } = JSON.parse(read("t124/welcome.json"));
-const native = JSON.parse(read("t124/native.json")).runs;
+const read = readValidationText;
+const rows = readValidationCsv;
+const { runs, history, variant, cli, content } = loadValidationJson("t124/welcome.json");
+const native = loadValidationJson("t124/native.json").runs;
 const facts = rows("t124/facts.csv");
 const expand = r => r.samples.map(([at, i]) => ({ at, ...r.states[i] }));
 const [, , first, repeat, dom, restart] = runs;

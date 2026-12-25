@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { SHA256_RE, loadReportSnapshot, loadValidationJson, readValidationText } from "./archive-helpers.mjs";
 
-const read = name => readFileSync(new URL("../../docs/validation/" + name, import.meta.url), "utf8");
-const load = name => JSON.parse(read(name + ".json"));
-const snapshot = batch => JSON.parse(read(batch + "/report.html").match(/id="snapshot">(.*?)<\/script>/s)[1]);
+const read = readValidationText;
+const load = name => loadValidationJson(name + ".json");
+const snapshot = loadReportSnapshot;
 const controls = load("t136/controls");
 const { attempts, ownDocumentSha } = load("t136/observations");
 const known = load("t135/webkit");
-const digest = /^[a-f0-9]{64}$/;
+const digest = SHA256_RE;
 
 test("six ordinary launches remain observations without a CLI session or a write", () => {
   assert.equal(attempts.length, 6);

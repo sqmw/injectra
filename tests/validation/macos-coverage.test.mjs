@@ -1,22 +1,18 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { SHA256_RE, readValidationCsv, readValidationText } from "./archive-helpers.mjs";
 import { observationQuality } from "./observation-quality.mjs";
 
 // Offline checks only. A receipt belongs to one application, one round, and one observed page.
-const read = file => readFileSync(new URL("../../docs/validation/t128/" + file, import.meta.url), "utf8");
-function table(name) {
-  const [head, ...lines] = read(name + ".csv").trim().split(/\r?\n/).map(line => line.slice(1, -1).split('","'));
-  for (const line of lines) assert.equal(line.length, head.length, line[0]);
-  return lines;
-}
+const read = file => readValidationText("t128/" + file);
+const table = name => readValidationCsv("t128/" + name + ".csv", { checkColumns: true });
 const pool = table("pool");
 const audience = table("audience");
 const results = table("results");
 const delivery = table("distribution");
 const attempts = table("attempts");
 const { runs } = JSON.parse(read("proof.json"));
-const digest = /^[a-f0-9]{64}$/;
+const digest = SHA256_RE;
 const labels = { pass: "完整通过", partial: "部分通过", failure: "明确失败", unverified: "未验证" };
 
 test("selection, distribution and final product status use identical IDs and no duplicate product", () => {

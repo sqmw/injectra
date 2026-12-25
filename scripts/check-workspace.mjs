@@ -52,7 +52,7 @@ for (const cmd of ["rustc", "cargo"]) {
 }
 console.log("Node", process.versions.node);
 run("python", ["--version"]);
-for (const file of ["Cargo.lock", "tests/package-lock.json", "tests/windows/tools/package-lock.json"]) {
+for (const file of ["Cargo.lock", "tests/package-lock.json", "crates/preparation/tools/package-lock.json"]) {
   console.log(file, "sha256", createHash("sha256").update(readFileSync(resolve(root, file))).digest("hex"));
 }
 
@@ -81,7 +81,7 @@ for (const file of ["tests/runtime.test.mjs", "tests/gecko/parsed-html.test.mjs"
 expectMissing("tests/windows/pe-integrity.test.mjs", "resedit", { INJECTRA_WIN_TEST_TOOLS: empty });
 run(node, ["--test", ...suite]);
 run("python", ["-B", "-m", "unittest", "discover", "-s", "tests/windows", "-p", "test_validation.py"]);
-run("python", ["-B", "-m", "unittest", "tests.frida.test_webview2_route", "tests.frida.test_request_runner"]);
+run("python", ["-B", "-m", "unittest", "tests.frida.test_webview2_route", "tests.frida.test_request_runner", "tests.frida.test_v8_attach"]);
 run("cargo", ["fmt", "--all", "--", "--check"]);
 run("cargo", ["build", "--workspace", "--locked"]);
 run("cargo", ["clippy", "--workspace", "--all-targets", "--locked", "--", "-D", "warnings"]);

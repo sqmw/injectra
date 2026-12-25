@@ -26,5 +26,5 @@ if (process.argv.includes("--with-windows")) {
 }
 await install("tests", dependencies);
 if (process.argv.includes("--with-windows")) {
-  await install("tests/windows/tools", resolve(windowsTools));
+  await install("crates/preparation/tools", resolve(windowsTools));
 }

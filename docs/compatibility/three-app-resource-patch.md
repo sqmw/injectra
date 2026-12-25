@@ -48,7 +48,7 @@ Claude测试副本菜单曾显示Downloading Update，未由Agent触发或接受
 
 ## 工具、验证与恢复入口
 
-[批次准备/启动](../../scripts/resource-patch-smoke.mjs)复用[ASAR重建](../../tests/resource-patch/archive.mjs)、[副本签名](../../tests/resource-patch/sign-copy.py)、[共享runtime测试输入](../../tests/resource-patch/page-proof.mjs)、[回执判据](../../tests/resource-patch/receipts.mjs)；新增[摘要更新器](../../tests/resource-patch/integrity-digest.py)。只保存最小测试载荷，不复制实际插件，不注册产品后端。
+原批次准备/启动脚本 `scripts/resource-patch-smoke.mjs`、原 `tests/resource-patch/{archive,page-proof,receipts}.mjs`、`sign-copy.py` 与 `integrity-digest.py` 已随 T-139 退役（正式跨平台准备器见 [crates/preparation](../../crates/preparation/src/lib.rs) 与 [crates/asar](../../crates/asar/src/lib.rs)）。原工具只保存最小测试载荷，不复制实际插件，不注册产品后端。
 
 ```sh
 make setup-resource-tests
@@ -59,6 +59,6 @@ make test-resource-app ARGS="<prepared-run>"
 
 配方可选qq/tencentvideo/claude；当前qq隔离启动失败、腾讯候选未证实加载的限制同样适用于这些复现入口。运行前应确认该副本没有已有进程；控制器不会自动退出或清理子树，结束后由控制端核验自有进程再正常退出。不关闭原会话。
 
-make check通过；资源工具9项测试通过，包括[继承编码与默认页面边界](../../tests/resource-patch/page-proof.test.mjs)、[摘要多slot更新及异常拒绝](../../tests/resource-patch/integrity-digest.test.mjs)。这些测试不替代实机兼容证据。
+make check通过；原资源工具 9 项测试（含继承编码与默认页面边界 `tests/resource-patch/page-proof.test.mjs`、摘要多slot更新及异常拒绝 `tests/resource-patch/integrity-digest.test.mjs`，已随 T-139 退役）当时均通过。这些测试不替代实机兼容证据。
 
 外部参考保留于缓存根research/electron-packager，官方浅克隆/稀疏src，提交21c5955cc3877e93d268ceaae7b1beae673aced7；只定向读取src/mac.ts的摘要计算与存储格式，未整体引入项目或执行该仓库代码。用于上述打包元数据实现复核，源码不参与本项目构建。

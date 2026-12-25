@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { loadValidationJson } from "./archive-helpers.mjs";
 import { observationQuality } from "./observation-quality.mjs";
 import { reviewReadiness, reviewLegacyReadiness } from "./readiness.mjs";
 
-const load = name => JSON.parse(readFileSync(new URL("../../docs/validation/" + name, import.meta.url)));
+const load = loadValidationJson;
 const history = load("t128/history.json");
 
 test("historical gaps belong to separate clocks and missing observations remain unknown", () => {

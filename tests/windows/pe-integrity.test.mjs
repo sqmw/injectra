@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {createRequire} from 'node:module';
-import {updateIntegrity} from './pe-integrity.mjs';
+import {updateIntegrity} from '../../crates/preparation/helper/pe_integrity.mjs';
 const tools=createRequire(path.join(process.env.INJECTRA_WIN_TEST_TOOLS??path.join(os.homedir(),'.cache/injectra/windows-test-tools'),'package.json'));
 const library=tools('resedit');
 for(const is32 of [true,false])test(`PE${is32?32:64} updates only matching archive resource and refuses an unknown baseline`,()=>{

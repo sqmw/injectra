@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { SHA256_RE, loadValidationJson } from "./archive-helpers.mjs";
 import { observationQuality } from "./observation-quality.mjs";
 
-const load = name => JSON.parse(readFileSync(new URL("../../docs/validation/" + name + ".json", import.meta.url)));
+const load = name => loadValidationJson(name + ".json");
 const swift = load("t131/webkit"), board = load("t131/tauri");
 const cli = load("t128/proof").cli;
-const digest = /^[0-9a-f]{64}$/;
+const digest = SHA256_RE;
 
 function assertLifecycle(record, times) {
   assert.equal(record.cliSha256, cli);

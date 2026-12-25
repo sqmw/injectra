@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
-import { spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { copyFile, mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { binary, cache, root, requireTool } from "./test-env.mjs";
+import { createCliRunner } from "./lib/cli-smoke.mjs";
 
 if (process.platform !== "darwin") throw Error("This smoke test certifies macOS only");
 await mkdir(resolve(cache, "runs"), { recursive: true });
@@ -25,22 +26,7 @@ child.stderr.on("data", data => { log += data; });
 const exited = once(child, "exit");
 let socket;
 
-function cli(args, expected = 0) {
-  const result = spawnSync(binary, args, { encoding: "utf8", timeout: 12000 });
-  if (result.error) throw result.error;
-  assert.equal(result.status, expected, result.stderr);
-  return expected === 0 ? JSON.parse(result.stdout) : result.stderr;
-}
-
-function cliMachine(args, expected = 0) {
-  const result = spawnSync(binary, ["--machine", ...args], { encoding: "utf8", timeout: 12000 });
-  if (result.error) throw result.error;
-  assert.equal(result.status, expected, `${result.stdout}\n${result.stderr}`);
-  assert.equal(result.stderr, "", `expected empty stderr in --machine mode, got: ${result.stderr}`);
-  const lines = result.stdout.trimEnd().split("\n");
-  assert.equal(lines.length, 1, `expected single-line JSON in --machine mode, got ${lines.length} lines`);
-  return JSON.parse(lines[0]);
-}
+const { cli, cliMachine } = createCliRunner({ binary, timeout: 12000 });
 
 let commandId = 0;
 async function evaluate(expression) {

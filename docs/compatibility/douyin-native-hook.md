@@ -42,7 +42,7 @@
 
 ## 复核入口与限制
 
-[外部attach验证器](../../scripts/frida-hook-smoke.py)和[最小Interceptor agent](../../tests/frida/native-hook.js)作为可选测试工具保存，不注册成正式产品后端，不属于可复用插件Bundle。
+原外部 attach 验证器 `scripts/frida-hook-smoke.py` 和原最小 Interceptor agent `tests/frida/native-hook.js` 已随 T-139 退役（历史实验记录保留），不注册成正式产品后端，不属于可复用插件Bundle。
 
 DOUYIN_APP显式指定本机待验应用包路径。
 

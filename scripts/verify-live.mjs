@@ -1,12 +1,12 @@
 // Explicit opt-in validation against a running, user-authorized CDP page.
 // Does not launch/quit apps, read conversation text, or use account features.
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { once } from "node:events";
 import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { binary, cache } from "./test-env.mjs";
+import { createCliRunner } from "./lib/cli-smoke.mjs";
 import { inspectLivePanel } from "./live-panel.mjs";
 
 const { values } = parseArgs({ options: { port: { type: "string" }, target: { type: "string" }, "expect-url": {type:"string"}, dom: { type: "boolean", default: false }, "no-screenshot": {type:"boolean",default:false} } });
@@ -17,12 +17,8 @@ await mkdir(resolve(cache, "runs"), { recursive: true });
 const run = await mkdtemp(resolve(cache, "runs", "live-"));
 const id = `injectra.verify.${Date.now()}`;
 const flags = ["--port", String(port), "--target", values.target];
-function cli(command, tail) {
-  const result = spawnSync(binary, [command, ...flags, ...tail], { encoding: "utf8", timeout: 12000 });
-  if (result.error) throw result.error;
-  assert.equal(result.status, 0, result.stderr);
-  return JSON.parse(result.stdout);
-}
+const runner = createCliRunner({ binary, timeout: 12000 });
+const cli = (command, tail) => runner.cli([command, ...flags, ...tail]);
 const expected = values["expect-url"];
 async function exactPage() {
   const response = await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(3000) });

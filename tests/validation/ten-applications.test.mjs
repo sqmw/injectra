@@ -1,12 +1,11 @@
 // Offline replay of T-124. No desktop access or live application calls.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { loadValidationJson, readValidationCsv } from "./archive-helpers.mjs";
 
-const read = file => readFileSync(new URL("../../docs/validation/" + file, import.meta.url), "utf8");
-const rows = name => read(name).trim().split(/\r?\n/).slice(1).map(s => s.slice(1, -1).split('","'));
-const native = JSON.parse(read("t124/native.json"));
-const pages = JSON.parse(read("t124/welcome.json")).runs;
+const rows = readValidationCsv;
+const native = loadValidationJson("t124/native.json");
+const pages = loadValidationJson("t124/welcome.json").runs;
 const results = rows("t124/results.csv");
 const index = rows("t124/runs.csv");
 const record = (id, round) => native.runs.find(r => r.id === id && r.round === round);

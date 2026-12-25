@@ -34,7 +34,7 @@
 | 依赖 | 准备条件 | 缺失时的可观察结果 |
 | --- | --- | --- |
 | Web 测试工具 | [准备入口](../../scripts/setup-tests.mjs)按 [Web 锁文件](../../tests/package-lock.json) 在 `INJECTRA_CACHE_DIR` 下的 `test-tools` 安装。合同测试可跳过 Electron 二进制下载 | 缺 `jsdom` 时运行时和 Gecko HTML 两组测试无法加载 |
-| Windows 测试工具 | 将 `tests/windows/tools` 的清单和[锁文件](../../tests/windows/tools/package-lock.json)用于独立的 `npm ci`，`INJECTRA_WIN_TEST_TOOLS` 指向该工具目录 | 缺 `resedit` 时 [PE 测试](../../tests/windows/pe-integrity.test.mjs)无法加载。仅准备 Web 依赖不能覆盖此项 |
+| Windows 测试工具 | 将 `crates/preparation/tools`（原 `tests/windows/tools` 已随 T-139 合并）的清单和[锁文件](../../crates/preparation/tools/package-lock.json)用于独立的 `npm ci`，`INJECTRA_WIN_TEST_TOOLS` 指向该工具目录 | 缺 `resedit` 时 [PE 测试](../../tests/windows/pe-integrity.test.mjs)无法加载。仅准备 Web 依赖不能覆盖此项 |
 
 按同一提交记录工具版本、锁文件、实际测试集合和退出结果。Windows 检查至少覆盖以下内容。
 

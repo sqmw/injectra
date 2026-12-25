@@ -1,11 +1,9 @@
 // Only the project's Electron fixture has CLI receipts. Never count it as W04-WIN.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { loadValidationJson } from "./archive-helpers.mjs";
 
-const runs = JSON.parse(readFileSync(
-  new URL("../../docs/validation/t122/vscode/nested-control.json", import.meta.url), "utf8",
-));
+const runs = loadValidationJson("t122/vscode/nested-control.json");
 const empty = [true, 0, 0, null, null, 0];
 const applied = count => [true, 2, 1, count, "rgb(17, 24, 39)", 1];
 const expected = {

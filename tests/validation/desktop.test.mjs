@@ -1,10 +1,8 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { loadValidationJson } from "./archive-helpers.mjs";
 
-const { calibration, runs } = JSON.parse(readFileSync(
-  new URL("../../docs/validation/t122/observations.json", import.meta.url), "utf8",
-));
+const { calibration, runs } = loadValidationJson("t122/observations.json");
 
 const samples = ["P03-WIN", "P06-WIN", "P08-WIN", "P14-WIN", "P16-WIN", "W04-WIN"];
 const bySample = id => runs.filter(r => r.sample === id);

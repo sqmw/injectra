@@ -9,6 +9,7 @@ import path from 'node:path';
 import {finished} from 'node:stream/promises';
 import {pathToFileURL} from 'node:url';
 import {binary,cache,requireTool} from './test-env.mjs';
+import {createCliRunner} from './lib/cli-smoke.mjs';
 import {builtinAsar as asar} from '../tests/support/asar.mjs';
 
 if(process.platform!=='win32')throw Error('Windows acceptance script runs on win32 only');
@@ -19,20 +20,12 @@ const pe=await import(pathToFileURL(tools.resolve('resedit')).href);
 const sha=async p=>createHash('sha256').update(await readFile(p)).digest('hex');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
-function cli(args,expected=0,envExtra={}){
- const r=spawnSync(binary,args,{encoding:'utf8',timeout:60000,env:{...process.env,...envExtra}});
- if(r.error)throw r.error;
- assert.equal(r.status,expected,`CLI ${args.join(' ')} failed (${r.status}):\nstdout=${r.stdout}\nstderr=${r.stderr}`);
- return expected===0?JSON.parse(r.stdout):r.stderr;
-}
-
-function cliMachine(args,expected=0,envExtra={}){
- const r=spawnSync(binary,['--machine',...args],{encoding:'utf8',timeout:60000,env:{...process.env,...envExtra}});
- if(r.error)throw r.error;
- assert.equal(r.status,expected,`CLI --machine ${args.join(' ')} failed (${r.status}):\nstdout=${r.stdout}\nstderr=${r.stderr}`);
- const line=r.stdout.trimEnd().split(/\r?\n/).at(-1);
- return JSON.parse(line);
-}
+const {cli,cliMachine}=createCliRunner({
+ binary,
+ timeout:60000,
+ strictMachine:false,
+ invoke:(args,envExtra)=>spawnSync(binary,args,{encoding:'utf8',timeout:60000,env:envExtra?{...process.env,...envExtra}:process.env}),
+});
 
 await mkdir(path.resolve(cache,'runs'),{recursive:true});
 const run=await mkdtemp(path.resolve(cache,'runs','win-formal-'));

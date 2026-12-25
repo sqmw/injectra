@@ -18,7 +18,7 @@ QQ6.9.86共享数据副本的主页面app://./renderer/index.html实测：
 
 ## 加载器与开发边界
 
-[qq-theme-preview](../../scripts/qq-theme-preview.mjs)调用已有资源准备器的`qq --shared-data`：保留QQ的Bundle ID与原共享组，使用新副本及测试签名。`--shared-data`仅为QQ提供；其他配方仍使用既有隔离尝试。不修改原安装包，也不新增管理平台、正式后端或自动恢复能力。
+原开发加载器 `scripts/qq-theme-preview.mjs`（已随 T-139 退役，历史实测结论保留）当时调用资源准备器的`qq --shared-data`：保留QQ的Bundle ID与原共享组，使用新副本及测试签名。`--shared-data`仅为QQ提供；其他配方仍使用既有隔离尝试。不修改原安装包，也不新增管理平台、正式后端或自动恢复能力。
 
 新副本的明文启动包装器保留原入口，定位新窗口的QQ主页面，再经WebContents执行外部程序。程序由既有[共享生成器](../../references/shared/web-program/README.md)调用产品Bundle/runtime生成，插件源不进入Injectra。QQ沙箱不能任意读写父缓存目录，开发控制器通过带随机路径的127.0.0.1端点提供当前程序并接收限定的结构/色值报告，不读取聊天正文或凭据。
 

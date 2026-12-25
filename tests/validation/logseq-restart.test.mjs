@@ -1,11 +1,10 @@
 // Replay only. This test never starts an app, opens a graph, or sends a CLI command.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { readValidationText } from "./archive-helpers.mjs";
 import { reviewReadiness } from "./readiness.mjs";
 
-const docs = new URL("../../docs/validation/", import.meta.url);
-const read = path => readFileSync(new URL(path, docs), "utf8");
+const read = readValidationText;
 const proof = JSON.parse(read("t122/logseq/proof.json"));
 const plan = read("t122/logseq/plan.md");
 const lock = read("m8-v1/lock.md");

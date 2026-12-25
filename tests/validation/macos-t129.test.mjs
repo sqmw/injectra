@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { loadValidationJson, readValidationCsv } from "./archive-helpers.mjs";
 
-const load = name => JSON.parse(readFileSync(new URL("../../docs/validation/t129/" + name + ".json", import.meta.url)));
-const oldRows = readFileSync(new URL("../../docs/validation/t128/results.csv", import.meta.url), "utf8")
-  .trimEnd().split("\n").slice(1).map(line => line.slice(1, -1).split('","'));
+const load = name => loadValidationJson("t129/" + name + ".json");
+const oldRows = readValidationCsv("t128/results.csv");
 const { rows, summary, combined } = load("results");
 const pool = load("selection");
 const packages = load("packages");

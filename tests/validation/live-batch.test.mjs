@@ -1,19 +1,14 @@
 // Replay T-123 receipts only. No app launch, user data lookup, or network access.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { readValidationCsv, readValidationText } from "./archive-helpers.mjs";
 import { reviewReadiness } from "./readiness.mjs";
 
-const read = name => readFileSync(new URL("../../docs/validation/t123/" + name, import.meta.url), "utf8");
+const read = name => readValidationText("t123/" + name);
 const { runs, inputs } = JSON.parse(read("proof.json"));
 const native = JSON.parse(read("native.json"));
 const passed = runs.filter(r => r.passed);
-// The fixed inventory and run tables use one quoted record per line, with no embedded quotes.
-function table(name) {
-  const [head, ...rows] = read(name).trim().split(/\r?\n/).map(line => line.slice(1, -1).split('","'));
-  for (const row of rows) assert.equal(row.length, head.length);
-  return rows;
-}
+const table = name => readValidationCsv("t123/" + name, { checkColumns: true });
 const index = table("runs.csv");
 const results = table("results.csv");
 const facts = table("facts.csv");

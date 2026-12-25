@@ -6,7 +6,7 @@
 
 先运行 make setup-frida，准备仓库外锁定 Python 3.13 / Frida 17.25.2。CDP无需该环境。INJECTRA_FRIDA_PYTHON可以选择已准备的同版本解释器；INJECTRA_CACHE_DIR控制缓存根。Rust可执行文件内嵌Python/agent源码，按内容标识展开到外部缓存，不依赖编译机器源路径。
 
-现有已加载Gadget的受控实例：通过正式CLI执行 `injectra session register --state STATE_JSON --output SESSION_JSON --route electron-gadget`（或显式使用兼容包装 `scripts/frida-session.py`）。必须显式选择历史state；不自动追随latest或猜测进程。注册只核对身份，不启动/恢复/结束应用。`injectra session verify --session SESSION_JSON [--route ROUTE]`可复核已注册会话的设备/进程/代理身份并保持token不外泄。会话文件含凭据，0600保存，不提交、不输出正文。
+现有已加载Gadget的受控实例：通过正式CLI执行 `injectra session register --state STATE_JSON --output SESSION_JSON --route electron-gadget`（旧包装 `scripts/frida-session.py` 已随 T-139 退役）。必须显式选择历史state；不自动追随latest或猜测进程。注册只核对身份，不启动/恢复/结束应用。`injectra session verify --session SESSION_JSON [--route ROUTE]`可复核已注册会话的设备/进程/代理身份并保持token不外泄。会话文件含凭据，0600保存，不提交、不输出正文。
 
 CLI使用：
 - injectra targets --backend electron-gadget --session SESSION_JSON

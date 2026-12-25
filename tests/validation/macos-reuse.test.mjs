@@ -1,15 +1,14 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { SHA256_RE, loadValidationJson, readValidationCsv, readValidationText } from "./archive-helpers.mjs";
 
-const read = name => readFileSync(new URL("../../docs/validation/" + name, import.meta.url), "utf8");
-const load = name => JSON.parse(read("t138/" + name + ".json"));
+const read = readValidationText;
+const load = name => loadValidationJson("t138/" + name + ".json");
 const { products, sha256 } = load("cohort");
 const { rows, summary } = load("history");
-const digest = /^[a-f0-9]{64}$/;
-const csv = name => read(name).trimEnd().split("\n").slice(1)
-  .map(row => row.slice(1, -1).split('","').map(v => v.replaceAll('""', '"')));
+const digest = SHA256_RE;
+const csv = name => readValidationCsv(name, { unescapeQuotes: true });
 
 test("T-138 binds exactly the previous 35 unique CLI passes, including one special build", () => {
   assert.equal(createHash("sha256").update(read("t137/matrix.csv")).digest("hex"), sha256);

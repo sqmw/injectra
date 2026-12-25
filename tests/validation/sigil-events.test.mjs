@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { SHA256_RE, loadValidationJson } from "./archive-helpers.mjs";
 import { observationQuality } from "./observation-quality.mjs";
 
-const read = batch => JSON.parse(readFileSync(new URL(`../../docs/validation/${batch}/sigil.json`, import.meta.url)));
+const read = batch => loadValidationJson(`${batch}/sigil.json`);
 const evidence = read("t130");
 const prior = read("t129");
 const [first, control, media] = evidence.rows;
@@ -12,7 +12,7 @@ test("three independent Sigil observations keep the same owned EPUB, verified ta
   assert.deepEqual(evidence.rows.map(r => r.kind), ["first", "control", "media"]);
   for (const { file, record: r, sequence, quality, sha } of evidence.rows) {
     assert.equal(r.fixture, prior.runs.at(-1).raw.fixture);
-    assert.match(sha, /^[a-f0-9]{64}$/);
+    assert.match(sha, SHA256_RE);
     assert.ok(r.owner && r.unchanged && r.gone && r.closed && r.restored && r.exit === 0, file);
     assert.deepEqual(r.samples, sequence.map(s => s.ms));
     assert.deepEqual(quality, observationQuality(r.samples));

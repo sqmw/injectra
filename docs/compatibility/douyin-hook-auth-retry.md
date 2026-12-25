@@ -33,10 +33,10 @@
 
 四个自有PID均已退出，ps复核无残留；未结束用户已有实例。三次抖音运行前后主可执行文件SHA256均为223801802e24cf36c25c0a1667e3e8435129e9316586256f5b62d4762abbd466，codesign --verify --deep --strict均通过。不将其扩大为整个应用包逐字节比较证明。
 
-仍使用原[abs Hook agent](../../tests/frida/native-hook.js)，SHA256为76f98a37659f91749261d0f9f647fb5b897488a5636d0f92debfbc73e6e4377e；Gadget dylib SHA256为484c9bd24b106fd7dc4cbab5a84672d14267bd86bdef00c895cd706a9f39fa4c。optional测试在listener前失败，故agent只是待加载而非实际执行。控制fixture源码/entitlements与运行结果保留缓存，不加入产品或插件目录。
+仍使用原 abs Hook agent `tests/frida/native-hook.js`（已随 T-139 退役），SHA256为76f98a37659f91749261d0f9f647fb5b897488a5636d0f92debfbc73e6e4377e；Gadget dylib SHA256为484c9bd24b106fd7dc4cbab5a84672d14267bd86bdef00c895cd706a9f39fa4c。optional测试在listener前失败，故agent只是待加载而非实际执行。控制fixture源码/entitlements与运行结果保留缓存，不加入产品或插件目录。
 
 ## 验证与恢复
 
-本轮产品和测试源码无修改；外部attach复用[现有脚本](../../scripts/frida-hook-smoke.py)，只把--deadline改为180。Gadget optional和自有调试fixture是同次本机实验，未新增正式命令或改变后端配置；实验中的绝对路径仅保存在短期缓存工件和回执中，长期文档使用缓存根与run名定位。
+本轮产品和测试源码无修改；外部attach复用原脚本 `scripts/frida-hook-smoke.py`（已随 T-139 退役），只把--deadline改为180。Gadget optional和自有调试fixture是同次本机实验，未新增正式命令或改变后端配置；实验中的绝对路径仅保存在短期缓存工件和回执中，长期文档使用缓存根与run名定位。
 
 只同步本报告、兼容性入口和任务记录，验证使用make doc-check、tracking-check及git diff --check；没有把文档校验作为Hook成功证明，也未无条件重跑已通过的产品套件。[执行及review](../archive/T-027.md#t-027)记录准确关闭范围。

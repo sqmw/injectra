@@ -1,16 +1,15 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { SHA256_RE, loadValidationJson, readValidationCsv } from "./archive-helpers.mjs";
 
 // Offline audit of the first cleanup snapshot. No filesystem operations on applications.
-const read = file => readFileSync(new URL("../../docs/validation/" + file, import.meta.url), "utf8");
-const csv = file => read(file + ".csv").trim().split(/\r?\n/).slice(1).map(line => line.slice(1, -1).split('","'));
-const { before, after, facts } = JSON.parse(read("t129/recovery.json"));
+const csv = file => readValidationCsv(file + ".csv");
+const { before, after, facts } = loadValidationJson("t129/recovery.json");
 const status = csv("t128/results");
 const dist = csv("t128/distribution");
 const audit = csv("t129/recovery");
-const { runs } = JSON.parse(read("t128/proof.json"));
-const digest = /^[a-f0-9]{64}$/;
+const { runs } = loadValidationJson("t128/proof.json");
+const digest = SHA256_RE;
 
 test("the initial cleanup reconciles all and only new T-128 packages", () => {
   const added = dist.filter(row => ["Homebrew", "上游直接安装"].includes(row[1]));

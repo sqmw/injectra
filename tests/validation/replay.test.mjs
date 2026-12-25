@@ -1,12 +1,10 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { loadValidationJson } from "./archive-helpers.mjs";
 import { reviewReadiness } from "./readiness.mjs";
 
 // Only the redacted, pre-action evidence is needed. There is no live client here.
-const snapshots = JSON.parse(readFileSync(
-  new URL("../../docs/validation/t121/traces.json", import.meta.url), "utf8",
-));
+const snapshots = loadValidationJson("t121/traces.json");
 
 test("replay actual decision windows without mixing runs or native observations", () => {
   const seen = new Set();
@@ -39,9 +37,7 @@ test("a native editor label cannot account for extra unbound application pages",
 });
 
 test("previous Windows Logseq Demo never qualifies as the prepared graph", () => {
-  const control = JSON.parse(readFileSync(
-    new URL("../../docs/validation/t121/restart-control.json", import.meta.url), "utf8",
-  ));
+  const control = loadValidationJson("t121/restart-control.json");
   assert.equal(control.origin, "P03-WIN-supp1-M0aBQI");
   const observations = control.observations;
   assert.equal(observations.length, 20);

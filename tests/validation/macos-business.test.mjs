@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { SHA256_RE, loadValidationJson, readValidationText } from "./archive-helpers.mjs";
 
-const read = name => readFileSync(new URL("../../docs/validation/" + name, import.meta.url), "utf8");
-const load = name => JSON.parse(read("t135/" + name + ".json"));
-const cli = JSON.parse(read("t133/eligibility.json")).cli;
-const hash = /^[a-f0-9]{64}$/;
+const read = readValidationText;
+const load = name => loadValidationJson("t135/" + name + ".json");
+const cli = loadValidationJson("t133/eligibility.json").cli;
+const hash = SHA256_RE;
 
 function verifyRun(row, id, role) {
   assert.equal(row.id, id);

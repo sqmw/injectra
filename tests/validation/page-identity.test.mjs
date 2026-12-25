@@ -1,11 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { loadValidationJson } from "./archive-helpers.mjs";
 import { reviewPageIdentity } from "./page-identity.mjs";
 
-const runs = JSON.parse(readFileSync(
-  new URL("../../docs/validation/t122/five/observations.json", import.meta.url), "utf8",
-));
+const runs = loadValidationJson("t122/five/observations.json");
 function expand(run) {
   return run.samples.map(([at, index]) => ({ at, ...structuredClone(run.states[index]) }));
 }

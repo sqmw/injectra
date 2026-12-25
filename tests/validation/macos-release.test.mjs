@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { SHA256_RE, loadValidationJson } from "./archive-helpers.mjs";
 import { observationQuality } from "./observation-quality.mjs";
 
-const load = name => JSON.parse(readFileSync(new URL("../../docs/validation/" + name + ".json", import.meta.url)));
+const load = name => loadValidationJson(name + ".json");
 const get = name => load("t132/" + name);
 const { start, deliveries } = get("installs");
-const digest = /^[0-9a-f]{64}$/;
+const digest = SHA256_RE;
 
 test("release audit starts from T-131 and preserves all four version and acquisition records", () => {
   assert.deepEqual(start.previous, load("t131/results").acrossBatches);

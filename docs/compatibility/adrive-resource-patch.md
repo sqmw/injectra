@@ -49,7 +49,7 @@ make test-adrive-resource ARGS="<prepared-run>"
 
 控制器只监听127.0.0.1，最多观察90秒；在测试窗口点击“验证页面交互”取得回执。不会自动结束子树。准备副本、临时HOME、原始日志、完整性与签名记录均位于仓库外缓存根；默认`${XDG_CACHE_HOME:-$HOME/.cache}/injectra`。实际应用和测试依赖不入Git，验证载荷是临时夹具，不是插件。
 
-源码导航：[启动与准备](../../scripts/adrive-resource-smoke.mjs)、[ASAR重建](../../tests/resource-patch/archive.mjs)、[副本签名](../../tests/resource-patch/sign-copy.py)、[页面标记](../../tests/resource-patch/page-proof.mjs)、[回执判据](../../tests/resource-patch/receipts.mjs)。5项可选测试覆盖[归档内容/权限状态与越界拒绝](../../tests/resource-patch/archive.test.mjs)、[回执误报](../../tests/resource-patch/receipts.test.mjs)及[优化模式下原包保护](../../tests/resource-patch/sign-copy.test.mjs)。
+原测试工具 `scripts/adrive-resource-smoke.mjs`、`tests/resource-patch/{archive,page-proof,receipts}.mjs`、`tests/resource-patch/sign-copy.py` 及其 5 项测试（归档内容/权限状态与越界拒绝、回执误报、优化模式下原包保护）已随 T-139 退役，正式跨平台准备器见 [crates/preparation](../../crates/preparation/src/lib.rs) 与 [crates/asar](../../crates/asar/src/lib.rs)。
 
 ## 证据与恢复
 

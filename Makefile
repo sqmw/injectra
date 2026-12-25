@@ -107,26 +107,6 @@ test-thunderbird-html:
 test-gecko-html-unit:
 	node --test tests/gecko/parsed-html.test.mjs
 
-.PHONY: setup-resource-tests test-resource-patch prepare-adrive-resource test-adrive-resource
-setup-resource-tests:
-	node scripts/setup-resource-tests.mjs
-
-test-resource-patch:
-	node --test tests/resource-patch/*.test.mjs
-
-prepare-adrive-resource:
-	node scripts/adrive-resource-smoke.mjs --prepare-local-signing $(ARGS)
-
-test-adrive-resource:
-	node scripts/adrive-resource-smoke.mjs --run-mock-keychain $(ARGS)
-
-.PHONY: prepare-resource-app test-resource-app
-prepare-resource-app:
-	node scripts/resource-patch-smoke.mjs --prepare $(ARGS)
-
-test-resource-app:
-	node scripts/resource-patch-smoke.mjs --run $(ARGS)
-
 .PHONY: setup-preparation test-preparation
 setup-preparation:
 	node scripts/setup-preparation-tools.mjs
@@ -135,9 +115,12 @@ test-preparation: build
 	node --test crates/preparation/tests/entry.test.mjs
 	node scripts/preparation-smoke.mjs
 
-.PHONY: test-windows-format test-windows
+.PHONY: test-windows-format test-windows test-validation-archives
 test-windows-format:
 	node --test tests/windows/pe-integrity.test.mjs tests/windows/append-asar.test.mjs tests/windows/copy-tree.test.mjs tests/windows/cef-init.test.mjs
+
+test-validation-archives:
+	node --test tests/validation/*.test.mjs
 
 # Windows host only: inspect-app, session attach-v8 and prepare/dev (directory/ASAR+PE/nested/ESM) on owned fixtures.
 test-windows: build

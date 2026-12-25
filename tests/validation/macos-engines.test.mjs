@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { SHA256_RE, loadValidationJson } from "./archive-helpers.mjs";
 import { observationQuality } from "./observation-quality.mjs";
 
-const load = name => JSON.parse(readFileSync(new URL("../../docs/validation/t129/" + name, import.meta.url)));
+const load = name => loadValidationJson("t129/" + name);
 const first = load("cli-first.json");
-const digest = /^[0-9a-f]{64}$/;
+const digest = SHA256_RE;
 
 function checkSamples(r) {
   const a = r.run;

@@ -167,32 +167,22 @@
   "name": "全仓代码质量重构、内聚拆分与冗余清理",
   "version": "v1",
   "mode": "lightweight",
-  "status": "in_progress",
+  "status": "done",
   "priority": "P0",
   "unplanned_reason": "用户明确要求暂停新功能推进，按 7 大软件设计原则与 23 种设计模式开展全仓代码质量评审、低耦合高内聚重构与冗余/死代码清理。",
   "goal": "分 6 个可独立验证与回退的阶段完成死代码与依赖清理、10 项已核实 Bug 根因修复、底层支撑 crate 抽取（platform-common/asar/ws-rpc）、高体量核心模块拆分（同步闭环 T-108）、WebSession ISP 扩展端口拆分、CLI 与多语言 Helper 收敛及外围测试/脚本整理。",
   "scope": "遵循 D-028，保持 core 零依赖、native D-004 独立、references D-006 不动、D-010 策略计数 10/32 不变及历史验收证据不可变；不混入 QtWebEngine 或配方 remove 新功能。",
-  "execution_ref": "TODO.md#t-139",
+  "execution_ref": "archive/T-139.md#t-139",
   "acceptance": "Phase 0 至 Phase 5 逐阶段小步提交，每阶段通过 make check 与专项回归；全仓重构收口时通过 make check、make check-workspace、clippy -W unreachable_pub、make test-frida/test-electron/test-recipe/test-preparation 及文档/代码地图同步。",
-  "acceptance_evidence": []
+  "acceptance_evidence": [
+    "分 6 个小步提交完成 Phase 0–5（4ee7754、ecd8a70、7050de2、3b87b55、218bd6f 及 Phase 5 收口提交）；工作区由 16 crate 演进为 19 crate（新增 platform-common/asar/ws-rpc），保持 core 零依赖、native D-004 隔离、references D-006 不动及 D-010 10/32 策略计数不变。",
+    "macOS Apple Silicon 全量验收通过：cargo fmt、clippy --lib -W unreachable_pub、make check（121 Rust passed / 4 ignored、19 crate 架构门与 D-010 反例 6/6、doc-check 全可达）、make test-frida（47/47）、make test-windows-format（7/7）、make test-validation-archives（147/147）、make check-workspace（含 3 项负对照与 test_v8_attach）。",
+    "macOS 实机回归全通：make test-electron（electron-cSi9bp）、make test-recipe（recipe-phha2K）、make test-preparation（preparation-fixtures-Mi1ACW 5/5 布局 + jsc 拒绝）；联想 Windows x64 实机回归（make test-windows 及真实 WebView2/V8 宿主）明确列为待验证项，未做跨平台外推。"
+  ]
 }
 ```
 
-[D-028](DECISIONS.md#d-028) · [T-108](#t-108)
-
-```tracking-execution
-{
-  "id": "T-139/E-001",
-  "name": "全仓分阶段架构重构与冗余清理",
-  "task_id": "T-139",
-  "task_version": "v1",
-  "status": "running",
-  "authorization": "2026-12-25 用户审阅全仓代码质量评审与分阶段重构计划后明确批准按推荐方案推进：16→19 内部支撑 crate（platform-common/asar/ws-rpc）、WebSession 拆分 PreloadSession ISP 扩展端口、Phase 0-5 纯重构+修 Bug 与 Tier 1/2/3（清理零引用旧脚本及废弃 @electron/asar resource-patch 工具链，保留历史探针/验证证据与 references）。",
-  "scope": "Phase 0 清理与依赖收敛 → Phase 1 十项 Bug 修复 → Phase 2 共享支撑 crate 与 web::rpc → Phase 3 核心模块拆分与 DIP/ISP 修复 → Phase 4 CLI 与多语言 Helper 收敛 → Phase 5 外围脚本测试与文档收敛。",
-  "steps": [],
-  "evidence": []
-}
-```
+[执行归档](archive/T-139.md#t-139) · [D-028](DECISIONS.md#d-028) · [T-108](#t-108)
 
 <a id="t-122"></a>
 ### T-122 · 联想 Windows 交互桌面与六款应用复验
@@ -1152,18 +1142,22 @@
     "v1"
   ],
   "mode": "lightweight",
-  "status": "pending",
+  "status": "done",
   "priority": "P3",
   "unplanned_reason": "D-022 将原 M-007 第三阶段调整为独立候选。维护压力尚需按模块分别确认，未触发时不阻塞 M-007。",
   "goal": "按实际维护问题拆分 hosts 或 gecko-bidi 的私有职责，减少跨职责修改与回归。",
   "scope": "优先观察 hosts 的宿主判定与会话归属。gecko-bidi 按自身变更和耦合证据单独评估。仅触发模块进入实施，保持 16 crate 结构、公开 API、机器输出和错误语义，更新代码地图。",
   "acceptance": "启动时记录触发证据、涉及模块和前置回归基线。对触发范围核对职责边界、公开行为、依赖方向、代码地图、双端全量测试及相关实机用例，列明未触发范围。文件行数不能单独触发或证明验收。",
-  "execution_ref": "TODO.md#t-108",
-  "acceptance_evidence": []
+  "execution_ref": "archive/T-139.md#t-108",
+  "acceptance_evidence": [
+    "随 T-139（D-028）完成全仓架构评审，确认 hosts（inspect.rs 1,314 行 / discover.rs 1,213 行存在预扫描冗余、参数过载与职责交织）与 gecko-bidi（lib.rs 1,121 行混杂传输、身份编码、帧树与预载）均触发维护与耦合拆分条件。",
+    "在 7050de2（抽离 ws-rpc/asar/platform-common）与 3b87b55（拆分 hosts/inspect/*、hosts/discover/* 与 gecko-bidi/{identity,session,tests}）完成两模块内聚拆分，同步更新 docs/architecture/boundaries.md 与 docs/architecture/code-map.md，保持公开 API、错误语义、--machine 契约与 D-010 10/32 策略计数不变。",
+    "通过 macOS 全量 make check、clippy --lib -W unreachable_pub、make check-workspace 及 Electron/Recipe 实机回归；联想 Windows x64 实机回归留待 Windows 主机随 T-139 一并核验。"
+  ]
 }
 ```
 
-[T-108@v2 验收明细](plans/milestone-7-engineering-hardening.md#t-108) · [D-022](DECISIONS.md#d-022)。
+[执行收口](archive/T-139.md#t-108) · [T-108@v2 验收明细](plans/milestone-7-engineering-hardening.md#t-108) · [D-022](DECISIONS.md#d-022) · [D-028](DECISIONS.md#d-028)。
 
 <a id="t-098"></a>
 ### T-098 · Windows 大规模 Web 桌面应用正式 CLI 实测普查

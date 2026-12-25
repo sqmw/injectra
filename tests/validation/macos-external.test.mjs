@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { SHA256_RE, loadValidationJson } from "./archive-helpers.mjs";
 import { observationQuality } from "./observation-quality.mjs";
 
-const read = name => JSON.parse(readFileSync(new URL("../../docs/validation/t130/" + name + ".json", import.meta.url)));
+const read = name => loadValidationJson("t130/" + name + ".json");
 const distribution = read("distribution");
 const cmux = read("cmux");
-const digest = /^[a-f0-9]{64}$/;
+const digest = SHA256_RE;
 const ids = ["N130", "N131", "N132", "N133"];
 
 test("signed installation, two non-executed images and a source test build are different cases", () => {
@@ -182,7 +182,7 @@ test("external product counts reconcile without promoting either SDK run to the 
     complete: n(r => r.outcome === "完整通过"), partial: n(r => r.outcome === "部分通过"),
     notVerified: n(r => r.outcome === "未验证"),
   });
-  const old = JSON.parse(readFileSync(new URL("../../docs/validation/t129/results.json", import.meta.url))).combined;
+  const old = loadValidationJson("t129/results.json").combined;
   assert.deepEqual([old.selected + totals.added, old.submitted + totals.externalSDK, old.complete], [97, 35, 29]);
   assert.deepEqual([old.launched + n(r => r.launched && r.comparison === "新增"),
     old.untested + n(r => r.outcome === "未验证" && r.comparison === "新增")], [50, 62]);

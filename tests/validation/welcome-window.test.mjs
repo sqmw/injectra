@@ -1,11 +1,9 @@
 // Replay Windows UI Automation evidence only. No account or Web page identity is inferred here.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { loadValidationJson } from "./archive-helpers.mjs";
 
-const runs = JSON.parse(readFileSync(
-  new URL("../../docs/validation/t122/vscode/observations.json", import.meta.url), "utf8",
-));
+const runs = loadValidationJson("t122/vscode/observations.json");
 const [first, menu, repeat, restore] = runs;
 const expand = run => run.samples.map(([at, i]) => ({ at, ...structuredClone(run.states[i]) }));
 const unique = ids => ids.every(id => id && id !== "unavailable") && new Set(ids).size === ids.length;

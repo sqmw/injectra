@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import {copyTree} from './copy-tree.mjs';
+import {copyTree} from '../../crates/preparation/helper/copy_tree.mjs';
 
 test('internal directory links target the copy; external links reject before mutation', async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'injectra-copy-'));

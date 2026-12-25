@@ -6,6 +6,7 @@ import { dirname, resolve } from "node:path";
 import { checkFingerprint } from "../tests/electron/recipe-fingerprint.mjs";
 import { checkFailures, control } from "../tests/electron/recipe-lifecycle.mjs";
 import { binary, cache, requireTool, root } from "./test-env.mjs";
+import { createCliRunner } from "./lib/cli-smoke.mjs";
 
 if (!["darwin","win32"].includes(process.platform)) throw Error("Recipe smoke requires macOS or Windows");
 await mkdir(resolve(cache, "runs"), { recursive: true });
@@ -42,22 +43,7 @@ function invoke(args, env) {
   }
 }
 
-function cli(args, expected = 0, env = baseEnv) {
-  const result = invoke(args, env);
-  if (result.error) throw result.error;
-  assert.equal(result.status, expected, `${result.stdout}\n${result.stderr}`);
-  return expected === 0 ? JSON.parse(result.stdout) : result.stderr;
-}
-
-function cliMachine(args, expected = 0, env = baseEnv) {
-  const result = invoke(["--machine", ...args], env);
-  if (result.error) throw result.error;
-  assert.equal(result.status, expected, `${result.stdout}\n${result.stderr}`);
-  assert.equal(result.stderr, "", `expected empty stderr in --machine mode, got: ${result.stderr}`);
-  const lines = result.stdout.trimEnd().split("\n");
-  assert.equal(lines.length, 1, `expected single-line JSON envelope, got ${lines.length} lines`);
-  return JSON.parse(lines[0]);
-}
+const { cli, cliMachine } = createCliRunner({ binary, defaultEnv: baseEnv, invoke });
 
 const owned = control(run,"multi",baseEnv);
 

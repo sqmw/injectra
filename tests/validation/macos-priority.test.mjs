@@ -1,13 +1,12 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { loadReportSnapshot, loadValidationJson, readValidationText } from "./archive-helpers.mjs";
 
-const read = path => readFileSync(new URL("../../docs/validation/" + path, import.meta.url), "utf8");
-const prior = JSON.parse(read("t133/matrix.json")).products;
-const results = JSON.parse(read("t134/results.json"));
-const browsers = JSON.parse(read("t134/browsers.json"));
-const report = read("t134/report.html");
-const { products, history } = JSON.parse(report.match(/id="snapshot">(.*?)<\/script>/s)[1]);
+const read = readValidationText;
+const prior = loadValidationJson("t133/matrix.json").products;
+const results = loadValidationJson("t134/results.json");
+const browsers = loadValidationJson("t134/browsers.json");
+const { products, history } = loadReportSnapshot("t134");
 const attempted = new Map(results.products.map(p => [p.id, p]));
 
 test("T-134 changes only preselected IDs from the unverified group", () => {

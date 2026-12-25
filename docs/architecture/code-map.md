@@ -46,19 +46,23 @@
 | 能力 | 源码入口与职责 | 上下游边界 | 测试与专题 |
 | --- | --- | --- | --- |
 | 核心契约 | [core](../../crates/core/src/lib.rs)：BackendId/TargetRef/Capability/Error | 无执行域/JSON依赖；能力检查、确定性标识与错误原因链 | 身份/错误测试；[架构](boundaries.md) |
+| 平台公共支撑 | [platform-common](../../crates/platform-common/src/lib.rs)：路径规范化/根包含检查、SHA-256/二进制魔数探测、命令行切分与辅助进程判定 | 跨平台复用基础层，只依赖 `core` | 内联单测；[架构](boundaries.md) |
+| 纯 Rust ASAR | [asar](../../crates/asar/src/lib.rs)：ASAR 读写、条目提取、流式重建与增量 `append_rewrite`、`4 MiB` 块完整性 | 统一供 `hosts` 与 `preparation` 使用，依赖 `core`/`platform-common` | 内联单测；[依赖减重](dependency-reduction.md) |
+| 回环 WS-RPC 传输 | [ws-rpc](../../crates/ws-rpc/src/lib.rs)：本地回环 WebSocket JSON-RPC 客户端与超时控制 | 统一供 `cdp` 与 `gecko-bidi` 复用，只依赖 `core` | 内联单测；[架构](boundaries.md) |
 | Web载荷加载 | [bundle.rs](../../crates/web/src/bundle.rs)、[dom.rs](../../crates/web/src/dom.rs)、[selector.rs](../../crates/web/src/selector.rs)：版本/路径/资源限制、纯Rust安全DOM编译与声明式`TargetSelector` | 本地manifest → Bundle/DOM树；URL/Title/`PageContext`选择器（0命中`TargetNotFound`、`ExactOne`多命中`AmbiguousTarget`） | 内联单测、[临时夹具](../../tests/support/bundle.rs)；[使用](../dev.md) |
-| 程序生成 | [web](../../crates/web/src/lib.rs)：共享runtime嵌入、数据序列化、list/eval封装 | Bundle/表达式 → JS程序 | Electron端到端与Trusted Types实测 |
+| 程序生成与 RPC 适配 | [web](../../crates/web/src/lib.rs)、[rpc.rs](../../crates/web/src/rpc.rs)：共享runtime嵌入、`Bundle::load_with_assets`/`compile_apply`、`PageRpc`/`RpcWebBackend` 公共适配 | Bundle/表达式 → JS程序；为 Frida 路由后端提供统一适配器 | Electron端到端与Trusted Types实测 |
 | 共享注入执行 | [runtime.js](../../web/runtime.js)：拥有节点、清理、声明式安全DOM挂载、策略错误标记、`waitMs`有界等待`DOMContentLoaded`、list注册表查询、重复/并发注入 | 单次注入、只读查询及既有辅助行为；无平台判断或导航恢复 | [runtime.test.mjs](../../tests/runtime.test.mjs) |
-| CDP发现与连接 | [discovery.rs](../../crates/cdp/src/discovery.rs)、[session.rs](../../crates/cdp/src/session.rs)、[WebBackend](../../crates/cdp/src/lib.rs) | 顶层页、`/devtools/iframe/`、子帧树、OOPIF、`Page.addScriptToEvaluateOnNewDocument` 与 `Target.setAutoAttach` 生命周期事件 → WebSession | [传输合同测试](../../crates/cdp/src/session/tests.rs)；Electron/Windows 实测 |
-| Gecko BiDi 正式后端 | [gecko-bidi](../../crates/gecko-bidi/src/lib.rs) | WebDriver BiDi `session.new`/`session.end`、递归 `SubFrame`、跨进程 `gecko-tab:` ID、`script.addPreloadScript` 与系统访问缺失 `PolicyBlocked` 映射 → WebSession | 内联单测；Firefox/LibreWolf/Zen 实测；[Gecko说明](../gecko-validation.md) |
-| WebView2 COM 正式后端 | [webview2](../../crates/webview2/src/lib.rs)、[webview2_route.py](../../crates/webview2/helper/webview2_route.py)、[webview2_agent.js](../../crates/webview2/helper/webview2_agent.js) | Windows x64 免重启/免调试口 `ICoreWebView2` 动态定位（冻结 IID + PE `.pdata` 边界）与宿主 UI 线程安全投递，仅声明 `PAGE_EVALUATE` → WebSession | [webview2_route 单测](../../tests/frida/test_webview2_route.py)；Windows `pot`/`hoppscotch` 实测；[D-019](../DECISIONS.md#d-019) |
-| macOS平台 | [platform-macos](../../crates/platform-macos/src/lib.rs)：.app元数据、Framework详情、otool/codesign 与只读进程/映射枚举 | 路径/PID → ApplicationInfo / ProcessSummary；无宿主决策或自动杀进程 | 只读诊断与Electron.app规划实测 |
-| Windows平台 | [platform-windows](../../crates/platform-windows/src/lib.rs)、[pe.rs](../../crates/platform-windows/src/pe.rs)：目录/版本子目录布局、PE架构、`INTEGRITY`/`ELECTRONASAR`、`.edata` MSVC V8 导出扫描与只读进程/模块枚举 | 路径/PID → WindowsAppLayout / PeSummary / ProcessSummary；无unsafe、无宿主决策 | PE32/64 `.edata` 与版本化目录单测；[多架构机制](host-mechanisms.md) |
-| Web执行契约 | [contracts](../../crates/web/src/contracts.rs)：WebBackend/WebSession/`PAGE_PRELOAD`/`PreloadRegistration`/`LifecycleEvent`/`PageContext` 与`preload_apply` | 声明顶层页、子帧与文档初始化预载契约，区别于通用JS环境 | [应用合同测试](../../crates/application/tests/web_contract.rs) |
+| CDP发现与连接 | [discovery.rs](../../crates/cdp/src/discovery.rs)、[session.rs](../../crates/cdp/src/session.rs)（含 `session/{frame,preload}.rs`）、[WebBackend](../../crates/cdp/src/lib.rs) | 顶层页、`/devtools/iframe/`、子帧树、OOPIF、`Page.addScriptToEvaluateOnNewDocument` 与 `Target.setAutoAttach` 生命周期事件 → WebSession / PreloadSession | [传输合同测试](../../crates/cdp/src/session/tests.rs)；Electron/Windows 实测 |
+| Gecko BiDi 正式后端 | [gecko-bidi](../../crates/gecko-bidi/src/lib.rs)（含 `identity.rs`/`session.rs`） | WebDriver BiDi `session.new`/`session.end`、递归 `SubFrame`、跨进程 `gecko-tab:` ID、`script.addPreloadScript` 与系统访问缺失 `PolicyBlocked` 映射 → WebSession / PreloadSession | [合同单测](../../crates/gecko-bidi/src/tests.rs)；Firefox/LibreWolf/Zen 实测；[Gecko说明](../gecko-validation.md) |
+| WebView2 COM 正式后端 | [webview2](../../crates/webview2/src/lib.rs)、[webview2_route.py](../../crates/webview2/helper/webview2_route.py)、[webview2_agent.js](../../crates/webview2/helper/webview2_agent.js)（含 `win32_ui.js`/`com_discovery.js`/`com_exec.js`） | Windows x64 免重启/免调试口 `ICoreWebView2` 动态定位（冻结 IID + PE `.pdata` 边界）与宿主 UI 线程安全投递，仅声明 `PAGE_EVALUATE` → WebSession | [webview2_route 单测](../../tests/frida/test_webview2_route.py)；Windows `pot`/`hoppscotch` 实测；[D-019](../DECISIONS.md#d-019) |
+| macOS平台 | [platform-macos](../../crates/platform-macos/src/lib.rs)（含 `plist.rs`/`process.rs`）：纯Rust XML plist、.app元数据、Framework详情、otool/codesign 与只读进程/映射枚举 | 路径/PID → ApplicationInfo / ProcessSummary；无宿主决策或自动杀进程 | 只读诊断与Electron.app规划实测 |
+| Windows平台 | [platform-windows](../../crates/platform-windows/src/lib.rs)、[pe.rs](../../crates/platform-windows/src/pe.rs)（含 `pe/{rsrc,exports}.rs`）：目录/版本子目录布局、PE架构、`INTEGRITY`/`ELECTRONASAR`、`.edata` MSVC V8 导出扫描与只读进程/模块枚举 | 路径/PID → WindowsAppLayout / PeSummary / ProcessSummary；无unsafe、无宿主决策 | PE32/64 `.edata` 与版本化目录单测；[多架构机制](host-mechanisms.md) |
+| Web执行契约 | [contracts](../../crates/web/src/contracts.rs)：WebBackend/WebSession/`PreloadSession`/`PAGE_PRELOAD`/`PreloadRegistration`/`LifecycleEvent`/`PageContext` 与`preload_apply` | 声明顶层页、子帧与文档初始化预载ISP扩展契约，区别于通用JS环境 | [应用合同测试](../../crates/application/tests/web_contract.rs) |
 | 应用用例 | [application](../../crates/application/src/lib.rs)、[preload.rs](../../crates/application/src/preload.rs)、[recipe.rs](../../crates/application/src/recipe.rs)：`targets`/`select_targets_wait`/`targets_with_frames`/apply/remove/list/eval/`preload_watch`/`execute_bindings`/`execute_binding` | 注入后端与`PayloadBinding` v1；身份、能力、选择器与策略错误检查，不自动重放`Unknown` | [应用合同测试](../../crates/application/tests/web_contract.rs) · [配方进度](../../crates/application/tests/recipe_progress.rs) |
 | 原生域 | [target](../../crates/native/src/target.rs)、[memory](../../crates/native/src/memory.rs)：原生目标、地址、独立读写端口 | 无Web、无真实后端 | [受控缓冲区测试](../../crates/native/src/memory/tests.rs)、[契约](boundaries.md) |
-| 宿主诊断、发现与规划 | [hosts/inspect](../../crates/hosts/src/inspect.rs)、[fingerprint](../../crates/hosts/src/fingerprint.rs)、[结构输入](../../crates/hosts/src/companions.rs)、[acquire](../../crates/hosts/src/acquire.rs)、[临时子进程归属](../../crates/hosts/src/ownership.rs)、[recipe](../../crates/hosts/src/recipe.rs)、[discover](../../crates/hosts/src/discover.rs) | 只读识别（输出`host_fingerprint`/`exe_digest`）、L1/L2双层指纹校验、`DataDirPolicy`隔离/用户配置会话获取、`HostRecipe` v1与受控启动 | [指纹与续期](../../crates/hosts/tests/recipe_fingerprint.rs)、ASAR/配方/等待单测、Electron/Firefox/Windows实测 |
-| CLI装配 | [main.rs](../../crates/cli/src/main.rs)、[args.rs](../../crates/cli/src/args.rs)、[recipe.rs](../../crates/cli/src/recipe.rs) | 参数 → 诊断/`session wait`/`targets`过滤/`recipe compile|verify|run`/适配/载荷 → 默认JSON或`--machine`信封 | [Electron smoke](../../scripts/electron-smoke.mjs)、[Recipe smoke](../../scripts/recipe-smoke.mjs) |
+| 宿主诊断、发现与规划 | [hosts/inspect](../../crates/hosts/src/inspect.rs)（`inspect/{binary_scan,evidence,routes,launch_plan,detectors}.rs`）、[fingerprint](../../crates/hosts/src/fingerprint.rs)、[结构输入](../../crates/hosts/src/companions.rs)、[acquire](../../crates/hosts/src/acquire.rs)、[临时子进程归属](../../crates/hosts/src/ownership.rs)、[recipe](../../crates/hosts/src/recipe.rs)、[discover](../../crates/hosts/src/discover.rs)（`discover/{process,probe,v8_target,wait,loopback}.rs`） | 只读识别（输出`host_fingerprint`/`exe_digest`）、L1/L2双层指纹校验、`DataDirPolicy`隔离/用户配置会话获取、`HostRecipe` v1与受控启动 | [指纹与续期](../../crates/hosts/tests/recipe_fingerprint.rs)、ASAR/配方/等待单测、Electron/Firefox/Windows实测 |
+| CLI装配 | [main.rs](../../crates/cli/src/main.rs)、[args.rs](../../crates/cli/src/args.rs)、[output.rs](../../crates/cli/src/output.rs)、[endpoint.rs](../../crates/cli/src/endpoint.rs)、[backend.rs](../../crates/cli/src/backend.rs)、[commands](../../crates/cli/src/commands/mod.rs)、[recipe.rs](../../crates/cli/src/recipe.rs) | 参数 → 端点/工厂 → 诊断/`session wait`/`targets`过滤/`recipe compile|verify|run`/适配/载荷 → 默认JSON或`--machine`信封 | [公共CLI执行器](../../scripts/lib/cli-smoke.mjs)、[Electron smoke](../../scripts/electron-smoke.mjs)、[Recipe smoke](../../scripts/recipe-smoke.mjs) |
+| 离线归档测试支撑 | [archive-helpers.mjs](../../tests/validation/archive-helpers.mjs)、[asar.mjs](../../tests/support/asar.mjs) | 统一离线验证归档 JSON/CSV/快照读取与测试专用 ASAR 打包/增量夹具 | `make test-validation-archives` / `make test-windows-format` |
 | 测试输入（非插件） | [临时夹具](../../tests/support/bundle.rs)、[Electron smoke](../../scripts/electron-smoke.mjs) | 仅在临时目录生成最小输入，结束后清理Rust夹具；不依赖插件库 | make check / make test-electron |
 | 工程入口 | [Makefile](../../Makefile)、[cargo.sh](../../scripts/cargo.sh)、[测试环境](../../scripts/test-env.mjs) | 外部缓存，不污染同步工作区 | make check；[开发](../dev.md) |
 | Windows CI 与本机对照 | [工作流](../../.github/workflows/ci.yml)、[工具版本](../../scripts/ci-versions.py)、[隔离检查](../../scripts/check-workspace.mjs)、[依赖准备](../../scripts/setup-tests.mjs) | 从 `mise.toml` 读取 Rust 和 Node 版本，分开安装 Web 与 Windows 锁定依赖 | `make check-workspace` · [运行范围](../dev.md#workspace-contracts) |
@@ -69,7 +73,7 @@
 | 助手进程与请求目录 | [控制端](../../crates/frida/src/controller.rs)、[请求启动器](../../crates/frida/helper/request_runner.py)、[目录治理](../../crates/frida/src/requests.rs) | 标准流隔离、等待退出、已完成诊断留存与并发保护 | [管道](../../tests/frida/test_request_runner.py) · [超时](../../crates/frida/src/controller/tests.rs) · [修剪](../../crates/frida/src/requests/tests.rs) · [目录边界](../frida-backends.md#request-lifecycle) |
 | 文档检查 | [check-docs](../../scripts/check-docs.mjs) | 相对链接/显式锚点/可达性，覆盖README与仓库文档 | make doc-check，不证明业务正确性 |
 
-新增并列后端与会话收敛（`16 crate` 架构）：共享[Frida通信与会话管理](../../crates/frida/src/lib.rs)（[session_ops.py](../../crates/frida/helper/session_ops.py)）、[Electron Gadget](../../crates/electron-gadget/src/lib.rs)、[WebView2后端](../../crates/webview2/src/lib.rs)、[CLI装配](../../crates/cli/src/backend.rs)；[使用/边界](../frida-backends.md)。
+新增并列后端与会话收敛（`19 crate` 架构，含 `platform-common`/`asar`/`ws-rpc` 支撑层）：共享[Frida通信与会话管理](../../crates/frida/src/lib.rs)（[session_ops.py](../../crates/frida/helper/session_ops.py) 门面及 `session_register.py`/`session_launch.py`/`session_verify.py`/`rpc_io.py`）、[Electron Gadget](../../crates/electron-gadget/src/lib.rs)（含 [electron_pages.js](../../crates/electron-gadget/helper/electron_pages.js)）、[WebView2后端](../../crates/webview2/src/lib.rs)、[CLI装配](../../crates/cli/src/backend.rs)；[使用/边界](../frida-backends.md)。
 
 [WKWebView后端](../../crates/webkit/src/lib.rs)复用Frida通信；原生主线程API、异步completion与范围见[WebKit说明](../webkit-backend.md)。
 
@@ -85,7 +89,7 @@ Thunderbird宿主差异：[tabmail目标发现/世代核验](../../tests/gecko/t
 
 Thunderbird HTML补充验证：[测试用装配器](../../tests/gecko/parsed-html.mjs)、[装配与套件隔离单测](../../tests/gecko/parsed-html.test.mjs)；[V2路线验收与原合同边界](../validation/thunderbird-html.md)。不注册正式CLI、不修改共享runtime。
 
-原生函数Hook可行性验证：[可选受控启动/attach测试](../../scripts/frida-hook-smoke.py)、[纯函数Interceptor测试agent](../../tests/frida/native-hook.js)；[抖音失败与控制正例边界](../compatibility/douyin-native-hook.md)，不属于已交付页面后端或插件。
+原生函数Hook可行性验证：原 `scripts/frida-hook-smoke.py` 与 `tests/frida/native-hook.js` 已随 T-139 退役，保留[抖音失败与控制正例边界](../compatibility/douyin-native-hook.md)，不属于已交付页面后端或插件。
 
 Objective-C分派Hook专项：[受控启动测试](../../scripts/objc-hook-smoke.py)、[自有对象IMP替换agent](../../tests/frida/objc-dispatch-hook.js)、[判定/所有权测试](../../tests/frida/test_objc_hook.py)；[抖音实机证据与限制](../compatibility/douyin-objc-hook.md)。不注册正式后端，不修改Web runtime。
 
@@ -93,11 +97,7 @@ Objective-C分派Hook专项：[受控启动测试](../../scripts/objc-hook-smoke
 
 启动诊断：[观察入口](../../scripts/observe-macos-startup.py)、[进程/HTTP证据模块](../../tests/support/startup_observation.py)、[边界测试](../../tests/frida/test_startup_observation.py)、[真实交接夹具](../../tests/frida/test_startup_observation_process.py)；[工具合同](../validation/startup-observer.md)与[阿里实验](../compatibility/adrive-startup.md)。只观察、无载荷，不自动终止目标子树。
 
-资源补丁专项：[独立副本准备/启动](../../scripts/adrive-resource-smoke.mjs)、[ASAR重建](../../tests/resource-patch/archive.mjs)、[副本签名](../../tests/resource-patch/sign-copy.py)、[测试输入](../../tests/resource-patch/page-proof.mjs)、[回执判据](../../tests/resource-patch/receipts.mjs)；[阿里实机证据及签名条件](../compatibility/adrive-resource-patch.md)。make test-resource-patch仅验证工具边界，实机走可选prepare/test目标；不注册正式后端、不复制插件。
-
-批次资源验证：[QQ/腾讯视频/Claude配方与控制](../../scripts/resource-patch-smoke.mjs)、[Electron41+摘要更新](../../tests/resource-patch/integrity-digest.py)及[格式测试](../../tests/resource-patch/integrity-digest.test.mjs)；[顺序实测、共享容器限制和当前失败](../compatibility/three-app-resource-patch.md)。仍是测试工具，不增加正式适配器或复制共享runtime。
-
-QQ外部主题预览：[开发加载器](../../scripts/qq-theme-preview.mjs)复用资源准备和共享程序生成器，接受外部已编译程序；[共享数据授权、实机粉/紫/原样与预览边界](../compatibility/qq-pastel-preview.md)。配色、选择器与Bundle只在独立插件库。
+历史资源补丁专项（已退役）：原 `scripts/adrive-resource-smoke.mjs`、`scripts/resource-patch-smoke.mjs`、`scripts/qq-theme-preview.mjs` 及 `tests/resource-patch/*` 已随 T-139 清理（正式跨平台准备器由 [crates/preparation](../../crates/preparation/src/lib.rs) 与 [crates/asar](../../crates/asar/src/lib.rs) 承接）；历史实测结论保留在[阿里实机证据](../compatibility/adrive-resource-patch.md)、[三款顺序实测](../compatibility/three-app-resource-patch.md)与[QQ粉紫预览边界](../compatibility/qq-pastel-preview.md)。
 
 ## T-040 CLI收敛
 
@@ -107,10 +107,10 @@ QQ外部主题预览：[开发加载器](../../scripts/qq-theme-preview.mjs)复�
 | --- | --- |
 | 页面增量版本与执行 | [application dev](../../crates/application/src/dev/mod.rs)，复用Web契约与共享runtime |
 | 入口布局/委托 | [入口策略](../../crates/preparation/helper/entry.mjs)，CJS明文插入（`cjs-insert`）、原加载器委托（`main-delegate`）与ESM委托（`esm-delegate`）；[QQ复验](../validation/qq-cli-dev.md) |
-| 通用准备 | [preparation](../../crates/preparation/src/lib.rs)、[asar](../../crates/asar/src/lib.rs)、[prepare.mjs](../../crates/preparation/helper/prepare.mjs)、[copy_tree.mjs](../../crates/preparation/helper/copy_tree.mjs)、[pe_integrity.mjs](../../crates/preparation/helper/pe_integrity.mjs)、[platform.py](../../crates/preparation/helper/platform.py)，macOS与Windows probe/plan/prepare与派生实例启动；[多架构机制](host-mechanisms.md) · [依赖减重](dependency-reduction.md) · [验收](../validation/cli-dev.md) |
+| 通用准备 | [preparation](../../crates/preparation/src/lib.rs)（`artifact`/`prepare`/`attach`/`launch`/`rpc`）、[asar](../../crates/asar/src/lib.rs)、[prepare.mjs](../../crates/preparation/helper/prepare.mjs)、[copy_tree.mjs](../../crates/preparation/helper/copy_tree.mjs)、[pe_integrity.mjs](../../crates/preparation/helper/pe_integrity.mjs)、[platform.py](../../crates/preparation/helper/platform.py)，macOS与Windows probe/plan/prepare与派生实例启动；[多架构机制](host-mechanisms.md) · [依赖减重](dependency-reduction.md) · [验收](../validation/cli-dev.md) |
 | CLI dev装配 | [dev](../../crates/cli/src/dev.rs)、[最小未决记录](../../crates/cli/src/dev/journal.rs)；[macOS夹具](../../scripts/preparation-smoke.mjs) · [Windows验收脚本](../../scripts/windows-formal-smoke.mjs) |
-| Windows V8附加 | [v8_attach.py](../../crates/frida/helper/v8_attach.py)、[v8_windows.js](../../crates/frida/helper/v8_windows.js)、[target_windows.py](../../crates/frida/helper/target_windows.py)与`session attach-v8` |
-| App引导与认证通信 | [Bootstrap](../../crates/bootstrap/src/lib.rs)，没有浏览器工作台API |
+| Windows V8附加 | [v8_attach.py](../../crates/frida/helper/v8_attach.py)（[单测](../../tests/frida/test_v8_attach.py)）、[v8_windows.js](../../crates/frida/helper/v8_windows.js)、[target_windows.py](../../crates/frida/helper/target_windows.py)与`session attach-v8` |
+| App引导与认证通信 | [Bootstrap](../../crates/bootstrap/src/lib.rs)（含 `broker/{auth_store,session_store,dispatcher,event_log}.rs`），没有浏览器工作台API |
 
 当前范围见[dev模式](dev-mode.md)，旧方案见[历史入口](../implementation/platform-v1.md)。
 
@@ -118,4 +118,4 @@ Windows复验：[逐应用证据](../validation/windows-apps.md)、[交互启动
 
 Windows 验证工具的[运行条件和检查](../validation.md#windows-tools)分三处。SSH 编排与[离线汇总](../../scripts/summarize-windows-tests.py)共用[目标与通过判据](../../scripts/windows_validation.py)，[收尾](../../scripts/windows_cleanup.py)核对进程、监听、任务和隧道。固定测试套件由[交互桌面入口](../../scripts/windows-desktop.ps1)和[执行器](../../scripts/windows-worker.mjs)运行。Gecko 的[分发与配置](../../scripts/gecko-host-env.mjs)和[进程归属](../../scripts/windows-process.mjs)只服务测试。
 
-Windows九项复验：[实机与剩余入口](../validation/windows-retries.md)。实验[MSVC V8](../../crates/frida/helper/v8_windows.js)/[受控Node验证](../../tests/windows/v8-fixture.py)、[CEF初始化](../../tests/windows/cef-init.js)、[包内链接复制](../../tests/windows/copy-tree.mjs)分别独立；都不进入公共core或正式适配方案注册。
+Windows九项复验：[实机与剩余入口](../validation/windows-retries.md)。[MSVC V8](../../crates/frida/helper/v8_windows.js)（正式附加见 [v8_attach.py](../../crates/frida/helper/v8_attach.py)）、[CEF初始化](../../tests/windows/cef-init.js)、[包内链接复制](../../crates/preparation/helper/copy_tree.mjs)分别独立；其中 CEF 初始化探针不进入公共core或正式适配方案注册。

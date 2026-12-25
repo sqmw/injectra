@@ -1,14 +1,9 @@
 // The cohort and channel ranking are immutable, independent of later launch results.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import test from "node:test";
+import { readValidationCsv } from "./archive-helpers.mjs";
 
-const read = file => readFileSync(new URL("../../docs/validation/t128/" + file, import.meta.url), "utf8");
-function table(file) {
-  const [header, ...rows] = read(file).trim().split(/\r?\n/).map(line => line.slice(1, -1).split('","'));
-  for (const row of rows) assert.equal(row.length, header.length);
-  return rows;
-}
+const table = file => readValidationCsv("t128/" + file, { checkColumns: true });
 const pool = table("pool.csv");
 const audience = table("audience.csv");
 

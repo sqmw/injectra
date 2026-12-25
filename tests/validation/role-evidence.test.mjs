@@ -1,11 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { loadValidationJson } from "./archive-helpers.mjs";
 import { reviewNativeRoles } from "./role-evidence.mjs";
 
-const { calibration, runs } = JSON.parse(readFileSync(
-  new URL("../../docs/validation/t122/roles/observations.json", import.meta.url), "utf8",
-));
+const { calibration, runs } = loadValidationJson("t122/roles/observations.json");
 
 const point = (at, changes = {}) => ({
   at, surfaces: 1, windows: 1, views: [{

@@ -1,16 +1,16 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import test from "node:test";
+import { SHA256_RE, loadValidationJson, readValidationCsv, readValidationText } from "./archive-helpers.mjs";
 
 const docs = new URL("../../docs/", import.meta.url);
-const raw = name => readFileSync(new URL("validation/" + name, docs), "utf8");
-const load = name => JSON.parse(raw(name + ".json"));
-const csv = name => raw(name + ".csv").trimEnd().split(/\r?\n/).slice(1)
-  .map(line => line.slice(1, -1).split('","').map(s => s.replaceAll('""', '"')));
+const raw = readValidationText;
+const load = name => loadValidationJson(name + ".json");
+const csv = name => readValidationCsv(name + ".csv", { unescapeQuotes: true });
 const { products, totals, rankSource } = load("t133/matrix");
 const { candidates, single, storage, cli } = load("t133/eligibility");
 const { history, outside } = load("t133/history");
-const digest = /^[a-f0-9]{64}$/;
+const digest = SHA256_RE;
 
 // Recreate the prior product map without reading the new report or any live machine state.
 function baseline() {
