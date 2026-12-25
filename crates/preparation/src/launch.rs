@@ -1,9 +1,13 @@
-//! Only launches owned derived apps (or verifies explicitly attached PIDs). Never terminates an existing application.
-use crate::{ArtifactKind, DataMode, PreparedArtifact, invalid, private_dir};
+//! Launches owned derived apps from strategy-declared `LaunchSpec` (or verifies explicitly attached PIDs).
+//! Never terminates an existing application.
+use crate::{
+    ArtifactKind, DataMode, LaunchSpec, PreparedArtifact, invalid, workspace::private_dir,
+};
 use injectra_core::{Error, ErrorKind, Result};
 use injectra_platform_common::paths_equal;
 use serde_json::Value;
 use std::{
+    collections::BTreeMap,
     fs,
     path::Path,
     process::{Command, Stdio},
@@ -11,9 +15,41 @@ use std::{
     time::{Duration, Instant},
 };
 
+/// Legacy v1 fallback for artifacts created before `LaunchSpec` was persisted.
+fn fallback_launch_spec(a: &PreparedArtifact) -> LaunchSpec {
+    let isolated_args = if cfg!(target_os = "macos") {
+        vec![
+            "--user-data-dir={profile}".into(),
+            "--use-mock-keychain".into(),
+        ]
+    } else if cfg!(target_os = "windows") {
+        vec![
+            "--user-data-dir={profile}".into(),
+            "--no-first-run".into(),
+            "--no-default-browser-check".into(),
+        ]
+    } else {
+        vec!["--user-data-dir={profile}".into()]
+    };
+    LaunchSpec {
+        executable: a.executable.clone(),
+        isolated_args,
+        extra_args: Vec::new(),
+        env: BTreeMap::new(),
+    }
+}
+
 fn command(a: &PreparedArtifact, preflight: bool) -> Result<Command> {
-    let mut c = Command::new(&a.executable);
-    if let Some(dir) = a.executable.parent() {
+    let fallback;
+    let spec = match a.launch.as_ref() {
+        Some(spec) => spec,
+        None => {
+            fallback = fallback_launch_spec(a);
+            &fallback
+        }
+    };
+    let mut c = Command::new(&spec.executable);
+    if let Some(dir) = spec.executable.parent() {
         c.current_dir(dir);
     }
     for key in [
@@ -24,6 +60,12 @@ fn command(a: &PreparedArtifact, preflight: bool) -> Result<Command> {
         "INJECTRA_PREFLIGHT_FILE",
     ] {
         c.env_remove(key);
+    }
+    for (k, v) in &spec.env {
+        c.env(k, v);
+    }
+    for arg in &spec.extra_args {
+        c.arg(arg);
     }
     if preflight || a.data_mode == DataMode::Isolated {
         let home = a
@@ -37,8 +79,6 @@ fn command(a: &PreparedArtifact, preflight: bool) -> Result<Command> {
                 .env("CFFIXED_USER_HOME", &home)
                 .env("XDG_CONFIG_HOME", home.join(".config"))
                 .env("XDG_CACHE_HOME", home.join(".cache"));
-            c.arg(format!("--user-data-dir={}", profile.display()))
-                .arg("--use-mock-keychain");
         } else if cfg!(target_os = "windows") {
             let roaming = home.join("AppData/Roaming");
             let local = home.join("AppData/Local");
@@ -47,11 +87,10 @@ fn command(a: &PreparedArtifact, preflight: bool) -> Result<Command> {
             c.env("USERPROFILE", &home)
                 .env("APPDATA", &roaming)
                 .env("LOCALAPPDATA", &local);
-            c.arg(format!("--user-data-dir={}", profile.display()))
-                .arg("--no-first-run")
-                .arg("--no-default-browser-check");
-        } else {
-            c.arg(format!("--user-data-dir={}", profile.display()));
+        }
+        let profile_text = profile.to_string_lossy();
+        for arg in &spec.isolated_args {
+            c.arg(arg.replace("{profile}", &profile_text));
         }
     }
     #[cfg(unix)]

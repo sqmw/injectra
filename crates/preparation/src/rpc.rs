@@ -1,39 +1,23 @@
-use crate::{invalid, private_dir, private_write, sha};
+//! Materialized helper runner for stateless Node ops (with lazy tool checks) and macOS platform.py.
+use crate::{
+    invalid,
+    workspace::{private_dir, private_write, sha},
+};
 use injectra_core::{Error, ErrorKind, Result};
-use serde::{Deserialize, Serialize, de::DeserializeOwned};
+use serde::de::DeserializeOwned;
 use serde_json::Value;
 use std::{
-    collections::BTreeMap,
     fs,
     io::Write,
-    path::PathBuf,
+    path::{Path, PathBuf},
     process::{Command, Stdio},
 };
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
-pub(crate) struct StagedReplacement {
-    pub(crate) rel: String,
-    #[serde(default)]
-    pub(crate) staged_path: Option<String>,
-    pub(crate) sha256: String,
-}
-
-#[derive(Clone, Debug, Serialize, Deserialize)]
-pub(crate) struct StageResponse {
-    pub(crate) replacements: Vec<StagedReplacement>,
-    #[serde(default)]
-    pub(crate) signing_nested: Vec<String>,
-    #[serde(default)]
-    pub(crate) excluded_unsealed: Vec<String>,
-    pub(crate) baseline: BTreeMap<String, String>,
-    pub(crate) package_hash: String,
-}
-
-#[derive(Clone, Debug, Deserialize)]
-pub(crate) struct FinishResponse {
-    pub(crate) changes: Vec<Value>,
-    #[serde(default)]
-    pub(crate) excluded_unsealed: Vec<String>,
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum NodeTool {
+    None,
+    Acorn,
+    Resedit,
 }
 
 fn cache() -> Result<PathBuf> {
@@ -60,11 +44,9 @@ fn cache() -> Result<PathBuf> {
 
 fn helper_sources() -> Vec<(&'static str, &'static str)> {
     let mut sources = vec![
-        ("prepare.mjs", include_str!("../helper/prepare.mjs")),
+        ("node_ops.mjs", include_str!("../helper/node_ops.mjs")),
         ("entry.mjs", include_str!("../helper/entry.mjs")),
         ("archive.mjs", include_str!("../helper/archive.mjs")),
-        ("bootstrap.cjs", injectra_bootstrap::BOOTSTRAP_SOURCE),
-        ("evaluation.cjs", injectra_bootstrap::EVALUATION_SOURCE),
     ];
     if cfg!(target_os = "macos") {
         sources.push(("platform.py", include_str!("../helper/platform.py")));
@@ -78,7 +60,7 @@ fn helper_sources() -> Vec<(&'static str, &'static str)> {
     sources
 }
 
-pub(crate) fn helper() -> Result<PathBuf> {
+pub(crate) fn materialize_helpers() -> Result<PathBuf> {
     let sources = helper_sources();
     let version = sha(sources
         .iter()
@@ -98,57 +80,60 @@ pub(crate) fn helper() -> Result<PathBuf> {
             private_write(&p, source.as_bytes())?;
         }
     }
-    Ok(root.join("prepare.mjs"))
+    Ok(root)
 }
 
-fn is_supported_host() -> bool {
-    (std::env::consts::OS == "macos" && std::env::consts::ARCH == "aarch64")
-        || (std::env::consts::OS == "windows" && matches!(std::env::consts::ARCH, "x86_64" | "x86"))
-}
-
-pub(crate) fn run<T: DeserializeOwned>(request: Value) -> Result<T> {
-    if !is_supported_host() {
+pub(crate) fn ensure_supported_host() -> Result<()> {
+    let ok = (std::env::consts::OS == "macos" && std::env::consts::ARCH == "aarch64")
+        || (std::env::consts::OS == "windows"
+            && matches!(std::env::consts::ARCH, "x86_64" | "x86"));
+    if !ok {
         return Err(Error::prepare(
             ErrorKind::Unsupported,
             "Preparation supports macOS Apple Silicon and Windows x64/x86 only",
         ));
     }
+    Ok(())
+}
+
+fn resolve_tools_dir(required: NodeTool) -> Result<Option<PathBuf>> {
+    if required == NodeTool::None {
+        return Ok(None);
+    }
     let tools = std::env::var_os("INJECTRA_PREPARATION_TOOLS")
         .map(PathBuf::from)
         .unwrap_or(cache()?.join("preparation-tools"));
-    let base_ok = tools.join("node_modules/acorn/package.json").is_file();
-    let win_ok = !cfg!(windows) || tools.join("node_modules/resedit/package.json").is_file();
-    if !base_ok || !win_ok {
+    let marker = match required {
+        NodeTool::None => unreachable!(),
+        NodeTool::Acorn => tools.join("node_modules/acorn/package.json"),
+        NodeTool::Resedit => tools.join("node_modules/resedit/package.json"),
+    };
+    if !marker.is_file() {
         return Err(Error::prepare(
             ErrorKind::Unsupported,
             "Preparation tools are missing; run make setup-preparation (or set INJECTRA_PREPARATION_TOOLS)",
         ));
     }
-    let mut child =
-        Command::new(std::env::var_os("INJECTRA_NODE").unwrap_or_else(|| "node".into()))
-            .arg(helper()?)
-            .env("INJECTRA_PREPARATION_TOOLS", tools)
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped())
-            .spawn()?;
-    child
-        .stdin
-        .take()
-        .unwrap()
-        .write_all(&serde_json::to_vec(&request).map_err(|e| invalid(e.to_string()))?)?;
-    let output = child.wait_with_output()?;
-    let value: Value = serde_json::from_slice(&output.stdout).map_err(|e| {
+    Ok(Some(tools))
+}
+
+fn parse_helper_json<T: DeserializeOwned>(
+    stdout: &[u8],
+    stderr: &[u8],
+    success: bool,
+    label: &str,
+) -> Result<T> {
+    let value: Value = serde_json::from_slice(stdout).map_err(|e| {
         Error::prepare(
             ErrorKind::Protocol,
             format!(
-                "Preparation helper returned no valid result: {}",
-                String::from_utf8_lossy(&output.stderr)
+                "{label} returned no valid result: {}",
+                String::from_utf8_lossy(stderr)
             ),
         )
         .caused_by(e)
     })?;
-    if !output.status.success() || value["ok"] != true {
+    if !success || value["ok"] != true {
         let kind = if value["kind"] == "Unsupported" {
             ErrorKind::Unsupported
         } else {
@@ -161,4 +146,65 @@ pub(crate) fn run<T: DeserializeOwned>(request: Value) -> Result<T> {
     }
     serde_json::from_value(value["value"].clone())
         .map_err(|e| Error::prepare(ErrorKind::Protocol, "Invalid preparation result").caused_by(e))
+}
+
+pub(crate) fn run_node_op<T: DeserializeOwned>(required: NodeTool, request: Value) -> Result<T> {
+    ensure_supported_host()?;
+    let tools = resolve_tools_dir(required)?;
+    let helper_dir = materialize_helpers()?;
+    let mut cmd = Command::new(std::env::var_os("INJECTRA_NODE").unwrap_or_else(|| "node".into()));
+    cmd.arg(helper_dir.join("node_ops.mjs"))
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    if let Some(tools_dir) = tools {
+        cmd.env("INJECTRA_PREPARATION_TOOLS", tools_dir);
+    }
+    let mut child = cmd.spawn()?;
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(&serde_json::to_vec(&request).map_err(|e| invalid(e.to_string()))?)?;
+    let output = child.wait_with_output()?;
+    parse_helper_json(
+        &output.stdout,
+        &output.stderr,
+        output.status.success(),
+        "Preparation Node helper",
+    )
+}
+
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+pub(crate) fn run_macos_platform<T: DeserializeOwned>(
+    op: &str,
+    app: &Path,
+    payload: Option<&Value>,
+) -> Result<T> {
+    ensure_supported_host()?;
+    let helper_dir = materialize_helpers()?;
+    let mut cmd = Command::new("/usr/bin/python3");
+    cmd.arg(helper_dir.join("platform.py"))
+        .arg(op)
+        .arg(app)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    let mut child = cmd.spawn()?;
+    if let Some(body) = payload {
+        child
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(&serde_json::to_vec(body).map_err(|e| invalid(e.to_string()))?)?;
+    } else {
+        drop(child.stdin.take());
+    }
+    let output = child.wait_with_output()?;
+    parse_helper_json(
+        &output.stdout,
+        &output.stderr,
+        output.status.success(),
+        "macOS platform helper",
+    )
 }

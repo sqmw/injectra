@@ -7,6 +7,7 @@ import { root } from "./test-env.mjs";
 
 export const strategyLimit = 32;
 const prepare = "crates/preparation/helper/entry.mjs";
+const preparerModel = "crates/preparation/src/model.rs";
 export const strategies = [
   { id: "cdp", file: "crates/cdp/src/lib.rs", symbol: "CdpBackend" },
   { id: "gecko-bidi", file: "crates/gecko-bidi/src/lib.rs", symbol: "GeckoBidiBackend" },
@@ -44,6 +45,13 @@ function entryIds(source) {
   return ids;
 }
 
+function preparerKindIds(source) {
+  const variants = cliIds(source, "PreparerKind");
+  // `electron-entry` dispatches to the entry.mjs implementations checked separately;
+  // any additional PreparerKind family must be explicitly registered in D-010 strategies.
+  return variants.filter(v => v !== "electron-entry");
+}
+
 export function formalStrategies(read = readSource) {
   const args = read("crates/cli/src/args.rs");
   const factory = read("crates/cli/src/backend.rs");
@@ -55,7 +63,7 @@ export function formalStrategies(read = readSource) {
   ids.add("bootstrap");
   assert.match(read("crates/cli/src/main.rs"), /^\s*SessionCommand::AttachV8\b/m, "D-010: missing V8 entry");
   ids.add("windows-v8");
-  return new Set([...ids, ...entryIds(read(prepare))]);
+  return new Set([...ids, ...entryIds(read(prepare)), ...preparerKindIds(read(preparerModel))]);
 }
 
 export function checkStrategies(rows = strategies, read = readSource) {

@@ -22,6 +22,8 @@ test("a new route or preparation choice fails even with no registry edit", () =>
   assert.throws(() => checkStrategies(strategies, route), /unregistered strategy new-route/);
   const entry = change("crates/preparation/helper/entry.mjs", s => s + '\nreturn {strategy:"another-entry"};\n');
   assert.throws(() => checkStrategies(strategies, entry), /unregistered strategy another-entry/);
+  const kind = change("crates/preparation/src/model.rs", s => s.replace("enum PreparerKind {", "enum PreparerKind { NwjsEntry,"));
+  assert.throws(() => checkStrategies(strategies, kind), /unregistered strategy nwjs-entry/);
 });
 
 test("duplicates, missing files and unrelated source paths fail", () => {

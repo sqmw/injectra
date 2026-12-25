@@ -1,16 +1,16 @@
 use crate::{
     DataMode, PreparedArtifact,
-    artifact::{ATTACHED_STRATEGY, OWNERSHIP_TAG, OwnershipRecord, PairingRecord},
-    invalid, private_dir, private_write, sha,
+    artifact::{ATTACHED_STRATEGY, CONTROL_PLANE_BOOTSTRAP_V1},
+    invalid,
+    workspace::{ArtifactWorkspace, WorkspaceAllocSpec, private_dir, private_write, sha},
 };
 use injectra_core::Result;
-use injectra_platform_common::{normalize_canonical_path as canonical_path, path_starts_with};
+use injectra_platform_common::normalize_canonical_path as canonical_path;
 use serde_json::{Value, json};
 use std::{
     collections::BTreeMap,
     path::{Path, PathBuf},
 };
-use uuid::Uuid;
 
 /// Generate the minimal V8 isolate loader snippet that loads an owned `bootstrap.cjs`
 /// inside an attached Node/Electron isolate without embedding JS in the CLI entrypoint.
@@ -34,21 +34,26 @@ pub fn prepare_attached_bootstrap(
         .parent()
         .ok_or_else(|| invalid("Executable has no parent directory"))?
         .to_path_buf();
-    private_dir(output_root)?;
-    let output = canonical_path(output_root)?;
-    if path_starts_with(&output, &source) {
-        return Err(invalid("Output is inside source application"));
-    }
-    let id = Uuid::new_v4().to_string();
-    let root = output.join(&id);
-    private_dir(&root)?;
-    let app = root.join("AttachedRuntime");
-    let runtime_dir = app.join(".injectra");
+    let ws = ArtifactWorkspace::allocate(WorkspaceAllocSpec {
+        source_app: &source,
+        output_root,
+        app_dirname: "AttachedRuntime",
+        rel_executable: &exe,
+        data_mode: DataMode::Shared,
+        packaging: "attached-runtime",
+        control_plane: CONTROL_PLANE_BOOTSTRAP_V1,
+        preparer_family: ATTACHED_STRATEGY,
+        entry_strategy: Some(ATTACHED_STRATEGY),
+        attached_pid: Some(pid),
+    })?;
+    let runtime_dir = ws.app.join(".injectra");
     private_dir(&runtime_dir)?;
-    let listener = std::net::TcpListener::bind("127.0.0.1:0")?;
-    let origin = format!("http://{}/", listener.local_addr()?);
-    let key = injectra_bootstrap::random_token();
-    let config = json!({"version":1,"artifact":id,"key":key,"controller_origin":origin});
+    let config = json!({
+        "version": 1,
+        "artifact": ws.id,
+        "key": ws.bridge_key,
+        "controller_origin": ws.controller_origin,
+    });
     let bootstrap_path = runtime_dir.join("bootstrap.cjs");
     private_write(
         &bootstrap_path,
@@ -62,42 +67,21 @@ pub fn prepare_attached_bootstrap(
         &runtime_dir.join("config.json"),
         &serde_json::to_vec(&config).unwrap(),
     )?;
-    let platform = std::env::consts::OS.to_owned();
-    let ownership = OwnershipRecord {
-        owner: OWNERSHIP_TAG.into(),
-        platform: platform.clone(),
-        entry_strategy: Some(ATTACHED_STRATEGY.into()),
-        attached_pid: Some(pid),
-        id: id.clone(),
-        app: app.clone(),
-        source_app: source.clone(),
-        data_mode: DataMode::Shared,
-        controller_origin: origin.clone(),
-        executable: exe.clone(),
-    };
-    private_write(
-        &root.join("ownership.json"),
-        &serde_json::to_vec(&ownership).unwrap(),
-    )?;
-    let pairing = PairingRecord {
-        artifact: id.clone(),
-        key,
-    };
-    private_write(
-        &root.join("pairing.json"),
-        &serde_json::to_vec(&pairing).unwrap(),
-    )?;
     let artifact = PreparedArtifact {
-        platform,
+        platform: ws.platform,
+        packaging: Some("attached-runtime".into()),
+        control_plane: Some(CONTROL_PLANE_BOOTSTRAP_V1.into()),
+        preparer_family: Some(ATTACHED_STRATEGY.into()),
         entry_strategy: ATTACHED_STRATEGY.into(),
         attached_pid: Some(pid),
+        launch: None,
         version: 1,
-        id,
-        source_app: source,
-        app,
-        executable: exe,
-        artifact_file: root.join("artifact.json"),
-        controller_origin: origin,
+        id: ws.id,
+        source_app: ws.source_app,
+        app: ws.app,
+        executable: ws.executable,
+        artifact_file: ws.root.join("artifact.json"),
+        controller_origin: ws.controller_origin,
         data_mode: DataMode::Shared,
         package_root: "AttachedRuntime".into(),
         main_entry: ".injectra/bootstrap.cjs".into(),

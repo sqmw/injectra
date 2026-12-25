@@ -56,3 +56,6 @@ injectra-webkit = { path = "crates/webkit" }
 injectra-webview2 = { path = "crates/webview2" }
 injectra-bootstrap = { path = "crates/bootstrap" }
 injectra-preparation = { path = "crates/preparation" }
+
+[profile.dev.package.sha2]
+opt-level = 3

@@ -11,12 +11,19 @@ use std::{
 
 pub(crate) const OWNERSHIP_TAG: &str = "injectra.preparation.v1";
 pub(crate) const ATTACHED_STRATEGY: &str = "windows-v8-attach";
+pub(crate) const CONTROL_PLANE_BOOTSTRAP_V1: &str = "bootstrap-loopback-v1";
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub(crate) struct OwnershipRecord {
     pub(crate) owner: String,
     #[serde(default)]
     pub(crate) platform: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) packaging: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) control_plane: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) preparer_family: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) entry_strategy: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -37,7 +44,9 @@ pub(crate) struct PairingRecord {
 
 impl PreparedArtifact {
     pub fn kind(&self) -> ArtifactKind {
-        if self.entry_strategy == ATTACHED_STRATEGY {
+        if self.entry_strategy == ATTACHED_STRATEGY
+            || self.packaging.as_deref() == Some("attached-runtime")
+        {
             ArtifactKind::AttachedRuntime
         } else if self.is_windows_artifact() {
             ArtifactKind::DerivedWindows
@@ -62,6 +71,9 @@ impl PreparedArtifact {
     }
 
     pub fn is_windows_artifact(&self) -> bool {
+        if let Some(pkg) = self.packaging.as_deref() {
+            return pkg == "windows-dir";
+        }
         if !self.platform.is_empty() {
             self.platform == "windows"
         } else {
@@ -85,6 +97,11 @@ impl PreparedArtifact {
             || fs::symlink_metadata(&self.app)?.file_type().is_symlink();
         if common_mismatch {
             return Err(invalid("Artifact ownership mismatch"));
+        }
+        if let Some(spec) = &self.launch
+            && !paths_equal(&spec.executable, &self.executable)
+        {
+            return Err(invalid("Artifact launch executable mismatch"));
         }
         match self.kind() {
             ArtifactKind::AttachedRuntime => {
