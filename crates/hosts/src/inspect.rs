@@ -111,6 +111,32 @@ fn inspect_nested_macos_apps(
                 report.detected_components.push(tag);
             }
         }
+        let mut prepare_adjusted = false;
+        for route in &mut report.routes {
+            if route.route == "prepare-dev" && route.supported {
+                route.supported = false;
+                route.blockers.push(
+                    "Outer wrapper .app contains a nested app bundle; pass the inner .app directly to prepare or use a runtime route"
+                        .into(),
+                );
+                if !route.reason_codes.contains(&"nested_app_bundle") {
+                    route.reason_codes.push("nested_app_bundle");
+                }
+                if route.suggested_routes.is_empty() {
+                    route.suggested_routes = vec!["cdp"];
+                }
+                prepare_adjusted = true;
+            }
+        }
+        if prepare_adjusted {
+            report.host_fingerprint = HostFingerprint::from_parts(
+                report.platform_format,
+                report.host_family,
+                report.engine,
+                &report.routes,
+                report.package.as_ref(),
+            );
+        }
         if let Some(digest) = &mut report.exe_digest {
             digest.companions = Some(crate::companions::macos_nested(outer_bundle, &nested_info)?);
         }

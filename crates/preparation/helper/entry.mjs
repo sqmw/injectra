@@ -40,7 +40,8 @@ export function inspectMain(base,layout,pkg,{asar=builtinAsar,acorn}) {
  }
  // Embedded archives are deliberately kept byte-for-byte; the host owns their loader.
  if(found.archive)return {main,...found,strategy:'main-delegate'};
- let sourceText;try {sourceText=new TextDecoder('utf8',{fatal:true,ignoreBOM:true}).decode(found.bytes);}catch{return {main,...found,strategy:'main-delegate'};}
+ if(found.bytes.includes(0))throw Error('Unsupported: non-UTF8 or bytecode CommonJS main; switch to runtime routes (cdp / windows-v8 / electron-gadget)');
+ let sourceText;try {sourceText=new TextDecoder('utf8',{fatal:true,ignoreBOM:true}).decode(found.bytes);}catch{throw Error('Unsupported: non-UTF8 or bytecode CommonJS main; switch to runtime routes (cdp / windows-v8 / electron-gadget)');}
  const bom=sourceText.charCodeAt(0)===0xfeff?1:0,parseText=sourceText.slice(bom);
  let ast;try {ast=acorn.parse(parseText,{ecmaVersion:'latest',sourceType:'script',allowHashBang:true,allowReturnOutsideFunction:true});}catch(error){throw Error('Unsupported: main is not parseable CommonJS: '+error.message);}
  if(ast.body.some(n=>n.type==='FunctionDeclaration'&&n.id?.name==='module'))throw Error('Unsupported: main shadows the module entry API');

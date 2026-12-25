@@ -57,6 +57,7 @@ pub(super) fn electron_prepare_route(
     package: &PackageSummary,
     sandboxed: bool,
     macos_bundle: bool,
+    only_load_asar: bool,
 ) -> RouteAssessment {
     let mut prerequisites = vec!["Optional preparation tools (make setup-preparation)".into()];
     if sandboxed {
@@ -86,6 +87,10 @@ pub(super) fn electron_prepare_route(
     if !matches!(package.layout, "asar" | "directory" | "nested-asar") {
         blockers.push(format!("Unsupported package layout: {}", package.layout));
         reason_codes.push("unsupported_package_layout");
+    } else if only_load_asar && package.layout != "asar" {
+        blockers
+            .push("Electron fuse OnlyLoadAppFromAsar blocks non-ASAR package preparation".into());
+        reason_codes.push("electron_fuse_only_load_asar");
     }
     if !matches!(package.entry_kind, "commonjs" | "commonjs-delegate" | "esm") {
         blockers.push(format!(
@@ -144,6 +149,7 @@ pub(super) fn macos_electron_routes(
     codesign: &CodeSignSummary,
     has_handle_scope: Option<bool>,
     package: &PackageSummary,
+    only_load_asar: bool,
 ) -> Vec<RouteAssessment> {
     let mut gadget_blockers = Vec::new();
     let mut gadget_reasons = Vec::new();
@@ -178,7 +184,7 @@ pub(super) fn macos_electron_routes(
             reason_codes: gadget_reasons,
             suggested_routes: gadget_suggestions,
         },
-        electron_prepare_route(package, codesign.sandboxed, true),
+        electron_prepare_route(package, codesign.sandboxed, true, only_load_asar),
     ]
 }
 

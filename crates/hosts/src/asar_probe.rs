@@ -79,18 +79,11 @@ fn classify_entry(main: &str, is_module_pkg: bool, entry: &ReadEntry) -> (&'stat
     if !(lower.ends_with(".js") || lower.ends_with(".cjs") || lower.ends_with(".mjs")) {
         return ("bytecode-or-packed", is_nested);
     }
+    if !is_nested && (std::str::from_utf8(bytes).is_err() || bytes.contains(&0)) {
+        return ("bytecode-or-packed", false);
+    }
     if lower.ends_with(".mjs") || (is_module_pkg && !lower.ends_with(".cjs")) {
         return ("esm", is_nested);
-    }
-    if std::str::from_utf8(bytes).is_err() || bytes.contains(&0) {
-        return (
-            if is_nested {
-                "commonjs-delegate"
-            } else {
-                "bytecode-or-packed"
-            },
-            is_nested,
-        );
     }
     if is_nested {
         ("commonjs-delegate", true)
@@ -338,5 +331,53 @@ mod tests {
         fs::write(&asar_path, bad).unwrap();
         assert!(AsarArchive::open(&asar_path).is_err());
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn classifies_bytenode_js_stub_as_commonjs_and_binary_js_as_bytecode() {
+        let dir_stub = temp_resources("bytenode-stub");
+        fs::write(
+            dir_stub.join("app.asar"),
+            build_asar(&[
+                ("package.json", br#"{"name":"app","main":"main.js"}"#),
+                (
+                    "main.js",
+                    b"'use strict';\nrequire('bytenode');\nrequire('./main.jsc');\n",
+                ),
+            ]),
+        )
+        .unwrap();
+        assert_eq!(probe_electron_package(&dir_stub).entry_kind, "commonjs");
+        let _ = fs::remove_dir_all(&dir_stub);
+
+        let dir_bin_js = temp_resources("binary-js");
+        fs::write(
+            dir_bin_js.join("app.asar"),
+            build_asar(&[
+                ("package.json", br#"{"name":"app","main":"main.js"}"#),
+                ("main.js", &[0xff, 0xfe, 0x00, 0x01]),
+            ]),
+        )
+        .unwrap();
+        assert_eq!(
+            probe_electron_package(&dir_bin_js).entry_kind,
+            "bytecode-or-packed"
+        );
+        let _ = fs::remove_dir_all(&dir_bin_js);
+
+        let dir_bin_mjs = temp_resources("binary-mjs");
+        fs::write(
+            dir_bin_mjs.join("app.asar"),
+            build_asar(&[
+                ("package.json", br#"{"name":"app","main":"main.mjs"}"#),
+                ("main.mjs", &[0xff, 0x00, 0x42]),
+            ]),
+        )
+        .unwrap();
+        assert_eq!(
+            probe_electron_package(&dir_bin_mjs).entry_kind,
+            "bytecode-or-packed"
+        );
+        let _ = fs::remove_dir_all(&dir_bin_mjs);
     }
 }

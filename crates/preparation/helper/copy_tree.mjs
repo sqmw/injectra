@@ -34,6 +34,17 @@ export async function copyTree(source, destination, include = () => true) {
   await scan(source);
   const linkPaths = new Set(links.map(link => link.item));
   await fs.cp(source, destination, {recursive:true, dereference:false, filter:item => include(item) && !linkPaths.has(item)});
+  // Clear read-only attributes preserved from commercial installers so the owned copy can be patched and cleaned up.
+  async function ensureWritable(directory) {
+    for (const entry of await fs.readdir(directory, {withFileTypes:true})) {
+      const item = path.join(directory, entry.name);
+      const stat = await fs.lstat(item);
+      if (stat.isSymbolicLink()) continue;
+      if ((stat.mode & 0o200) === 0) await fs.chmod(item, stat.mode | 0o200);
+      if (stat.isDirectory()) await ensureWritable(item);
+    }
+  }
+  await ensureWritable(destination);
   for (const link of links) {
     const output = path.join(destination, path.relative(source, link.item));
     const target = path.join(destination, path.relative(source, link.target));

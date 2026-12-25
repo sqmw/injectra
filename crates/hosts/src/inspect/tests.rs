@@ -653,6 +653,111 @@ fn inspects_and_verifies_macos_wrapper_app_with_nested_helper_bundle() {
     let _ = fs::remove_dir_all(&root);
 }
 
+#[test]
+fn electron_fuse_only_load_asar_blocks_directory_prepare_route() {
+    let dir = temp_dir("electron-fuse-only-asar");
+    let app_dir = dir.join("resources/app");
+    fs::create_dir_all(&app_dir).unwrap();
+    fs::write(
+        app_dir.join("package.json"),
+        br#"{"name":"fused","main":"main.js"}"#,
+    )
+    .unwrap();
+    fs::write(app_dir.join("main.js"), b"console.log('fused');").unwrap();
+
+    // Sentinel + version=1 + len=6 + flags[5]='1' (OnlyLoadAppFromAsar enabled).
+    let mut exe_bytes = vec![0u8; 256];
+    let sentinel = b"dL7pKGdnNz796PbbjQWNKmHXBZaB9tsX";
+    exe_bytes[32..32 + sentinel.len()].copy_from_slice(sentinel);
+    let after = 32 + sentinel.len();
+    exe_bytes[after] = 1;
+    exe_bytes[after + 1] = 6;
+    exe_bytes[after + 2..after + 8].copy_from_slice(b"000011");
+    fs::write(dir.join("FusedApp.exe"), &exe_bytes).unwrap();
+
+    let report = inspect_app(&dir, None).unwrap();
+    assert_eq!(report.host_family, HostFamily::Electron);
+    let prep = report
+        .routes
+        .iter()
+        .find(|r| r.route == "prepare-dev")
+        .unwrap();
+    assert!(!prep.supported);
+    assert!(
+        prep.reason_codes.contains(&"electron_fuse_only_load_asar"),
+        "reason_codes={:?}",
+        prep.reason_codes
+    );
+    assert!(
+        !report
+            .host_fingerprint
+            .supported_routes
+            .iter()
+            .any(|r| r == "prepare-dev")
+    );
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[cfg(target_os = "macos")]
+#[test]
+fn macos_nested_electron_outer_wrapper_marks_prepare_dev_unsupported() {
+    let root = temp_dir("nested-electron-wrapper");
+    let outer = root.join("OuterWrapper.app");
+    fs::create_dir_all(outer.join("Contents/MacOS")).unwrap();
+    fs::write(
+        outer.join("Contents/Info.plist"),
+        r#"<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>CFBundleExecutable</key><string>OuterWrapper</string></dict></plist>"#,
+    )
+    .unwrap();
+    fs::write(outer.join("Contents/MacOS/OuterWrapper"), b"#!/bin/sh\n").unwrap();
+
+    let inner = outer.join("Contents/Helpers/InnerElectron.app");
+    fs::create_dir_all(inner.join("Contents/MacOS")).unwrap();
+    fs::create_dir_all(inner.join("Contents/Frameworks/Electron Framework.framework/Versions/A"))
+        .unwrap();
+    fs::create_dir_all(inner.join("Contents/Resources/app")).unwrap();
+    fs::write(
+        inner.join("Contents/Info.plist"),
+        r#"<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>CFBundleExecutable</key><string>InnerElectron</string></dict></plist>"#,
+    )
+    .unwrap();
+    fs::write(inner.join("Contents/MacOS/InnerElectron"), b"#!/bin/sh\n").unwrap();
+    fs::write(
+        inner
+            .join("Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework"),
+        b"dummy-framework",
+    )
+    .unwrap();
+    fs::write(
+        inner.join("Contents/Resources/app/package.json"),
+        br#"{"name":"inner","main":"main.js"}"#,
+    )
+    .unwrap();
+    fs::write(
+        inner.join("Contents/Resources/app/main.js"),
+        b"console.log('inner');",
+    )
+    .unwrap();
+
+    let report = inspect_app(&outer, Some(9222)).unwrap();
+    assert_eq!(report.host_family, HostFamily::Electron);
+    let prep = report
+        .routes
+        .iter()
+        .find(|r| r.route == "prepare-dev")
+        .unwrap();
+    assert!(!prep.supported);
+    assert!(prep.reason_codes.contains(&"nested_app_bundle"));
+    assert!(
+        !report
+            .host_fingerprint
+            .supported_routes
+            .iter()
+            .any(|r| r == "prepare-dev")
+    );
+    let _ = fs::remove_dir_all(&root);
+}
+
 fn build_minimal_pe64_importing(dll_name: &str) -> Vec<u8> {
     let pe_off = 0x80usize;
     let opt_size = 240u16;

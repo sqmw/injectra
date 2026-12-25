@@ -61,3 +61,13 @@ function checkNoPlugins(directory) {
 }
 for(const name of ['plugins','examples','crates','tests','web','references'])checkNoPlugins(resolve(root,name));
 console.log('Plugin ownership OK: no distributable plugin bundles in Injectra source trees.');
+
+// Preparation tool dependency budget: keep third-party JS footprint <= 3 resolved packages (D-031).
+const prepToolsDir = resolve(root, 'crates/preparation/tools');
+const prepToolsPkg = JSON.parse(readFileSync(resolve(prepToolsDir, 'package.json'), 'utf8'));
+const prepToolsLock = JSON.parse(readFileSync(resolve(prepToolsDir, 'package-lock.json'), 'utf8'));
+const directPrepDeps = Object.keys(prepToolsPkg.dependencies ?? {});
+const resolvedPrepDeps = Object.keys(prepToolsLock.packages ?? {}).filter(k => k !== '');
+assert.ok(directPrepDeps.length <= 3, `Preparation tools direct dependencies exceed 3: ${directPrepDeps.join(', ')}`);
+assert.ok(resolvedPrepDeps.length <= 3, `Preparation tools lockfile packages exceed 3: ${resolvedPrepDeps.join(', ')}`);
+console.log(`Preparation tools OK: ${resolvedPrepDeps.length}/3 resolved npm packages (${resolvedPrepDeps.map(k => k.replace(/^node_modules\//, '')).join(', ')}).`);

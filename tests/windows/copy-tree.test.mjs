@@ -22,3 +22,23 @@ test('internal directory links target the copy; external links reject before mut
     await assert.rejects(fs.stat(rejected), {code:'ENOENT'});
   } finally { await fs.rm(root, {recursive:true, force:true}); }
 });
+
+test('read-only installer files become writable in the derived copy without mutating source', async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'injectra-copy-ro-'));
+  const source = path.join(root, 'source'), output = path.join(root, 'copy');
+  const roFile = path.join(source, 'resources', 'app.asar');
+  try {
+    await fs.mkdir(path.dirname(roFile), {recursive:true});
+    await fs.writeFile(roFile, 'readonly-source');
+    await fs.chmod(roFile, 0o444);
+    await copyTree(source, output);
+    const copiedFile = path.join(output, 'resources', 'app.asar');
+    await fs.writeFile(copiedFile, 'patched-derived');
+    assert.equal(await fs.readFile(copiedFile, 'utf8'), 'patched-derived');
+    assert.equal(await fs.readFile(roFile, 'utf8'), 'readonly-source');
+    assert.equal(((await fs.stat(roFile)).mode & 0o200), 0);
+  } finally {
+    await fs.chmod(roFile, 0o644).catch(() => {});
+    await fs.rm(root, {recursive:true, force:true});
+  }
+});

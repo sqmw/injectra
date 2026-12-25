@@ -110,6 +110,26 @@ pub fn prepare(request: &PrepareRequest) -> Result<PreparedArtifact> {
         } else {
             asar::append_rewrite(&archive_path, &rebuilt, &replacements)?
         };
+        if let Ok(meta) = fs::metadata(&archive_path) {
+            let mut perms = meta.permissions();
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                let mode = perms.mode();
+                if (mode & 0o200) == 0 {
+                    perms.set_mode(mode | 0o200);
+                    fs::set_permissions(&archive_path, perms)?;
+                }
+            }
+            #[cfg(not(unix))]
+            {
+                #[allow(clippy::permissions_set_readonly_false)]
+                if perms.readonly() {
+                    perms.set_readonly(false);
+                    fs::set_permissions(&archive_path, perms)?;
+                }
+            }
+        }
         fs::copy(&rebuilt, &archive_path)?;
         let rebuilt_unpacked = asar::unpacked_dir(&rebuilt);
         if rebuilt_unpacked.is_dir() {

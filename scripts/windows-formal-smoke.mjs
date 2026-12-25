@@ -124,9 +124,10 @@ function injectPeIntegrity(exePath,asarPath){
 }
 
 evidence.checks.prepareDev={};
-const layouts=['directory','asar','nested_asar','esm'];
+const layouts=['directory','asar','nested_asar','esm','esm_asar'];
 for(const layout of layouts){
- const isEsm=layout==='esm';
+ const isEsm=layout==='esm'||layout==='esm_asar';
+ const isAsar=layout==='asar'||layout==='esm_asar';
  const fixtureDir=path.join(run,'fixture-'+layout);
  await cp(electronRoot,fixtureDir,{recursive:true,dereference:false});
  const resDir=path.join(fixtureDir,'resources');
@@ -156,7 +157,7 @@ for(const layout of layouts){
    await writeFile(path.join(fixtureDir,'vendor','assets','marker.txt'),'ok');
    await symlink(path.join(fixtureDir,'vendor','assets'),path.join(fixtureDir,'linked-assets'),'junction');
   }
- }else if(layout==='asar'){
+ }else if(isAsar){
   const archivePath=path.join(resDir,'app.asar');
   const out=await asar.createPackage(srcDir,archivePath);
   if(out&&typeof out.on==='function')await finished(out);
@@ -171,12 +172,12 @@ for(const layout of layouts){
 
  const originalExe=path.join(fixtureDir,'electron.exe');
  const originalExeHash=await sha(originalExe);
- const originalEntry=layout==='asar'?path.join(resDir,'app.asar'):layout==='nested_asar'?path.join(resDir,'app','nested.asar'):isEsm?path.join(resDir,'app','main.mjs'):path.join(resDir,'app','main.cjs');
+ const originalEntry=isAsar?path.join(resDir,'app.asar'):layout==='nested_asar'?path.join(resDir,'app','nested.asar'):isEsm?path.join(resDir,'app','main.mjs'):path.join(resDir,'app','main.cjs');
  const beforeEntryHash=await sha(originalEntry);
 
  const inspectRes=cli(['inspect-app','--app',fixtureDir]);
  assert.equal(inspectRes.host_family,'electron');
- if(layout==='asar')assert.ok(inspectRes.detected_components.includes('pe-asar-integrity'),'pure-Rust PE reader must detect INTEGRITY/ELECTRONASAR');
+ if(isAsar)assert.ok(inspectRes.detected_components.includes('pe-asar-integrity'),'pure-Rust PE reader must detect INTEGRITY/ELECTRONASAR');
 
  const artifact=cli(['prepare','--app',fixtureDir,'--output',path.join(run,'cli-artifacts'),'--data-mode','isolated']);
  assert.equal(artifact.platform,'windows');
@@ -184,7 +185,7 @@ for(const layout of layouts){
  assert.equal(await sha(originalEntry),beforeEntryHash,'source entry must remain unchanged');
  if(isEsm)assert.equal(artifact.entry_strategy,'esm-delegate');
  if(layout==='nested_asar')assert.equal(artifact.entry_strategy,'main-delegate');
- if(layout==='asar'){
+ if(isAsar){
   const newHeaderHash=createHash('sha256').update(asar.getRawHeader(path.join(artifact.app,'resources','app.asar')).headerString).digest('hex');
   assert.notEqual(newHeaderHash,peBeforeHash);
   const updatedPe=pe.NtExecutableResource.from(pe.NtExecutable.from(fs.readFileSync(artifact.executable),{ignoreCert:true}));

@@ -397,6 +397,46 @@ function selectWindowsExe(rootDir, componentDir, explicitExe) {
   throw Error('Unsupported: no Windows host executable found');
 }
 
+function versionSortKey(dirPath) {
+  const name = path.basename(dirPath);
+  return name
+    .split(/[^0-9]+/)
+    .filter(Boolean)
+    .map((part) => Number.parseInt(part, 10));
+}
+
+function compareVersionKeys(a, b) {
+  const len = Math.max(a.length, b.length);
+  for (let i = 0; i < len; i++) {
+    const va = a[i] ?? -1;
+    const vb = b[i] ?? -1;
+    if (va !== vb) return vb - va;
+  }
+  return 0;
+}
+
+function selectWindowsPackage(packages) {
+  if (!packages.length) {
+    throw Error('Unsupported: expected app.asar or directory package under Windows target');
+  }
+  const byResources = new Map();
+  for (const pkg of packages) {
+    const resDir = path.dirname(pkg.base);
+    const list = byResources.get(resDir) ?? [];
+    list.push(pkg);
+    byResources.set(resDir, list);
+  }
+  const candidates = [];
+  for (const [resDir, list] of byResources.entries()) {
+    if (list.length > 1) {
+      throw Error('Unsupported: ambiguous app.asar and directory package in the same resources directory');
+    }
+    candidates.push({ pkg: list[0], resDir, key: versionSortKey(path.dirname(resDir)) });
+  }
+  candidates.sort((a, b) => compareVersionKeys(a.key, b.key) || b.resDir.localeCompare(a.resDir));
+  return candidates[0].pkg;
+}
+
 const windowsAdapter = {
   signingPolicy:
     'Windows derived copy with PE INTEGRITY/ELECTRONASAR update when present; Authenticode signature on mutated binaries is not preserved',
@@ -407,10 +447,7 @@ const windowsAdapter = {
     const sourceRoot = stat.isFile() ? path.dirname(resolved) : resolved;
     const explicitExe = stat.isFile() ? resolved : null;
     const packages = findWindowsPackages(sourceRoot);
-    if (packages.length !== 1) {
-      throw Error('Unsupported: expected exactly one app.asar or directory package under Windows target');
-    }
-    const { layout, base, packageRoot } = packages[0];
+    const { layout, base, packageRoot } = selectWindowsPackage(packages);
     validateNoReservedNamespace(base, layout);
     const componentDir = path.dirname(path.dirname(base));
     const executable = selectWindowsExe(sourceRoot, componentDir, explicitExe);

@@ -19,7 +19,7 @@ export function updateIntegrity({library,binary,archive,before,after,ownedRoot})
   }
   if(changed)entry.bin=new TextEncoder().encode(JSON.stringify(metadata)).buffer;
  }
- if(updates){resources.outputResource(exe);fs.writeFileSync(binary,Buffer.from(exe.generate()));}
+ if(updates){resources.outputResource(exe);const st=fs.statSync(binary);if((st.mode&0o200)===0)fs.chmodSync(binary,st.mode|0o200);fs.writeFileSync(binary,Buffer.from(exe.generate()));}
  return {updates,signature_preserved:updates===0};
 }
 export function hasIntegrityResource({library,binary}) {

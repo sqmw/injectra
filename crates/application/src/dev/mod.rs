@@ -18,7 +18,9 @@ fn content(bundle: &Bundle) -> Value {
         bundle.js,
         bundle.css,
         bundle.html,
-        bundle.html_mode
+        bundle.html_mode,
+        bundle.css_mode,
+        bundle.mount_mode
     ])
 }
 impl Revision {
@@ -157,6 +159,47 @@ mod tests {
             rev.source_location_with(&custom_stack, |f, h| f.contains(&format!("rev={h}"))),
             Some(json!({"file": "page.js", "line": 1, "column": 3}))
         );
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn revision_hash_changes_on_css_mode_and_mount_mode() {
+        let dir = std::env::temp_dir().join(format!(
+            "injectra-dev-modes-{}",
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&dir).unwrap();
+        let manifest = dir.join("manifest.json");
+        fs::write(dir.join("page.js"), "console.log('modes');").unwrap();
+        fs::write(dir.join("page.css"), ".x { color: red; }").unwrap();
+
+        fs::write(
+            &manifest,
+            r#"{"version":1,"id":"dev.modes","js":"page.js","css":"page.css"}"#,
+        )
+        .unwrap();
+        let base = Revision::load(&manifest).unwrap();
+
+        fs::write(
+            &manifest,
+            r#"{"version":1,"id":"dev.modes","js":"page.js","css":"page.css","css_mode":"adopted-stylesheet"}"#,
+        )
+        .unwrap();
+        let adopted = Revision::load(&manifest).unwrap();
+        assert_ne!(base.hash, adopted.hash);
+
+        fs::write(
+            &manifest,
+            r#"{"version":1,"id":"dev.modes","js":"page.js","css":"page.css","css_mode":"adopted-stylesheet","mount_mode":"shadow"}"#,
+        )
+        .unwrap();
+        let shadow = Revision::load(&manifest).unwrap();
+        assert_ne!(adopted.hash, shadow.hash);
+        assert_ne!(base.hash, shadow.hash);
+
         let _ = fs::remove_dir_all(&dir);
     }
 }

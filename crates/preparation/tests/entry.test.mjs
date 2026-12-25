@@ -58,3 +58,15 @@ test('multi-level ASAR entries use native API separators on every host',async()=
  const archive=resolve(base,'app.asar');await asar.createPackage(content,archive);
  const entry=inspectMain(archive,'asar',{main:'.vite/build/index.js'},{asar,acorn});assert.equal(entry.strategy,'cjs-insert');assert.equal(entry.main,'.vite/build/index.js');
 });
+
+test('bytenode plaintext JS stub uses cjs-insert; non-nested non-UTF8 or NUL JS entries reject consistently',async()=>{
+ const base=await root();
+ await writeFile(resolve(base,'stub.js'),"'use strict';\nrequire('bytenode');\nrequire('./main.jsc');\n");
+ const stub=inspectMain(base,'directory',{main:'stub.js'},{asar,acorn});
+ assert.equal(stub.strategy,'cjs-insert');
+ assert.equal(stub.insert,"'use strict';".length);
+ await writeFile(resolve(base,'binary.js'),Buffer.from([0xff,0xfe,0x81,0x01]));
+ assert.throws(()=>inspectMain(base,'directory',{main:'binary.js'},{asar,acorn}),/non-UTF8 or bytecode/);
+ await writeFile(resolve(base,'nul.js'),Buffer.from('console.log(1);\0'));
+ assert.throws(()=>inspectMain(base,'directory',{main:'nul.js'},{asar,acorn}),/non-UTF8 or bytecode/);
+});

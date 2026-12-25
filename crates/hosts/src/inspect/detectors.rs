@@ -115,7 +115,12 @@ impl HostDetector for ElectronDetector {
             }
             append_fuse_components(&mut detected, fuse);
             let package = probe_electron_package(&info.resources_dir);
-            let routes = macos_electron_routes(&info.codesign, has_handle_scope, &package);
+            let routes = macos_electron_routes(
+                &info.codesign,
+                has_handle_scope,
+                &package,
+                fuse.only_load_asar == Some(true),
+            );
             return Some(DetectionOutcome {
                 host_family: HostFamily::Electron,
                 engine: "chromium",
@@ -148,7 +153,7 @@ impl HostDetector for ElectronDetector {
             cdp_route(
                 "Launch target with --remote-debugging-port=<PORT> --remote-debugging-address=127.0.0.1",
             ),
-            electron_prepare_route(&package, false, false),
+            electron_prepare_route(&package, false, false, fuse.only_load_asar == Some(true)),
             windows_v8_route(layout.pe_arch),
         ];
         Some(DetectionOutcome {
