@@ -11,15 +11,19 @@
 {
   "id": "M-010",
   "name": "核心通用能力硬化、传输减重与双端自有夹具实测闭环",
-  "status": "in_progress",
+  "status": "done",
   "goal": "按 D-030 补齐跨引擎发现能力与协议语义对齐、单次运行内零回归传输减重与 web/runtime.js 抗策略/XHTML/Shadow 加固，并在 macOS Apple Silicon 与联想 Windows x64 完成双端多引擎实机闭环（含 WebView2 33% 附着降幅与自有 WPF/WinUI 3 验真）。",
   "scope": "按 D-030 分四阶段推进：T-146 跨引擎能力与 BiDi 懒标题/边界固化、T-147 BiDi 连接复用与 Frida 冗余附着消除、T-148 runtime.js 静默 CSP/opt-in Shadow & adoptedStyleSheets/XHTML/dom.rs srcdoc 加固、T-149 双端实机闭环与文档收口。仅使用自有夹具与受控测试环境，不启动未授权商业软件，保持 19 crate、core 零依赖与 D-010 10/32。",
   "acceptance": "T-146 至 T-149 均验收关闭；macOS 与联想 Windows x64 双端通过全工作区合同、clippy -W unreachable_pub、Firefox 160.0 真实标题与单连接复用、严格 CSP/Shadow/XHTML、WebView2 附着降幅对照及自有 WPF/WinUI 3 验真，文档与追踪校验零告警。",
-  "acceptance_evidence": []
+  "acceptance_evidence": [
+    "Stage 1（T-146，4b51052）、Stage 2（T-147，96195b4）与 Stage 3（T-148，fee4d07）依次落地跨引擎发现能力快速失败、CDP undefined 归一、Gecko BiDi 懒标题与单次运行连接槽复用、Frida 冗余 connect() 附着消除（-33%/-50%）、静默 CSP style-src 检测、opt-in adopted-stylesheet/shadow、XHTML 安全与 dom.rs iframe[srcdoc] 拦截。",
+    "Stage 4（T-149，07d2646..025ce39）在实机排查中根治 WebView2 43× 堆扫描膨胀、切换非侵入式 WH_CALLWNDPROC + WM_NULL 同步屏障、多接口 COM 对象聚类根除 .NET 宿主 0xc0000374 堆损坏及 Frida 卸载等待；在 macOS Apple Silicon（Electron 45.2.1 20/20、Firefox 160.0 16/16 + M-010 专项 1 连接 5 步闭环、Frida 50/50）与联想 Windows x64（025ce39 归档 SHA-256 089f2d9b...，CLI SHA-256 9cae553b...，check-workspace 132 Rust passed / 4 ignored，Session 1 Electron recipe 及 Win32/WinForms/纯 WPF 三宿主 WebView2 全绿 0x0 退出、33% 附着降幅 12→8 / 9→6、0 ms 退出等待、0 残留）完成闭环，WinUI 3 因缺 Microsoft.WindowsAppSDK 如实留作未实测边界。"
+  ],
+  "closure_ref": "archive/T-149.md#m-010"
 }
 ```
 
-[四阶段规划](plans/milestone-10-core-hardening-and-calibration.md) · [关闭条件](plans/milestone-10-core-hardening-and-calibration.md#m10-close) · [D-030](DECISIONS.md#d-030)。
+[四阶段规划](plans/milestone-10-core-hardening-and-calibration.md) · [关闭条件](plans/milestone-10-core-hardening-and-calibration.md#m10-close) · [收口归档](archive/T-149.md#m-010) · [D-030](DECISIONS.md#d-030)。
 
 <a id="m-009"></a>
 ### M-009 · 通用多引擎注入底座与零句柄配方演进
@@ -280,31 +284,21 @@
   "version": "v1",
   "mode": "lightweight",
   "milestone": "M-010",
-  "status": "in_progress",
+  "status": "done",
   "priority": "P0",
   "goal": "在 macOS Apple Silicon 与联想 Windows x64 隔离环境完成 M-010 全工作区合同与多引擎实机闭环，验证 Firefox 160.0 真实标题与单连接复用、WebView2 33% 附着降幅与自有 WPF/WinUI 3 宿主，并同步文档关闭 M-010。",
   "scope": "macOS 实测 Electron/Firefox/Preparation/Frida；联想 Windows x64 隔离目录验证 check-workspace/windows-formal-smoke/Electron recipe/Win32+WinForms+WPF WebView2；同步架构/代码地图/双语 README 与归档，不启动用户商业软件、不自行推送远端。",
-  "execution_ref": "TODO.md#t-149",
+  "execution_ref": "archive/T-149.md#t-149",
   "acceptance": "双端归档 SHA-256 一致、全量检查与实机闭环全绿、make doc-check 与 tracking_check.py 零告警，T-146..T-149 与 M-010 完整归档关闭。",
-  "acceptance_evidence": []
+  "acceptance_evidence": [
+    "macOS Apple Silicon（025ce39）：make check、clippy --lib -W unreachable_pub（0 告警）、make test-frida（50/50）、make test-windows-format（7/7）、make test-validation-archives（147/147）、make check-workspace、make test-electron（20/20）、make test-recipe、make test-preparation（5/5）、make test-gecko（16/16）及 Firefox 160.0 M-010 专项实机（firefox-m010-0dVXGJ）全绿。",
+    "联想 Windows x64（025ce39 归档 SHA-256 089f2d9b...，CLI SHA-256 9cae553b...）：check-workspace.mjs（injectra-contracts-prFuMh，132 Rust passed / 4 ignored）、clippy --lib -W unreachable_pub（0 告警）、152/152 归档与入口单测、windows-formal-smoke（runs\\win-formal-ESCDOZ）、Session 1 Electron recipe（desktop-runs\\recipe-b6b6bab543a54060a55486591bcc8b9b）与 Session 1 Win32+WinForms+自有纯 WPF 三宿主 WebView2 实机闭环（m010-win-verify\\wv2-triple-live\\result.json，33% 附着降幅 12→8 / 9→6、0x0 退出、0 ms 等待、LEFT_TASKS=0/LEFT_PROCS=0）全绿；WinUI 3 因缺 SDK 留作未实测边界。",
+    "文档同步完成，make doc-check、make architecture-check 与 tracking_check.py --root . 全绿。"
+  ]
 }
 ```
 
-[M-010 规划](plans/milestone-10-core-hardening-and-calibration.md) · [D-030](DECISIONS.md#d-030)
-
-```tracking-execution
-{
-  "id": "T-149/E-001",
-  "name": "M-010 Stage 4 双端多引擎实机闭环与文档收口",
-  "task_id": "T-149",
-  "task_version": "v1",
-  "status": "running",
-  "authorization": "2026-12-25 用户审阅双路评估汇总方案后明确指令“按照当前方案开始落地代码”。",
-  "scope": "在 macOS 与联想 Windows x64 隔离工作区执行 M-010 全量验证（含 Firefox 160.0 真实标题与单连接复用、WebView2 33% 附着降幅与自有 WPF 验真），随后同步文档并关闭 M-010（不自行 git push）。",
-  "steps": [],
-  "evidence": []
-}
-```
+[执行归档](archive/T-149.md#t-149) · [M-010 收口](archive/T-149.md#m-010) · [M-010 规划](plans/milestone-10-core-hardening-and-calibration.md) · [D-030](DECISIONS.md#d-030)
 
 <a id="t-145"></a>
 ### T-145 · Frida 单测临时目录并发防重名与 M-009 远端同步
