@@ -180,6 +180,31 @@
 
 ## 当前执行
 
+<a id="t-145"></a>
+### T-145 · Frida 单测临时目录并发防重名与 M-009 远端同步
+
+```tracking-task
+{
+  "id": "T-145",
+  "name": "Frida 单测临时目录并发防重名与 M-009 远端同步",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "done",
+  "priority": "P1",
+  "unplanned_reason": "用户在 M-009 收口后授权执行两项非阻塞收尾：消除 controller 单测临时目录微秒级碰撞并将已验收的 M-009 历史推送至 origin/main。",
+  "goal": "为 crates/frida/src/controller/tests.rs 临时目录增加 AtomicU64 递增序号消除并发重名抖动，验证通过后将本地 main 同步至 origin/main。",
+  "scope": "仅修改 #[cfg(test)] 下的 controller/tests.rs 与对应任务归档/发布映射，不修改运行时二进制，不创建 tag。",
+  "execution_ref": "archive/T-145.md#t-145",
+  "acceptance": "连续 5 轮 injectra-frida 单测、make check、clippy --lib -W unreachable_pub、make doc-check 与 tracking_check.py 全绿；本地 main 与 origin/main 零分叉。",
+  "acceptance_evidence": [
+    "bdb6cc8 消除 controller/tests.rs 临时目录并发碰撞，5/5 轮 injectra-frida 单测、make check 与 clippy --lib -W unreachable_pub（0 告警）全绿。",
+    "归档与文档校验通过后推送至 origin/main。"
+  ]
+}
+```
+
+[执行归档](archive/T-145.md#t-145) · [M-009 收口](archive/T-144.md#m-009)
+
 <a id="t-141"></a>
 ### T-141 · 无状态多操作配方、目标绑定别名与选择器诊断增强
 

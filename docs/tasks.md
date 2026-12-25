@@ -44,6 +44,7 @@
 
 | 任务 | 标准名称 | 定义版本 |
 | --- | --- | --- |
+| <a id="t-145"></a>[T-145](TODO.md#t-145) | [Frida 单测临时目录并发防重名与 M-009 远端同步](archive/T-145.md#t-145) | v1 |
 | <a id="t-144"></a>[T-144](TODO.md#t-144) | [M-009 文档同步与 macOS/Windows 双端多引擎全量验收收口](archive/T-144.md#t-144) | v1 |
 | <a id="t-143"></a>[T-143](TODO.md#t-143) | [Windows WebView2 COM 跨框架线程编组、标题读取与稳定性泛化](archive/T-143.md#t-143) | v1 |
 | <a id="t-142"></a>[T-142](TODO.md#t-142) | [通用多引擎静态识别、PE 导入解析与运行态端口发现](archive/T-142.md#t-142) | v1 |
