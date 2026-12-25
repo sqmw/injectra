@@ -1,16 +1,20 @@
 use super::*;
 use serde_json::json;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
+
+static NEXT_SAMPLE: AtomicU64 = AtomicU64::new(0);
 
 // These helpers only exchange files. No Python packages or applications needed.
 fn sample(script: &str, deadline: Duration) -> (PathBuf, Result<Value>) {
     let root = std::env::temp_dir().join(format!(
-        "injectra-worker-test-{}-{}",
+        "injectra-worker-test-{}-{}-{}",
         std::process::id(),
         SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap()
-            .as_nanos()
+            .as_nanos(),
+        NEXT_SAMPLE.fetch_add(1, Ordering::Relaxed)
     ));
     fs::create_dir(&root).unwrap();
     let entry = root.join("fixture.py");
