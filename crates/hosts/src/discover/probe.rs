@@ -79,6 +79,30 @@ pub(crate) fn is_cdp_endpoint_ready(port: u16) -> bool {
     head.starts_with("HTTP/1.") && head.contains(" 200 ")
 }
 
+pub(crate) fn is_bidi_endpoint_ready(port: u16) -> bool {
+    let addr = SocketAddr::from((Ipv4Addr::LOCALHOST, port));
+    let Ok(mut stream) = TcpStream::connect_timeout(&addr, Duration::from_millis(250)) else {
+        return false;
+    };
+    let _ = stream.set_read_timeout(Some(Duration::from_millis(400)));
+    let _ = stream.set_write_timeout(Some(Duration::from_millis(400)));
+    if stream
+        .write_all(b"GET /status HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n")
+        .is_err()
+    {
+        return false;
+    }
+    let mut buf = [0u8; 1024];
+    let Ok(n) = stream.read(&mut buf) else {
+        return false;
+    };
+    let text = String::from_utf8_lossy(&buf[..n]);
+    text.starts_with("HTTP/1.")
+        && text.contains(" 200 ")
+        && text.contains("\"value\"")
+        && text.contains("\"ready\"")
+}
+
 pub(super) fn allocate_loopback_port() -> Result<u16> {
     let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0))?;
     Ok(listener.local_addr()?.port())

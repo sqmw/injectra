@@ -4,11 +4,14 @@ mod codesign;
 mod macho;
 mod process;
 
-pub use bundle::{ApplicationInfo, FrameworkInfo, inspect_app, resolve_executable};
+pub use bundle::{
+    ApplicationInfo, FrameworkInfo, find_enclosing_app_bundle, inspect_app, resolve_executable,
+};
 pub use codesign::CodeSignSummary;
 pub use injectra_platform_common::{ExecutableResolver, ProcessEnumerator, RunningProcess};
 pub use process::{
-    list_process_mapped_files, list_process_mapped_files_result, list_running_processes,
+    list_process_listening_loopback_ports, list_process_mapped_files,
+    list_process_mapped_files_result, list_running_processes,
 };
 
 use injectra_core::Result;

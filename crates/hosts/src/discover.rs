@@ -26,6 +26,8 @@ pub struct DiscoveredProcess {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub remote_debugging_port: Option<u16>,
     pub cdp_ready: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub bidi_ready: bool,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub v8_modules: Vec<PathBuf>,
     pub web_engine_loaded: bool,
@@ -41,6 +43,8 @@ pub struct ProcessDiscoveryReport {
     pub engine: Option<&'static str>,
     pub host_stage: &'static str,
     pub active_cdp_ports: Vec<u16>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub active_bidi_ports: Vec<u16>,
     pub main_candidates: Vec<DiscoveredProcess>,
     pub auxiliary_count: usize,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -48,10 +52,17 @@ pub struct ProcessDiscoveryReport {
     pub recommended_routes: Vec<&'static str>,
 }
 
-pub fn discover_running_for_executable(
+pub(crate) struct ExecutableDiscovery {
+    pub(crate) main_candidates: Vec<DiscoveredProcess>,
+    pub(crate) active_cdp_ports: Vec<u16>,
+    pub(crate) active_bidi_ports: Vec<u16>,
+    pub(crate) auxiliary_count: usize,
+}
+
+pub(crate) fn discover_running_endpoints_for_executable(
     app: &Path,
     executable: &Path,
-) -> Result<(Vec<DiscoveredProcess>, Vec<u16>, usize)> {
+) -> Result<ExecutableDiscovery> {
     let processes = enumerate_processes()?;
     let canonical_app = injectra_platform_common::normalize_canonical_path(app)?;
     Ok(collect_process_candidates(
@@ -63,7 +74,20 @@ pub fn discover_running_for_executable(
             disk_v8_modules: &[],
             inspection: None,
             check_engine_modules: false,
+            probe_listening_ports: true,
         },
+    ))
+}
+
+pub fn discover_running_for_executable(
+    app: &Path,
+    executable: &Path,
+) -> Result<(Vec<DiscoveredProcess>, Vec<u16>, usize)> {
+    let found = discover_running_endpoints_for_executable(app, executable)?;
+    Ok((
+        found.main_candidates,
+        found.active_cdp_ports,
+        found.auxiliary_count,
     ))
 }
 
@@ -103,7 +127,7 @@ pub fn discover_running(app: Option<&Path>, pid: Option<u32>) -> Result<ProcessD
         })
         .unwrap_or_default();
 
-    let (main_candidates, active_cdp_ports, auxiliary_count) = collect_process_candidates(
+    let found = collect_process_candidates(
         &processes,
         &ProcessMatchQuery {
             target_path: target_path.as_deref(),
@@ -112,13 +136,22 @@ pub fn discover_running(app: Option<&Path>, pid: Option<u32>) -> Result<ProcessD
             disk_v8_modules: &disk_v8_modules,
             inspection: inspection.as_ref(),
             check_engine_modules: true,
+            probe_listening_ports: true,
         },
     );
+    let ExecutableDiscovery {
+        main_candidates,
+        active_cdp_ports,
+        active_bidi_ports,
+        auxiliary_count,
+    } = found;
 
     let host_stage = if main_candidates.is_empty() {
         "not_running"
     } else if !active_cdp_ports.is_empty() {
         "web_ready_cdp"
+    } else if !active_bidi_ports.is_empty() {
+        "web_ready_bidi"
     } else if main_candidates.iter().any(|c| c.web_engine_loaded) {
         "web_engine_loaded"
     } else if inspection.is_some() {
@@ -145,6 +178,7 @@ pub fn discover_running(app: Option<&Path>, pid: Option<u32>) -> Result<ProcessD
         engine: inspection.as_ref().map(|r| r.engine),
         host_stage,
         active_cdp_ports,
+        active_bidi_ports,
         main_candidates,
         auxiliary_count,
         disk_v8_modules,

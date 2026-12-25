@@ -1,5 +1,6 @@
-//! Pure-Rust read-only PE architecture and Electron INTEGRITY/ELECTRONASAR resource reader.
+//! Pure-Rust read-only PE architecture, import table, export table, and Electron INTEGRITY resource reader.
 mod exports;
+mod imports;
 mod rsrc;
 
 use serde::{Deserialize, Serialize};
@@ -41,6 +42,7 @@ pub struct PeSummary {
     pub arch: PeArch,
     pub asar_integrity: Vec<PeIntegrityRecord>,
     pub exports_msvc_v8: bool,
+    pub imported_dlls: Vec<String>,
 }
 
 #[derive(Clone, Copy)]
@@ -60,6 +62,12 @@ pub(super) fn u16_le(bytes: &[u8], off: usize) -> Option<u16> {
 pub(super) fn u32_le(bytes: &[u8], off: usize) -> Option<u32> {
     Some(u32::from_le_bytes(
         bytes.get(off..off + 4)?.try_into().ok()?,
+    ))
+}
+
+pub(super) fn u64_le(bytes: &[u8], off: usize) -> Option<u64> {
+    Some(u64::from_le_bytes(
+        bytes.get(off..off + 8)?.try_into().ok()?,
     ))
 }
 
@@ -108,6 +116,7 @@ pub fn inspect_pe(path: &Path) -> Option<PeSummary> {
             arch,
             asar_integrity: Vec::new(),
             exports_msvc_v8: false,
+            imported_dlls: Vec::new(),
         });
     }
     let mut opt = vec![0u8; opt_size];
@@ -125,14 +134,15 @@ pub fn inspect_pe(path: &Path) -> Option<PeSummary> {
     }
 
     let magic = u16_le(&opt, 0).unwrap_or(0);
-    let data_dir_off = match magic {
-        0x10b => 96usize,
-        0x20b => 112usize,
+    let (data_dir_off, image_base) = match magic {
+        0x10b => (96usize, u32_le(&opt, 28).map(u64::from)),
+        0x20b => (112usize, u64_le(&opt, 24)),
         _ => {
             return Some(PeSummary {
                 arch,
                 asar_integrity: Vec::new(),
                 exports_msvc_v8: false,
+                imported_dlls: Vec::new(),
             });
         }
     };
@@ -144,6 +154,33 @@ pub fn inspect_pe(path: &Path) -> Option<PeSummary> {
     } else {
         false
     };
+    let (import_rva, import_size) = if num_dirs > 1 {
+        let entry = data_dir_off + 8;
+        (
+            u32_le(&opt, entry).unwrap_or(0),
+            u32_le(&opt, entry + 4).unwrap_or(0),
+        )
+    } else {
+        (0, 0)
+    };
+    let (delay_rva, delay_size) = if num_dirs > 13 {
+        let entry = data_dir_off + 13 * 8;
+        (
+            u32_le(&opt, entry).unwrap_or(0),
+            u32_le(&opt, entry + 4).unwrap_or(0),
+        )
+    } else {
+        (0, 0)
+    };
+    let imported_dlls = imports::parse_imported_dlls(
+        &mut file,
+        &sections,
+        import_rva,
+        import_size,
+        delay_rva,
+        delay_size,
+        image_base,
+    );
     let asar_integrity = if num_dirs > 2 {
         let rsrc_dir_entry = data_dir_off + 2 * 8;
         let rsrc_rva = u32_le(&opt, rsrc_dir_entry).unwrap_or(0);
@@ -157,6 +194,7 @@ pub fn inspect_pe(path: &Path) -> Option<PeSummary> {
         arch,
         asar_integrity,
         exports_msvc_v8,
+        imported_dlls,
     })
 }
 
@@ -295,7 +333,102 @@ mod tests {
         let s_non_v8 = inspect_pe(&non_v8_dll).expect("valid PE32 with non-V8 exports");
         assert!(!s_non_v8.exports_msvc_v8);
 
+        let imp64 = dir.join("qt_host64.exe");
+        fs::write(
+            &imp64,
+            build_synthetic_pe_with_imports(
+                PeArch::X64,
+                &["Qt6WebEngineCore.dll", "KERNEL32.dll"],
+                &["WebView2Loader.dll", "qt6webenginecore.dll"],
+            ),
+        )
+        .unwrap();
+        let s_imp64 = inspect_pe(&imp64).expect("valid PE64 with imports");
+        assert_eq!(
+            s_imp64.imported_dlls,
+            vec!["Qt6WebEngineCore.dll", "KERNEL32.dll", "WebView2Loader.dll"]
+        );
+
+        let imp32 = dir.join("jcef_host32.exe");
+        fs::write(
+            &imp32,
+            build_synthetic_pe_with_imports(PeArch::X86, &["libcef.dll"], &["jcef.dll"]),
+        )
+        .unwrap();
+        let s_imp32 = inspect_pe(&imp32).expect("valid PE32 with imports");
+        assert_eq!(s_imp32.imported_dlls, vec!["libcef.dll", "jcef.dll"]);
+
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    fn build_synthetic_pe_with_imports(
+        arch: PeArch,
+        imports: &[&str],
+        delay_imports: &[&str],
+    ) -> Vec<u8> {
+        let is_64 = arch != PeArch::X86;
+        let machine: u16 = match arch {
+            PeArch::X86 => 0x014c,
+            PeArch::X64 => 0x8664,
+            PeArch::Arm64 => 0xaa64,
+        };
+        let opt_size: u16 = if is_64 { 240 } else { 224 };
+        let pe_off = 0x80usize;
+        let idata_rva = 0x4000u32;
+        let idata_raw_off = 0x400u32;
+
+        let imp_table_len = (imports.len() + 1) * 20;
+        let delay_rel = imp_table_len;
+        let delay_table_len = (delay_imports.len() + 1) * 32;
+        let mut idata = vec![0u8; imp_table_len + delay_table_len];
+
+        for (idx, dll) in imports.iter().enumerate() {
+            let name_rel = idata.len() as u32;
+            let entry = idx * 20;
+            idata[entry + 12..entry + 16].copy_from_slice(&(idata_rva + name_rel).to_le_bytes());
+            idata[entry + 16..entry + 20].copy_from_slice(&1u32.to_le_bytes());
+            idata.extend_from_slice(dll.as_bytes());
+            idata.push(0);
+        }
+        for (idx, dll) in delay_imports.iter().enumerate() {
+            let name_rel = idata.len() as u32;
+            let entry = delay_rel + idx * 32;
+            idata[entry..entry + 4].copy_from_slice(&1u32.to_le_bytes()); // dlattrRva = 1
+            idata[entry + 4..entry + 8].copy_from_slice(&(idata_rva + name_rel).to_le_bytes());
+            idata.extend_from_slice(dll.as_bytes());
+            idata.push(0);
+        }
+
+        let mut img = vec![0u8; idata_raw_off as usize + idata.len()];
+        img[0..2].copy_from_slice(b"MZ");
+        img[0x3c..0x40].copy_from_slice(&(pe_off as u32).to_le_bytes());
+        img[pe_off..pe_off + 4].copy_from_slice(b"PE\0\0");
+        img[pe_off + 4..pe_off + 6].copy_from_slice(&machine.to_le_bytes());
+        img[pe_off + 6..pe_off + 8].copy_from_slice(&1u16.to_le_bytes());
+        img[pe_off + 20..pe_off + 22].copy_from_slice(&opt_size.to_le_bytes());
+
+        let opt_off = pe_off + 24;
+        let magic: u16 = if is_64 { 0x20b } else { 0x10b };
+        img[opt_off..opt_off + 2].copy_from_slice(&magic.to_le_bytes());
+        let dd_off = opt_off + if is_64 { 112 } else { 96 };
+        img[dd_off - 4..dd_off].copy_from_slice(&16u32.to_le_bytes());
+        // data_dir[1] = Import Table
+        img[dd_off + 8..dd_off + 12].copy_from_slice(&idata_rva.to_le_bytes());
+        img[dd_off + 12..dd_off + 16].copy_from_slice(&(imp_table_len as u32).to_le_bytes());
+        // data_dir[13] = Delay Import Descriptor
+        img[dd_off + 13 * 8..dd_off + 13 * 8 + 4]
+            .copy_from_slice(&(idata_rva + delay_rel as u32).to_le_bytes());
+        img[dd_off + 13 * 8 + 4..dd_off + 13 * 8 + 8]
+            .copy_from_slice(&(delay_table_len as u32).to_le_bytes());
+
+        let sec_off = opt_off + usize::from(opt_size);
+        img[sec_off..sec_off + 6].copy_from_slice(b".idata");
+        img[sec_off + 8..sec_off + 12].copy_from_slice(&(idata.len() as u32).to_le_bytes());
+        img[sec_off + 12..sec_off + 16].copy_from_slice(&idata_rva.to_le_bytes());
+        img[sec_off + 16..sec_off + 20].copy_from_slice(&(idata.len() as u32).to_le_bytes());
+        img[sec_off + 20..sec_off + 24].copy_from_slice(&idata_raw_off.to_le_bytes());
+        img[idata_raw_off as usize..].copy_from_slice(&idata);
+        img
     }
 
     fn build_synthetic_pe_with_exports(arch: PeArch, names: &[&str]) -> Vec<u8> {

@@ -1,6 +1,6 @@
 use super::{
-    DiscoveredProcess,
-    probe::{extract_cdp_port, is_cdp_endpoint_ready},
+    DiscoveredProcess, ExecutableDiscovery,
+    probe::{extract_cdp_port, is_bidi_endpoint_ready, is_cdp_endpoint_ready},
 };
 use crate::{HostFamily, InspectionReport};
 use injectra_core::Result;
@@ -25,6 +25,7 @@ pub(super) struct ProcessMatchQuery<'a> {
     pub(super) disk_v8_modules: &'a [PathBuf],
     pub(super) inspection: Option<&'a InspectionReport>,
     pub(super) check_engine_modules: bool,
+    pub(super) probe_listening_ports: bool,
 }
 
 pub(super) fn enumerate_processes() -> Result<Vec<RawProcess>> {
@@ -58,6 +59,22 @@ pub(super) fn enumerate_processes() -> Result<Vec<RawProcess>> {
             ErrorKind::Unsupported,
             "running process discovery is supported on macOS and Windows hosts only",
         ))
+    }
+}
+
+fn list_process_loopback_ports(pid: u32) -> Vec<u16> {
+    #[cfg(target_os = "macos")]
+    {
+        injectra_platform_macos::list_process_listening_loopback_ports(pid)
+    }
+    #[cfg(windows)]
+    {
+        injectra_platform_windows::list_process_listening_loopback_ports(pid)
+    }
+    #[cfg(not(any(target_os = "macos", windows)))]
+    {
+        let _ = pid;
+        Vec::new()
     }
 }
 
@@ -96,11 +113,29 @@ pub(super) fn is_auxiliary_process(proc: &RawProcess) -> bool {
     if cfg!(target_os = "macos")
         && (exe_str.contains("Helper.app/")
             || exe_str.contains("Helper (")
-            || exe_str.ends_with("/crashpad_handler"))
+            || exe_str.ends_with("/crashpad_handler")
+            || exe_str.ends_with("/QtWebEngineProcess")
+            || exe_str.ends_with("/jcef_helper"))
     {
         return true;
     }
     injectra_platform_windows::is_auxiliary_exe_path(&proc.executable)
+}
+
+fn is_webview_debug_host_process(exe: &Path) -> bool {
+    let lower = exe
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or_default()
+        .to_ascii_lowercase();
+    matches!(
+        lower.as_str(),
+        "msedgewebview2.exe"
+            | "qtwebengineprocess"
+            | "qtwebengineprocess.exe"
+            | "jcef_helper"
+            | "jcef_helper.exe"
+    )
 }
 
 pub(super) fn infer_app_root_from_exe(exe: &Path) -> PathBuf {
@@ -118,6 +153,7 @@ pub(super) fn infer_app_root_from_exe(exe: &Path) -> PathBuf {
     if let Some(grandparent) = parent.parent()
         && let Some(dir_name) = parent.file_name().and_then(|s| s.to_str())
         && (dir_name.starts_with("app-")
+            || dir_name.eq_ignore_ascii_case("bin")
             || dir_name.chars().next().is_some_and(|c| c.is_ascii_digit()))
     {
         return grandparent.to_path_buf();
@@ -149,6 +185,7 @@ fn detect_loaded_engine_state(
             if matches!(
                 name_lower.as_str(),
                 "libcef.dll"
+                    | "jcef.dll"
                     | "webview2loader.dll"
                     | "embeddedbrowserwebview.dll"
                     | "nw.dll"
@@ -198,6 +235,7 @@ fn detect_loaded_engine_state(
                     r.host_family,
                     HostFamily::Electron
                         | HostFamily::Nwjs
+                        | HostFamily::QtWebEngine
                         | HostFamily::CustomChromium
                         | HostFamily::Gecko
                 )
@@ -218,6 +256,12 @@ fn is_macos_web_engine_mapped_file(path: &Path) -> bool {
         || s.contains("Chromium Embedded Framework.framework")
         || s.contains("nwjs Framework.framework")
         || s.contains("QtWebEngineCore.framework")
+        || s.contains("Qt6WebEngineCore.framework")
+        || s.contains("Qt5WebEngineCore.framework")
+        || s.contains("libQt6WebEngineCore")
+        || s.contains("libQt5WebEngineCore")
+        || s.contains("libjcef")
+        || s.contains("libcef")
         || s.contains("WebKit.framework")
         || s.ends_with("/XUL")
 }
@@ -230,7 +274,7 @@ pub(super) fn detect_macos_web_engine_loaded(mapped: &[PathBuf]) -> bool {
 pub(super) fn collect_process_candidates(
     processes: &[RawProcess],
     query: &ProcessMatchQuery<'_>,
-) -> (Vec<DiscoveredProcess>, Vec<u16>, usize) {
+) -> ExecutableDiscovery {
     let mut matched: Vec<&RawProcess> = Vec::new();
     if let Some(target_pid) = query.pid {
         if let Some(exact) = processes.iter().find(|p| p.pid == target_pid) {
@@ -258,16 +302,51 @@ pub(super) fn collect_process_candidates(
     let mut main_candidates = Vec::new();
     let mut auxiliary_count = 0usize;
     let mut active_cdp_ports = Vec::new();
+    let mut active_bidi_ports = Vec::new();
 
     for proc in matched {
         let aux = is_auxiliary_process(proc);
-        let debug_port = extract_cdp_port(&proc.command_line);
-        let cdp_ready = debug_port.is_some_and(is_cdp_endpoint_ready);
+        let mut debug_port = extract_cdp_port(&proc.command_line);
+        let mut cdp_ready = false;
+        let mut bidi_ready = false;
+
+        if let Some(port) = debug_port {
+            if is_cdp_endpoint_ready(port) {
+                cdp_ready = true;
+            } else if is_bidi_endpoint_ready(port) {
+                bidi_ready = true;
+            }
+        }
+        if !cdp_ready
+            && !bidi_ready
+            && query.probe_listening_ports
+            && (!aux || is_webview_debug_host_process(&proc.executable))
+        {
+            for listen_port in list_process_loopback_ports(proc.pid).into_iter().take(8) {
+                if is_cdp_endpoint_ready(listen_port) {
+                    debug_port = Some(listen_port);
+                    cdp_ready = true;
+                    break;
+                }
+                if is_bidi_endpoint_ready(listen_port) {
+                    debug_port = Some(listen_port);
+                    bidi_ready = true;
+                    break;
+                }
+            }
+        }
+
         if cdp_ready
             && let Some(port) = debug_port
             && !active_cdp_ports.contains(&port)
         {
             active_cdp_ports.push(port);
+        }
+        if bidi_ready
+            && let Some(port) = debug_port
+            && !active_bidi_ports.contains(&port)
+        {
+            active_bidi_ports.push(port);
         }
         if aux {
             auxiliary_count += 1;
@@ -283,7 +362,7 @@ pub(super) fn collect_process_candidates(
         } else {
             (Vec::new(), false)
         };
-        if cdp_ready {
+        if cdp_ready || bidi_ready {
             web_engine_loaded = true;
         }
         main_candidates.push(DiscoveredProcess {
@@ -293,10 +372,16 @@ pub(super) fn collect_process_candidates(
             role: "main",
             remote_debugging_port: debug_port,
             cdp_ready,
+            bidi_ready,
             v8_modules,
             web_engine_loaded,
         });
     }
 
-    (main_candidates, active_cdp_ports, auxiliary_count)
+    ExecutableDiscovery {
+        main_candidates,
+        active_cdp_ports,
+        active_bidi_ports,
+        auxiliary_count,
+    }
 }

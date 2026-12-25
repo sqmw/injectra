@@ -1,7 +1,7 @@
 use super::binary_scan::{
     CHROMIUM_PORT_FILE_MARKER, CHROMIUM_PORT_FILE_MARKER_UTF16, CHROMIUM_SWITCH_MARKER,
-    ELECTRON_FUSE_V1, ELECTRON_FUSE_V2, HANDLE_SCOPE_SYMBOL, WEBVIEW2_STATIC_MARKER_UTF16,
-    scan_binary_markers,
+    ElectronFuseState, HANDLE_SCOPE_SYMBOL, WEBVIEW2_STATIC_MARKER_UTF16, scan_binary_markers,
+    scan_electron_fuses,
 };
 use injectra_platform_macos::{ApplicationInfo, FrameworkInfo};
 use injectra_platform_windows::WindowsAppLayout;
@@ -18,6 +18,8 @@ pub(super) struct DirectoryIndex {
     pub(super) base_detected: Vec<String>,
     pub(super) has_nw: bool,
     pub(super) has_cef: bool,
+    pub(super) has_jcef: bool,
+    pub(super) has_qtwebengine: bool,
     pub(super) has_gecko: bool,
     pub(super) has_webview2_dll: bool,
     pub(super) electron_resources: Option<PathBuf>,
@@ -27,14 +29,14 @@ pub(super) enum EvidenceSource<'a> {
     MacOs {
         info: &'a ApplicationInfo,
         overrides: MacOsOverrides,
-        electron_markers: Option<(Option<bool>, Option<bool>)>,
+        electron_markers: Option<(Option<bool>, ElectronFuseState)>,
         custom_chromium: Option<Option<String>>,
     },
     Directory {
         target_path: &'a Path,
         layout: &'a WindowsAppLayout,
         index: DirectoryIndex,
-        exe_fuse: Option<bool>,
+        exe_fuse: Option<ElectronFuseState>,
         webview2_static: Option<bool>,
         custom_chromium: Option<Option<String>>,
     },
@@ -122,6 +124,13 @@ impl<'a> HostEvidence<'a> {
         }
     }
 
+    pub(super) fn alternate_executables(&self) -> Vec<PathBuf> {
+        match &self.source {
+            EvidenceSource::MacOs { info, .. } => info.alternate_executables.clone(),
+            EvidenceSource::Directory { layout, .. } => layout.alternate_executables.clone(),
+        }
+    }
+
     pub(super) fn macos_framework(
         &self,
         bundle_id: &str,
@@ -135,7 +144,76 @@ impl<'a> HostEvidence<'a> {
             .find(|f| f.bundle_id.as_deref() == Some(bundle_id) || f.dir_name == dir_name)
     }
 
-    pub(super) fn macos_electron_markers(&mut self) -> (Option<bool>, Option<bool>) {
+    pub(super) fn macos_qtwebengine_component(&self) -> Option<String> {
+        let EvidenceSource::MacOs { info, .. } = &self.source else {
+            return None;
+        };
+        if let Some(fw) = info.framework_details.iter().find(|f| {
+            let lower = f.dir_name.to_ascii_lowercase();
+            (lower.starts_with("qt") && lower.contains("webenginecore"))
+                || f.bundle_id
+                    .as_deref()
+                    .is_some_and(|id| id.to_ascii_lowercase().contains("qtwebenginecore"))
+        }) {
+            return Some(fw.dir_name.clone());
+        }
+        if let Some(lib) = info
+            .linked_libraries
+            .iter()
+            .find(|l| l.to_ascii_lowercase().contains("webenginecore"))
+        {
+            return Some(
+                Path::new(lib)
+                    .file_name()
+                    .and_then(|s| s.to_str())
+                    .unwrap_or(lib.as_str())
+                    .to_owned(),
+            );
+        }
+        info.nested_components.iter().find_map(|p| {
+            let name = p.file_name()?.to_str()?;
+            let lower = name.to_ascii_lowercase();
+            (lower.contains("qt") && lower.contains("webenginecore")).then(|| name.to_owned())
+        })
+    }
+
+    pub(super) fn macos_cef_component(&self) -> Option<(String, bool)> {
+        let EvidenceSource::MacOs { info, .. } = &self.source else {
+            return None;
+        };
+        let has_jcef = info.nested_components.iter().any(|p| {
+            let s = p.to_string_lossy().to_ascii_lowercase();
+            s.contains("libjcef") || s.contains("jcef_helper") || s.contains("/jbr/")
+        }) || info
+            .linked_libraries
+            .iter()
+            .any(|l| l.to_ascii_lowercase().contains("jcef"));
+
+        if let Some(fw) =
+            self.macos_framework("org.cef.framework", "Chromium Embedded Framework.framework")
+        {
+            return Some((fw.dir_name.clone(), has_jcef));
+        }
+        if let Some(nested) = info.nested_components.iter().find(|p| {
+            let lower = p
+                .file_name()
+                .and_then(|s| s.to_str())
+                .unwrap_or_default()
+                .to_ascii_lowercase();
+            lower.starts_with("libcef") || lower.starts_with("libjcef") || lower == "jcef_helper"
+        }) {
+            let name = nested
+                .file_name()
+                .and_then(|s| s.to_str())
+                .unwrap_or("libcef")
+                .to_owned();
+            let is_jcef = has_jcef || name.to_ascii_lowercase().contains("jcef");
+            return Some((name, is_jcef));
+        }
+        None
+    }
+
+    pub(super) fn macos_electron_markers(&mut self) -> (Option<bool>, ElectronFuseState) {
         let EvidenceSource::MacOs {
             info,
             overrides,
@@ -143,14 +221,20 @@ impl<'a> HostEvidence<'a> {
             ..
         } = &mut self.source
         else {
-            return (None, None);
+            return (None, ElectronFuseState::default());
         };
         if let Some(cached) = *electron_markers {
             return cached;
         }
         let scanned =
             if overrides.has_handle_scope.is_some() || overrides.has_electron_fuse.is_some() {
-                (overrides.has_handle_scope, overrides.has_electron_fuse)
+                (
+                    overrides.has_handle_scope,
+                    ElectronFuseState {
+                        found: overrides.has_electron_fuse.unwrap_or(false),
+                        ..ElectronFuseState::default()
+                    },
+                )
             } else if let Some(fw_exe) = info
                 .framework_details
                 .iter()
@@ -160,32 +244,29 @@ impl<'a> HostEvidence<'a> {
                 })
                 .and_then(|f| f.executable.as_deref())
             {
-                let markers = scan_binary_markers(
-                    fw_exe,
-                    &[HANDLE_SCOPE_SYMBOL, ELECTRON_FUSE_V1, ELECTRON_FUSE_V2],
-                );
-                (Some(markers[0]), Some(markers[1] || markers[2]))
+                let markers = scan_binary_markers(fw_exe, &[HANDLE_SCOPE_SYMBOL]);
+                let fuse = scan_electron_fuses(fw_exe);
+                (Some(markers[0]), fuse)
             } else {
-                (None, None)
+                (None, ElectronFuseState::default())
             };
         *electron_markers = Some(scanned);
         scanned
     }
 
-    pub(super) fn directory_electron_fuse(&mut self) -> bool {
+    pub(super) fn directory_electron_fuse(&mut self) -> ElectronFuseState {
         let EvidenceSource::Directory {
             layout, exe_fuse, ..
         } = &mut self.source
         else {
-            return false;
+            return ElectronFuseState::default();
         };
         if let Some(cached) = *exe_fuse {
             return cached;
         }
-        let hits = scan_binary_markers(&layout.executable, &[ELECTRON_FUSE_V1, ELECTRON_FUSE_V2]);
-        let found = hits.iter().any(|&b| b);
-        *exe_fuse = Some(found);
-        found
+        let state = scan_electron_fuses(&layout.executable);
+        *exe_fuse = Some(state);
+        state
     }
 
     pub(super) fn directory_webview2_static_loader(&mut self) -> bool {
@@ -306,6 +387,16 @@ pub(crate) fn is_sibling_primary_exe(path: &Path, layout: &WindowsAppLayout) -> 
         && !injectra_platform_windows::is_auxiliary_exe_path(path)
 }
 
+fn is_qtwebengine_name(name: &str) -> bool {
+    let lower = name.to_ascii_lowercase();
+    lower == "qt6webenginecore.dll"
+        || lower == "qt5webenginecore.dll"
+        || lower.starts_with("libqt6webenginecore.so")
+        || lower.starts_with("libqt5webenginecore.so")
+        || lower.starts_with("libqt6webenginecore")
+        || lower.starts_with("libqt5webenginecore")
+}
+
 fn index_directory_layout(layout: &WindowsAppLayout) -> DirectoryIndex {
     let mut base_detected = Vec::new();
     if let Some(arch) = layout.pe_arch {
@@ -317,6 +408,8 @@ fn index_directory_layout(layout: &WindowsAppLayout) -> DirectoryIndex {
 
     let mut has_nw = false;
     let mut has_cef = false;
+    let mut has_jcef = false;
+    let mut has_qtwebengine = false;
     let mut has_gecko = false;
     let mut has_webview2_dll = false;
     let electron_resources = layout.resources_dirs.first().cloned();
@@ -326,11 +419,25 @@ fn index_directory_layout(layout: &WindowsAppLayout) -> DirectoryIndex {
             .file_name()
             .and_then(|s| s.to_str())
             .unwrap_or_default();
+        let path_lower = file.to_string_lossy().to_ascii_lowercase();
         if name.eq_ignore_ascii_case("nw.dll") || name == "libnw.so" {
             has_nw = true;
             push_unique(&mut base_detected, name);
         } else if name.eq_ignore_ascii_case("libcef.dll") || name == "libcef.so" {
             has_cef = true;
+            if path_lower.contains("/jbr/") || path_lower.contains("\\jbr\\") {
+                has_jcef = true;
+            }
+            push_unique(&mut base_detected, name);
+        } else if name.eq_ignore_ascii_case("jcef.dll")
+            || name == "libjcef.so"
+            || name.eq_ignore_ascii_case("jcef_helper.exe")
+        {
+            has_cef = true;
+            has_jcef = true;
+            push_unique(&mut base_detected, name);
+        } else if is_qtwebengine_name(name) {
+            has_qtwebengine = true;
             push_unique(&mut base_detected, name);
         } else if name.eq_ignore_ascii_case("xul.dll") || name == "libxul.so" {
             has_gecko = true;
@@ -351,10 +458,36 @@ fn index_directory_layout(layout: &WindowsAppLayout) -> DirectoryIndex {
         }
     }
 
+    // Supplement file-based layout signals with PE Import / Delay-Import tables.
+    for imported in &layout.imported_dlls {
+        if is_qtwebengine_name(imported) {
+            has_qtwebengine = true;
+            push_unique(&mut base_detected, &format!("pe-import:{imported}"));
+        } else if imported.eq_ignore_ascii_case("WebView2Loader.dll") {
+            has_webview2_dll = true;
+            push_unique(&mut base_detected, &format!("pe-import:{imported}"));
+        } else if imported.eq_ignore_ascii_case("libcef.dll") {
+            has_cef = true;
+            push_unique(&mut base_detected, &format!("pe-import:{imported}"));
+        } else if imported.eq_ignore_ascii_case("jcef.dll") {
+            has_cef = true;
+            has_jcef = true;
+            push_unique(&mut base_detected, &format!("pe-import:{imported}"));
+        } else if imported.eq_ignore_ascii_case("nw.dll") {
+            has_nw = true;
+            push_unique(&mut base_detected, &format!("pe-import:{imported}"));
+        } else if imported.eq_ignore_ascii_case("xul.dll") {
+            has_gecko = true;
+            push_unique(&mut base_detected, &format!("pe-import:{imported}"));
+        }
+    }
+
     DirectoryIndex {
         base_detected,
         has_nw,
         has_cef,
+        has_jcef,
+        has_qtwebengine,
         has_gecko,
         has_webview2_dll,
         electron_resources,

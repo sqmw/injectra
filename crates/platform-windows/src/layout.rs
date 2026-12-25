@@ -11,7 +11,9 @@ pub struct WindowsAppLayout {
     pub root_dir: PathBuf,
     pub component_dir: PathBuf,
     pub executable: PathBuf,
+    pub alternate_executables: Vec<PathBuf>,
     pub pe_arch: Option<PeArch>,
+    pub imported_dlls: Vec<String>,
     pub component_files: Vec<PathBuf>,
     pub resources_dirs: Vec<PathBuf>,
     pub asar_integrity: Vec<PeIntegrityRecord>,
@@ -46,7 +48,13 @@ pub fn is_auxiliary_exe_path(path: &Path) -> bool {
     lower.starts_with("unins")
         || lower.starts_with("uninstall")
         || lower == "update.exe"
+        || lower == "updater.exe"
         || lower == "squirrel.exe"
+        || lower == "qtwebengineprocess.exe"
+        || lower == "jcef_helper.exe"
+        || lower == "cef_subprocess.exe"
+        || lower == "msedgewebview2.exe"
+        || lower == "plugin-container.exe"
         || lower.ends_with("_executionstub.exe")
         || lower.ends_with("_proxy.exe")
         || lower.ends_with("_helper.exe")
@@ -101,6 +109,104 @@ pub(crate) fn is_pe_extension(path: &Path) -> bool {
     path.extension()
         .and_then(|s| s.to_str())
         .is_some_and(|e| e.eq_ignore_ascii_case("exe") || e.eq_ignore_ascii_case("dll"))
+}
+
+fn is_known_engine_binary(path: &Path) -> bool {
+    let Some(name) = path.file_name().and_then(|s| s.to_str()) else {
+        return false;
+    };
+    let lower = name.to_ascii_lowercase();
+    matches!(
+        lower.as_str(),
+        "qt6webenginecore.dll"
+            | "qt5webenginecore.dll"
+            | "libcef.dll"
+            | "libcef.so"
+            | "jcef.dll"
+            | "libjcef.so"
+            | "webview2loader.dll"
+            | "nw.dll"
+            | "libnw.so"
+            | "xul.dll"
+            | "libxul.so"
+            | "chrome.dll"
+    ) || lower.starts_with("libqt6webenginecore.so")
+        || lower.starts_with("libqt5webenginecore.so")
+}
+
+fn is_data_dir_name(name: &str) -> bool {
+    matches!(
+        name.to_ascii_lowercase().as_str(),
+        "user data"
+            | "userdata"
+            | "update"
+            | "update_data"
+            | "updates"
+            | "unpack"
+            | "cache"
+            | "temp"
+            | "logs"
+    )
+}
+
+fn walk_engine_binaries(root: &Path, max_depth: usize, max_entries: usize) -> Vec<PathBuf> {
+    let mut files = Vec::new();
+    let mut stack = vec![(root.to_path_buf(), 0usize)];
+    while let Some((dir, depth)) = stack.pop() {
+        if files.len() >= max_entries {
+            break;
+        }
+        let Ok(entries) = fs::read_dir(&dir) else {
+            continue;
+        };
+        let mut children: Vec<PathBuf> = entries.flatten().map(|e| e.path()).collect();
+        children.sort();
+        for path in children {
+            if files.len() >= max_entries {
+                break;
+            }
+            if path.is_symlink() {
+                continue;
+            }
+            if path.is_dir() {
+                if depth < max_depth
+                    && path
+                        .file_name()
+                        .and_then(|s| s.to_str())
+                        .is_none_or(|n| !is_data_dir_name(n))
+                {
+                    stack.push((path, depth + 1));
+                }
+            } else if is_known_engine_binary(&path) {
+                files.push(path);
+            }
+        }
+    }
+    files
+}
+
+fn infer_file_root_dir(parent: &Path) -> PathBuf {
+    let is_bin = parent
+        .file_name()
+        .and_then(|s| s.to_str())
+        .is_some_and(|n| n.eq_ignore_ascii_case("bin"));
+    if is_bin
+        && let Some(grandparent) = parent.parent()
+        && [
+            "lib",
+            "resources",
+            "jbr",
+            "plugins",
+            "app",
+            "PyQt6",
+            "PySide6",
+        ]
+        .iter()
+        .any(|sub| grandparent.join(sub).is_dir())
+    {
+        return grandparent.to_path_buf();
+    }
+    parent.to_path_buf()
 }
 
 /// Bounded symlink-skipping iterative DFS file collector parameterized by predicate.
@@ -285,7 +391,7 @@ pub fn inspect_layout(path: &Path) -> Result<WindowsAppLayout> {
                 "executable has no parent directory",
             )
         })?;
-        (parent.to_path_buf(), Some(canonical))
+        (infer_file_root_dir(parent), Some(canonical))
     } else if canonical.is_dir() {
         (canonical, None)
     } else {
@@ -299,6 +405,11 @@ pub fn inspect_layout(path: &Path) -> Result<WindowsAppLayout> {
     for pe in walk_files(&root_dir, 4, 1024, is_pe_extension) {
         if !component_files.iter().any(|existing| existing == &pe) {
             component_files.push(pe);
+        }
+    }
+    for deep in walk_engine_binaries(&root_dir, 7, 64) {
+        if !component_files.iter().any(|existing| existing == &deep) {
+            component_files.push(deep);
         }
     }
     let mut resources_dirs = Vec::new();
@@ -344,26 +455,59 @@ pub fn inspect_layout(path: &Path) -> Result<WindowsAppLayout> {
         .map(Path::to_path_buf)
         .unwrap_or_else(|| root_dir.clone());
 
+    let mut alternate_executables: Vec<PathBuf> = component_files
+        .iter()
+        .filter(|p| {
+            *p != &executable
+                && (p.parent() == Some(component_dir.as_path())
+                    || p.parent() == Some(root_dir.as_path()))
+                && is_executable_file(p)
+                && !is_auxiliary_exe_path(p)
+        })
+        .cloned()
+        .collect();
+    alternate_executables.sort();
+    alternate_executables.dedup();
+
     let pe_summary = inspect_pe(&executable);
     let pe_arch = pe_summary.as_ref().map(|s| s.arch);
+    let mut imported_dlls = pe_summary
+        .as_ref()
+        .map(|s| s.imported_dlls.clone())
+        .unwrap_or_default();
     let mut asar_integrity = pe_summary.map(|s| s.asar_integrity).unwrap_or_default();
 
-    if asar_integrity.is_empty() {
-        for file in component_files
-            .iter()
-            .filter(|p| {
-                p.parent() == Some(component_dir.as_path())
-                    && p.extension()
-                        .and_then(|s| s.to_str())
-                        .is_some_and(|e| e.eq_ignore_ascii_case("dll"))
-            })
-            .take(32)
+    let exe_stem = executable.file_stem().and_then(|s| s.to_str());
+    for file in component_files
+        .iter()
+        .filter(|p| {
+            p.parent() == Some(component_dir.as_path())
+                && p.extension()
+                    .and_then(|s| s.to_str())
+                    .is_some_and(|e| e.eq_ignore_ascii_case("dll"))
+        })
+        .take(32)
+    {
+        let same_stem = exe_stem.is_some_and(|stem| {
+            file.file_stem()
+                .and_then(|s| s.to_str())
+                .is_some_and(|ds| ds.eq_ignore_ascii_case(stem))
+        });
+        if (asar_integrity.is_empty() || same_stem)
+            && let Some(summary) = inspect_pe(file)
         {
-            if let Some(summary) = inspect_pe(file)
-                && !summary.asar_integrity.is_empty()
-            {
+            if asar_integrity.is_empty() && !summary.asar_integrity.is_empty() {
                 asar_integrity = summary.asar_integrity;
-                break;
+            }
+            if same_stem {
+                for dll in summary.imported_dlls {
+                    if !imported_dlls
+                        .iter()
+                        .any(|existing| existing.eq_ignore_ascii_case(&dll))
+                    {
+                        imported_dlls.push(dll);
+                    }
+                }
             }
         }
     }
@@ -372,7 +516,9 @@ pub fn inspect_layout(path: &Path) -> Result<WindowsAppLayout> {
         root_dir,
         component_dir,
         executable,
+        alternate_executables,
         pe_arch,
+        imported_dlls,
         component_files,
         resources_dirs,
         asar_integrity,
@@ -541,6 +687,64 @@ mod tests {
             layout.executable,
             normalize_canonical_path(&main_exe).unwrap()
         );
+
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn discovers_deep_pyqt6_qtwebengine_jcef_and_bin_sub_executables() {
+        let dir = std::env::temp_dir().join(format!(
+            "injectra-win-deep-engine-{}",
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let app_root = dir.join("ReaderSuite");
+        let bin_dir = app_root.join("bin");
+        let deep_qt = app_root
+            .join("lib")
+            .join("python3")
+            .join("site-packages")
+            .join("PyQt6")
+            .join("Qt6")
+            .join("bin");
+        fs::create_dir_all(&bin_dir).unwrap();
+        fs::create_dir_all(&deep_qt).unwrap();
+
+        let primary = bin_dir.join("suite.exe");
+        let viewer = bin_dir.join("ebook-viewer.exe");
+        let helper = bin_dir.join("QtWebEngineProcess.exe");
+        let qt_dll = deep_qt.join("Qt6WebEngineCore.dll");
+        fs::write(&primary, b"MZ").unwrap();
+        fs::write(&viewer, b"MZ").unwrap();
+        fs::write(&helper, b"MZ").unwrap();
+        fs::write(&qt_dll, b"MZ").unwrap();
+
+        // Passing bin/ebook-viewer.exe ascends to ReaderSuite root and finds depth-6 Qt6WebEngineCore.dll.
+        let layout = inspect_layout(&viewer).unwrap();
+        assert_eq!(
+            layout.root_dir,
+            normalize_canonical_path(&app_root).unwrap()
+        );
+        assert_eq!(
+            layout.executable,
+            normalize_canonical_path(&viewer).unwrap()
+        );
+        assert_eq!(
+            layout.alternate_executables,
+            vec![normalize_canonical_path(&primary).unwrap()]
+        );
+        assert!(
+            layout
+                .component_files
+                .iter()
+                .any(|p| p == &normalize_canonical_path(&qt_dll).unwrap())
+        );
+        assert!(is_auxiliary_exe_path(&helper));
+        assert!(is_auxiliary_exe_path(Path::new("jcef_helper.exe")));
+        assert!(is_auxiliary_exe_path(Path::new("msedgewebview2.exe")));
+        assert!(is_auxiliary_exe_path(Path::new("plugin-container.exe")));
 
         let _ = fs::remove_dir_all(&dir);
     }

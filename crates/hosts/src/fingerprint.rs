@@ -209,7 +209,9 @@ pub fn compute_exe_digest(executable: &Path) -> Result<ExeDigest> {
 /// (never triggers full binary marker scanning or codesign/otool).
 pub fn resolve_fast_executable(app: &Path) -> Result<PathBuf> {
     let canonical = injectra_platform_common::normalize_canonical_path(app)?;
-    if cfg!(target_os = "macos") && canonical.extension().and_then(|s| s.to_str()) == Some("app") {
+    if cfg!(target_os = "macos")
+        && injectra_platform_macos::find_enclosing_app_bundle(&canonical).is_some()
+    {
         return injectra_platform_macos::resolve_executable(&canonical);
     }
     let layout = injectra_platform_windows::inspect_layout(&canonical)?;
@@ -230,7 +232,7 @@ pub fn verify_host_fingerprint(
 
     let canonical = injectra_platform_common::normalize_canonical_path(app)?;
     let (fast_executable, snapshot, format) = if cfg!(target_os = "macos")
-        && canonical.extension().and_then(|s| s.to_str()) == Some("app")
+        && injectra_platform_macos::find_enclosing_app_bundle(&canonical).is_some()
     {
         let info = injectra_platform_macos::inspect_app(&canonical)?;
         let snapshot = crate::companions::macos(&info);

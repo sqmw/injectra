@@ -24,7 +24,12 @@ impl WaitStage {
     pub(super) fn satisfied_by(self, stage: &str) -> bool {
         match self {
             Self::WebReadyCdp => stage == "web_ready_cdp",
-            Self::WebEngineLoaded => matches!(stage, "web_engine_loaded" | "web_ready_cdp"),
+            Self::WebEngineLoaded => {
+                matches!(
+                    stage,
+                    "web_engine_loaded" | "web_ready_cdp" | "web_ready_bidi"
+                )
+            }
         }
     }
 }

@@ -105,6 +105,82 @@ pub fn list_running_processes() -> Result<Vec<RunningProcess>> {
     }
 }
 
+#[cfg_attr(not(windows), allow(dead_code))]
+fn parse_windows_loopback_ports(raw: &str) -> Vec<u16> {
+    let mut ports = Vec::new();
+    let trimmed = raw.trim().trim_start_matches('\u{feff}');
+    if trimmed.is_empty() || trimmed == "null" {
+        return ports;
+    }
+    if let Ok(val) = serde_json::from_str::<serde_json::Value>(trimmed) {
+        let items: Vec<&serde_json::Value> = if let Some(arr) = val.as_array() {
+            arr.iter().collect()
+        } else if val.is_object() {
+            vec![&val]
+        } else {
+            Vec::new()
+        };
+        for item in items {
+            let addr = item
+                .get("LocalAddress")
+                .and_then(|v| v.as_str())
+                .unwrap_or_default();
+            if !matches!(addr, "127.0.0.1" | "::1" | "0.0.0.0" | "::") {
+                continue;
+            }
+            if let Some(port) = item
+                .get("LocalPort")
+                .and_then(|v| v.as_u64())
+                .and_then(|p| u16::try_from(p).ok())
+                .filter(|&p| p > 0)
+                && !ports.contains(&port)
+            {
+                ports.push(port);
+            }
+        }
+        ports.sort_unstable();
+        return ports;
+    }
+    // Fallback parser for `netstat -ano -p tcp` lines: `TCP 127.0.0.1:9222 0.0.0.0:0 LISTENING 1234`
+    for line in trimmed.lines() {
+        let parts: Vec<&str> = line.split_whitespace().collect();
+        if parts.len() >= 4
+            && parts[0].eq_ignore_ascii_case("TCP")
+            && parts[3].eq_ignore_ascii_case("LISTENING")
+            && let Some((host, port_str)) = parts[1].rsplit_once(':')
+            && matches!(host, "127.0.0.1" | "[::1]" | "0.0.0.0" | "[::]")
+            && let Ok(port) = port_str.parse::<u16>()
+            && port > 0
+            && !ports.contains(&port)
+        {
+            ports.push(port);
+        }
+    }
+    ports.sort_unstable();
+    ports
+}
+
+pub fn list_process_listening_loopback_ports(_pid: u32) -> Vec<u16> {
+    #[cfg(windows)]
+    {
+        let script = format!(
+            "[Console]::OutputEncoding=[System.Text.Encoding]::UTF8;try{{@(Get-NetTCPConnection -OwningProcess {_pid} -State Listen -ErrorAction Stop | Select-Object LocalAddress,LocalPort) | ConvertTo-Json -Compress}}catch{{'[]'}}"
+        );
+        if let Ok(output) = std::process::Command::new("powershell.exe")
+            .args(["-NoProfile", "-NonInteractive", "-Command", &script])
+            .output()
+            && output.status.success()
+        {
+            return parse_windows_loopback_ports(&String::from_utf8_lossy(&output.stdout));
+        }
+        Vec::new()
+    }
+    #[cfg(not(windows))]
+    {
+        Vec::new()
+    }
+}
+
 pub fn list_process_modules(_pid: u32) -> Result<Vec<PathBuf>> {
     #[cfg(windows)]
     {
@@ -160,5 +236,10 @@ mod tests {
         );
         assert_eq!(mods.len(), 2);
         assert!(parse_process_modules_json("null").is_empty());
+
+        let ports_json = r#"[{"LocalAddress":"127.0.0.1","LocalPort":9222},{"LocalAddress":"::1","LocalPort":9333},{"LocalAddress":"10.0.0.2","LocalPort":8080}]"#;
+        assert_eq!(parse_windows_loopback_ports(ports_json), vec![9222, 9333]);
+        let netstat = "  TCP    127.0.0.1:9444    0.0.0.0:0    LISTENING    4242\n  TCP    192.168.1.2:80    0.0.0.0:0    LISTENING    4242\n";
+        assert_eq!(parse_windows_loopback_ports(netstat), vec![9444]);
     }
 }

@@ -3,13 +3,19 @@ use super::process::detect_macos_web_engine_loaded;
 use super::{
     WaitStage, discover_running,
     loopback::prepare_loopback_command,
-    probe::extract_cdp_port,
+    probe::{extract_cdp_port, is_bidi_endpoint_ready},
     process::{RawProcess, is_auxiliary_process},
     wait_for_host_stage,
 };
 use crate::{HostFamily, inspect::launch_plan_for_host};
 use injectra_core::ErrorKind;
-use std::{fs, path::PathBuf};
+use std::{
+    fs,
+    io::{Read, Write},
+    net::{Ipv4Addr, TcpListener},
+    path::PathBuf,
+    thread,
+};
 
 #[test]
 fn extracts_cdp_port_and_classifies_auxiliary_processes() {
@@ -63,8 +69,30 @@ fn discover_running_requires_app_or_pid() {
         )
     );
     assert!(WaitStage::WebEngineLoaded.satisfied_by("web_ready_cdp"));
+    assert!(WaitStage::WebEngineLoaded.satisfied_by("web_ready_bidi"));
     assert!(WaitStage::WebEngineLoaded.satisfied_by("web_engine_loaded"));
     assert!(!WaitStage::WebReadyCdp.satisfied_by("web_engine_loaded"));
+}
+
+#[test]
+fn probes_webdriver_bidi_status_endpoint_over_loopback() {
+    let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let handle = thread::spawn(move || {
+        if let Ok((mut stream, _)) = listener.accept() {
+            let mut req = [0u8; 512];
+            let _ = stream.read(&mut req);
+            let body = r#"{"value":{"ready":true,"message":""}}"#;
+            let resp = format!(
+                "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                body.len(),
+                body
+            );
+            let _ = stream.write_all(resp.as_bytes());
+        }
+    });
+    assert!(is_bidi_endpoint_ready(port));
+    let _ = handle.join();
 }
 
 #[test]
@@ -73,13 +101,21 @@ fn prepare_loopback_command_respects_user_profile_vs_isolated_sandbox() {
     let exe = PathBuf::from("/tmp/fake-app/App");
     let cdp_plan =
         launch_plan_for_host(exe.clone(), HostFamily::Electron, "chromium", 9222).unwrap();
-    let (_cmd_user, args_user) =
-        prepare_loopback_command(&cdp_plan, "chromium", "cdp", None, &[], &empty_env);
+    let (_cmd_user, args_user) = prepare_loopback_command(
+        &cdp_plan,
+        HostFamily::Electron,
+        "chromium",
+        "cdp",
+        None,
+        &[],
+        &empty_env,
+    );
     assert!(!args_user.iter().any(|a| a.starts_with("--user-data-dir=")));
 
     let sandbox_dir = PathBuf::from("/tmp/isolated-prof");
     let (_cmd_iso, args_iso) = prepare_loopback_command(
         &cdp_plan,
+        HostFamily::Electron,
         "chromium",
         "cdp",
         Some(&sandbox_dir),
@@ -92,12 +128,37 @@ fn prepare_loopback_command_respects_user_profile_vs_isolated_sandbox() {
             .any(|a| a == &format!("--user-data-dir={}", sandbox_dir.display()))
     );
 
+    // QtWebEngine never appends --user-data-dir on argv and activates CDP via environment variables.
+    let qt_plan =
+        launch_plan_for_host(exe.clone(), HostFamily::QtWebEngine, "chromium", 9225).unwrap();
+    let (cmd_qt, args_qt) = prepare_loopback_command(
+        &qt_plan,
+        HostFamily::QtWebEngine,
+        "chromium",
+        "cdp",
+        Some(&sandbox_dir),
+        &[],
+        &empty_env,
+    );
+    assert!(args_qt.is_empty());
+    assert!(cmd_qt.get_envs().any(|(k, v)| {
+        k == "QTWEBENGINE_REMOTE_DEBUGGING" && v == Some(std::ffi::OsStr::new("127.0.0.1:9225"))
+    }));
+
     let gecko_plan = launch_plan_for_host(exe.clone(), HostFamily::Gecko, "gecko", 9333).unwrap();
-    let (_cmd_gu, args_gu) =
-        prepare_loopback_command(&gecko_plan, "gecko", "gecko-bidi", None, &[], &empty_env);
+    let (_cmd_gu, args_gu) = prepare_loopback_command(
+        &gecko_plan,
+        HostFamily::Gecko,
+        "gecko",
+        "gecko-bidi",
+        None,
+        &[],
+        &empty_env,
+    );
     assert!(!args_gu.iter().any(|a| a == "-profile"));
     let (_cmd_gi, args_gi) = prepare_loopback_command(
         &gecko_plan,
+        HostFamily::Gecko,
         "gecko",
         "gecko-bidi",
         Some(&sandbox_dir),
@@ -107,8 +168,15 @@ fn prepare_loopback_command_respects_user_profile_vs_isolated_sandbox() {
     assert_eq!(&args_gi[0], "-profile");
 
     let wv2_plan = launch_plan_for_host(exe, HostFamily::SystemWebview, "webview2", 9444).unwrap();
-    let (cmd_wv2_user, args_wv2_user) =
-        prepare_loopback_command(&wv2_plan, "webview2", "cdp", None, &[], &empty_env);
+    let (cmd_wv2_user, args_wv2_user) = prepare_loopback_command(
+        &wv2_plan,
+        HostFamily::SystemWebview,
+        "webview2",
+        "cdp",
+        None,
+        &[],
+        &empty_env,
+    );
     assert!(args_wv2_user.is_empty());
     assert!(
         !cmd_wv2_user
@@ -118,6 +186,7 @@ fn prepare_loopback_command_respects_user_profile_vs_isolated_sandbox() {
     let custom_env = std::collections::BTreeMap::from([("INJECTRA_EXTRA".into(), "1".into())]);
     let (cmd_wv2_iso, _args_wv2_iso) = prepare_loopback_command(
         &wv2_plan,
+        HostFamily::SystemWebview,
         "webview2",
         "cdp",
         Some(&sandbox_dir),
@@ -152,4 +221,9 @@ fn macos_web_engine_detection_ignores_generic_system_frameworks() {
         ),
     ];
     assert!(detect_macos_web_engine_loaded(&with_qt));
+
+    let with_jcef = vec![PathBuf::from(
+        "/Applications/IDE.app/Contents/jbr/Contents/Home/lib/libjcef.dylib",
+    )];
+    assert!(detect_macos_web_engine_loaded(&with_jcef));
 }

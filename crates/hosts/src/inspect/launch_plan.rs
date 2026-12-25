@@ -17,6 +17,7 @@ pub(crate) fn launch_plan_for_host(
     }
     match host_family {
         HostFamily::Gecko => Ok(gecko_bidi_plan(executable, port)),
+        HostFamily::QtWebEngine => Ok(qtwebengine_cdp_plan(executable, port)),
         HostFamily::SystemWebview => {
             if engine == "webview2" {
                 Ok(webview2_cdp_plan(executable, port))
@@ -29,7 +30,8 @@ pub(crate) fn launch_plan_for_host(
                 ))
             }
         }
-        HostFamily::Electron | HostFamily::Nwjs | HostFamily::Cef | HostFamily::CustomChromium => {
+        HostFamily::CustomChromium => Ok(custom_chromium_cdp_plan(executable, port)),
+        HostFamily::Electron | HostFamily::Nwjs | HostFamily::Cef => {
             Ok(chromium_cdp_plan(executable, port))
         }
     }
@@ -44,6 +46,36 @@ pub(super) fn chromium_cdp_plan(executable: PathBuf, port: u16) -> LaunchPlan {
         ],
         environment: BTreeMap::new(),
         note: "Plan only; does not launch, restart or modify the app. Verify loopback binding and target identity before injection.",
+    }
+}
+
+pub(super) fn custom_chromium_cdp_plan(executable: PathBuf, port: u16) -> LaunchPlan {
+    LaunchPlan {
+        executable,
+        arguments: vec![
+            format!("--remote-debugging-port={port}"),
+            "--remote-debugging-address=127.0.0.1".into(),
+        ],
+        environment: BTreeMap::new(),
+        note: "Plan only; does not launch, restart or modify the app. Chromium 136+ browsers require a non-default --user-data-dir for --remote-debugging-port; verify loopback binding and target identity before injection.",
+    }
+}
+
+pub(super) fn qtwebengine_cdp_plan(executable: PathBuf, port: u16) -> LaunchPlan {
+    let mut environment = BTreeMap::new();
+    environment.insert(
+        "QTWEBENGINE_REMOTE_DEBUGGING".into(),
+        format!("127.0.0.1:{port}"),
+    );
+    environment.insert(
+        "QTWEBENGINE_CHROMIUM_FLAGS".into(),
+        "--remote-allow-origins=*".into(),
+    );
+    LaunchPlan {
+        executable,
+        arguments: Vec::new(),
+        environment,
+        note: "Plan only; does not launch, restart or modify the app. QtWebEngine activates CDP via environment variables without Chromium CLI flags; verify loopback binding and target identity before injection.",
     }
 }
 

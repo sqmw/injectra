@@ -116,6 +116,11 @@ pub(crate) fn macos(info: &ApplicationInfo) -> Result<CompanionSentinel> {
         .iter()
         .filter_map(|f| f.executable.clone())
         .collect();
+    for nested in &info.nested_components {
+        if nested.starts_with(&info.bundle_path) && nested.is_file() {
+            files.push(nested.clone());
+        }
+    }
     for path in ["Contents/Info.plist", "Contents/MacOS/XUL"] {
         let path = info.bundle_path.join(path);
         if path.try_exists()? {
@@ -137,18 +142,29 @@ pub(crate) fn directory(layout: &WindowsAppLayout) -> Result<CompanionSentinel> 
             .file_name()
             .and_then(|s| s.to_str())
             .unwrap_or_default();
+        let lower = name.to_ascii_lowercase();
         if [
             "nw.dll",
             "libnw.so",
+            "libnw.dylib",
             "libcef.dll",
             "libcef.so",
+            "libcef.dylib",
+            "jcef.dll",
+            "libjcef.so",
+            "libjcef.dylib",
+            "qt6webenginecore.dll",
+            "qt5webenginecore.dll",
             "xul.dll",
             "libxul.so",
-            "WebView2Loader.dll",
+            "libxul.dylib",
+            "webview2loader.dll",
             "chrome.dll",
         ]
         .iter()
-        .any(|f| name.eq_ignore_ascii_case(f))
+        .any(|f| lower == *f)
+            || lower.starts_with("libqt6webenginecore.so")
+            || lower.starts_with("libqt5webenginecore.so")
             || crate::inspect::evidence::is_sibling_primary_exe(path, layout)
         {
             files.push(path.clone());
@@ -165,15 +181,21 @@ pub(crate) fn directory(layout: &WindowsAppLayout) -> Result<CompanionSentinel> 
 
 /// Keep the candidate set identical for the structural scan and L1.
 pub(crate) fn component_candidates(layout: &WindowsAppLayout) -> Vec<PathBuf> {
-    let mut dlls: Vec<_> = layout
+    let mut libs: Vec<_> = layout
         .component_files
         .iter()
-        .filter(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("dll")))
+        .filter(|p| {
+            p.extension().is_some_and(|e| {
+                e.eq_ignore_ascii_case("dll")
+                    || e.eq_ignore_ascii_case("dylib")
+                    || e.eq_ignore_ascii_case("so")
+            })
+        })
         .filter_map(|p| {
             let len = fs::metadata(p).ok()?.len();
             (len >= 64 * 1024).then_some((len, p))
         })
         .collect();
-    dlls.sort_by_key(|v| std::cmp::Reverse(v.0));
-    dlls.into_iter().take(12).map(|(_, p)| p.clone()).collect()
+    libs.sort_by_key(|v| std::cmp::Reverse(v.0));
+    libs.into_iter().take(12).map(|(_, p)| p.clone()).collect()
 }

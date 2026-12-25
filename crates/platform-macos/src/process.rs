@@ -117,6 +117,54 @@ pub fn list_process_mapped_files_result(pid: u32) -> Result<Vec<PathBuf>> {
     Ok(parse_lsof_names(&String::from_utf8_lossy(&output.stdout)))
 }
 
+fn parse_lsof_loopback_ports(raw: &str) -> Vec<u16> {
+    let mut ports = Vec::new();
+    for line in raw.lines() {
+        let Some(name) = line.strip_prefix('n') else {
+            continue;
+        };
+        let Some((host, port_str)) = name.rsplit_once(':') else {
+            continue;
+        };
+        let is_loopback = matches!(host, "127.0.0.1" | "[::1]" | "localhost" | "*");
+        if !is_loopback {
+            continue;
+        }
+        if let Ok(port) = port_str.trim().parse::<u16>()
+            && port > 0
+            && !ports.contains(&port)
+        {
+            ports.push(port);
+        }
+    }
+    ports.sort_unstable();
+    ports
+}
+
+pub fn list_process_listening_loopback_ports(pid: u32) -> Vec<u16> {
+    if !cfg!(target_os = "macos") {
+        return Vec::new();
+    }
+    let Ok(output) = Command::new("/usr/sbin/lsof")
+        .args([
+            "-nP",
+            "-a",
+            "-iTCP",
+            "-sTCP:LISTEN",
+            "-Fn",
+            "-p",
+            &pid.to_string(),
+        ])
+        .output()
+    else {
+        return Vec::new();
+    };
+    if !output.status.success() {
+        return Vec::new();
+    }
+    parse_lsof_loopback_ports(&String::from_utf8_lossy(&output.stdout))
+}
+
 pub fn list_process_mapped_files(pid: u32) -> Vec<PathBuf> {
     list_process_mapped_files_result(pid).unwrap_or_default()
 }
@@ -144,5 +192,9 @@ mod tests {
         let mapped = parse_lsof_names(lsof);
         assert_eq!(mapped.len(), 2);
         assert!(mapped[1].to_string_lossy().contains("Electron Framework"));
+
+        let listen =
+            "p123\nf8\nn127.0.0.1:9222\nf9\nn[::1]:9333\nf10\nn192.168.1.5:8080\nf11\nn*:9444\n";
+        assert_eq!(parse_lsof_loopback_ports(listen), vec![9222, 9333, 9444]);
     }
 }

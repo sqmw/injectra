@@ -10,13 +10,21 @@ pub(super) const CHROMIUM_PORT_FILE_MARKER_UTF16: &[u8] =
 pub(super) const WEBVIEW2_STATIC_MARKER_UTF16: &[u8] =
     b"E\0m\0b\0e\0d\0d\0e\0d\0B\0r\0o\0w\0s\0e\0r\0W\0e\0b\0V\0i\0e\0w\0";
 
-fn find_subslice_bmh(haystack: &[u8], needle: &[u8]) -> bool {
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub(super) struct ElectronFuseState {
+    pub(super) found: bool,
+    pub(super) node_cli_inspect: Option<bool>,
+    pub(super) asar_integrity: Option<bool>,
+    pub(super) only_load_asar: Option<bool>,
+}
+
+fn find_subslice_pos_bmh(haystack: &[u8], needle: &[u8]) -> Option<usize> {
     let m = needle.len();
     if m == 0 {
-        return true;
+        return Some(0);
     }
     if haystack.len() < m {
-        return false;
+        return None;
     }
     let last = m - 1;
     let last_byte = needle[last];
@@ -29,11 +37,15 @@ fn find_subslice_bmh(haystack: &[u8], needle: &[u8]) -> bool {
     while i <= limit {
         let end_byte = haystack[i + last];
         if end_byte == last_byte && &haystack[i..i + m] == needle {
-            return true;
+            return Some(i);
         }
         i += shift[usize::from(end_byte)];
     }
-    false
+    None
+}
+
+fn find_subslice_bmh(haystack: &[u8], needle: &[u8]) -> bool {
+    find_subslice_pos_bmh(haystack, needle).is_some()
 }
 
 pub(super) fn scan_binary_markers(path: &Path, markers: &[&[u8]]) -> Vec<bool> {
@@ -66,4 +78,93 @@ pub(super) fn scan_binary_markers(path: &Path, markers: &[&[u8]]) -> Vec<bool> {
         carry = keep;
     }
     found
+}
+
+fn decode_fuse_flag(flags: &[u8], idx: usize) -> Option<bool> {
+    match flags.get(idx).copied() {
+        Some(b'1') => Some(true),
+        Some(b'0') => Some(false),
+        _ => None,
+    }
+}
+
+/// Scan an Electron binary or framework for the Fuse v1/v2 sentinel and decode key v1 fuse bits:
+/// `[sentinel 32B][version=1][length][fuse_0..fuse_N]` where index 3 is `EnableNodeCliInspectArguments`,
+/// index 4 is `EnableEmbeddedAsarIntegrityValidation`, and index 5 is `OnlyLoadAppFromAsar`.
+pub(super) fn scan_electron_fuses(path: &Path) -> ElectronFuseState {
+    let mut state = ElectronFuseState::default();
+    let Ok(mut file) = File::open(path) else {
+        return state;
+    };
+    // Need enough tail overlap past the 32-byte sentinel to decode `[version][len][<=32 flags]`.
+    let overlap = ELECTRON_FUSE_V1.len() + 36;
+    let chunk_size = 1024 * 1024;
+    let mut buf = vec![0u8; chunk_size + overlap];
+    let mut carry = 0usize;
+    while let Ok(n) = file.read(&mut buf[carry..]) {
+        if n == 0 {
+            break;
+        }
+        let valid = carry + n;
+        let window = &buf[..valid];
+        if let Some(pos) = find_subslice_pos_bmh(window, ELECTRON_FUSE_V1) {
+            state.found = true;
+            let after = pos + ELECTRON_FUSE_V1.len();
+            if let (Some(&ver), Some(&len)) = (window.get(after), window.get(after + 1)) {
+                let len = usize::from(len);
+                if ver == 1
+                    && (1..=32).contains(&len)
+                    && let Some(flags) = window.get(after + 2..after + 2 + len)
+                    && flags.iter().all(|&b| matches!(b, b'0' | b'1' | b'r'))
+                {
+                    state.node_cli_inspect = decode_fuse_flag(flags, 3);
+                    state.asar_integrity = decode_fuse_flag(flags, 4);
+                    state.only_load_asar = decode_fuse_flag(flags, 5);
+                    return state;
+                }
+            }
+        }
+        if !state.found && find_subslice_bmh(window, ELECTRON_FUSE_V2) {
+            state.found = true;
+        }
+        let keep = valid.min(overlap);
+        if keep > 0 {
+            buf.copy_within(valid - keep..valid, 0);
+        }
+        carry = keep;
+    }
+    state
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    #[test]
+    fn decodes_electron_fuse_v1_wire_bits() {
+        let dir = std::env::temp_dir().join(format!(
+            "injectra-fuse-scan-{}",
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&dir).unwrap();
+        let bin = dir.join("electron.bin");
+        let mut data = vec![0u8; 1024];
+        data.extend_from_slice(ELECTRON_FUSE_V1);
+        data.push(1); // version 1
+        data.push(6); // 6 fuse flags
+        // 0:RunAsNode=0, 1:Cookie=1, 2:NodeOptions=0, 3:NodeCliInspect=0, 4:AsarIntegrity=1, 5:OnlyLoadAsar=1
+        data.extend_from_slice(b"010011");
+        fs::write(&bin, &data).unwrap();
+
+        let state = scan_electron_fuses(&bin);
+        assert!(state.found);
+        assert_eq!(state.node_cli_inspect, Some(false));
+        assert_eq!(state.asar_integrity, Some(true));
+        assert_eq!(state.only_load_asar, Some(true));
+        let _ = fs::remove_dir_all(&dir);
+    }
 }

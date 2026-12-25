@@ -1,7 +1,11 @@
 use super::{
     HostFamily, InspectionReport,
+    binary_scan::ElectronFuseState,
     evidence::{EvidenceSource, HostEvidence},
-    launch_plan::{chromium_cdp_plan, gecko_bidi_plan, webview2_cdp_plan},
+    launch_plan::{
+        chromium_cdp_plan, custom_chromium_cdp_plan, gecko_bidi_plan, qtwebengine_cdp_plan,
+        webview2_cdp_plan,
+    },
     routes::{
         RouteAssessment, cdp_route, electron_prepare_route, gecko_bidi_route,
         macos_electron_routes, macos_wkwebview_routes, windows_v8_route, windows_webview2_routes,
@@ -28,6 +32,7 @@ impl DetectionOutcome {
         let target_path = evidence.target_path();
         let platform_format = evidence.platform_format();
         let executable = evidence.executable();
+        let alternate_executables = evidence.alternate_executables();
         let host_fingerprint = HostFingerprint::from_parts(
             platform_format,
             self.host_family,
@@ -40,6 +45,7 @@ impl DetectionOutcome {
             target_path,
             platform_format,
             executable,
+            alternate_executables,
             host_family: self.host_family,
             engine: self.engine,
             detected_components: self.detected_components,
@@ -52,8 +58,24 @@ impl DetectionOutcome {
     }
 }
 
+fn append_fuse_components(detected: &mut Vec<String>, fuse: ElectronFuseState) {
+    if !fuse.found {
+        return;
+    }
+    detected.push("electron-fuse".into());
+    if fuse.asar_integrity == Some(true) {
+        detected.push("electron-fuse:asar-integrity".into());
+    }
+    if fuse.only_load_asar == Some(true) {
+        detected.push("electron-fuse:only-load-asar".into());
+    }
+    if fuse.node_cli_inspect == Some(false) {
+        detected.push("electron-fuse:inspect-disabled".into());
+    }
+}
+
 /// Strategy / Chain-of-Responsibility detector for one Web UI host family.
-/// Adding a new host family (e.g., QtWebEngine) implements this trait and appends to
+/// Adding a new host family implements this trait and appends to
 /// [`HostDetectorRegistry`] without editing existing detectors (OCP).
 trait HostDetector {
     fn detect(
@@ -66,6 +88,7 @@ trait HostDetector {
 struct ElectronDetector;
 struct NwjsDetector;
 struct CefDetector;
+struct QtWebEngineDetector;
 struct GeckoDetector;
 struct SystemWebviewDetector;
 struct CustomChromiumDetector;
@@ -82,7 +105,7 @@ impl HostDetector for ElectronDetector {
                 "Electron Framework.framework",
             )?;
             let (dir_name, version) = (fw.dir_name.clone(), fw.version.clone());
-            let (has_handle_scope, has_fuse) = evidence.macos_electron_markers();
+            let (has_handle_scope, fuse) = evidence.macos_electron_markers();
             let EvidenceSource::MacOs { info, .. } = &evidence.source else {
                 unreachable!()
             };
@@ -90,9 +113,7 @@ impl HostDetector for ElectronDetector {
             if let Some(v) = version {
                 detected.push(format!("electron-framework:{v}"));
             }
-            if has_fuse == Some(true) {
-                detected.push("electron-fuse".into());
-            }
+            append_fuse_components(&mut detected, fuse);
             let package = probe_electron_package(&info.resources_dir);
             let routes = macos_electron_routes(&info.codesign, has_handle_scope, &package);
             return Some(DetectionOutcome {
@@ -105,17 +126,15 @@ impl HostDetector for ElectronDetector {
             });
         }
 
-        let has_fuse = evidence.directory_electron_fuse();
+        let fuse = evidence.directory_electron_fuse();
         let EvidenceSource::Directory { layout, index, .. } = &evidence.source else {
             return None;
         };
-        if index.electron_resources.is_none() && !has_fuse {
+        if index.electron_resources.is_none() && !fuse.found {
             return None;
         }
         let mut detected = index.base_detected.clone();
-        if has_fuse {
-            detected.push("electron-fuse".into());
-        }
+        append_fuse_components(&mut detected, fuse);
         let package = index
             .electron_resources
             .as_deref()
@@ -181,36 +200,78 @@ impl HostDetector for CefDetector {
         evidence: &mut HostEvidence<'_>,
         port: Option<u16>,
     ) -> Option<DetectionOutcome> {
-        let (detected, executable, prereq) = match &evidence.source {
+        let (mut detected, executable, has_jcef, prereq) = match &evidence.source {
             EvidenceSource::MacOs { info, .. } => {
-                let fw = evidence.macos_framework(
-                    "org.cef.framework",
-                    "Chromium Embedded Framework.framework",
-                )?;
-                (
-                    vec![fw.dir_name.clone()],
-                    info.executable.clone(),
-                    "Launch target with --remote-debugging-port=<PORT> --remote-debugging-address=127.0.0.1; native-only startup views without an initialized CEF page will not appear in targets",
-                )
+                let (component, has_jcef) = evidence.macos_cef_component()?;
+                let prereq = if has_jcef {
+                    "JCEF host: enable debugging via JVM property -Dide.browser.jcef.debug.port=<PORT> (or host registry) and attach via CDP once a JCEF view is initialized"
+                } else {
+                    "Launch target with --remote-debugging-port=<PORT> --remote-debugging-address=127.0.0.1; native-only startup views without an initialized CEF page will not appear in targets"
+                };
+                (vec![component], info.executable.clone(), has_jcef, prereq)
             }
             EvidenceSource::Directory { layout, index, .. } => {
                 if !index.has_cef {
                     return None;
                 }
+                let prereq = if index.has_jcef {
+                    "JCEF host: enable debugging via JVM property -Dide.browser.jcef.debug.port=<PORT> (or host registry) and attach via CDP once a JCEF view is initialized"
+                } else {
+                    "Launch target with --remote-debugging-port=<PORT> --remote-debugging-address=127.0.0.1; native-only startup windows without initialized CEF pages will not appear in targets"
+                };
                 (
                     index.base_detected.clone(),
                     layout.executable.clone(),
-                    "Launch target with --remote-debugging-port=<PORT> --remote-debugging-address=127.0.0.1; native-only startup windows without initialized CEF pages will not appear in targets",
+                    index.has_jcef,
+                    prereq,
                 )
             }
         };
+        if has_jcef && !detected.iter().any(|c| c == "jcef") {
+            detected.push("jcef".into());
+        }
+        let mut route = cdp_route(prereq);
+        if has_jcef {
+            route.reason_codes.push("jcef_jvm_debug_property");
+        }
         Some(DetectionOutcome {
             host_family: HostFamily::Cef,
             engine: "chromium",
             detected_components: detected,
             package: None,
-            routes: vec![cdp_route(prereq)],
+            routes: vec![route],
             launch_plan: port.map(|p| chromium_cdp_plan(executable, p)),
+        })
+    }
+}
+
+impl HostDetector for QtWebEngineDetector {
+    fn detect(
+        &self,
+        evidence: &mut HostEvidence<'_>,
+        port: Option<u16>,
+    ) -> Option<DetectionOutcome> {
+        let (detected, executable) = match &evidence.source {
+            EvidenceSource::MacOs { info, .. } => {
+                let comp = evidence.macos_qtwebengine_component()?;
+                (vec![comp], info.executable.clone())
+            }
+            EvidenceSource::Directory { layout, index, .. } => {
+                if !index.has_qtwebengine {
+                    return None;
+                }
+                (index.base_detected.clone(), layout.executable.clone())
+            }
+        };
+        Some(DetectionOutcome {
+            host_family: HostFamily::QtWebEngine,
+            engine: "chromium",
+            detected_components: detected,
+            package: None,
+            routes: vec![cdp_route(
+                "Launch target with QTWEBENGINE_REMOTE_DEBUGGING=127.0.0.1:<PORT> and QTWEBENGINE_CHROMIUM_FLAGS=--remote-allow-origins=* (no Chromium CLI flags required)",
+            )],
+            launch_plan: port.map(|p| qtwebengine_cdp_plan(executable, p)),
         })
     }
 }
@@ -315,9 +376,9 @@ impl HostDetector for CustomChromiumDetector {
                 detected_components: vec![component, "chromium-devtools-markers".into()],
                 package: None,
                 routes: vec![cdp_route(
-                    "Launch target with --remote-debugging-port=<PORT> --remote-debugging-address=127.0.0.1 and verify an accessible page endpoint",
+                    "Launch target with --remote-debugging-port=<PORT> --remote-debugging-address=127.0.0.1 (Chromium 136+ browsers also require a non-default --user-data-dir) and verify an accessible page endpoint",
                 )],
-                launch_plan: port.map(|p| chromium_cdp_plan(info.executable.clone(), p)),
+                launch_plan: port.map(|p| custom_chromium_cdp_plan(info.executable.clone(), p)),
             }),
             EvidenceSource::Directory { layout, index, .. } => {
                 let mut detected = index.base_detected.clone();
@@ -326,7 +387,7 @@ impl HostDetector for CustomChromiumDetector {
                 }
                 detected.push("chromium-devtools-markers".into());
                 let mut routes = vec![cdp_route(
-                    "Launch target with --remote-debugging-port=<PORT> --remote-debugging-address=127.0.0.1",
+                    "Launch target with --remote-debugging-port=<PORT> --remote-debugging-address=127.0.0.1 (Chromium 136+ browsers also require a non-default --user-data-dir)",
                 )];
                 if !injectra_platform_windows::find_v8_modules_in_layout(layout).is_empty() {
                     routes.push(windows_v8_route(layout.pe_arch));
@@ -337,7 +398,8 @@ impl HostDetector for CustomChromiumDetector {
                     detected_components: detected,
                     package: None,
                     routes,
-                    launch_plan: port.map(|p| chromium_cdp_plan(layout.executable.clone(), p)),
+                    launch_plan: port
+                        .map(|p| custom_chromium_cdp_plan(layout.executable.clone(), p)),
                 })
             }
         }
@@ -355,6 +417,7 @@ impl HostDetectorRegistry {
                 Box::new(ElectronDetector),
                 Box::new(NwjsDetector),
                 Box::new(CefDetector),
+                Box::new(QtWebEngineDetector),
                 Box::new(GeckoDetector),
                 Box::new(CustomChromiumDetector),
                 Box::new(SystemWebviewDetector),
@@ -364,6 +427,7 @@ impl HostDetectorRegistry {
                 Box::new(ElectronDetector),
                 Box::new(NwjsDetector),
                 Box::new(CefDetector),
+                Box::new(QtWebEngineDetector),
                 Box::new(GeckoDetector),
                 Box::new(SystemWebviewDetector),
                 Box::new(CustomChromiumDetector),

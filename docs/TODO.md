@@ -210,31 +210,20 @@
   "version": "v1",
   "mode": "lightweight",
   "milestone_id": "M-009",
-  "status": "in_progress",
+  "status": "done",
   "priority": "P0",
   "goal": "补齐 QtWebEngine 一等识别与安全启动、macOS 多可执行与嵌套框架探测、Windows 零 unsafe PE 导入表与深层扫描、JCEF/Electron Fuses 识别及跨平台运行态回环端口/BiDi 探活。",
   "scope": "覆盖 crates/platform-macos、crates/platform-windows 与 crates/hosts（inspect/discover/companions），不添加应用品牌特判，不增加 D-010 正式策略数。",
-  "execution_ref": "TODO.md#t-142",
+  "execution_ref": "archive/T-142.md#t-142",
   "acceptance": "新增合成布局/PE 导入/QtWebEngine/JCEF/Fuse/回环探活单测通过；macOS 多可执行与嵌套 QtWebEngine/JCEF 可正确识别；运行中带调试口的 QtWebEngine/WebView2/Gecko 实例可复用；make check、clippy --lib -W unreachable_pub、make test-electron 与 make test-recipe 全绿。",
-  "acceptance_evidence": []
+  "acceptance_evidence": [
+    "make check 全绿（19 crate 架构门与 D-010 10/32 反例 6/6、Rust/Node 全量测试通过，含 PE32/PE64 导入解析、macOS 多可执行/嵌套框架、QtWebEngine、JCEF、Electron Fuse v1 与 BiDi 回环探活单测）；clippy --lib -W unreachable_pub 0 告警。",
+    "macOS Electron 45.2.1 实机回归全通：make test-electron（electron-qTs3Sy）与 make test-recipe（recipe-fJiAF8）。"
+  ]
 }
 ```
 
-[M-009 规划](plans/milestone-9-general-multi-engine.md) · [D-029](DECISIONS.md#d-029)
-
-```tracking-execution
-{
-  "id": "T-142/E-001",
-  "name": "M-009 Stage 2 通用多引擎静态识别与运行态端口发现落地",
-  "task_id": "T-142",
-  "task_version": "v1",
-  "status": "running",
-  "authorization": "2026-12-25 用户审阅 M-009 方案并校准忽略极小众引擎后明确指令“按照当前方案开始落地”。",
-  "scope": "按 D-029 落地 T-142 全部代码与单元测试，保持 core 零依赖、platform-windows 零 unsafe、D-010 10/32 与核心零品牌分支。",
-  "steps": [],
-  "evidence": []
-}
-```
+[执行归档](archive/T-142.md#t-142) · [M-009 规划](plans/milestone-9-general-multi-engine.md) · [D-029](DECISIONS.md#d-029)
 
 <a id="t-143"></a>
 ### T-143 · Windows WebView2 COM 跨框架线程编组、标题读取与稳定性泛化
@@ -246,13 +235,29 @@
   "version": "v1",
   "mode": "lightweight",
   "milestone_id": "M-009",
-  "status": "pending",
+  "status": "in_progress",
   "priority": "P0",
   "goal": "修复 Windows WebView2 COM 辅助脚本对 Win32/WinForms/WPF/WinUI 3 通用性受限的结构性短板：按 UI 线程分组编组、消除超时回调 UAF、规范 COM 引用计数、补齐真实文档标题并解除大堆硬上限。",
   "scope": "覆盖 crates/webview2/helper/*.js、webview2_route.py 与 tests/frida/test_webview2_route.py；不强杀宿主进程，仅对实测验证过的能力声明升级。",
   "execution_ref": "TODO.md#t-143",
   "acceptance": "Python 单元合同测试扩展并通过；联想 Windows x64 Session 1 Win32 与 WinForms 自有 WebView2 宿主实机回归通过（含真实标题筛选、多实例 AmbiguousTarget 与零残留）。",
   "acceptance_evidence": []
+}
+```
+
+[M-009 规划](plans/milestone-9-general-multi-engine.md) · [D-029](DECISIONS.md#d-029)
+
+```tracking-execution
+{
+  "id": "T-143/E-001",
+  "name": "M-009 Stage 3 Windows WebView2 COM 跨框架泛化落地",
+  "task_id": "T-143",
+  "task_version": "v1",
+  "status": "running",
+  "authorization": "2026-12-25 用户审阅 M-009 方案并校准忽略极小众引擎后明确指令“按照当前方案开始落地”。",
+  "scope": "按 D-029 在 macOS 落地 T-143 辅助脚本、Python 路由与单测，随后于 Stage 4 在联想 Windows x64 Session 1 Win32 与 WinForms 自有宿主完成真机闭环。",
+  "steps": [],
+  "evidence": []
 }
 ```
 

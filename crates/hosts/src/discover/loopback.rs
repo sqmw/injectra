@@ -1,5 +1,5 @@
 use super::{
-    discover_running_for_executable,
+    discover_running_endpoints_for_executable,
     probe::{
         is_cdp_endpoint_ready, is_tcp_loopback_open, parse_bidi_log_port,
         read_devtools_active_port, resolve_requested_port, session_log_path,
@@ -39,6 +39,7 @@ pub struct LoopbackAcquireRequest<'a> {
 
 pub(crate) fn prepare_loopback_command(
     plan: &LaunchPlan,
+    host_family: HostFamily,
     engine: &str,
     route: &str,
     user_data_abs: Option<&Path>,
@@ -59,7 +60,7 @@ pub(crate) fn prepare_loopback_command(
         if let Some(dir) = user_data_abs {
             if engine == "webview2" {
                 cmd.env("WEBVIEW2_USER_DATA_FOLDER", dir);
-            } else {
+            } else if host_family != HostFamily::QtWebEngine {
                 final_args.push(format!("--user-data-dir={}", dir.display()));
             }
         }
@@ -182,23 +183,37 @@ pub fn acquire_managed_loopback(req: &LoopbackAcquireRequest<'_>) -> Result<Acqu
         DataDirPolicy::UserProfile {
             allow_attach_running,
         } => {
-            let (main_candidates, active_cdp_ports, _aux) =
-                discover_running_for_executable(req.app, &canon_exe)?;
-            if req.route == "cdp" && *allow_attach_running {
-                if active_cdp_ports.len() > 1 {
+            let found = discover_running_endpoints_for_executable(req.app, &canon_exe)?;
+            let (main_candidates, active_cdp_ports, active_bidi_ports) = (
+                found.main_candidates,
+                found.active_cdp_ports,
+                found.active_bidi_ports,
+            );
+            if *allow_attach_running {
+                let active_ports = if req.route == "gecko-bidi" {
+                    &active_bidi_ports
+                } else {
+                    &active_cdp_ports
+                };
+                if active_ports.len() > 1 {
                     return Err(Error::prepare(
                         ErrorKind::AmbiguousTarget,
                         format!(
-                            "Multiple active CDP debugging ports matched {}: {:?}; specify an explicit port or stop extra instances",
+                            "Multiple active {} debugging ports matched {}: {:?}; specify an explicit port or stop extra instances",
+                            req.route,
                             req.app.display(),
-                            active_cdp_ports
+                            active_ports
                         ),
                     ));
                 }
-                if let Some(&active_port) = active_cdp_ports.first() {
+                if let Some(&active_port) = active_ports.first() {
                     let matched_pid = main_candidates
                         .iter()
-                        .find(|c| c.remote_debugging_port == Some(active_port) || c.cdp_ready)
+                        .find(|c| {
+                            c.remote_debugging_port == Some(active_port)
+                                || (req.route == "gecko-bidi" && c.bidi_ready)
+                                || (req.route == "cdp" && c.cdp_ready)
+                        })
                         .map(|c| c.pid);
                     return Ok(AcquiredSession::retained(AcquiredSessionDescriptor {
                         route: req.route.to_owned(),
@@ -237,6 +252,7 @@ pub fn acquire_managed_loopback(req: &LoopbackAcquireRequest<'_>) -> Result<Acqu
     let plan = launch_plan_for_host(canon_exe.clone(), req.host_family, req.engine, port)?;
     let (cmd, _final_args) = prepare_loopback_command(
         &plan,
+        req.host_family,
         req.engine,
         req.route,
         user_data_abs.as_deref(),
@@ -288,16 +304,17 @@ pub fn launch_loopback_session(
     let canonical_app = injectra_platform_common::normalize_canonical_path(app)?;
     let report = inspect_app(&canonical_app, None)?;
     if user_data_dir.is_none()
-        && let Ok((main_candidates, active_cdp_ports, _)) =
-            discover_running_for_executable(&canonical_app, &report.executable)
-        && !main_candidates.is_empty()
+        && let Ok(found) =
+            discover_running_endpoints_for_executable(&canonical_app, &report.executable)
+        && !found.main_candidates.is_empty()
     {
         return Err(Error::prepare(
             ErrorKind::Connection,
             format!(
-                "Target application already has {} running main process(es) (active CDP ports: {:?}); pass an isolated --user-data-dir to avoid interfering with the user's running instance",
-                main_candidates.len(),
-                active_cdp_ports
+                "Target application already has {} running main process(es) (active CDP ports: {:?}, active BiDi ports: {:?}); pass an isolated --user-data-dir to avoid interfering with the user's running instance",
+                found.main_candidates.len(),
+                found.active_cdp_ports,
+                found.active_bidi_ports
             ),
         ));
     }
@@ -342,6 +359,7 @@ pub fn launch_loopback_session(
     let empty_env = BTreeMap::new();
     let (cmd, final_args) = prepare_loopback_command(
         &plan,
+        report.host_family,
         report.engine,
         route,
         user_data_abs.as_deref(),

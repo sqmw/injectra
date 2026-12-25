@@ -34,7 +34,9 @@ fn mac_app(
     ApplicationInfo {
         bundle_path: PathBuf::from("/tmp/Test.app"),
         executable: PathBuf::from("/tmp/Test.app/Contents/MacOS/Test"),
+        alternate_executables: Vec::new(),
         framework_details: frameworks,
+        nested_components: Vec::new(),
         resources_dir,
         linked_libraries: linked_libraries.into_iter().map(str::to_owned).collect(),
         codesign,
@@ -365,5 +367,134 @@ fn classifies_webview2_directory_gecko_custom_chromium_and_jsc_suggestions() {
     let ver_rep = inspect_app(&ver_chrome, Some(9667)).unwrap();
     assert_eq!(ver_rep.host_family, HostFamily::CustomChromium);
     assert_eq!(ver_rep.engine, "chromium");
+    assert!(ver_rep.launch_plan.as_ref().unwrap().note.contains("136+"));
     let _ = fs::remove_dir_all(&ver_chrome);
+}
+
+#[test]
+fn classifies_qtwebengine_jcef_and_electron_fuse_bits() {
+    let empty = temp_dir("qt-mac");
+    let qt_mac = mac_app(
+        vec![FrameworkInfo {
+            dir_name: "QtWebEngineCore.framework".into(),
+            bundle_id: Some("org.qt-project.QtWebEngineCore".into()),
+            version: Some("6.8.1".into()),
+            executable: None,
+        }],
+        vec![],
+        CodeSignSummary::default(),
+        empty.clone(),
+    );
+    let qt_rep = classify_macos_bundle(&qt_mac, Some(9445), None, None, None).unwrap();
+    assert_eq!(qt_rep.host_family, HostFamily::QtWebEngine);
+    assert_eq!(qt_rep.engine, "chromium");
+    let qt_plan = qt_rep.launch_plan.unwrap();
+    assert!(qt_plan.arguments.is_empty());
+    assert_eq!(
+        qt_plan
+            .environment
+            .get("QTWEBENGINE_REMOTE_DEBUGGING")
+            .map(String::as_str),
+        Some("127.0.0.1:9445")
+    );
+    assert_eq!(
+        qt_plan
+            .environment
+            .get("QTWEBENGINE_CHROMIUM_FLAGS")
+            .map(String::as_str),
+        Some("--remote-allow-origins=*")
+    );
+
+    // macOS nested JCEF inside Contents/jbr/Contents/Home/lib/libjcef.dylib
+    let mut jcef_mac = mac_app(vec![], vec![], CodeSignSummary::default(), empty.clone());
+    jcef_mac.nested_components = vec![PathBuf::from(
+        "/tmp/Test.app/Contents/jbr/Contents/Home/lib/libjcef.dylib",
+    )];
+    let jcef_rep = classify_macos_bundle(&jcef_mac, Some(9556), None, None, None).unwrap();
+    assert_eq!(jcef_rep.host_family, HostFamily::Cef);
+    assert!(jcef_rep.detected_components.iter().any(|c| c == "jcef"));
+    assert!(
+        jcef_rep.routes[0]
+            .reason_codes
+            .contains(&"jcef_jvm_debug_property")
+    );
+    let _ = fs::remove_dir_all(&empty);
+
+    // Windows deep PyQt6 layout -> QtWebEngine
+    let qt_win = temp_dir("qt-win");
+    let deep_qt = qt_win.join("lib/python3/site-packages/PyQt6/Qt6/bin");
+    fs::create_dir_all(&deep_qt).unwrap();
+    fs::write(qt_win.join("AnkiLike.exe"), b"MZ").unwrap();
+    fs::write(deep_qt.join("Qt6WebEngineCore.dll"), b"MZ").unwrap();
+    let qt_win_rep = inspect_app(&qt_win, Some(9446)).unwrap();
+    assert_eq!(qt_win_rep.host_family, HostFamily::QtWebEngine);
+    assert_eq!(qt_win_rep.engine, "chromium");
+    assert!(qt_win_rep.launch_plan.unwrap().arguments.is_empty());
+    let _ = fs::remove_dir_all(&qt_win);
+
+    // Windows JCEF jbr layout -> Cef + jcef marker
+    let jcef_win = temp_dir("jcef-win");
+    let jbr_bin = jcef_win.join("jbr/bin");
+    fs::create_dir_all(&jbr_bin).unwrap();
+    fs::write(jcef_win.join("idea64.exe"), b"MZ").unwrap();
+    fs::write(jbr_bin.join("libcef.dll"), b"MZ").unwrap();
+    fs::write(jbr_bin.join("jcef.dll"), b"MZ").unwrap();
+    let jcef_win_rep = inspect_app(&jcef_win, None).unwrap();
+    assert_eq!(jcef_win_rep.host_family, HostFamily::Cef);
+    assert!(jcef_win_rep.detected_components.iter().any(|c| c == "jcef"));
+    assert!(
+        jcef_win_rep.routes[0]
+            .reason_codes
+            .contains(&"jcef_jvm_debug_property")
+    );
+    let _ = fs::remove_dir_all(&jcef_win);
+
+    // PE Import table alone (no Qt6WebEngineCore.dll on disk) identifies QtWebEngine.
+    let qt_pe_dir = temp_dir("qt-pe-import");
+    let pe_bytes = build_minimal_pe64_importing("Qt6WebEngineCore.dll");
+    fs::write(qt_pe_dir.join("ThinQtLauncher.exe"), &pe_bytes).unwrap();
+    let qt_pe_rep = inspect_app(&qt_pe_dir, Some(9447)).unwrap();
+    assert_eq!(qt_pe_rep.host_family, HostFamily::QtWebEngine);
+    assert!(
+        qt_pe_rep
+            .detected_components
+            .iter()
+            .any(|c| c == "pe-import:Qt6WebEngineCore.dll")
+    );
+    let _ = fs::remove_dir_all(&qt_pe_dir);
+}
+
+fn build_minimal_pe64_importing(dll_name: &str) -> Vec<u8> {
+    let pe_off = 0x80usize;
+    let opt_size = 240u16;
+    let idata_rva = 0x4000u32;
+    let idata_raw_off = 0x400u32;
+    let mut idata = vec![0u8; 40];
+    let name_rel = idata.len() as u32;
+    idata[12..16].copy_from_slice(&(idata_rva + name_rel).to_le_bytes());
+    idata[16..20].copy_from_slice(&1u32.to_le_bytes());
+    idata.extend_from_slice(dll_name.as_bytes());
+    idata.push(0);
+
+    let mut img = vec![0u8; idata_raw_off as usize + idata.len()];
+    img[0..2].copy_from_slice(b"MZ");
+    img[0x3c..0x40].copy_from_slice(&(pe_off as u32).to_le_bytes());
+    img[pe_off..pe_off + 4].copy_from_slice(b"PE\0\0");
+    img[pe_off + 4..pe_off + 6].copy_from_slice(&0x8664u16.to_le_bytes());
+    img[pe_off + 6..pe_off + 8].copy_from_slice(&1u16.to_le_bytes());
+    img[pe_off + 20..pe_off + 22].copy_from_slice(&opt_size.to_le_bytes());
+    let opt_off = pe_off + 24;
+    img[opt_off..opt_off + 2].copy_from_slice(&0x20bu16.to_le_bytes());
+    let dd_off = opt_off + 112;
+    img[dd_off - 4..dd_off].copy_from_slice(&16u32.to_le_bytes());
+    img[dd_off + 8..dd_off + 12].copy_from_slice(&idata_rva.to_le_bytes());
+    img[dd_off + 12..dd_off + 16].copy_from_slice(&40u32.to_le_bytes());
+    let sec_off = opt_off + usize::from(opt_size);
+    img[sec_off..sec_off + 6].copy_from_slice(b".idata");
+    img[sec_off + 8..sec_off + 12].copy_from_slice(&(idata.len() as u32).to_le_bytes());
+    img[sec_off + 12..sec_off + 16].copy_from_slice(&idata_rva.to_le_bytes());
+    img[sec_off + 16..sec_off + 20].copy_from_slice(&(idata.len() as u32).to_le_bytes());
+    img[sec_off + 20..sec_off + 24].copy_from_slice(&idata_raw_off.to_le_bytes());
+    img[idata_raw_off as usize..].copy_from_slice(&idata);
+    img
 }
