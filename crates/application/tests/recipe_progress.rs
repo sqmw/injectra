@@ -154,10 +154,12 @@ fn binding(f: &fixture::BundleFixture) -> PayloadBinding {
     PayloadBinding {
         schema_version: 1,
         binding_id: "fixture".into(),
-        bundle_manifest: f.manifest.clone(),
+        bundle_manifest: Some(f.manifest.clone()),
+        selector: Some(TargetSelector::default()),
+        bind_as: None,
+        target_alias: None,
         wait_ms: 0,
         poll_ms: 50,
-        selector: TargetSelector::default(),
         deliver: DeliverySpec::Apply,
     }
 }
@@ -214,7 +216,7 @@ fn rejected_selection_and_partial_first_binding_have_different_certainty() {
         assert_eq!((err.kind, err.certainty), (kind, Certainty::NotExecuted));
         assert_eq!(backend.calls.evaluations.get(), 0);
     }
-    b.selector.cardinality = MatchCardinality::AllMatching;
+    b.selector.as_mut().unwrap().cardinality = MatchCardinality::AllMatching;
     let backend = Backend::new(3);
     let err = backend.failure(&[b]);
     assert_eq!(
@@ -234,7 +236,7 @@ fn later_selection_failure_and_unknown_execution_preserve_progress() {
     let f = fixture::BundleFixture::new();
     let b = binding(&f);
     let mut absent = b.clone();
-    absent.selector.title_exact = Some("gone".into());
+    absent.selector.as_mut().unwrap().title_exact = Some("gone".into());
     let backend = Backend::new(1);
     let err = backend.failure(&[b.clone(), absent]);
     assert_eq!(
@@ -292,4 +294,80 @@ fn registration_is_preserved_on_marker_or_initial_apply_and_cleanup_failure() {
         assert_eq!(backend.calls.evaluations.get(), 0);
         assert_eq!(backend.calls.removals.get(), 1);
     }
+}
+
+#[test]
+fn multi_op_bindings_and_bind_as_alias_enforce_live_identity_and_fail_closed_on_drift() {
+    let f = fixture::BundleFixture::new();
+    let mut apply_step = binding(&f);
+    apply_step.binding_id = "apply-main".into();
+    apply_step.bind_as = Some("main".into());
+
+    let state_step = PayloadBinding {
+        schema_version: 1,
+        binding_id: "state-main".into(),
+        bundle_manifest: None,
+        selector: None,
+        bind_as: None,
+        target_alias: Some("main".into()),
+        wait_ms: 0,
+        poll_ms: 50,
+        deliver: DeliverySpec::State,
+    };
+    let eval_step = PayloadBinding {
+        binding_id: "eval-main".into(),
+        deliver: DeliverySpec::Eval {
+            expression: Some("document.title".into()),
+            file: None,
+        },
+        ..state_step.clone()
+    };
+    let list_step = PayloadBinding {
+        binding_id: "list-main".into(),
+        deliver: DeliverySpec::List,
+        ..state_step.clone()
+    };
+    let remove_step = PayloadBinding {
+        binding_id: "remove-main".into(),
+        deliver: DeliverySpec::Remove {
+            bundle_id: "injectra.test.contract".into(),
+        },
+        ..state_step.clone()
+    };
+
+    // Happy path: all 5 ops execute over the same bound target without exposing target_id in bindings.
+    let backend = Backend::new(1);
+    let results = execute_bindings(
+        &backend,
+        &[
+            apply_step.clone(),
+            state_step.clone(),
+            eval_step,
+            list_step,
+            remove_step.clone(),
+        ],
+        &AtomicBool::new(false),
+    )
+    .unwrap();
+    assert_eq!(results.len(), 5);
+    assert_eq!(results[0]["mode"], "apply");
+    assert_eq!(results[0]["bound_alias"], "main");
+    assert_eq!(results[1]["mode"], "state");
+    assert_eq!(results[1]["target_alias"], "main");
+    assert_eq!(results[2]["mode"], "eval");
+    assert_eq!(results[3]["mode"], "list");
+    assert_eq!(results[4]["mode"], "remove");
+    assert_eq!(results[4]["bundle_id"], "injectra.test.contract");
+    assert_eq!(backend.calls.evaluations.get(), 5);
+
+    // Drift path: target 0 disappears and is replaced by target 2 before target_alias step runs -> fail closed.
+    let drifted = Backend::changing([vec![0], vec![2]]);
+    let err = drifted.failure(&[apply_step, remove_step]);
+    assert_eq!(
+        (err.kind, err.certainty),
+        (ErrorKind::TargetNotFound, Certainty::Executed)
+    );
+    assert!(err.to_string().contains("Bound target_alias 'main'"));
+    assert!(err.to_string().contains("completed_bindings=1/2"));
+    assert_eq!(drifted.calls.evaluations.get(), 1);
 }

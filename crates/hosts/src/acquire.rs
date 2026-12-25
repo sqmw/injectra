@@ -1,6 +1,7 @@
 //! Declarative session acquisition descriptors decoupled from full host binary scans.
+use injectra_core::{Error, ErrorKind, Result};
 use serde::{Deserialize, Serialize};
-use std::path::PathBuf;
+use std::{collections::BTreeMap, path::PathBuf};
 
 fn default_true() -> bool {
     true
@@ -30,6 +31,10 @@ pub enum AcquisitionSpec {
         data_policy: DataDirPolicy,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         extra_args: Vec<String>,
+        #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+        extra_env: BTreeMap<String, String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        executable_override: Option<PathBuf>,
         #[serde(default = "default_wait_ms")]
         wait_ms: u64,
     },
@@ -37,6 +42,10 @@ pub enum AcquisitionSpec {
         data_policy: DataDirPolicy,
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         extra_args: Vec<String>,
+        #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+        extra_env: BTreeMap<String, String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        executable_override: Option<PathBuf>,
         #[serde(default = "default_wait_ms")]
         wait_ms: u64,
     },
@@ -55,6 +64,24 @@ pub enum AcquisitionSpec {
     },
 }
 
+fn validate_env_map(env: &BTreeMap<String, String>) -> Result<()> {
+    for (key, value) in env {
+        if key.is_empty() || key.contains('=') || key.contains('\0') {
+            return Err(Error::prepare(
+                ErrorKind::InvalidInput,
+                format!("Invalid AcquisitionSpec extra_env key: {key:?}"),
+            ));
+        }
+        if value.contains('\0') {
+            return Err(Error::prepare(
+                ErrorKind::InvalidInput,
+                format!("Invalid AcquisitionSpec extra_env value for key {key:?}"),
+            ));
+        }
+    }
+    Ok(())
+}
+
 impl AcquisitionSpec {
     pub fn route_name(&self) -> &str {
         match self {
@@ -63,6 +90,33 @@ impl AcquisitionSpec {
             Self::AttachWebview2 { .. } => "webview2",
             Self::FridaSession { route, .. } => route.as_str(),
         }
+    }
+
+    pub fn validate(&self) -> Result<()> {
+        match self {
+            Self::LoopbackCdp {
+                extra_env,
+                executable_override,
+                ..
+            }
+            | Self::GeckoBidi {
+                extra_env,
+                executable_override,
+                ..
+            } => {
+                validate_env_map(extra_env)?;
+                if let Some(path) = executable_override
+                    && path.as_os_str().is_empty()
+                {
+                    return Err(Error::prepare(
+                        ErrorKind::InvalidInput,
+                        "AcquisitionSpec.executable_override must not be empty when specified",
+                    ));
+                }
+            }
+            Self::AttachWebview2 { .. } | Self::FridaSession { .. } => {}
+        }
+        Ok(())
     }
 }
 
@@ -117,5 +171,27 @@ mod tests {
         }"#;
         let parsed: AcquisitionSpec = serde_json::from_str(valid).unwrap();
         assert_eq!(parsed.route_name(), "cdp");
+        parsed.validate().unwrap();
+
+        let with_env_and_override = r#"{
+            "kind": "loopback-cdp",
+            "data_policy": { "mode": "isolated-sandbox" },
+            "extra_env": { "QTWEBENGINE_CHROMIUM_FLAGS": "--remote-allow-origins=*" },
+            "executable_override": "Contents/MacOS/ebook-viewer"
+        }"#;
+        let parsed_ext: AcquisitionSpec = serde_json::from_str(with_env_and_override).unwrap();
+        parsed_ext.validate().unwrap();
+
+        let bad_env = AcquisitionSpec::LoopbackCdp {
+            data_policy: DataDirPolicy::IsolatedSandbox { dir: None },
+            extra_args: vec![],
+            extra_env: BTreeMap::from([("BAD=KEY".into(), "1".into())]),
+            executable_override: None,
+            wait_ms: 5000,
+        };
+        assert_eq!(
+            bad_env.validate().unwrap_err().kind,
+            ErrorKind::InvalidInput
+        );
     }
 }

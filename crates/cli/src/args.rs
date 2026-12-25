@@ -136,6 +136,23 @@ pub enum DataModeArg {
     IsolatedSandbox,
     UserProfile,
 }
+#[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
+pub enum ContextFilterArg {
+    MainFrame,
+    SubFrame,
+    GuestView,
+    Any,
+}
+impl From<ContextFilterArg> for injectra_web::ContextFilter {
+    fn from(value: ContextFilterArg) -> Self {
+        match value {
+            ContextFilterArg::MainFrame => Self::MainFrame,
+            ContextFilterArg::SubFrame => Self::SubFrame,
+            ContextFilterArg::GuestView => Self::GuestView,
+            ContextFilterArg::Any => Self::Any,
+        }
+    }
+}
 #[derive(Subcommand)]
 pub enum RecipeCommand {
     /// Compile a stateless HostRecipe v1 (never stores transient PID/port/target_id).
@@ -158,6 +175,12 @@ pub enum RecipeCommand {
         wait_ms: u64,
         #[arg(long = "arg", allow_hyphen_values = true)]
         args: Vec<String>,
+        /// Extra environment variables (KEY=VALUE) passed when launching loopback CDP/BiDi hosts.
+        #[arg(long = "env")]
+        envs: Vec<String>,
+        /// Optional alternate executable path (relative to --app or absolute) for multi-executable bundles.
+        #[arg(long)]
+        executable_override: Option<PathBuf>,
         #[arg(long)]
         output: PathBuf,
     },
@@ -248,15 +271,33 @@ pub enum Command {
         /// Optional bounded wait in milliseconds for at least one target to appear.
         #[arg(long, default_value_t = 0)]
         wait_ms: u64,
+        /// Optional exact URL filter.
+        #[arg(long)]
+        url_exact: Option<String>,
+        /// Optional URL prefix filter.
+        #[arg(long)]
+        url_prefix: Option<String>,
         /// Optional declarative URL glob filter (compatible with existing JSON projection).
         #[arg(long)]
         url_glob: Option<String>,
+        /// Optional repeatable URL exclusion glob filters (e.g. devtools://*).
+        #[arg(long = "url-exclude-glob")]
+        url_exclude_globs: Vec<String>,
+        /// Optional exact title filter.
+        #[arg(long)]
+        title_exact: Option<String>,
         /// Optional declarative title substring filter.
         #[arg(long)]
         title_contains: Option<String>,
         /// Optional declarative title glob filter.
         #[arg(long)]
         title_glob: Option<String>,
+        /// Optional page context filter (automatically enables frame discovery when needed).
+        #[arg(long, value_enum)]
+        context: Option<ContextFilterArg>,
+        /// Match URL and title filters case-insensitively.
+        #[arg(long)]
+        ignore_case: bool,
     },
     /// Arm document-start preload across navigations and child targets until stopped or duration expires.
     Preload {
@@ -723,12 +764,25 @@ mod tests {
                 "targets",
                 "--port",
                 "9222",
+                "--url-exact",
+                "https://app.local/main",
+                "--url-prefix",
+                "https://app.local/",
                 "--url-glob",
                 "https://*",
+                "--url-exclude-glob",
+                "devtools://*",
+                "--url-exclude-glob",
+                "chrome-extension://*",
+                "--title-exact",
+                "Main Window",
                 "--title-contains",
                 "Main",
                 "--title-glob",
-                "*App*"
+                "*App*",
+                "--context",
+                "sub-frame",
+                "--ignore-case"
             ])
             .is_ok()
         );
@@ -745,6 +799,10 @@ mod tests {
                 "user-profile",
                 "--allow-attach-running",
                 "false",
+                "--env",
+                "QTWEBENGINE_CHROMIUM_FLAGS=--remote-allow-origins=*",
+                "--executable-override",
+                "Contents/MacOS/ebook-viewer",
                 "--output",
                 "host.recipe.json"
             ])

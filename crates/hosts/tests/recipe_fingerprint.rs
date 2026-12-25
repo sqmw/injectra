@@ -36,6 +36,8 @@ impl Sample {
             AcquisitionSpec::LoopbackCdp {
                 data_policy: DataDirPolicy::IsolatedSandbox { dir: None },
                 extra_args: vec![],
+                extra_env: std::collections::BTreeMap::new(),
+                executable_override: None,
                 wait_ms: 5000,
             },
         )

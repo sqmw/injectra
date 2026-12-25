@@ -16,6 +16,7 @@ use crate::{
 use injectra_core::{Error, ErrorKind, Result};
 use serde_json::{Value, json};
 use std::{
+    collections::BTreeMap,
     fs::{self, OpenOptions},
     path::{Path, PathBuf},
     process::{Command, Stdio},
@@ -32,6 +33,7 @@ pub struct LoopbackAcquireRequest<'a> {
     pub requested_port: Option<u16>,
     pub data_policy: &'a DataDirPolicy,
     pub extra_args: &'a [String],
+    pub extra_env: &'a BTreeMap<String, String>,
     pub wait_ms: u64,
 }
 
@@ -41,6 +43,7 @@ pub(crate) fn prepare_loopback_command(
     route: &str,
     user_data_abs: Option<&Path>,
     extra_args: &[String],
+    extra_env: &BTreeMap<String, String>,
 ) -> (Command, Vec<String>) {
     let mut cmd = Command::new(&plan.executable);
     cmd.env_remove("ELECTRON_RUN_AS_NODE");
@@ -62,6 +65,9 @@ pub(crate) fn prepare_loopback_command(
         }
     }
     for (k, v) in &plan.environment {
+        cmd.env(k, v);
+    }
+    for (k, v) in extra_env {
         cmd.env(k, v);
     }
     final_args.extend(extra_args.iter().cloned());
@@ -235,6 +241,7 @@ pub fn acquire_managed_loopback(req: &LoopbackAcquireRequest<'_>) -> Result<Acqu
         req.route,
         user_data_abs.as_deref(),
         req.extra_args,
+        req.extra_env,
     );
     let temporary = owns_temporary(req.data_policy, req.extra_args);
     let (child, confirmed_port, log_path) = spawn_and_wait_loopback(
@@ -332,12 +339,14 @@ pub fn launch_loopback_session(
     } else {
         None
     };
+    let empty_env = BTreeMap::new();
     let (cmd, final_args) = prepare_loopback_command(
         &plan,
         report.engine,
         route,
         user_data_abs.as_deref(),
         extra_args,
+        &empty_env,
     );
     let (child, confirmed_port, log_path) = spawn_and_wait_loopback(
         cmd,

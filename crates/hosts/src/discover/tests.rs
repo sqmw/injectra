@@ -69,15 +69,23 @@ fn discover_running_requires_app_or_pid() {
 
 #[test]
 fn prepare_loopback_command_respects_user_profile_vs_isolated_sandbox() {
+    let empty_env = std::collections::BTreeMap::new();
     let exe = PathBuf::from("/tmp/fake-app/App");
     let cdp_plan =
         launch_plan_for_host(exe.clone(), HostFamily::Electron, "chromium", 9222).unwrap();
-    let (_cmd_user, args_user) = prepare_loopback_command(&cdp_plan, "chromium", "cdp", None, &[]);
+    let (_cmd_user, args_user) =
+        prepare_loopback_command(&cdp_plan, "chromium", "cdp", None, &[], &empty_env);
     assert!(!args_user.iter().any(|a| a.starts_with("--user-data-dir=")));
 
     let sandbox_dir = PathBuf::from("/tmp/isolated-prof");
-    let (_cmd_iso, args_iso) =
-        prepare_loopback_command(&cdp_plan, "chromium", "cdp", Some(&sandbox_dir), &[]);
+    let (_cmd_iso, args_iso) = prepare_loopback_command(
+        &cdp_plan,
+        "chromium",
+        "cdp",
+        Some(&sandbox_dir),
+        &[],
+        &empty_env,
+    );
     assert!(
         args_iso
             .iter()
@@ -86,27 +94,45 @@ fn prepare_loopback_command_respects_user_profile_vs_isolated_sandbox() {
 
     let gecko_plan = launch_plan_for_host(exe.clone(), HostFamily::Gecko, "gecko", 9333).unwrap();
     let (_cmd_gu, args_gu) =
-        prepare_loopback_command(&gecko_plan, "gecko", "gecko-bidi", None, &[]);
+        prepare_loopback_command(&gecko_plan, "gecko", "gecko-bidi", None, &[], &empty_env);
     assert!(!args_gu.iter().any(|a| a == "-profile"));
-    let (_cmd_gi, args_gi) =
-        prepare_loopback_command(&gecko_plan, "gecko", "gecko-bidi", Some(&sandbox_dir), &[]);
+    let (_cmd_gi, args_gi) = prepare_loopback_command(
+        &gecko_plan,
+        "gecko",
+        "gecko-bidi",
+        Some(&sandbox_dir),
+        &[],
+        &empty_env,
+    );
     assert_eq!(&args_gi[0], "-profile");
 
     let wv2_plan = launch_plan_for_host(exe, HostFamily::SystemWebview, "webview2", 9444).unwrap();
     let (cmd_wv2_user, args_wv2_user) =
-        prepare_loopback_command(&wv2_plan, "webview2", "cdp", None, &[]);
+        prepare_loopback_command(&wv2_plan, "webview2", "cdp", None, &[], &empty_env);
     assert!(args_wv2_user.is_empty());
     assert!(
         !cmd_wv2_user
             .get_envs()
             .any(|(k, _)| k == "WEBVIEW2_USER_DATA_FOLDER")
     );
-    let (cmd_wv2_iso, _args_wv2_iso) =
-        prepare_loopback_command(&wv2_plan, "webview2", "cdp", Some(&sandbox_dir), &[]);
+    let custom_env = std::collections::BTreeMap::from([("INJECTRA_EXTRA".into(), "1".into())]);
+    let (cmd_wv2_iso, _args_wv2_iso) = prepare_loopback_command(
+        &wv2_plan,
+        "webview2",
+        "cdp",
+        Some(&sandbox_dir),
+        &[],
+        &custom_env,
+    );
     assert!(
         cmd_wv2_iso.get_envs().any(|(k, v)| {
             k == "WEBVIEW2_USER_DATA_FOLDER" && v == Some(sandbox_dir.as_os_str())
         })
+    );
+    assert!(
+        cmd_wv2_iso
+            .get_envs()
+            .any(|(k, v)| k == "INJECTRA_EXTRA" && v == Some(std::ffi::OsStr::new("1")))
     );
 }
 

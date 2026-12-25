@@ -757,3 +757,33 @@ D-006参考归档边界补充：接入、桥接与验证工具可以保留，可
 ```
 
 [T-139](TODO.md#t-139) · [T-108](TODO.md#t-108) · [架构边界](architecture/boundaries.md) · [代码地图](architecture/code-map.md)
+
+<a id="d-029"></a>
+## D-029 · 通用多引擎底座演进与零句柄配方协议边界
+
+```tracking-decision
+{
+  "id": "D-029",
+  "date": "2026-12-25",
+  "status": "accepted",
+  "conclusion": "按 M-009 四阶段推进 Injectra 通用多引擎能力建设，聚焦主流桌面 Web-UI 引擎（Electron、QtWebEngine、Windows WebView2、CEF/JCEF、Gecko、NW.js 与受控 WKWebView），显式忽略小众边缘引擎且禁止在核心、发现器或适配器中引入应用品牌特判。在保持 HostRecipe v1 / PayloadBinding v1 向后兼容、injectra-core 零依赖、D-004/D-006 隔离与 D-010 策略计数 10/32 不变的前提下，分阶段落地：无状态多操作配方与单次运行期 bind_as/target_alias 身份验证、目标选择诊断与增强谓词；QtWebEngine 一等识别与多可执行/PE 导入/回环端口探活；Windows WebView2 COM 按线程窗口分派与真实文档标题读取；双端实机回归与文档同步。",
+  "trigger": "用户在完成 T-139/T-140 代码质量重构与双端回归后要求建设一般性、通用的 Injectra，避免逐应用打补丁，并在评审多引擎演进方案时明确校准忽略极小众软件与引擎，随后批准落地。",
+  "context": "承接 a2c8cd5 基线、T-131..T-138 实测缺口与 D-010/D-019/D-020/D-022/D-028；W3C WebDriver Classic 后端留待后续里程碑独立评估。",
+  "affects": [
+    "PayloadBinding/DeliverySpec、TargetSelector 与 AcquisitionSpec 的 v1 向后兼容扩展",
+    "platform-macos、platform-windows 与 hosts 的多引擎静态识别与运行态端口/协议发现",
+    "Windows WebView2 COM 辅助脚本的 UI 线程编组、生命周期引用计数与真实标题读取",
+    "docs/architecture/host-mechanisms.md、boundaries.md、code-map.md 与双语 README"
+  ],
+  "alternatives": [
+    "按单款软件维护应用名特判表：不可随应用规模扩展，违背通用底座定位",
+    "追求 100% 覆盖 Sciter/Ultralight/Chromium 51 ES5 等小众引擎：投入产出极低且破坏现代 runtime 维护性",
+    "本轮直接新增 W3C WebDriver Classic 后端或 CEF 版本耦合原生 Hook：增加 D-010 策略数或违背 D-019 跨版本稳定性边界",
+    "直接把瞬态 target_id 写入配方文件：破坏无状态可复放契约"
+  ],
+  "commit": "本条所在提交",
+  "supersedes": []
+}
+```
+
+[M-009](TODO.md#m-009) · [规划](plans/milestone-9-general-multi-engine.md) · [多架构宿主机制](architecture/host-mechanisms.md) · [架构边界](architecture/boundaries.md)

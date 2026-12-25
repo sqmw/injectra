@@ -152,7 +152,13 @@ pub fn select_targets_wait(
             }
             Err(err) => ControlFlow::Break(Err(err)),
         },
-        |retry_error| retry_error,
+        |retry_error| {
+            if wait_ms > 0 {
+                retry_error.with_context(format_args!("waited_ms={wait_ms}"))
+            } else {
+                retry_error
+            }
+        },
     )
 }
 
@@ -172,6 +178,9 @@ pub fn remove(backend: &dyn WebBackend, target: &TargetRef, id: &str) -> Result<
 pub fn list(backend: &dyn WebBackend, target: &TargetRef) -> Result<Value> {
     execute(backend, target, &injectra_web::list())
 }
+pub fn page_state(backend: &dyn WebBackend, target: &TargetRef) -> Result<Value> {
+    execute(backend, target, &injectra_web::page_state())
+}
 pub fn eval(backend: &dyn WebBackend, target: &TargetRef, expression: &str) -> Result<Value> {
     execute(
         backend,
@@ -189,5 +198,6 @@ pub fn execute(backend: &dyn WebBackend, target: &TargetRef, program: &str) -> R
 pub mod dev;
 pub mod recipe;
 pub use recipe::{
-    DeliverySpec, PAYLOAD_BINDING_SCHEMA_VERSION, PayloadBinding, execute_binding, execute_bindings,
+    DeliverySpec, PAYLOAD_BINDING_SCHEMA_VERSION, PayloadBinding, execute_binding,
+    execute_bindings, preflight_bindings,
 };

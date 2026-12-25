@@ -1,9 +1,37 @@
-use crate::{args::Endpoint, backend, output};
+use crate::{
+    args::{ContextFilterArg, Endpoint},
+    backend, output,
+};
 use injectra_core::{Result, TargetRef};
 use serde_json::{Value, json};
 use std::{fs, io::Read, path::PathBuf};
 
 const EVAL_LIMIT: u64 = 1024 * 1024;
+
+pub(crate) struct TargetFilterArgs {
+    pub(crate) url_exact: Option<String>,
+    pub(crate) url_prefix: Option<String>,
+    pub(crate) url_glob: Option<String>,
+    pub(crate) url_exclude_globs: Vec<String>,
+    pub(crate) title_exact: Option<String>,
+    pub(crate) title_contains: Option<String>,
+    pub(crate) title_glob: Option<String>,
+    pub(crate) context: Option<ContextFilterArg>,
+    pub(crate) ignore_case: bool,
+}
+
+impl TargetFilterArgs {
+    fn has_filters(&self) -> bool {
+        self.url_exact.is_some()
+            || self.url_prefix.is_some()
+            || self.url_glob.is_some()
+            || !self.url_exclude_globs.is_empty()
+            || self.title_exact.is_some()
+            || self.title_contains.is_some()
+            || self.title_glob.is_some()
+            || self.context.is_some()
+    }
+}
 
 pub(crate) fn read_eval_source(
     expression: Option<String>,
@@ -27,29 +55,41 @@ pub(crate) fn targets(
     endpoint: Endpoint,
     include_frames: bool,
     wait_ms: u64,
-    url_glob: Option<String>,
-    title_contains: Option<String>,
-    title_glob: Option<String>,
+    filters: TargetFilterArgs,
 ) -> Result<Value> {
     let backend = backend::create(endpoint)?;
-    let targets = if url_glob.is_some() || title_contains.is_some() || title_glob.is_some() {
-        let selector = injectra_web::TargetSelector {
-            url_glob,
-            title_contains,
-            title_glob,
-            context: if include_frames {
+    let (targets, emit_context) = if filters.has_filters() {
+        let context = filters
+            .context
+            .map(Into::into)
+            .unwrap_or(if include_frames {
                 injectra_web::ContextFilter::Any
             } else {
                 injectra_web::ContextFilter::MainFrame
-            },
+            });
+        let selector = injectra_web::TargetSelector {
+            url_exact: filters.url_exact,
+            url_prefix: filters.url_prefix,
+            url_glob: filters.url_glob,
+            url_exclude_globs: filters.url_exclude_globs,
+            title_exact: filters.title_exact,
+            title_contains: filters.title_contains,
+            title_glob: filters.title_glob,
+            ignore_case: filters.ignore_case,
+            context,
             cardinality: injectra_web::MatchCardinality::AllMatching,
             ..Default::default()
         };
-        injectra_application::select_targets_wait(backend.as_ref(), &selector, wait_ms, 200)?
+        let emit_ctx = include_frames || selector.requires_frames();
+        let found =
+            injectra_application::select_targets_wait(backend.as_ref(), &selector, wait_ms, 200)?;
+        (found, emit_ctx)
     } else {
-        injectra_application::targets_wait(backend.as_ref(), include_frames, wait_ms, 200)?
+        let found =
+            injectra_application::targets_wait(backend.as_ref(), include_frames, wait_ms, 200)?;
+        (found, include_frames)
     };
-    if include_frames {
+    if emit_context {
         Ok(Value::Array(
             targets
                 .into_iter()

@@ -4,6 +4,8 @@
 
 ## 里程碑
 
+[M-009 · 通用多引擎注入底座与零句柄配方演进](TODO.md#m-009)（**进行中**）。[四阶段规划](plans/milestone-9-general-multi-engine.md) · [关闭条件](plans/milestone-9-general-multi-engine.md#m9-close) · [D-029](DECISIONS.md#d-029)。
+
 [M-008 · 跨应用通用性复验与兼容性基线建设](TODO.md#m-008)（**已完成**）。[收口归档](archive/T-118.md#m-008) · [双端基线](validation/m8-baseline/README.md) · [回归规则](validation/m8-baseline/regression.md) · [四阶段规划](plans/milestone-8-cross-app-validation.md) · [交付映射](releases.md#m-008)。
 
 [M-007 · 核心工程加固、全工作区 CI 门禁与模块解耦](TODO.md#m-007)（**已完成**）。[收口归档](archive/T-107.md#m-007) · [工作区检查](archive/T-106.md#t-106) · [WebView2 计时](validation/m7-webview2-latency.md) · [规划](plans/milestone-7-engineering-hardening.md) · [D-022](DECISIONS.md#d-022)。
@@ -19,6 +21,12 @@
 [M-002 · 通用底层注入引擎与 CLI 底座夯实](TODO.md#m-002)（**已完成**）：四个阶段（`T-083`..`T-086`）均已验收关闭，见[M-002 规划](plans/milestone-2-core-engine.md)与[D-015](DECISIONS.md#d-015)。
 
 ## 当前任务
+
+[T-142 · 通用多引擎静态识别、PE 导入解析与运行态端口发现 @v1](TODO.md#t-142)（M-009 Stage 2，进行中）。
+
+[T-143 · Windows WebView2 COM 跨框架线程编组、标题读取与稳定性泛化 @v1](TODO.md#t-143)（M-009 Stage 3，待执行）。
+
+[T-144 · M-009 文档同步与 macOS/Windows 双端多引擎全量验收收口 @v1](TODO.md#t-144)（M-009 Stage 4，待执行）。
 
 [T-122 · 联想 Windows 交互桌面与六款应用复验 @v1](TODO.md#t-122) · [VS Code 欢迎窗口与写入边界](validation/t122/vscode/README.md) · [Logseq 重启复验已通过](validation/t122/logseq/README.md) · [其余五款页面身份复核与停点](validation/t122/five/README.md)。
 
@@ -42,6 +50,7 @@
 
 | 任务 | 标准名称 | 定义版本 |
 | --- | --- | --- |
+| <a id="t-141"></a>[T-141](TODO.md#t-141) | [无状态多操作配方、目标绑定别名与选择器诊断增强](archive/T-141.md#t-141) | v1 |
 | <a id="t-140"></a>[T-140](TODO.md#t-140) | [T-139 重构联想 Windows x64 实机回归与远端推送](archive/T-140.md#t-140) | v1 |
 | <a id="t-139"></a>[T-139](TODO.md#t-139) | [全仓代码质量重构、内聚拆分与冗余清理](archive/T-139.md#t-139) | v1 |
 | <a id="t-108"></a>[T-108](TODO.md#t-108) | [核心高体量模块（hosts / gecko-bidi）按单一职责内聚拆分](archive/T-139.md#t-108) | v2 |

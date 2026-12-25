@@ -4,7 +4,7 @@ use crate::{
     endpoint::{ResolvedEndpoint, resolve_webview2_pid},
     output,
 };
-use injectra_application::{DeliverySpec, PayloadBinding, execute_bindings};
+use injectra_application::{DeliverySpec, PayloadBinding, execute_bindings, preflight_bindings};
 use injectra_core::{Error, ErrorKind, Result};
 use injectra_frida::{LaunchSessionRequest, LauncherMode, SessionRoute, launch_session};
 use injectra_hosts::{
@@ -14,11 +14,57 @@ use injectra_hosts::{
 use injectra_web::WebBackend;
 use serde_json::{Value, json};
 use std::{
+    collections::BTreeMap,
     fs,
     path::{Path, PathBuf},
     sync::atomic::AtomicBool,
     time::{SystemTime, UNIX_EPOCH},
 };
+
+fn parse_env_pairs(raw: &[String]) -> Result<BTreeMap<String, String>> {
+    let mut map = BTreeMap::new();
+    for entry in raw {
+        let Some((key, value)) = entry.split_once('=') else {
+            return Err(Error::prepare(
+                ErrorKind::InvalidInput,
+                format!("Invalid --env entry {entry:?}: expected KEY=VALUE"),
+            ));
+        };
+        if key.is_empty() || key.contains('\0') || value.contains('\0') {
+            return Err(Error::prepare(
+                ErrorKind::InvalidInput,
+                format!("Invalid --env entry {entry:?}: key must be non-empty without NUL"),
+            ));
+        }
+        map.insert(key.to_owned(), value.to_owned());
+    }
+    Ok(map)
+}
+
+fn resolve_executable_override(
+    app: &Path,
+    default_exe: &Path,
+    ov: Option<&Path>,
+) -> Result<PathBuf> {
+    let Some(override_path) = ov else {
+        return Ok(default_exe.to_path_buf());
+    };
+    let candidate = if override_path.is_relative() {
+        app.join(override_path)
+    } else {
+        override_path.to_path_buf()
+    };
+    if !candidate.is_file() {
+        return Err(Error::prepare(
+            ErrorKind::InvalidInput,
+            format!(
+                "AcquisitionSpec.executable_override does not exist as a file: {}",
+                candidate.display()
+            ),
+        ));
+    }
+    Ok(candidate)
+}
 
 fn build_data_policy(
     data_mode: DataModeArg,
@@ -103,11 +149,15 @@ fn acquire_once(
         AcquisitionSpec::LoopbackCdp {
             data_policy,
             extra_args,
+            extra_env,
+            executable_override,
             wait_ms,
         }
         | AcquisitionSpec::GeckoBidi {
             data_policy,
             extra_args,
+            extra_env,
+            executable_override,
             wait_ms,
         } => {
             let route = acquire.route_name();
@@ -116,15 +166,18 @@ fn acquire_once(
             } else {
                 Backend::GeckoBidi
             };
+            let effective_exe =
+                resolve_executable_override(app, executable, executable_override.as_deref())?;
             let mut session = acquire_managed_loopback(&LoopbackAcquireRequest {
                 app,
-                executable,
+                executable: &effective_exe,
                 host_family,
                 engine,
                 route,
                 requested_port: None,
                 data_policy,
                 extra_args,
+                extra_env,
                 wait_ms: *wait_ms,
             })?;
             let backend = session
@@ -243,9 +296,12 @@ struct CompileOptions {
     launcher: Option<LauncherArg>,
     wait_ms: u64,
     args: Vec<String>,
+    envs: Vec<String>,
+    executable_override: Option<PathBuf>,
 }
 
 fn build_acquisition_spec(opts: CompileOptions) -> Result<AcquisitionSpec> {
+    let extra_env = parse_env_pairs(&opts.envs)?;
     match opts.route {
         RecipeRouteArg::Cdp => Ok(AcquisitionSpec::LoopbackCdp {
             data_policy: build_data_policy(
@@ -254,6 +310,8 @@ fn build_acquisition_spec(opts: CompileOptions) -> Result<AcquisitionSpec> {
                 opts.allow_attach_running,
             )?,
             extra_args: opts.args,
+            extra_env,
+            executable_override: opts.executable_override,
             wait_ms: opts.wait_ms,
         }),
         RecipeRouteArg::GeckoBidi => Ok(AcquisitionSpec::GeckoBidi {
@@ -263,6 +321,8 @@ fn build_acquisition_spec(opts: CompileOptions) -> Result<AcquisitionSpec> {
                 opts.allow_attach_running,
             )?,
             extra_args: opts.args,
+            extra_env,
+            executable_override: opts.executable_override,
             wait_ms: opts.wait_ms,
         }),
         RecipeRouteArg::Webview2 => {
@@ -270,6 +330,12 @@ fn build_acquisition_spec(opts: CompileOptions) -> Result<AcquisitionSpec> {
                 return Err(Error::prepare(
                     ErrorKind::InvalidInput,
                     "--user-data-dir is not used with --route webview2",
+                ));
+            }
+            if !extra_env.is_empty() || opts.executable_override.is_some() {
+                return Err(Error::prepare(
+                    ErrorKind::InvalidInput,
+                    "--env and --executable-override are only supported for loopback cdp/gecko-bidi routes",
                 ));
             }
             Ok(AcquisitionSpec::AttachWebview2 {
@@ -281,6 +347,12 @@ fn build_acquisition_spec(opts: CompileOptions) -> Result<AcquisitionSpec> {
                 return Err(Error::prepare(
                     ErrorKind::InvalidInput,
                     "--user-data-dir is not used with Frida session routes",
+                ));
+            }
+            if !extra_env.is_empty() || opts.executable_override.is_some() {
+                return Err(Error::prepare(
+                    ErrorKind::InvalidInput,
+                    "--env and --executable-override are only supported for loopback cdp/gecko-bidi routes",
                 ));
             }
             let route_name = if matches!(opts.route, RecipeRouteArg::ElectronGadget) {
@@ -310,6 +382,8 @@ pub(crate) fn run(action: RecipeCommand) -> Result<Value> {
             launcher,
             wait_ms,
             args,
+            envs,
+            executable_override,
             output,
         } => {
             let acquire = build_acquisition_spec(CompileOptions {
@@ -321,6 +395,8 @@ pub(crate) fn run(action: RecipeCommand) -> Result<Value> {
                 launcher,
                 wait_ms,
                 args,
+                envs,
+                executable_override,
             })?;
             let compiled = HostRecipe::compile(&app, acquire)?;
             compiled.save_atomic(&output)?;
@@ -358,31 +434,13 @@ pub(crate) fn run(action: RecipeCommand) -> Result<Value> {
             skip_verify,
             write_renewed,
         } => {
-            // Preflight host recipe, all payload bindings, and all local bundle manifests before launching any target.
+            // Preflight host recipe, all payload bindings, aliases, and local bundle/eval inputs before launching any target.
             let host_recipe = HostRecipe::load(&host)?;
             let mut parsed_bindings = Vec::with_capacity(bindings.len());
             for path in &bindings {
-                let binding = PayloadBinding::load(path)?;
-                binding.preflight_bundle()?;
-                parsed_bindings.push(binding);
+                parsed_bindings.push(PayloadBinding::load(path)?);
             }
-            for binding in parsed_bindings
-                .iter()
-                .take(parsed_bindings.len().saturating_sub(1))
-            {
-                if matches!(
-                    binding.deliver,
-                    DeliverySpec::Preload { duration_ms: 0, .. }
-                ) {
-                    return Err(Error::prepare(
-                        ErrorKind::InvalidInput,
-                        format!(
-                            "PayloadBinding '{}' uses unbounded preload (duration_ms: 0) before subsequent bindings",
-                            binding.binding_id
-                        ),
-                    ));
-                }
-            }
+            preflight_bindings(&parsed_bindings)?;
 
             let target_app = app.as_deref().unwrap_or(&host_recipe.app_path);
             let (executable, host_family, engine, fingerprint_json) = if skip_verify {
@@ -471,6 +529,8 @@ mod tests {
                 launcher: None,
                 wait_ms: 5000,
                 args: vec![],
+                envs: vec![],
+                executable_override: None,
             })
             .unwrap_err()
             .kind,
@@ -486,10 +546,22 @@ mod tests {
                 launcher: Some(LauncherArg::LaunchServices),
                 wait_ms: 5000,
                 args: vec![],
+                envs: vec![],
+                executable_override: None,
             })
             .unwrap_err()
             .kind,
             ErrorKind::InvalidInput
+        );
+        assert_eq!(
+            parse_env_pairs(&["MISSING_EQUALS".into()])
+                .unwrap_err()
+                .kind,
+            ErrorKind::InvalidInput
+        );
+        assert_eq!(
+            parse_env_pairs(&["KEY=VAL=UE".into()]).unwrap().get("KEY"),
+            Some(&"VAL=UE".to_owned())
         );
         assert!(parse_frida_route("unknown").is_err());
         assert!(parse_frida_route("electron-gadget").is_ok());

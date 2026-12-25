@@ -62,6 +62,7 @@ impl HostRecipe {
                 "HostRecipe.host_fingerprint summary_hash failed integrity validation",
             ));
         }
+        self.acquire.validate()?;
         if let AcquisitionSpec::FridaSession { ref route, .. } = self.acquire
             && route != "electron-gadget"
             && route != "webkit"
@@ -247,6 +248,8 @@ mod tests {
             AcquisitionSpec::GeckoBidi {
                 data_policy: DataDirPolicy::IsolatedSandbox { dir: None },
                 extra_args: Vec::new(),
+                extra_env: std::collections::BTreeMap::new(),
+                executable_override: None,
                 wait_ms: 5000,
             },
         )
@@ -260,6 +263,8 @@ mod tests {
                     allow_attach_running: true,
                 },
                 extra_args: Vec::new(),
+                extra_env: std::collections::BTreeMap::new(),
+                executable_override: None,
                 wait_ms: 8000,
             },
         )

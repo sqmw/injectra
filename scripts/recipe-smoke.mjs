@@ -290,6 +290,127 @@ try {
   assert.equal(reuseRun.session.port, activePort);
   assert.equal(reuseRun.bindings[0].executions[0].result.status, "updated");
 
+  // 8. Zero-handle full lifecycle inside one `recipe run` via bind_as -> target_alias:
+  //    state -> eval -> list -> update apply -> remove -> idempotent second remove (absent) -> list empty.
+  const bState = resolve(run, "z-state.json");
+  await writeFile(bState, JSON.stringify({
+    schema_version: 1,
+    binding_id: "zh-state",
+    selector: {
+      title_exact: "injectra · electron fixture",
+      ignore_case: true,
+      url_exclude_globs: ["devtools://*"],
+      context: "main-frame",
+      cardinality: "exact-one",
+    },
+    bind_as: "main-page",
+    wait_ms: 5000,
+    deliver: { mode: "state" },
+  }));
+  const bEval = resolve(run, "z-eval.json");
+  await writeFile(bEval, JSON.stringify({
+    schema_version: 1,
+    binding_id: "zh-eval",
+    target_alias: "main-page",
+    deliver: { mode: "eval", expression: 'document.querySelector("#recipe-main-p")?.textContent' },
+  }));
+  const bList1 = resolve(run, "z-list-1.json");
+  await writeFile(bList1, JSON.stringify({
+    schema_version: 1,
+    binding_id: "zh-list-before",
+    target_alias: "main-page",
+    deliver: { mode: "list" },
+  }));
+  const bUpdate = resolve(run, "z-update.json");
+  await writeFile(bUpdate, JSON.stringify({
+    schema_version: 1,
+    binding_id: "zh-update",
+    bundle_manifest: "main-bundle.json",
+    target_alias: "main-page",
+    deliver: { mode: "apply" },
+  }));
+  const bRemove1 = resolve(run, "z-remove-1.json");
+  await writeFile(bRemove1, JSON.stringify({
+    schema_version: 1,
+    binding_id: "zh-remove-first",
+    target_alias: "main-page",
+    deliver: { mode: "remove", bundle_id: "recipe.main" },
+  }));
+  const bRemove2 = resolve(run, "z-remove-2.json");
+  await writeFile(bRemove2, JSON.stringify({
+    schema_version: 1,
+    binding_id: "zh-remove-second",
+    target_alias: "main-page",
+    deliver: { mode: "remove", bundle_id: "recipe.main" },
+  }));
+  const bList2 = resolve(run, "z-list-2.json");
+  await writeFile(bList2, JSON.stringify({
+    schema_version: 1,
+    binding_id: "zh-list-after",
+    target_alias: "main-page",
+    deliver: { mode: "list" },
+  }));
+
+  const zeroHandleRun = cli([
+    "recipe",
+    "run",
+    "--host",
+    userProfileRecipe,
+    "--binding",
+    bState,
+    "--binding",
+    bEval,
+    "--binding",
+    bList1,
+    "--binding",
+    bUpdate,
+    "--binding",
+    bRemove1,
+    "--binding",
+    bRemove2,
+    "--binding",
+    bList2,
+  ]);
+  assert.equal(zeroHandleRun.session.spawned_new_process, false);
+  assert.equal(zeroHandleRun.bindings.length, 7);
+  assert.equal(zeroHandleRun.bindings[0].mode, "state");
+  assert.equal(zeroHandleRun.bindings[0].bound_alias, "main-page");
+  assert.equal(zeroHandleRun.bindings[0].executions[0].result.title, "Injectra · Electron fixture");
+  assert.equal(zeroHandleRun.bindings[1].executions[0].result, "Main Mounted");
+  assert.equal(zeroHandleRun.bindings[2].executions[0].result.bundles[0].id, "recipe.main");
+  assert.equal(zeroHandleRun.bindings[3].executions[0].result.status, "updated");
+  assert.equal(zeroHandleRun.bindings[4].executions[0].result.status, "removed");
+  assert.equal(zeroHandleRun.bindings[5].executions[0].result.status, "absent");
+  assert.deepEqual(zeroHandleRun.bindings[6].executions[0].result, { bundles: [] });
+
+  // 8b. Verify enriched selector diagnostics on zero-match + new `targets` filter flags.
+  const bMiss = resolve(run, "z-miss.json");
+  await writeFile(bMiss, JSON.stringify({
+    schema_version: 1,
+    binding_id: "zh-miss",
+    selector: { title_exact: "No Such Page Title", context: "main-frame" },
+    wait_ms: 0,
+    deliver: { mode: "list" },
+  }));
+  const missResult = cliMachine(["recipe", "run", "--host", userProfileRecipe, "--binding", bMiss], 3);
+  assert.equal(missResult.ok, false);
+  assert.equal(missResult.error.kind, "TargetNotFound");
+  assert.match(missResult.error.message, /observed=\d+/);
+  assert.match(missResult.error.message, /rejected_by=\{/);
+
+  const filteredByNewFlags = cli([
+    "targets",
+    "--port",
+    String(activePort),
+    "--title-exact",
+    "injectra · trusted types fixture",
+    "--ignore-case",
+    "--url-exclude-glob",
+    "devtools://*",
+  ]);
+  assert.equal(filteredByNewFlags.length, 1);
+  assert.equal(filteredByNewFlags[0].id, ttTargetId);
+
   await owned.finish();
   const fingerprints = await checkFingerprint({run,copy,recipe:rawRecipe,host:sandboxRecipePath,cli,cliMachine});
   const report = {
@@ -304,9 +425,11 @@ try {
       "L2 minor update renewed & write-renewed",
       "RecipeStale fail-closed exit 3",
       "single launch with 3 sequential PayloadBindings (main, Trusted Types dom, same-origin iframe)",
-      "targets --title-contains filter",
+      "targets --title-contains and --title-exact/--ignore-case/--url-exclude-glob filters",
       "UserProfile reuse existing CDP instance without respawn",
       "AmbiguousTarget fail-closed exit 3",
+      "zero-handle multi-op recipe lifecycle (bind_as -> state/eval/list/apply/remove/absent/list)",
+      "TargetNotFound selector diagnostics (observed + rejected_by + samples)",
     ],
     failures,
     fingerprints,

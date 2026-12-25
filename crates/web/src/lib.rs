@@ -4,7 +4,7 @@ mod contracts;
 pub mod dom;
 pub mod rpc;
 pub mod selector;
-pub use bundle::{Bundle, BundleAssets, HtmlMode};
+pub use bundle::{Bundle, BundleAssets, HtmlMode, validate_id};
 pub use contracts::{
     LifecycleEvent, PAGE_EVALUATE, PAGE_PRELOAD, PageContext, PreloadRegistration, PreloadSession,
     WebBackend, WebSession, WebTarget,
@@ -95,6 +95,10 @@ pub fn list() -> String {
     format!("({RUNTIME})({}, null)", json!({"operation": "list"}))
 }
 
+pub fn page_state() -> String {
+    "(() => ({ readyState: typeof document !== 'undefined' ? document.readyState : null, visibilityState: typeof document !== 'undefined' ? document.visibilityState : null, hasFocus: typeof document !== 'undefined' && typeof document.hasFocus === 'function' ? Boolean(document.hasFocus()) : false, href: typeof location !== 'undefined' ? String(location.href || '') : '', title: typeof document !== 'undefined' ? String(document.title || '') : '' }))()".to_owned()
+}
+
 pub fn evaluate_expression(expression: &str) -> Result<String> {
     if expression.trim().is_empty() {
         return Err("evaluation expression must not be empty".into());
@@ -113,6 +117,14 @@ mod tests {
         let program = list();
         assert!(program.contains("injectraRuntime"));
         assert!(program.contains(r#""operation":"list""#));
+    }
+
+    #[test]
+    fn page_state_program_reads_standard_document_and_location_fields() {
+        let program = page_state();
+        for field in ["readyState", "visibilityState", "hasFocus", "href", "title"] {
+            assert!(program.contains(field), "missing {field} in {program}");
+        }
     }
 
     #[test]

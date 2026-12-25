@@ -4,6 +4,23 @@
 
 ## 里程碑
 
+<a id="m-009"></a>
+### M-009 · 通用多引擎注入底座与零句柄配方演进
+
+```tracking-milestone
+{
+  "id": "M-009",
+  "name": "通用多引擎注入底座与零句柄配方演进",
+  "status": "in_progress",
+  "goal": "围绕主流桌面 Web-UI 引擎补齐跨宿主通用识别、运行态端口/协议发现、零句柄无状态多操作配方与 Windows WebView2 COM 跨框架泛化，消除应用特判与外围胶水依赖。",
+  "scope": "按 D-029 分四阶段推进：T-141 无状态多操作配方与目标选择诊断、T-142 通用多引擎静态识别与运行态端口发现（QtWebEngine/JCEF/多可执行/PE 导入/BiDi 复用）、T-143 Windows WebView2 COM 线程编组/标题/稳定性泛化、T-144 文档同步与双端多引擎实机闭环。聚焦主流引擎，显式忽略小众引擎，保持 D-010 10/32 与核心零品牌分支。",
+  "acceptance": "T-141 至 T-144 均验收关闭；macOS Apple Silicon 与联想 Windows x64 双端通过全工作区合同、clippy -W unreachable_pub、零句柄配方闭环与多引擎真机回归，文档与追踪校验零告警。",
+  "acceptance_evidence": []
+}
+```
+
+[四阶段规划](plans/milestone-9-general-multi-engine.md) · [关闭条件](plans/milestone-9-general-multi-engine.md#m9-close) · [D-029](DECISIONS.md#d-029)。
+
 <a id="m-008"></a>
 ### M-008 · 跨应用通用性复验与兼容性基线建设
 
@@ -157,6 +174,107 @@
 [规划与架构边界](plans/milestone-2-core-engine.md) · [D-015](DECISIONS.md#d-015) · [里程碑收口](archive/T-086.md#m-002)。
 
 ## 当前执行
+
+<a id="t-141"></a>
+### T-141 · 无状态多操作配方、目标绑定别名与选择器诊断增强
+
+```tracking-task
+{
+  "id": "T-141",
+  "name": "无状态多操作配方、目标绑定别名与选择器诊断增强",
+  "version": "v1",
+  "mode": "lightweight",
+  "milestone_id": "M-009",
+  "status": "done",
+  "priority": "P0",
+  "goal": "在保持 HostRecipe v1 / PayloadBinding v1 向后兼容的前提下，补齐配方层全生命周期操作、单次执行内目标身份绑定验证与可定位的选择器诊断信息，消除日常流程对瞬态 target_id 续传的依赖。",
+  "scope": "覆盖 crates/web（TargetSelector 新谓词与诊断、page_state、公开 validate_id）、crates/application（DeliverySpec::Remove/List/Eval/State、bind_as/target_alias 运行期复验与 preflight_bindings）、crates/hosts（AcquisitionSpec extra_env 与 executable_override）、crates/cli（targets 过滤参数对齐、recipe compile --env 与 preflight）及 scripts/recipe-smoke.mjs 零句柄闭环回归。",
+  "execution_ref": "archive/T-141.md#t-141",
+  "acceptance": "现有 v1 配方与默认 JSON 零回归；新增 remove/list/eval/state、bind_as/target_alias 及漂移失败关闭、TargetSelector 排除/嵌套帧/大小写与失败诊断单测通过；make check、clippy --lib -W unreachable_pub、make test-electron 与升级后的 make test-recipe 全绿。",
+  "acceptance_evidence": [
+    "make check 全绿（19 crate 架构门与 D-010 10/32 反例 6/6、Rust/Node 全量测试通过）；cargo clippy --workspace --lib --offline -- -D warnings -W unreachable_pub 0 告警。",
+    "macOS Electron 45.2.1 实机验收全通：make test-electron（electron-7wjhKb）与升级后的 make test-recipe（recipe-iXzzk1，含 7 步零句柄 bind_as->target_alias 全生命周期闭环与 TargetNotFound 诊断）。"
+  ]
+}
+```
+
+[执行归档](archive/T-141.md#t-141) · [M-009 规划](plans/milestone-9-general-multi-engine.md) · [D-029](DECISIONS.md#d-029)
+
+<a id="t-142"></a>
+### T-142 · 通用多引擎静态识别、PE 导入解析与运行态端口发现
+
+```tracking-task
+{
+  "id": "T-142",
+  "name": "通用多引擎静态识别、PE 导入解析与运行态端口发现",
+  "version": "v1",
+  "mode": "lightweight",
+  "milestone_id": "M-009",
+  "status": "in_progress",
+  "priority": "P0",
+  "goal": "补齐 QtWebEngine 一等识别与安全启动、macOS 多可执行与嵌套框架探测、Windows 零 unsafe PE 导入表与深层扫描、JCEF/Electron Fuses 识别及跨平台运行态回环端口/BiDi 探活。",
+  "scope": "覆盖 crates/platform-macos、crates/platform-windows 与 crates/hosts（inspect/discover/companions），不添加应用品牌特判，不增加 D-010 正式策略数。",
+  "execution_ref": "TODO.md#t-142",
+  "acceptance": "新增合成布局/PE 导入/QtWebEngine/JCEF/Fuse/回环探活单测通过；macOS 多可执行与嵌套 QtWebEngine/JCEF 可正确识别；运行中带调试口的 QtWebEngine/WebView2/Gecko 实例可复用；make check、clippy --lib -W unreachable_pub、make test-electron 与 make test-recipe 全绿。",
+  "acceptance_evidence": []
+}
+```
+
+[M-009 规划](plans/milestone-9-general-multi-engine.md) · [D-029](DECISIONS.md#d-029)
+
+```tracking-execution
+{
+  "id": "T-142/E-001",
+  "name": "M-009 Stage 2 通用多引擎静态识别与运行态端口发现落地",
+  "task_id": "T-142",
+  "task_version": "v1",
+  "status": "running",
+  "authorization": "2026-12-25 用户审阅 M-009 方案并校准忽略极小众引擎后明确指令“按照当前方案开始落地”。",
+  "scope": "按 D-029 落地 T-142 全部代码与单元测试，保持 core 零依赖、platform-windows 零 unsafe、D-010 10/32 与核心零品牌分支。",
+  "steps": [],
+  "evidence": []
+}
+```
+
+<a id="t-143"></a>
+### T-143 · Windows WebView2 COM 跨框架线程编组、标题读取与稳定性泛化
+
+```tracking-task
+{
+  "id": "T-143",
+  "name": "Windows WebView2 COM 跨框架线程编组、标题读取与稳定性泛化",
+  "version": "v1",
+  "mode": "lightweight",
+  "milestone_id": "M-009",
+  "status": "pending",
+  "priority": "P0",
+  "goal": "修复 Windows WebView2 COM 辅助脚本对 Win32/WinForms/WPF/WinUI 3 通用性受限的结构性短板：按 UI 线程分组编组、消除超时回调 UAF、规范 COM 引用计数、补齐真实文档标题并解除大堆硬上限。",
+  "scope": "覆盖 crates/webview2/helper/*.js、webview2_route.py 与 tests/frida/test_webview2_route.py；不强杀宿主进程，仅对实测验证过的能力声明升级。",
+  "execution_ref": "TODO.md#t-143",
+  "acceptance": "Python 单元合同测试扩展并通过；联想 Windows x64 Session 1 Win32 与 WinForms 自有 WebView2 宿主实机回归通过（含真实标题筛选、多实例 AmbiguousTarget 与零残留）。",
+  "acceptance_evidence": []
+}
+```
+
+<a id="t-144"></a>
+### T-144 · M-009 文档同步与 macOS/Windows 双端多引擎全量验收收口
+
+```tracking-task
+{
+  "id": "T-144",
+  "name": "M-009 文档同步与 macOS/Windows 双端多引擎全量验收收口",
+  "version": "v1",
+  "mode": "lightweight",
+  "milestone_id": "M-009",
+  "status": "pending",
+  "priority": "P0",
+  "goal": "同步 M-009 架构与使用文档，在 macOS Apple Silicon 与联想 Windows x64 隔离环境完成全工作区合同与多引擎真机回归，完成 M-009 归档收口。",
+  "scope": "更新 host-mechanisms.md、boundaries.md、code-map.md、dev.md 与双语 README；macOS 与联想 Windows 隔离目录双向验证并核对归档 SHA-256，不触碰同步目录或用户应用，不自行推送远端。",
+  "execution_ref": "TODO.md#t-144",
+  "acceptance": "双端全工作区检查、clippy --lib -W unreachable_pub、零句柄配方与多引擎真机回归全绿；文档、架构门禁与追踪校验零告警；T-141..T-144 与 M-009 完整归档关闭。",
+  "acceptance_evidence": []
+}
+```
 
 <a id="t-140"></a>
 ### T-140 · T-139 重构联想 Windows x64 实机回归与远端推送
