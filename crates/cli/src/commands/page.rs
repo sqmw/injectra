@@ -131,9 +131,9 @@ pub(crate) fn preload(
             "Bootstrap backend does not support document-start preload (dom-ready runs after initial document parsing)",
         ));
     }
-    let backend = backend::create(endpoint)?;
-    output::with_ctrl_c_flag(|stop| {
-        injectra_application::preload_watch(
+    output::with_shutdown_flag(|stop| {
+        let backend = backend::create(endpoint)?;
+        let res = injectra_application::preload_watch(
             backend.as_ref(),
             &TargetRef::new(backend.id(), target),
             &bundle,
@@ -144,7 +144,9 @@ pub(crate) fn preload(
                 ready_file,
             },
             stop,
-        )
+        );
+        drop(backend);
+        res
     })
 }
 

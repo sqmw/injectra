@@ -12,7 +12,7 @@ use tokio::sync::oneshot;
 /// Ephemeral in-process loopback HTTP bridge server hosted on a dedicated OS thread.
 ///
 /// Owning its `current_thread` Tokio runtime on a separate OS thread avoids Tokio-in-Tokio
-/// `Drop` panics when called inside CLI `with_ctrl_c_flag`, and `Drop` deterministically signals
+/// `Drop` panics when called inside CLI `with_shutdown_flag`, and `Drop` deterministically signals
 /// `503 + Connection: close`, closes the TCP listener, and joins the thread before returning.
 pub struct BootstrapHost {
     broker: Arc<Broker>,

@@ -534,21 +534,28 @@ impl RuntimeDevTransport {
             return Ok(TargetLiveness::Alive);
         }
         self.last_liveness_check = Instant::now();
-        let live_targets = if matches!(target.context, PageContext::MainFrame) {
-            self.backend.targets()?
+        let live_targets = match if matches!(target.context, PageContext::MainFrame) {
+            self.backend.targets()
         } else {
-            self.backend.targets_with_frames()?
+            self.backend.targets_with_frames()
+        } {
+            Ok(list) => list,
+            Err(_) if stop.load(Ordering::Acquire) => return Ok(TargetLiveness::Stopped),
+            Err(err) => return Err(err),
         };
         let Some(live) = live_targets
             .into_iter()
             .find(|t| t.reference == target.reference)
         else {
-            return Ok(if stop.load(Ordering::Relaxed) {
+            return Ok(if stop.load(Ordering::Acquire) {
                 TargetLiveness::Stopped
             } else {
                 TargetLiveness::Gone
             });
         };
+        if stop.load(Ordering::Acquire) {
+            return Ok(TargetLiveness::Stopped);
+        }
         if reapply_on_reload && let Some(ref mut aff) = self.affinity {
             if live.url != aff.url {
                 return Ok(TargetLiveness::Gone);

@@ -69,15 +69,57 @@ pub(crate) fn print_single_line(value: &Value) {
     );
 }
 
-/// Run a synchronous operation while a dedicated OS thread listens for Ctrl-C
-/// and flips the shared stop flag without entering a Tokio runtime on the caller thread.
-pub(crate) fn with_ctrl_c_flag<T>(work: impl FnOnce(&AtomicBool) -> Result<T>) -> Result<T> {
+#[cfg(unix)]
+async fn wait_unix_signal(sig: &mut Option<tokio::signal::unix::Signal>) {
+    if let Some(s) = sig.as_mut()
+        && s.recv().await.is_some()
+    {
+        return;
+    }
+    std::future::pending::<()>().await;
+}
+
+#[cfg(windows)]
+async fn wait_win_ctrl_c(sig: &mut Option<tokio::signal::windows::CtrlC>) {
+    if let Some(s) = sig.as_mut()
+        && s.recv().await.is_some()
+    {
+        return;
+    }
+    std::future::pending::<()>().await;
+}
+
+#[cfg(windows)]
+async fn wait_win_ctrl_break(sig: &mut Option<tokio::signal::windows::CtrlBreak>) {
+    if let Some(s) = sig.as_mut()
+        && s.recv().await.is_some()
+    {
+        return;
+    }
+    std::future::pending::<()>().await;
+}
+
+#[cfg(windows)]
+async fn wait_win_ctrl_close(sig: &mut Option<tokio::signal::windows::CtrlClose>) {
+    if let Some(s) = sig.as_mut()
+        && s.recv().await.is_some()
+    {
+        return;
+    }
+    std::future::pending::<()>().await;
+}
+
+/// Run a synchronous operation while a dedicated OS thread listens for graceful
+/// shutdown signals (`SIGINT`/`SIGTERM` on Unix; `CTRL_C`/`CTRL_BREAK`/`CTRL_CLOSE`
+/// on Windows) and flips the shared stop flag without entering a Tokio runtime on
+/// the caller thread. A second termination signal during teardown forces immediate exit.
+pub(crate) fn with_shutdown_flag<T>(work: impl FnOnce(&AtomicBool) -> Result<T>) -> Result<T> {
     let stop = Arc::new(AtomicBool::new(false));
     let signal_flag = stop.clone();
-    let (done_tx, done_rx) = tokio::sync::oneshot::channel::<()>();
+    let (done_tx, mut done_rx) = tokio::sync::oneshot::channel::<()>();
     let (ready_tx, ready_rx) = std::sync::mpsc::channel::<()>();
     let handle = std::thread::Builder::new()
-        .name("injectra-ctrl-c".into())
+        .name("injectra-shutdown".into())
         .spawn(move || {
             let Ok(rt) = tokio::runtime::Builder::new_current_thread()
                 .enable_all()
@@ -88,27 +130,66 @@ pub(crate) fn with_ctrl_c_flag<T>(work: impl FnOnce(&AtomicBool) -> Result<T>) -
             };
             rt.block_on(async move {
                 #[cfg(unix)]
-                let mut sig =
-                    tokio::signal::unix::signal(tokio::signal::unix::SignalKind::interrupt()).ok();
-                #[cfg(windows)]
-                let mut sig = tokio::signal::windows::ctrl_c().ok();
-                let _ = ready_tx.send(());
-                #[cfg(any(unix, windows))]
-                if let Some(ref mut s) = sig {
-                    tokio::select! {
-                        _ = s.recv() => {
-                            signal_flag.store(true, Ordering::Relaxed);
+                {
+                    use tokio::signal::unix::{SignalKind, signal};
+                    let mut sigint = signal(SignalKind::interrupt()).ok();
+                    let mut sigterm = signal(SignalKind::terminate()).ok();
+                    let _ = ready_tx.send(());
+                    if sigint.is_none() && sigterm.is_none() {
+                        let _ = done_rx.await;
+                        return;
+                    }
+                    let triggered = tokio::select! {
+                        _ = wait_unix_signal(&mut sigint) => true,
+                        _ = wait_unix_signal(&mut sigterm) => true,
+                        _ = &mut done_rx => false,
+                    };
+                    if triggered {
+                        signal_flag.store(true, Ordering::Release);
+                        // Keep listening until `work` finishes teardown; a 2nd signal forces exit
+                        // because Tokio's Unix `signal_hook_registry` never resets `SIG_DFL`.
+                        tokio::select! {
+                            _ = wait_unix_signal(&mut sigint) => std::process::exit(130),
+                            _ = wait_unix_signal(&mut sigterm) => std::process::exit(143),
+                            _ = &mut done_rx => {}
                         }
-                        _ = done_rx => {}
+                    }
+                }
+                #[cfg(windows)]
+                {
+                    let mut ctrl_c = tokio::signal::windows::ctrl_c().ok();
+                    let mut ctrl_break = tokio::signal::windows::ctrl_break().ok();
+                    // Keep `ctrl_close` alive through drain so closing the console retains Windows's ~5s grace window.
+                    let mut ctrl_close = tokio::signal::windows::ctrl_close().ok();
+                    let _ = ready_tx.send(());
+                    if ctrl_c.is_none() && ctrl_break.is_none() && ctrl_close.is_none() {
+                        let _ = done_rx.await;
+                        return;
+                    }
+                    let triggered = tokio::select! {
+                        _ = wait_win_ctrl_c(&mut ctrl_c) => true,
+                        _ = wait_win_ctrl_break(&mut ctrl_break) => true,
+                        _ = wait_win_ctrl_close(&mut ctrl_close) => true,
+                        _ = &mut done_rx => false,
+                    };
+                    if triggered {
+                        signal_flag.store(true, Ordering::Release);
+                        let _keep_close = ctrl_close;
+                        tokio::select! {
+                            _ = wait_win_ctrl_c(&mut ctrl_c) => std::process::exit(130),
+                            _ = wait_win_ctrl_break(&mut ctrl_break) => std::process::exit(130),
+                            _ = &mut done_rx => {}
+                        }
                     }
                 }
                 #[cfg(not(any(unix, windows)))]
                 {
+                    let _ = ready_tx.send(());
                     tokio::select! {
                         _ = tokio::signal::ctrl_c() => {
-                            signal_flag.store(true, Ordering::Relaxed);
+                            signal_flag.store(true, Ordering::Release);
                         }
-                        _ = done_rx => {}
+                        _ = &mut done_rx => {}
                     }
                 }
             });
@@ -160,5 +241,54 @@ mod tests {
             json!("timed out waiting for reply")
         );
         assert_eq!(envelope["error"]["causes"], json!(["read timed out"]));
+    }
+
+    #[test]
+    fn with_shutdown_flag_exits_cleanly_without_signal() {
+        let saw_stop = with_shutdown_flag(|stop| Ok(stop.load(Ordering::Acquire))).unwrap();
+        assert!(!saw_stop);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn with_shutdown_flag_handles_sigint_and_sigterm_and_none_branch() {
+        use std::sync::Mutex;
+        static LOCK: Mutex<()> = Mutex::new(());
+        let _guard = LOCK.lock().unwrap();
+
+        // Verify wait_unix_signal(None) stays pending and does not trigger false stop.
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        rt.block_on(async {
+            let mut none_sig: Option<tokio::signal::unix::Signal> = None;
+            let (tx, rx) = tokio::sync::oneshot::channel::<()>();
+            let _ = tx.send(());
+            let triggered = tokio::select! {
+                _ = wait_unix_signal(&mut none_sig) => true,
+                _ = rx => false,
+            };
+            assert!(!triggered);
+        });
+
+        for sig in [libc::SIGINT, libc::SIGTERM] {
+            let flipped = with_shutdown_flag(|stop| {
+                let sender = std::thread::spawn(move || {
+                    std::thread::sleep(Duration::from_millis(30));
+                    unsafe {
+                        libc::raise(sig);
+                    }
+                });
+                let deadline = std::time::Instant::now() + Duration::from_secs(2);
+                while !stop.load(Ordering::Acquire) && std::time::Instant::now() < deadline {
+                    std::thread::sleep(Duration::from_millis(10));
+                }
+                let _ = sender.join();
+                Ok(stop.load(Ordering::Acquire))
+            })
+            .unwrap();
+            assert!(flipped, "signal {sig} must set shutdown stop flag");
+        }
     }
 }

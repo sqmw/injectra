@@ -39,9 +39,13 @@ pub fn preload_watch(
         )
     })?;
 
+    let initially_stopped = stop.load(Ordering::Acquire);
     let registration = preload.add_preload_script(&preload_program)?;
 
     let watched = (|| -> Result<_> {
+        if !initially_stopped && stop.load(Ordering::Acquire) {
+            return Ok((None, 0, 0));
+        }
         let initial_apply = opts
             .apply_now
             .then(|| {
@@ -71,7 +75,7 @@ pub fn preload_watch(
             .then(|| Instant::now() + Duration::from_millis(opts.duration_ms));
         let mut navigations = 0usize;
         let mut auto_attached = 0usize;
-        while !stop.load(Ordering::Relaxed) {
+        while !stop.load(Ordering::Acquire) {
             let step = if let Some(limit) = deadline {
                 let Some(remaining) = limit.checked_duration_since(Instant::now()) else {
                     break;

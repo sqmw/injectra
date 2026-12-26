@@ -285,7 +285,7 @@ fn run_bindings(backend: &dyn WebBackend, bindings: &[PayloadBinding]) -> Result
         return execute_bindings(backend, bindings, &stop);
     }
 
-    output::with_ctrl_c_flag(|stop| execute_bindings(backend, bindings, stop))
+    output::with_shutdown_flag(|stop| execute_bindings(backend, bindings, stop))
 }
 
 struct CompileOptions {

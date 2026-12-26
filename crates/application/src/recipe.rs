@@ -11,7 +11,7 @@ use std::{
     fs,
     io::Read,
     path::{Path, PathBuf},
-    sync::atomic::AtomicBool,
+    sync::atomic::{AtomicBool, Ordering},
 };
 
 pub const PAYLOAD_BINDING_SCHEMA_VERSION: u32 = 1;
@@ -460,9 +460,13 @@ pub fn execute_bindings(
     bindings: &[PayloadBinding],
     stop: &AtomicBool,
 ) -> Result<Vec<Value>> {
+    let initially_stopped = stop.load(Ordering::Acquire);
     let mut bound_targets: HashMap<String, BoundTarget> = HashMap::new();
     let mut results = Vec::with_capacity(bindings.len());
     for binding in bindings {
+        if !initially_stopped && stop.load(Ordering::Acquire) {
+            break;
+        }
         let result = execute_binding_with_aliases(backend, binding, stop, &mut bound_targets)
             .map_err(|err| with_completed(err, "bindings", results.len(), bindings.len()))?;
         results.push(result);

@@ -27,13 +27,14 @@ pub(crate) fn run(
     acknowledgement: Option<&str>,
     reapply_on_reload: bool,
 ) -> Result<Value> {
-    let mut transport = DevTransport::open(endpoint, bundle, acknowledgement)?;
-    let result = output::with_ctrl_c_flag(|stop| {
-        watch(&mut transport, bundle, selected, stop, reapply_on_reload)
-    });
-    // Explicitly drop transport (closing any bridge port before releasing `dev.lock`).
-    drop(transport);
-    result
+    output::with_shutdown_flag(|stop| {
+        let mut transport = DevTransport::open(endpoint, bundle, acknowledgement)?;
+        let result = watch(&mut transport, bundle, selected, stop, reapply_on_reload);
+        // Explicitly drop transport (closing any bridge port / BiDi session before releasing `dev.lock`)
+        // while the shutdown signal thread remains alive for 2nd-signal force-exit protection.
+        drop(transport);
+        result
+    })
 }
 
 fn watch(
@@ -43,6 +44,9 @@ fn watch(
     stop: &AtomicBool,
     reapply_on_reload: bool,
 ) -> Result<Value> {
+    if stop.load(Ordering::Acquire) {
+        return Ok(json!({"event":"dev-stopped"}));
+    }
     transport.prepare_and_emit_ready(&emit)?;
     let Some(targets) = transport.initial_targets(stop)? else {
         return Ok(json!({"event":"dev-stopped"}));
@@ -118,6 +122,9 @@ fn watch(
                     "Selected page closed or changed; run dev again to select its current page",
                 ));
             }
+        }
+        if stop.load(Ordering::Acquire) {
+            return Ok(json!({"event":"dev-stopped"}));
         }
         match Revision::load(bundle) {
             Err(error) => {

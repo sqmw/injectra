@@ -172,15 +172,19 @@ impl<D: RpcDialect> WsRpcClient<D> {
                 .get_mut()
                 .set_read_timeout(Some(remaining))
                 .map_err(|e| failure(ErrorKind::Connection, phase, reply_certainty, e))?;
-            let read_res = self
-                .socket
-                .read()
-                .map_err(|e| transport_error(e, phase, reply_certainty));
+            let read_res = self.socket.read();
             let _ = self
                 .socket
                 .get_mut()
                 .set_read_timeout(Some(self.default_timeout));
-            match read_res? {
+            let msg = match read_res {
+                Ok(msg) => msg,
+                Err(tungstenite::Error::Io(io)) if io.kind() == std::io::ErrorKind::Interrupted => {
+                    continue;
+                }
+                Err(e) => return Err(transport_error(e, phase, reply_certainty)),
+            };
+            match msg {
                 Message::Text(text) => {
                     let response: Value = serde_json::from_str(&text).map_err(|e| {
                         failure(ErrorKind::Protocol, Phase::Decode, reply_certainty, e)
@@ -301,7 +305,9 @@ impl<D: RpcDialect> WsRpcClient<D> {
             Err(tungstenite::Error::Io(io))
                 if matches!(
                     io.kind(),
-                    std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock
+                    std::io::ErrorKind::TimedOut
+                        | std::io::ErrorKind::WouldBlock
+                        | std::io::ErrorKind::Interrupted
                 ) =>
             {
                 Ok(None)
