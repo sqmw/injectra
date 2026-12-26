@@ -111,6 +111,7 @@ function walkSubframes(rootFrame, rootId) {
 function invalidate(page) {
   page.generation = nonce();
   page.ready = false;
+  page.initializing = false;
   page.routing = null;
   page.process = null;
   if (page.subframes) page.subframes.clear();
@@ -197,21 +198,23 @@ function visiblePages() {
 }
 function track(wc) {
   if (pages.has(wc.id) || !['window','browserView','webview','offscreen'].includes(wc.getType())) return;
-  const p = { wc, generation: nonce(), ready: false, subframes: new Map() }; pages.set(wc.id, p);
+  const p = { wc, generation: nonce(), ready: false, initializing: false, subframes: new Map(), ensureReady: null }; pages.set(wc.id, p);
   async function ready() {
     if (wc.isDestroyed()) return;
     const f = frame(wc); if (!f || !wc.getURL() || wc.getURL() === 'about:blank') return;
-    p.generation = nonce(); p.ready = false; p.routing = f.routing; p.process = f.process;
+    p.generation = nonce(); p.ready = false; p.initializing = true; p.routing = f.routing; p.process = f.process;
     if (p.subframes) p.subframes.clear();
     const generation = p.generation;
     try { await wc.executeJavaScript(installDocumentNonce(documentKey,generation)); }
     catch { return; }
+    finally { if (p.generation === generation) p.initializing = false; }
     if (wc.isDestroyed() || p.generation !== generation || !sameFrame(p)) return;
     p.ready = true;
     flush().catch(() => {});
     await syncSubframes(p);
     if (p.subframes && p.subframes.size > 0) flush().catch(() => {});
   }
+  p.ensureReady = ready;
   // Invalidate only on committed non-same-document main-frame navigation so
   // cancelled `will-navigate` (`event.preventDefault()`) never bricks a live page.
   wc.on('did-navigate', () => {
@@ -228,6 +231,7 @@ function track(wc) {
   });
   wc.on('render-process-gone', () => invalidate(p));
   wc.on('dom-ready', ready);
+  wc.on('did-finish-load', () => { if (!p.ready && !p.initializing) ready(); });
   wc.once('destroyed', () => { pages.delete(wc.id); flush().catch(() => {}); });
   wc.on('console-message', (_event, level, message, line, source) => {
     if (level && typeof level === 'object') { const d = level; level = d.level; message = d.message; line = d.lineNumber; source = d.sourceId; }
@@ -237,6 +241,18 @@ function track(wc) {
   });
   if (app.isReady() && !wc.isLoadingMainFrame()) ready();
 }
+function syncWebContents() {
+  if (closing || !app.isReady()) return;
+  let all = [];
+  try { all = webContents.getAllWebContents(); } catch { return; }
+  for (const wc of all) {
+    track(wc);
+    const p = pages.get(wc.id);
+    if (p && !p.ready && !p.initializing && !wc.isDestroyed() && !wc.isLoadingMainFrame()) {
+      p.ensureReady();
+    }
+  }
+}
 async function flush() {
   if (!session || closing) return;
   if (reporting) { flushQueued = true; return; }
@@ -245,6 +261,7 @@ async function flush() {
   try {
     do {
       flushQueued = false;
+      syncWebContents();
       for (const p of pages.values()) { await syncSubframes(p).catch(() => {}); }
       if (session !== current || closing) return;
       const sentReceipts = receipts.splice(0, 64), sentLogs = logs.splice(0, 100);
@@ -344,11 +361,12 @@ async function poll() {
   }
 }
 app.on('web-contents-created', (_event,wc) => track(wc));
-app.whenReady().then(() => {for(const wc of webContents.getAllWebContents())track(wc);});
+app.whenReady().then(syncWebContents);
 app.on('will-quit', () => {closing=true;const current=session;dropSession();if(current)request('/bridge/disconnect',{},current).catch(()=>{});});
 if (config.version !== VERSION) throw Error('Unsupported Injectra bootstrap version');
 setImmediate(poll);
 const heartbeat = setInterval(() => {
+  syncWebContents();
   if (!session) {
     if (!polling && !closing) schedulePoll(BACKOFF_MS[0]);
     return;
