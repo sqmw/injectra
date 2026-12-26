@@ -24,7 +24,9 @@
 }
 ```
 
-[三阶段规划](plans/milestone-12-commercial-matrix-validation.md) · [关闭条件](plans/milestone-12-commercial-matrix-validation.md#m12-close) · [M-012 双端矩阵报告](validation/m12-commercial-matrix/README.md) · [使用指南与 AI Agent 调用手册](usage-and-agent-guide.md) · [收口归档](archive/T-159.md#m-012) · [D-032](DECISIONS.md#d-032)。
+[三阶段规划](plans/milestone-12-commercial-matrix-validation.md) · [关闭条件](plans/milestone-12-commercial-matrix-validation.md#m12-close) · [M-012 双端矩阵报告](validation/m12-commercial-matrix/README.md) · [勘误（T-160）](validation/m12-commercial-matrix/README.md#errata) · [使用指南与 AI Agent 调用手册](usage-and-agent-guide.md) · [收口归档](archive/T-159.md#m-012) · [D-032](DECISIONS.md#d-032) · [D-033](DECISIONS.md#d-033)。
+
+> 勘误注记（2026-12-26，[T-160](archive/T-160.md#t-160)）：以上已提交终态 `M-012`/`T-157` JSON 块按不可变历史规则保留原文；实际活测为 5/6 后端（不含 `electron-gadget`）、Wave A 为 45 行，详见[勘误](validation/m12-commercial-matrix/README.md#errata)。
 
 <a id="m-011"></a>
 ### M-011 · pre-runtime 通用化分层、Bootstrap 传输硬化与跨引擎零改包 DevTransport
@@ -244,6 +246,31 @@
 [规划与架构边界](plans/milestone-2-core-engine.md) · [D-015](DECISIONS.md#d-015) · [里程碑收口](archive/T-086.md#m-002)。
 
 ## 当前执行
+
+<a id="t-160"></a>
+### T-160 · M-012 证据勘误、归档一致机检与商业验证止损门控
+
+```tracking-task
+{
+  "id": "T-160",
+  "name": "M-012 证据勘误、归档一致机检与商业验证止损门控",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "done",
+  "priority": "P0",
+  "unplanned_reason": "M-012 推送后独立审计发现归档摘要三处笔误（5/6 后端误标 6/6、Wave B tar.gz 哈希 66 位拼接污染、Wave A 45 行误写 44）并需固化 Post-M-012 商业验证止损门，用户批准按双 Neon XHigh 评审方案立即落地。",
+  "goal": "在不改写原始测量 results.csv 与任何已提交终态 tracking-* JSON 块的前提下完成 M-012 透明勘误、新增离线归档一致机检并在 AGENTS.md 与 D-033 固化 Post-M-012 商业软件实机验证止损门。",
+  "scope": "覆盖 docs/validation/m12-commercial-matrix/{matrix.json,README.md}、非 JSON 摘要文档勘误、tests/validation/m12-matrix.test.mjs、AGENTS.md 与 docs/DECISIONS.md#d-033；不开设 M-013，不修改产品源码。",
+  "execution_ref": "archive/T-160.md#t-160",
+  "acceptance": "results.csv 与已提交终态 JSON 块 0 字节未变；git archive --format=tar.gz f174d24 复算 64 位 SHA-256 一致；make test-validation-archives、make doc-check 与 tracking_check.py --root . 零告警全绿。",
+  "acceptance_evidence": [
+    "完成 matrix.json/README.md 内联勘误及非 JSON 摘要同步，新增 tests/validation/m12-matrix.test.mjs 校验全部 64 位 SHA-256、Wave A/B 行数与覆盖后端。",
+    "在 AGENTS.md 与 D-033（supersedes: []）生效商业软件实机验证止损门；make test-validation-archives、make doc-check 与 tracking_check.py --root . 零告警全绿。"
+  ]
+}
+```
+
+[执行归档](archive/T-160.md#t-160) · [M-012 勘误](validation/m12-commercial-matrix/README.md#errata) · [D-033](DECISIONS.md#d-033)
 
 <a id="t-159"></a>
 ### T-159 · 双端临时样本零残留回收、使用与 Agent 手册及 M-012 归档收口

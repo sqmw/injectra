@@ -5,6 +5,11 @@
     "commit": "cb1bd37",
     "macos_cli_sha256": "c8fb5e8faa756557a086dda6ccdfaba674297ac3c4502337b0c161119bb861a1",
     "windows_cli_sha256": "92be995bc38af90d34e834e6dc49d8acaf62c03283c3cf01f7504497214744a8",
+    "csv_rows": {
+      "total": 45,
+      "macos": 23,
+      "windows": 22
+    },
     "engine_families_covered": [
       "electron",
       "custom-chromium",
@@ -19,9 +24,11 @@
       "cdp",
       "gecko-bidi",
       "webview2",
-      "electron-gadget",
       "webkit",
       "bootstrap"
+    ],
+    "backends_not_tested_in_m12": [
+      "electron-gadget"
     ],
     "webview2_commercial_zero_cdp": {
       "passed": 5,
@@ -44,7 +51,8 @@
   "wave_b": {
     "commits": ["30a59eb", "a7bb1e4", "4c0101a", "a94a5f7", "f174d24"],
     "head_commit": "f174d24",
-    "git_archive_sha256": "bd195b7187efac3b61d30f9044b5fa03d85174b8310eb94fc107ba65fffc9ba933",
+    "git_archive_format": "tar.gz",
+    "git_archive_sha256": "bd195b7187efac3b61d30f904476a0cafdd0778587e48a6694d6f408d749695a",
     "macos_cli_sha256": "3622cff9bde916ddeada616cabf171bf6f2ebb8ca2b9f971c34d7a1d9050d035",
     "windows_cli_sha256": "b1ff87acda8413d09cc04f44b5fa03d85174b8310eb94fc107ba65fffc9ba933",
     "windows_check_workspace_dir": "injectra-contracts-L8hJ0C",
@@ -80,5 +88,33 @@
       "unrelated_profile_diff": 0,
       "d_exe_pre_post": "50/50"
     }
-  }
+  },
+  "errata": [
+    {
+      "date": "2026-12-26",
+      "task": "T-160",
+      "base_commit": "5547ff1",
+      "ref": "README.md#errata",
+      "changes": [
+        {
+          "field": "wave_a.backends_covered",
+          "previous": ["cdp", "gecko-bidi", "webview2", "electron-gadget", "webkit", "bootstrap"],
+          "corrected": ["cdp", "gecko-bidi", "webview2", "webkit", "bootstrap"],
+          "reason": "results.csv contains 0 live rows for electron-gadget in M-012 (prior proof remains T-017/T-028 and make test-gadget)"
+        },
+        {
+          "field": "wave_b.git_archive_sha256",
+          "previous": "bd195b7187efac3b61d30f9044b5fa03d85174b8310eb94fc107ba65fffc9ba933",
+          "corrected": "bd195b7187efac3b61d30f904476a0cafdd0778587e48a6694d6f408d749695a",
+          "reason": "Fixed 66-hex paste splice from windows_cli_sha256; independently reproduced via `git archive --format=tar.gz f174d24 | shasum -a 256`"
+        },
+        {
+          "field": "wave_a.csv_rows",
+          "previous": "44 (prose)",
+          "corrected": { "total": 45, "macos": 23, "windows": 22 },
+          "reason": "results.csv contains 45 Wave A rows (23 macOS incl. M13b Brackets + 22 Windows; 43 individual slots + 2 negative-control summary rows M22/W22)"
+        }
+      ]
+    }
+  ]
 }

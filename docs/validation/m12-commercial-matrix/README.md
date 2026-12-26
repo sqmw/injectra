@@ -1,15 +1,15 @@
-# M-012 · 双端全量商业应用 7 引擎 × 6 后端实测与 Wave B 通用修复报告
+# M-012 · 双端全量商业应用 7 引擎 × 5/6 实测后端与 Wave B 通用修复报告
 
-本报告记录 [M-012](../../TODO.md#m-012)（[规划](../../plans/milestone-12-commercial-matrix-validation.md) · [D-032](../../DECISIONS.md#d-032)）在 macOS Apple Silicon（`arm64`）与联想 Windows x64（交互式 `Session 1`）上，针对全部 7 大主流桌面 Web-UI 引擎家族与 6 套 CLI 后端的冻结基线实测（Wave A，`cb1bd37`）与有界 `O(1)` 通用修复配对复验（Wave B，`30a59eb..f174d24`）。**Wave A 分母与 Wave B 配对转绿严格空气隙分列，历史基线（`m8-v1`、`m10-commercial`、`m11-pre-runtime`）保持原样未改写。**
+本报告记录 [M-012](../../TODO.md#m-012)（[规划](../../plans/milestone-12-commercial-matrix-validation.md) · [D-032](../../DECISIONS.md#d-032) · [勘误](#errata)）在 macOS Apple Silicon（`arm64`）与联想 Windows x64（交互式 `Session 1`）上，针对全部 7 大主流桌面 Web-UI 引擎家族与 5/6 套实测 CLI 后端（`cdp`、`gecko-bidi`、`webview2`、`webkit`、`bootstrap`；`electron-gadget` 本批未实测，既有证据见 `T-017`/`make test-gadget`）的冻结基线实测（Wave A，`cb1bd37`）与有界 `O(1)` 通用修复配对复验（Wave B，`30a59eb..f174d24`）。**Wave A 分母与 Wave B 配对转绿严格空气隙分列，历史基线（`m8-v1`、`m10-commercial`、`m11-pre-runtime`）保持原样未改写。**
 
-- 逐项结构化数据：[results.csv](results.csv) · 摘要元数据：[matrix.json](matrix.json) · 使用手册：[使用指南与 AI Agent 调用手册](../../usage-and-agent-guide.md)
+- 逐项结构化数据：[results.csv](results.csv) · 摘要元数据：[matrix.json](matrix.json) · 使用手册：[使用指南与 AI Agent 调用手册](../../usage-and-agent-guide.md) · [勘误（T-160）](#errata)
 
 ## 1. 二进制与基线检验摘要
 
 | 阶段 | 提交 / 范围 | macOS `arm64` CLI SHA-256 | Windows `x64` CLI SHA-256 |
 | --- | --- | --- | --- |
 | Wave A（冻结基线） | `cb1bd37`（零源码改动） | `c8fb5e8faa756557a086dda6ccdfaba674297ac3c4502337b0c161119bb861a1` | `92be995bc38af90d34e834e6dc49d8acaf62c03283c3cf01f7504497214744a8` |
-| Wave B（5 笔原子通用修复） | `30a59eb..f174d24`（双端 `git archive` SHA-256 `bd195b7187efac3b61d30f9044b5fa03d85174b8310eb94fc107ba65fffc9ba933`） | `3622cff9bde916ddeada616cabf171bf6f2ebb8ca2b9f971c34d7a1d9050d035` | `b1ff87acda8413d09cc04f44b5fa03d85174b8310eb94fc107ba65fffc9ba933` |
+| Wave B（5 笔原子通用修复） | `30a59eb..f174d24`（双端 `git archive --format=tar.gz` SHA-256 `bd195b7187efac3b61d30f904476a0cafdd0778587e48a6694d6f408d749695a`） | `3622cff9bde916ddeada616cabf171bf6f2ebb8ca2b9f971c34d7a1d9050d035` | `b1ff87acda8413d09cc04f44b5fa03d85174b8310eb94fc107ba65fffc9ba933` |
 
 - 架构不变量复核（双端 `make check` / `node scripts/check-workspace.mjs` `injectra-contracts-L8hJ0C` + `clippy --workspace --lib -W unreachable_pub`）：`19 crate`、`injectra-core` 0 依赖、[D-004](../../DECISIONS.md#d-004) / [D-006](../../DECISIONS.md#d-006) 隔离、[D-010](../../DECISIONS.md#d-010) `10/32`、`crates/preparation/tools` `3/3`、产品代码与测试零应用品牌字词、`0` Clippy 告警。
 
@@ -37,7 +37,7 @@
 | `Tiny RDM` | Go / Wails | 1 | 是 | `A0->A1` | `10 / 10 (idle=0) / 11 (edit=+1)` | `0 / 0` |
 | `DevToys 2.0` | `.NET 8` Blazor Hybrid / WPF | 1 | 是 | `A0->A1` | `10 / 10 (idle=0) / 11 (edit=+1)` | `0 / 0` |
 
-- **D-030 遥测门控裁决**：全批 44 组 Wave A 实测记录 **0 例** SPA 水合竞态失败；上述 5/5 商业 WebView2 宿主全部测得 `dom_iframe_count = 0` 且 `visible_cross_origin_gt100 = 0`。按 [D-030](../../DECISIONS.md#d-030) 与 [D-032](../../DECISIONS.md#d-032)，`PayloadBinding.ready_when` 与 WebView2 `P-002` 继续保持 **`HOLD`**。
+- **D-030 遥测门控裁决**：全批 45 行 Wave A 实测（43 独立槽位 + 2 负向对照汇总行 `M22`/`W22`）记录 **0 例** SPA 水合竞态失败；上述 5/5 商业 WebView2 宿主全部测得 `dom_iframe_count = 0` 且 `visible_cross_origin_gt100 = 0`。按 [D-030](../../DECISIONS.md#d-030) 与 [D-032](../../DECISIONS.md#d-032)，`PayloadBinding.ready_when` 与 WebView2 `P-002` 继续保持 **`HOLD`**。
 
 ## 4. Wave B 五笔原子 `O(1)` 通用修复与 14 组配对转绿对照（`cb1bd37` → `f174d24`）
 
@@ -61,3 +61,12 @@
 
 - **macOS `arm64`**：卸载前核对 `m012-temp-apps` 下运行进程 `0`，彻底删除 `~/.cache/injectra/m012-temp-apps/`、清理本次新增的 25 个测试 plist（`com.tiddlywiki.plist`、`com.tinycraft.tinyrdm.plist` 及 23 个 `org.injectra.development.*.plist`）与 10 个 `/tmp/m012-*` 目录；复核 `/Applications`（`126/126`）、`~/Applications`（`20/20`）、`~/Applications/Injectra QA`（`42/42`）及全部 3 份凭据金丝雀文件均 100% 未改动。
 - **联想 Windows `x64`**：注销全部 8 条定时任务（`InjectraM012_W0..W5`、`WB`、`WB2`，剩余 `0`）、核对临时进程 `0`，通过长路径 `\\?\` 彻底删除 `%LOCALAPPDATA%\Injectra\m012-temp-apps`、`D:\exe\injectra-validation-20261112\m012-win` 及临时 `injectra-contracts-*` 目录，清理本次新增的 2 项临时注册表键（`HKCU:\Software\nwjs`、`HKCU:\Software\ONLYOFFICE`）；`Post − Pre` 复核 `%APPDATA%`/`%LOCALAPPDATA%`/`HKCU:\Software` 无任何剩余差异，`D:\exe` 既有应用 `50/50`（`+0/-0`）100% 未改动。
+
+<a id="errata"></a>
+## 6. 勘误（2026-12-26 · [T-160](../../archive/T-160.md#t-160)）
+
+在不改写 `results.csv` 原始实测记录与任何已提交终态 `tracking-*` JSON 块的前提下，对 `5547ff1` 归档中的三处文字/摘要笔误作公开勘误（已由 [tests/validation/m12-matrix.test.mjs](../../../tests/validation/m12-matrix.test.mjs) 固化离线机检）：
+
+1. **后端覆盖数**：原摘要写为“6 套后端”且 `matrix.json` 列入 `electron-gadget`；实际 `results.csv` 活测为 **5/6 后端**（`cdp`、`gecko-bidi`、`webview2`、`webkit`、`bootstrap`），`electron-gadget` 本批为 `0` 行（既有实证见 `T-017`/`make test-gadget`）。
+2. **Wave B `git_archive_sha256`**：原 `5547ff1` 因拼接 `windows_cli_sha256` 尾段出现 66 位非法十六进制串 `bd195b7187efac3b61d30f9044b5fa03d85174b8310eb94fc107ba65fffc9ba933`；经 `git archive --format=tar.gz f174d24 | shasum -a 256` 独立复算并核对原始会话日志，真 64 位摘要为 `bd195b7187efac3b61d30f904476a0cafdd0778587e48a6694d6f408d749695a`（原 `windows_cli_sha256` `b1ff87acda8413d09cc04f44b5fa03d85174b8310eb94fc107ba65fffc9ba933` 本身准确无误）。
+3. **Wave A 行数**：原正文写作 `44` 组，实际 `results.csv` 含 **45 行 Wave A**（macOS 23 行含 `M13b Brackets` + Windows 22 行，合计 43 独立槽位 + 2 负向对照汇总行 `M22`/`W22`）及 **14 行 Wave B**（共 59 数据行）。已提交终态 `M-012`/`T-157`/`D-032` JSON 块按不可变历史规则保留原文，并以此勘误为准。

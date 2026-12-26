@@ -879,3 +879,34 @@ D-006参考归档边界补充：接入、桥接与验证工具可以保留，可
 ```
 
 [M-012](TODO.md#m-012) · [规划](plans/milestone-12-commercial-matrix-validation.md) · [M-012 双端矩阵报告](validation/m12-commercial-matrix/README.md) · [使用指南与 AI Agent 调用手册](usage-and-agent-guide.md)
+
+> 勘误注记（2026-12-26，[T-160](archive/T-160.md#t-160)）：以上已提交 `D-032` JSON 块按不可变规则保留原文；其中“6 套 CLI 后端”与“44 组 Wave A”两处计数勘误以 [M-012 报告勘误](validation/m12-commercial-matrix/README.md#errata) 为准（实际活测 5/6 后端不含 `electron-gadget`，Wave A 共 45 行，D-030 `HOLD` 裁决不变）。
+
+<a id="d-033"></a>
+## D-033 · Post-M-012 商业软件实机验证止损门、事件驱动复开白名单与归档一致机检
+
+```tracking-decision
+{
+  "id": "D-033",
+  "date": "2026-12-26",
+  "status": "accepted",
+  "conclusion": "M-012 完成后正式对宽口径商业应用实测矩阵生效止损门，将协议与后端回归主体永久转交自有夹具 CI，并建立三项长期约束：第一，D-032 的免安装便携包下载暂存授权随 M-012 终止，常规开发、重构与通用修复默认禁止主动发起商业应用矩阵、顺手多应用回归、主动扫盘采 D-030 遥测或以“补齐 6/6 后端对称性（如补测 electron-gadget）”为由启动第三方商业软件，统一以单测、自有夹具 CI（electron/preparation/gecko/gadget/check-workspace）和只读 inspect-app 验收；第二，商业实机验证仅在命中封闭事件触发白名单（E1 底层传输/探测/打包/runtime 机制变更且夹具不可模拟、E2 已支持主流引擎上非 OS/厂商硬墙的可复现故障、E3 上游 OS/引擎大版本破坏、E4 真实 D-030 遥测触发、E5 新增正式后端/平台 crate 或用户明确授权）且全部满足四项准入前提（G1 单次硬封顶 <=3 款且须用户授权、G2 自有夹具优先或书面证明不可模拟、G3 仅允许 O(1) 通用零品牌修复、G4 空气隙独立归档与 Post-Pre 零残留）时方可复开；第三，验证归档必须配对离线一致机检（如 tests/validation/m12-matrix.test.mjs），自动校验全部 SHA-256 格式、CSV 行数及宣称覆盖后端与逐项实测行的一致性。",
+  "trigger": "用户在 M-012 推送后触发独立审计，经 D1–D4 共 4 项决策 × 双 Gemini Neon (XHigh) 对抗评审收敛出“P0 勘误与止损门 + P1 微加固 + P2 永久自有夹具 CI + P3 封顶 <=2 商业结案后永久封盘”方案并批准执行。",
+  "context": "承接 5547ff1、D-030 与 D-032；D-032 四项规范性边界继续有效，本决策以增量方式追加后置止损门而不废止 D-032。",
+  "affects": [
+    "AGENTS.md 商业软件实机验证止损门常驻约束",
+    "tests/validation/m12-matrix.test.mjs 归档一致性离线机检",
+    "后续 T-160/T-161 及长期自有夹具 CI 与事件驱动商业验证准入规则"
+  ],
+  "alternatives": [
+    "继续按 T-138 35 款或新一轮大矩阵重复跑商业应用：边际发现率趋零且引入 OAuth RTR 令牌吊销风险",
+    "为追求 M-012 报告 6/6 后端对称性专门搜罗旧版商业包重跑 electron-gadget：现代 macOS 商业 Electron 受 Hardened Runtime 与缺 V8 HandleScope 双阻断，自有 Electron 36.4.0 夹具已足够防代码退化",
+    "仅在 DECISIONS.md 底部写软约束而不写入 AGENTS.md：历史 T-133 止损软规则已被证明无法阻止后续代理重启扫盘",
+    "为两处计数笔误直接废止并归档 D-032：过度破坏规范连续性，D-032 四项核心规则并未推翻"
+  ],
+  "commit": "本条所在提交",
+  "supersedes": []
+}
+```
+
+[T-160](TODO.md#t-160) · [M-012 勘误](validation/m12-commercial-matrix/README.md#errata) · [AGENTS.md](../AGENTS.md)

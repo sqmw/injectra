@@ -24,4 +24,4 @@
 3. 双端临时便携样本、注册项、临时偏好与 Windows 定时任务 100% 清理并核对 `Post − Pre`；既有应用与用户登录凭据零损坏。
 4. 使用指南与 AI Agent 提示词手册已合入主入口，代码与文档检查（`make check`、`tracking_check.py`）全绿，提交暂留本地 `main`。
 
-相关：[任务入口](../TODO.md#m-012) · [D-032](../DECISIONS.md#d-032) · [M-012 双端矩阵报告](../validation/m12-commercial-matrix/README.md) · [使用指南与 AI Agent 调用手册](../usage-and-agent-guide.md) · [当前兼容性总表](../compatibility/current-matrix.md)。
+相关：[任务入口](../TODO.md#m-012) · [D-032](../DECISIONS.md#d-032) · [M-012 双端矩阵报告](../validation/m12-commercial-matrix/README.md) · [勘误](../validation/m12-commercial-matrix/README.md#errata) · [使用指南与 AI Agent 调用手册](../usage-and-agent-guide.md) · [当前兼容性总表](../compatibility/current-matrix.md)。

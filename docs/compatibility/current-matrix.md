@@ -2,11 +2,11 @@
 
 更新时间：2026-12-26。历史应用矩阵来自[T-014](../TODO.md#t-014)（ee5640c）；后续 T-017、T-021、T-022、T-032、T-043/T-044、`M-002`、`T-088`、`M-004`、`M-005`（`T-098`）、`M-006`（`T-105`）、`M-008`、`M-010`、`M-011` 与 `M-012` 证据分别列在独立分节，不重算或回填历史普查。**以后查看兼容性以本表为入口；旧普查和单项报告仅承担证据职责，不再各自表示全项目最新状态。**
 
-## M-012 · 双端全量商业应用 7 引擎 × 6 后端实测与 Wave B 通用修复（2026-12-26）
+## M-012 · 双端全量商业应用 7 引擎 × 5/6 实测后端与 Wave B 通用修复（2026-12-26）
 
-[M-012 双端矩阵报告](../validation/m12-commercial-matrix/README.md) · [逐项 CSV](../validation/m12-commercial-matrix/results.csv) · [摘要 JSON](../validation/m12-commercial-matrix/matrix.json) · [使用指南与 AI Agent 调用手册](../usage-and-agent-guide.md) · [M-012 收口归档](../archive/T-159.md#m-012) · [D-032](../DECISIONS.md#d-032)。
+[M-012 双端矩阵报告](../validation/m12-commercial-matrix/README.md) · [勘误](../validation/m12-commercial-matrix/README.md#errata) · [逐项 CSV](../validation/m12-commercial-matrix/results.csv) · [摘要 JSON](../validation/m12-commercial-matrix/matrix.json) · [使用指南与 AI Agent 调用手册](../usage-and-agent-guide.md) · [M-012 收口归档](../archive/T-159.md#m-012) · [D-032](../DECISIONS.md#d-032) · [D-033](../DECISIONS.md#d-033)。
 
-- **覆盖广度**：在 macOS Apple Silicon（`arm64`）与联想 Windows x64（交互式 `Session 1`）上覆盖全部 7 大主流桌面 Web-UI 引擎家族（`Electron`、`CustomChromium`、`CEF`/`JCEF`、`QtWebEngine`、`NW.js`、`WebView2`/`WKWebView`、`Gecko`）与全部 6 套 CLI 后端（`cdp`、`gecko-bidi`、`webview2`、`electron-gadget`、`webkit`、`bootstrap`），Wave A 冻结基线（`cb1bd37`）与 Wave B 5 笔 `O(1)` 通用修复配对复验（`f174d24`）严格分列。
+- **覆盖广度**：在 macOS Apple Silicon（`arm64`）与联想 Windows x64（交互式 `Session 1`）上覆盖全部 7 大主流桌面 Web-UI 引擎家族（`Electron`、`CustomChromium`、`CEF`/`JCEF`、`QtWebEngine`、`NW.js`、`WebView2`/`WKWebView`、`Gecko`）与 **5/6 套实测 CLI 后端**（`cdp`、`gecko-bidi`、`webview2`、`webkit`、`bootstrap`；`electron-gadget` 本批未实测，既有证据见 `T-017`/`make test-gadget`），Wave A 冻结基线（`cb1bd37`，45 行）与 Wave B 5 笔 `O(1)` 通用修复配对复验（`f174d24`，14 行）严格分列。
 - **关键实证亮点**：
   - **Windows WebView2 跨 3 框架 5/5 免 CDP 全通**：`Pot`、`Hoppscotch`、`Readest`（Tauri）、`Tiny RDM`（Go/Wails）与 `DevToys 2.0`（`.NET 8` Blazor Hybrid/WPF）全部零 CDP 通过 `--backend webview2`，经 `frida_shim.exe` 实证 6s 空闲 `idle_delta=0`、`edit_delta=1`、`--context sub-frame` 0 附着快速拒绝，且全部 `dom_iframe_count=0` / `visible_cross_origin_gt100=0`（[D-030](../DECISIONS.md#d-030) 两项门控继续维持 `HOLD`）。
   - **macOS WKWebView 边界双面实证**：非加固 ad-hoc 签名宿主（`Tiny RDM` Go/Wails）经 Wave B 修复无 `<?xml?>` `Info.plist` 后通过完整 `--backend webkit` 实时注入与 6s 空闲 0 附着验证；5 款公证发行版（`pot`、`Hoppscotch`、`Readest`、`Easydict`、`TickTick`）全部命中 `hardened_runtime_blocks_dyld` OS 安全墙。
