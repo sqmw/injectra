@@ -1,5 +1,12 @@
 # 版本与交付映射
 
+<a id="v0.2.0"></a>
+## v0.2.0 · 双端 7 引擎核心冻结基线与消费拉动维护态（2026-12-26）
+
+- 对应 [T-162](archive/T-162.md#t-162) 注解源码标签 **`v0.2.0`**（覆盖 `M-006`..`M-012`、`T-160`、`T-161` 及 `T-162` 提交 `60fe05a`、`6e16520`、`fa51978`、`6642ce4` 与本版本收口提交），工作区 CLI 包版本由 `0.1.0` 升级至 **`0.2.0`**，不含预编译二进制安装包（支持通过 `cargo install --git https://github.com/sqmw/injectra --tag v0.2.0 --locked injectra-cli` 独立构建安装）。
+- 在 `T-161` 基础上进一步完成：`session wait --stage web-ready-bidi` 补齐、`std::fs::File::try_lock()` 替换停更 `fs2`（净减 4 crate）、`sha2 0.11.3` / `hmac 0.13.0` / `ureq 3.6.0` 联合升级消除 `Cargo.lock` 重复 crate、跨平台 `scripts/setup-frida.mjs` 与 Windows 默认缓存根 `%LOCALAPPDATA%\injectra` 对齐、5 项历史任务合规结案及 [D-034](DECISIONS.md#d-034) 分层核心冻结门禁落盘。
+- 双端验证基线（`6642ce4`）：macOS `arm64` 全 11 项检查与 6 套自有夹具、联想 Windows `x64`（归档 SHA-256 `4370ba57c534f761b1dd93197950615c2f4157a21250e35b4ff4babd536d2aab`，Rust `1.93.0` / Node `24.6.0`）全量 `check-workspace.mjs`、`windows-formal-smoke.mjs`、Session 1 `gecko-smoke.mjs` 与 `signal_shutdown` 全部零告警通过且双端零残留。
+
 <a id="t-161"></a>
 ## T-161 · Post-M-012 核心微硬化、永久自有夹具 CI 闭环与受限双项商业收口（2026-12-26）
 

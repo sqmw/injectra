@@ -544,7 +544,7 @@ dependencies = [
 
 [[package]]
 name = "injectra-application"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "injectra-core",
  "injectra-web",
@@ -555,7 +555,7 @@ dependencies = [
 
 [[package]]
 name = "injectra-asar"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "injectra-core",
  "injectra-platform-common",
@@ -566,7 +566,7 @@ dependencies = [
 
 [[package]]
 name = "injectra-bootstrap"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "axum",
  "hmac",
@@ -581,7 +581,7 @@ dependencies = [
 
 [[package]]
 name = "injectra-cdp"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "injectra-application",
  "injectra-core",
@@ -596,7 +596,7 @@ dependencies = [
 
 [[package]]
 name = "injectra-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "clap",
  "injectra-application",
@@ -619,11 +619,11 @@ dependencies = [
 
 [[package]]
 name = "injectra-core"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "injectra-electron-gadget"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "injectra-application",
  "injectra-core",
@@ -635,7 +635,7 @@ dependencies = [
 
 [[package]]
 name = "injectra-frida"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "injectra-core",
  "serde_json",
@@ -643,7 +643,7 @@ dependencies = [
 
 [[package]]
 name = "injectra-gecko-bidi"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "injectra-application",
  "injectra-core",
@@ -655,7 +655,7 @@ dependencies = [
 
 [[package]]
 name = "injectra-hosts"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "injectra-asar",
  "injectra-core",
@@ -669,21 +669,21 @@ dependencies = [
 
 [[package]]
 name = "injectra-native"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "injectra-core",
 ]
 
 [[package]]
 name = "injectra-platform-common"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "injectra-core",
 ]
 
 [[package]]
 name = "injectra-platform-macos"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "injectra-core",
  "injectra-platform-common",
@@ -691,7 +691,7 @@ dependencies = [
 
 [[package]]
 name = "injectra-platform-windows"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "injectra-core",
  "injectra-platform-common",
@@ -701,7 +701,7 @@ dependencies = [
 
 [[package]]
 name = "injectra-preparation"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "injectra-asar",
  "injectra-bootstrap",
@@ -717,7 +717,7 @@ dependencies = [
 
 [[package]]
 name = "injectra-web"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "injectra-core",
  "serde",
@@ -726,7 +726,7 @@ dependencies = [
 
 [[package]]
 name = "injectra-webkit"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "injectra-application",
  "injectra-core",
@@ -738,7 +738,7 @@ dependencies = [
 
 [[package]]
 name = "injectra-webview2"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "injectra-core",
  "injectra-frida",
@@ -748,7 +748,7 @@ dependencies = [
 
 [[package]]
 name = "injectra-ws-rpc"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "injectra-core",
  "serde_json",

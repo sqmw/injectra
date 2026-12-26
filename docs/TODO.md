@@ -256,37 +256,24 @@
   "name": "v0.2.0 封盘收口、首次上手体验完善与消费拉动维护态冻结",
   "version": "v1",
   "mode": "lightweight",
-  "status": "in_progress",
+  "status": "done",
   "priority": "P1",
   "unplanned_reason": "Post-M-012 / T-161 经双干净上下文 Gemini Neon (XHigh) 评审确认核心已达架构平台期，用户批准按 T-162 渐进完成 CLI 对齐、跨平台首次上手体验、5 项历史任务结案、D-034 冻结门禁与 v0.2.0 基线发布后转入消费拉动维护态。",
   "goal": "按 5 阶段完成无破坏性收口（session wait web-ready-bidi、std File::try_lock 替换 fs2、sha2/hmac/ureq 去重升级、跨平台 setup-frida 与 Windows 默认缓存根对齐、5 项历史任务合规结案与 D-034 冻结门禁、双端全量自有夹具验收、v0.2.0 源码 tag 与过期 PR 清理）。",
   "scope": "全程遵守 19 crate DAG、injectra-core 零依赖、D-004/D-006/D-007、D-010 10/32、preparation/tools 3/3、零品牌字词与 D-033 零商业应用启动；不改写历史实测 CSV 与已提交终态 tracking-* JSON 块，保留历史恢复分支 codex/platform-studio-snapshot-20261116。",
-  "execution_ref": "TODO.md#t-162",
+  "execution_ref": "archive/T-162.md#t-162",
   "acceptance": "Stage 1–5 全部完成：macOS 与联想 Windows x64 全量自有夹具 CI、make check、clippy -W unreachable_pub、make test-validation-archives 与 tracking_check.py 零告警全绿；Cargo.toml 升 0.2.0 并推送 v0.2.0 注解源码 tag；docs/tasks.md 活跃任务清零且 D-034 生效。",
-  "acceptance_evidence": []
+  "acceptance_evidence": [
+    "Stage 1（60fe05a、6e16520）：补齐 session wait --stage web-ready-bidi、以 std::fs::File::try_lock() 替换 fs2（移出 4 crate）、修复 Windows signal_shutdown dev-ready 事件匹配并联合升级 sha2 0.11.3 / hmac 0.13.0 / ureq 3.6.0（Cargo.lock 重复 crate 降至 0）。",
+    "Stage 2（fa51978）：新增跨平台 scripts/setup-frida.mjs、对齐 Rust 与 Node/PowerShell 的 Windows 默认缓存根（%LOCALAPPDATA%\\injectra）、更新跨平台错误提示与双语独立安装文档。",
+    "Stage 3（6642ce4）：合规结案 5 项历史打开任务（T-044/T-072 done，T-122/T-070/T-034 canceled 并新建 4 份归档）、落地 D-034 分层核心冻结门禁并更新 AGENTS.md、瘦身 docs/README.md 导航与同步 docs/releases.md。",
+    "Stage 4 双端验收（6642ce4）：macOS arm64 全 11 项检查与自有夹具套件全绿；联想 Windows x64（归档 SHA-256 4370ba57...，Rust 1.93.0 / Node 24.6.0）默认缓存根、setup-frida.mjs、clippy -W unreachable_pub、check-workspace.mjs、windows-formal-smoke.mjs（5/5 + attach-v8 + .jsc）、Session 1 gecko-smoke.mjs 与 Session 1 signal_shutdown 全绿且 Post-Pre 零残留。",
+    "Stage 5：workspace 版本升至 0.2.0（injectra --version 输出 injectra-cli 0.2.0），docs/tasks.md 活跃任务清零，docs/releases.md#v0.2.0 与 docs/archive/T-162.md 归档完成，终检与 tracking_check.py 零告警通过。"
+  ]
 }
 ```
 
-```tracking-execution
-{
-  "id": "T-162/E-001",
-  "name": "执行 T-162 五阶段渐进收口与 v0.2.0 冻结基线发布",
-  "task_id": "T-162",
-  "task_version": "v1",
-  "status": "running",
-  "authorization": "2026-12-26 用户批准 t162_v020_release_and_freeze_plan.md 并指示关键决策均经双干净上下文 Gemini Neon (XHigh) 评审择优推进。",
-  "scope": "Stage 1（60fe05a/6e16520）、Stage 2（fa51978）、Stage 3（5 项历史任务结案 + D-034 + 文档瘦身）、Stage 4（双端全量自有夹具 CI）与 Stage 5（v0.2.0 tag 与过期 Dependabot PR 清理）。",
-  "steps": [],
-  "evidence": [
-    "Stage 1a（60fe05a）：补齐 session wait --stage web-ready-bidi（含双活 CDP+BiDi 守卫）、以 std::fs::File::try_lock() 替换 fs2（移出 4 个 crate）并修复 Windows signal_shutdown dev-ready 事件匹配，make check 与 clippy -W unreachable_pub 全绿。",
-    "Stage 1b（6e16520）：联合升级 sha2 0.11.3 / hmac 0.13.0 / ureq 3.6.0，Cargo.lock 重复 crate 降至 0，make check 与 clippy -W unreachable_pub 全绿。",
-    "Stage 2（fa51978）：新增跨平台 scripts/setup-frida.mjs、对齐 Rust 与 Node/PowerShell 的 Windows 默认缓存根（LOCALAPPDATA）、更新跨平台错误提示与双语独立安装文档，make setup-frida / sh scripts/setup-frida.sh / entry.test.mjs / make check 全绿。"
-  ],
-  "stop_reason": ""
-}
-```
-
-[D-034](DECISIONS.md#d-034) · [D-033](DECISIONS.md#d-033)
+[执行归档](archive/T-162.md#t-162) · [D-034](DECISIONS.md#d-034) · [D-033](DECISIONS.md#d-033) · [v0.2.0 交付](releases.md#v0.2.0)
 
 <a id="t-161"></a>
 ### T-161 · Post-M-012 核心微硬化、永久自有夹具 CI 闭环与受限双项商业收口

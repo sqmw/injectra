@@ -6,7 +6,7 @@
 | --- | --- |
 | 快速上手、30 秒路由决策表、JSON Schema、`--machine` 退出码、避坑与 AI Agent 提示词 | [使用指南与 AI Agent 调用手册](usage-and-agent-guide.md) |
 | 产品定位、runtime/pre-runtime、责任边界、需求来源、非目标 | [需求](requirements.md) |
-| 核心范围冻结、消费拉动维护态与商业验证止损门（D-034 / D-033 / T-161） | [D-034](DECISIONS.md#d-034) · [D-033](DECISIONS.md#d-033) · [T-161 归档](archive/T-161.md#t-161) · [交付记录](releases.md#t-161) |
+| 核心范围冻结、消费拉动维护态与商业验证止损门（v0.2.0 / D-034 / D-033 / T-161） | [v0.2.0 交付](releases.md#v0.2.0) · [T-162 归档](archive/T-162.md#t-162) · [D-034](DECISIONS.md#d-034) · [D-033](DECISIONS.md#d-033) · [T-161 归档](archive/T-161.md#t-161) |
 | 双端全量商业应用 7 引擎 × 5/6 实测后端矩阵、Wave B 通用修复与止损门（M-012 / D-033） | [M-012 规划](plans/milestone-12-commercial-matrix-validation.md) · [M-012 状态](TODO.md#m-012) · [M-012 双端矩阵报告](validation/m12-commercial-matrix/README.md) · [勘误](validation/m12-commercial-matrix/README.md#errata) · [逐项 CSV](validation/m12-commercial-matrix/results.csv) · [收口归档](archive/T-159.md#m-012) · [D-032](DECISIONS.md#d-032) · [D-033](DECISIONS.md#d-033) |
 | pre-runtime 通用化分层、Bootstrap 传输硬化与跨引擎零改包 DevTransport（M-011） | [M-011 规划](plans/milestone-11-pre-runtime-generalization.md) · [M-011 状态](TODO.md#m-011) · [M-011 双端验证报告](validation/m11-pre-runtime/README.md) · [收口归档](archive/T-156.md#m-011) · [D-031](DECISIONS.md#d-031) |
 | 核心通用能力硬化、传输减重与 M-010 规划 | [M-010 规划](plans/milestone-10-core-hardening-and-calibration.md) · [M-010 状态](TODO.md#m-010) · [M-010 商业多引擎双端回测](validation/m10-commercial/README.md) · [D-030](DECISIONS.md#d-030) |
@@ -30,7 +30,7 @@
 | GitHub双语介绍、协作模板、CI、软件引用 | [仓库与协作入口](github.md) |
 | 任务与执行 | [任务索引](tasks.md)、[STEPS](STEPS.md) |
 | 长期约束与取舍 | [决策](DECISIONS.md) · [D-034](DECISIONS.md#d-034) |
-| 里程碑验收、版本与源码映射 | [交付记录](releases.md) · [T-161 交付](releases.md#t-161) · [M-012 映射](releases.md#m-012) · [M-009 映射](releases.md#m-009) · [M-008 映射](releases.md#m-008) · [M-006 / M-007 同步记录](TODO.md#t-111) |
+| 里程碑验收、版本与源码映射 | [v0.2.0 交付](releases.md#v0.2.0) · [交付记录](releases.md) · [T-161 交付](releases.md#t-161) · [M-012 映射](releases.md#m-012) · [M-009 映射](releases.md#m-009) · [M-008 映射](releases.md#m-008) · [M-006 / M-007 同步记录](TODO.md#t-111) |
 
 `make doc-check`检查本地链接、显式锚点和文档可达性；任务结构通过全局project-tracking-check单独校验。历史从任务关闭索引进入，不默认加载。
 
