@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { copyFile, mkdir, mkdtemp, writeFile } from "node:fs/promises";
+import { access, copyFile, mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -50,6 +50,7 @@ try {
   let page;
   let ttPage;
   let framesPage;
+  let wvHostPage;
   for (let attempt = 0; attempt < 100; attempt++) {
     if (child.exitCode !== null) throw Error(`Electron exited: ${log}`);
     try {
@@ -58,13 +59,15 @@ try {
       page = list.find(p => p.type === "page" && p.title === "Injectra · Electron fixture");
       ttPage = list.find(p => p.type === "page" && p.title === "Injectra · Trusted Types fixture");
       framesPage = list.find(p => p.type === "page" && p.title === "Injectra · Nested frames fixture");
-      if (page && ttPage && framesPage) break;
+      wvHostPage = list.find(p => p.type === "page" && p.title === "Injectra · WebView host fixture");
+      if (page && ttPage && framesPage && wvHostPage) break;
     } catch {}
     await delay(100);
   }
-  assert.ok(page && ttPage && framesPage, `fixtures not ready: ${log}`);
+  assert.ok(page && ttPage && framesPage && wvHostPage, `fixtures not ready: ${log}`);
   const discovered = cli(["targets", "--port", String(port)]);
   assert.ok(discovered.some(target => target.id === page.id));
+  assert.equal(discovered.some(target => target.url.includes("/webview-guest")), false, "default targets must exclude <webview> GuestView");
   for (const target of discovered) assert.deepEqual(Object.keys(target).sort(), ["id", "title", "url"]);
   assert.match(cli(["targets", "--port", "0"], 1), /^injectra: /);
   assert.match(cli(["apply"], 2), /--port/);
@@ -167,22 +170,45 @@ try {
   assert.deepEqual(cli(["list", ...ttFlags]), { bundles: [] });
   assert.equal(cli(["eval", ...ttFlags, "--expression", 'document.querySelectorAll("[data-injectra]").length']), 0);
 
-  // Nested frame tree verification (same-origin iframe + cross-origin OOPIF):
+  // Nested frame tree & <webview> GuestView verification (same-origin iframe + cross-origin OOPIF + Electron <webview>):
   let withFrames = [];
-  for (let attempt = 0; attempt < 40; attempt++) {
+  for (let attempt = 0; attempt < 60; attempt++) {
     withFrames = cli(["targets", "--port", String(port), "--include-frames"]);
     const hasSameOrigin = withFrames.some(t => t.context?.kind === "sub-frame" && t.url.includes("subframe.html"));
     const hasCrossOrigin = withFrames.some(t => t.context?.kind === "sub-frame" && t.url.includes("/oopif"));
-    if (hasSameOrigin && hasCrossOrigin) break;
+    const hasWebview = withFrames.some(t => t.context?.kind === "guest-view" && t.url.includes("/webview-guest"));
+    if (hasSameOrigin && hasCrossOrigin && hasWebview) break;
     await delay(100);
   }
   const sameOriginSub = withFrames.find(t => t.context?.kind === "sub-frame" && t.url.includes("subframe.html"));
   const crossOriginSub = withFrames.find(t => t.context?.kind === "sub-frame" && t.url.includes("/oopif"));
-  assert.ok(sameOriginSub && crossOriginSub, `expected same-origin & cross-origin subframes: ${JSON.stringify(withFrames)}`);
+  const wvGuest = withFrames.find(t => t.context?.kind === "guest-view" && t.url.includes("/webview-guest"));
+  assert.ok(sameOriginSub && crossOriginSub && wvGuest, `expected subframes & webview guest: ${JSON.stringify(withFrames)}`);
   assert.equal(sameOriginSub.context.depth, 1);
   assert.equal(sameOriginSub.context.parent_id, framesPage.id);
   assert.equal(crossOriginSub.context.depth, 1);
   assert.equal(crossOriginSub.context.parent_id, framesPage.id);
+  assert.equal(wvGuest.context.guest_type, "webview");
+  assert.equal(
+    withFrames.some(t => t.context?.kind === "sub-frame" && t.url === "about:blank"),
+    false,
+    "placeholder about:blank shadow iframe must not appear as sub-frame",
+  );
+  const filteredGuest = cli(["targets", "--port", String(port), "--context", "guest-view"]);
+  assert.equal(filteredGuest.length, 1, `expected single guest-view target: ${JSON.stringify(filteredGuest)}`);
+  assert.equal(filteredGuest[0].id, wvGuest.id);
+
+  // Isolated <webview> GuestView apply/list/eval/update/remove with 0 host leaks:
+  const wvFlags = ["--port", String(port), "--target", wvGuest.id];
+  assert.equal(cli(["apply", ...wvFlags, "--bundle", manifest]).status, "applied");
+  assert.deepEqual(cli(["list", ...wvFlags]), {
+    bundles: [{ id: "injectra.test.fixture", nodes: 2, cleanups: 1 }],
+  });
+  assert.equal(cli(["eval", ...wvFlags, "--expression", 'document.querySelector("#wv-guest-marker")?.textContent']), "webview-guest-ready");
+  assert.equal(cli(["apply", ...wvFlags, "--bundle", manifest]).status, "updated");
+  assert.equal(cli(["eval", "--port", String(port), "--target", wvHostPage.id, "--expression", 'document.querySelectorAll("[data-injectra]").length']), 0, "webview host must stay clean");
+  assert.equal(cli(["remove", ...wvFlags, "--id", "injectra.test.fixture"]).status, "removed");
+  assert.deepEqual(cli(["list", ...wvFlags]), { bundles: [] });
 
   for (const [label, subTarget, markerExpr] of [
     ["same-origin", sameOriginSub, 'document.querySelector("#sub-heading")?.textContent'],
@@ -263,6 +289,107 @@ try {
   );
   assert.equal(cli(["remove", ...ttFlags, "--id", "injectra.test.style.csp"]).status, "removed");
   assert.equal(cli(["eval", ...ttFlags, "--expression", "document.adoptedStyleSheets.length"]), 0);
+
+  // Real Chromium CDP `preload` across navigation, SIGINT/SIGTERM graceful unregister, and sub-frame rejection:
+  const preload1Url = new URL("/preload-1", crossOriginSub.url).toString();
+  const preload2Url = new URL("/preload-2", crossOriginSub.url).toString();
+  cli(["eval", ...ttFlags, "--expression", `location.href = ${JSON.stringify(preload1Url)}`]);
+  for (let attempt = 0; attempt < 50; attempt++) {
+    const current = cli(["targets", "--port", String(port)]);
+    if (current.some(t => t.id === ttPage.id && t.title === "Injectra · Preload 1")) break;
+    await delay(100);
+  }
+  const preloadManifest = resolve(run, "cdp-preload.json");
+  await writeFile(resolve(run, "cdp-preload.css"), '[data-injectra="injectra.test.cdp.preload"] { color: rgb(2, 132, 199); }');
+  await writeFile(resolve(run, "cdp-preload.html"), '<span id="cdp-preload-badge">preloaded</span>');
+  await writeFile(
+    resolve(run, "cdp-preload.js"),
+    'document.documentElement.dataset.cdpPreloadStage = document.querySelector("#preload-stage")?.textContent || "missing"; context.onCleanup(() => { delete document.documentElement.dataset.cdpPreloadStage; });',
+  );
+  await writeFile(preloadManifest, JSON.stringify({
+    version: 1,
+    id: "injectra.test.cdp.preload",
+    css: "cdp-preload.css",
+    html: "cdp-preload.html",
+    js: "cdp-preload.js",
+  }));
+
+  const preloadSubErr = cliMachine(["preload", "--port", String(port), "--target", sameOriginSub.id, "--bundle", preloadManifest], 3);
+  assert.equal(preloadSubErr.ok, false);
+  assert.equal(preloadSubErr.error.kind, "Unsupported");
+  assert.equal(preloadSubErr.error.certainty, "NotExecuted");
+
+  const runPreloadWatch = async (signal, readyName, extraArgs = []) => {
+    const readyFile = resolve(run, readyName);
+    let out = "", err = "";
+    const proc = spawn(binary, ["--machine", "preload", "--port", String(port), "--target", ttPage.id, "--bundle", preloadManifest, "--ready-file", readyFile, ...extraArgs], {
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    proc.stdout.on("data", d => { out += d; });
+    proc.stderr.on("data", d => { err += d; });
+    const waitReady = async () => {
+      for (let i = 0; i < 100; i++) {
+        if (proc.exitCode !== null) throw Error(`preload exited early (${proc.exitCode}): ${out} ${err}`);
+        try { await access(readyFile); return; } catch {}
+        await delay(50);
+      }
+      throw Error(`preload ready_file timeout: ${out} ${err}`);
+    };
+    const stopAndCollect = async () => {
+      proc.kill(signal);
+      for (let i = 0; i < 60 && proc.exitCode === null; i++) await delay(100);
+      assert.equal(proc.exitCode, 0, `preload ${signal} exit (${proc.exitCode}): ${out} ${err}`);
+      return JSON.parse(out.trim());
+    };
+    return { proc, waitReady, stopAndCollect };
+  };
+
+  const p1 = await runPreloadWatch("SIGINT", "cdp-preload-1.ready", ["--remove-on-exit"]);
+  try {
+    await p1.waitReady();
+    assert.equal(cli(["eval", ...ttFlags, "--expression", "document.documentElement.dataset.cdpPreloadStage"]), "stage-1");
+    cli(["eval", ...ttFlags, "--expression", `location.href = ${JSON.stringify(preload2Url)}`]);
+    let stage2 = null;
+    for (let i = 0; i < 60; i++) {
+      try {
+        const res = cli(["eval", ...ttFlags, "--expression", '({ title: document.title, stage: document.documentElement.dataset.cdpPreloadStage ?? null, badge: document.querySelector("#cdp-preload-badge")?.textContent ?? null })']);
+        if (res.title === "Injectra · Preload 2" && res.stage === "stage-2" && res.badge === "preloaded") {
+          stage2 = res;
+          break;
+        }
+      } catch {}
+      await delay(100);
+    }
+    assert.ok(stage2, "CDP preload failed to auto-inject after navigation to /preload-2");
+    const receipt1 = await p1.stopAndCollect();
+    assert.equal(receipt1.ok, true);
+    assert.ok(receipt1.data.navigations >= 1, `expected navigations >= 1: ${JSON.stringify(receipt1)}`);
+    assert.equal(receipt1.data.removed_preload, true);
+    assert.equal(receipt1.data.removed_current?.status, "removed");
+  } finally {
+    if (p1.proc.exitCode === null) p1.proc.kill("SIGKILL");
+  }
+  assert.deepEqual(cli(["list", ...ttFlags]), { bundles: [] });
+  // Navigate back to /preload-1 and confirm removePreloadScript unregistered cleanly (no auto-reapply).
+  cli(["eval", ...ttFlags, "--expression", `location.href = ${JSON.stringify(preload1Url)}`]);
+  for (let i = 0; i < 50; i++) {
+    const cur = cli(["targets", "--port", String(port)]);
+    if (cur.some(t => t.id === ttPage.id && t.title === "Injectra · Preload 1")) break;
+    await delay(100);
+  }
+  await delay(250);
+  assert.equal(cli(["eval", ...ttFlags, "--expression", 'document.querySelectorAll("[data-injectra]").length']), 0, "unregistered preload must not re-inject on subsequent navigation");
+
+  // Confirm SIGTERM graceful stop also unregisters preload cleanly on Unix.
+  const p2 = await runPreloadWatch("SIGTERM", "cdp-preload-2.ready", ["--remove-on-exit"]);
+  try {
+    await p2.waitReady();
+    const receipt2 = await p2.stopAndCollect();
+    assert.equal(receipt2.ok, true);
+    assert.equal(receipt2.data.removed_preload, true);
+  } finally {
+    if (p2.proc.exitCode === null) p2.proc.kill("SIGKILL");
+  }
 
   // Zero-mutation runtime CDP dev: live save, css_mode/mount_mode toggle, reload rebind, clean SIGINT.
   const devDir = resolve(run, "runtime-dev-bundle");
@@ -354,7 +481,7 @@ try {
 
   const version = await fetch(`http://127.0.0.1:${port}/json/version`).then(r => r.json());
   const evidence = { passed: true, platform: process.platform, arch: process.arch, electron: requireTool("electron/package.json").version,
-    browser: version.Browser, checks: ["discovery", "CSS computed style", "HTML mount", "JS interaction", "replace without duplicates", "cleanup", "absent removal", "missing target rejection", "script failure cleanup", "macOS launch plan", "bundle list", "page eval", "machine contract", "inspect-app", "Trusted Types PolicyBlocked separation", "Trusted Types declarative DOM mount", "nested same-origin iframe", "nested cross-origin OOPIF", "opt-in shadow + adopted-stylesheet", "strict style-src PolicyBlocked detection & adopted-stylesheet bypass", "zero-mutation runtime CDP dev"] };
+    browser: version.Browser, webviewParentId: wvGuest.context.parent_id ?? null, checks: ["discovery", "CSS computed style", "HTML mount", "JS interaction", "replace without duplicates", "cleanup", "absent removal", "missing target rejection", "script failure cleanup", "macOS launch plan", "bundle list", "page eval", "machine contract", "inspect-app", "Trusted Types PolicyBlocked separation", "Trusted Types declarative DOM mount", "nested same-origin iframe", "nested cross-origin OOPIF", "Electron <webview> GuestView isolation", "opt-in shadow + adopted-stylesheet", "strict style-src PolicyBlocked detection & adopted-stylesheet bypass", "CDP preload across navigation + SIGINT/SIGTERM unregister + sub-frame Unsupported", "zero-mutation runtime CDP dev"] };
   await writeFile(resolve(run, "result.json"), JSON.stringify(evidence, null, 2));
   console.log(JSON.stringify({ ...evidence, evidenceDirectory: run }, null, 2));
 } finally {

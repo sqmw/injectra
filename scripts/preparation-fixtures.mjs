@@ -12,7 +12,7 @@ const mainCjs=`#!/usr/bin/env node
 const {app,BrowserWindow}=require('electron'),fs=require('fs'),path=require('path');
 const identity={is_main:require.main===module,process_main:process.mainModule===module,filename:__filename,relative:require('./sibling.cjs'),strict:(function(){return this;})()===undefined};
 fs.mkdirSync(app.getPath('userData'),{recursive:true});fs.writeFileSync(path.join(app.getPath('userData'),'entry.json'),JSON.stringify(identity));
-app.whenReady().then(async()=>{const win=new BrowserWindow({show:false,width:600,height:400,webPreferences:{contextIsolation:true,sandbox:true}});await win.loadFile(path.join(__dirname,'index.html'));await win.webContents.executeJavaScript('globalThis.fixture='+JSON.stringify(identity));const peer=new BrowserWindow({show:false,webPreferences:{contextIsolation:true,sandbox:true}});await peer.loadFile(path.join(__dirname,'index.html'));setInterval(async()=>{try{const count=await peer.webContents.executeJavaScript('document.querySelectorAll(\"[data-injectra]\").length');fs.writeFileSync(path.join(app.getPath('userData'),'peer.json'),JSON.stringify({count}));}catch{}},250).unref();});
+app.whenReady().then(async()=>{const win=new BrowserWindow({show:false,width:600,height:400,webPreferences:{contextIsolation:true,sandbox:true}});await win.loadFile(path.join(__dirname,'index.html'));await win.webContents.executeJavaScript('globalThis.fixture='+JSON.stringify(identity));const peer=new BrowserWindow({show:false,webPreferences:{contextIsolation:true,sandbox:true}});await peer.loadFile(path.join(__dirname,'index.html'));setInterval(async()=>{try{const count=await peer.webContents.executeJavaScript('document.querySelectorAll(\"[data-injectra]\").length');fs.writeFileSync(path.join(app.getPath('userData'),'peer.json'),JSON.stringify({count}));}catch{}},250).unref();if(fs.existsSync(path.join(__dirname,'webview-host.html'))){const http=require('http');const srv=http.createServer((req,res)=>{res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});res.end('<!doctype html><meta charset="utf-8"><title>Bootstrap WebView Guest</title><p id="prep-wv-guest">prep-webview-ready</p>');});await new Promise(r=>srv.listen(0,'127.0.0.1',r));app.on('before-quit',()=>{try{srv.close();}catch{}});const wvHost=new BrowserWindow({show:false,width:500,height:300,webPreferences:{contextIsolation:true,nodeIntegration:false,sandbox:false,webviewTag:true,backgroundThrottling:false}});await wvHost.loadFile(path.join(__dirname,'webview-host.html'),{search:'guest='+encodeURIComponent('http://127.0.0.1:'+srv.address().port+'/webview-guest')});}});
 app.on('window-all-closed',()=>app.quit());
 `;
 const mainEsm=`import {app,BrowserWindow} from 'electron';
@@ -42,6 +42,9 @@ for(const kind of kinds){
   await writeFile(resolve(source,'sibling.cjs'),'module.exports="relative-module";');
  }
  await writeFile(resolve(source,'index.html'),'<!doctype html><meta charset="utf-8"><title>Owned source fixture</title><div id="root">Original fixture</div>');
+ if(kind==='directory'){
+  await writeFile(resolve(source,'webview-host.html'),'<!doctype html><meta charset="utf-8"><title>Bootstrap WebView Host</title><div id="host-root">Host</div><webview id="prep-wv" style="width:400px;height:200px"></webview><script>const g=new URLSearchParams(location.search).get("guest");if(g)document.getElementById("prep-wv").setAttribute("src",g);</script>');
+ }
  if(kind==='directory'||kind==='esm')execFileSync('/usr/bin/rsync',['-a',source+'/',resolve(app,'Contents/Resources/app')+'/']);
  else {
   const directory=resolve(app,'Contents/Resources/app');

@@ -1,9 +1,9 @@
 // Explicit, optional Firefox validation; not a product backend.
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { spawn, execFileSync } from "node:child_process";
+import { spawn, spawnSync, execFileSync } from "node:child_process";
 import { once } from "node:events";
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { access, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { root, cache, binary } from "./test-env.mjs";
 import { geckoHost, geckoEnvironment, verifyGeckoProcess, stopGeckoProcess, remainingGeckoProcesses } from "./gecko-host-env.mjs";
@@ -29,8 +29,22 @@ const preferences = {
 await writeFile(join(profile, "user.js"), Object.entries(preferences)
   .map(([key, value]) => "user_pref(" + JSON.stringify(key) + "," + JSON.stringify(value) + ");").join("\n"));
 const runtime = await readFile(join(root, "web/runtime.js"), "utf8");
+const preloadBeacons = [];
 const server = createServer((request, response) => {
-  const pathname = new URL(request.url, "http://127.0.0.1").pathname;
+  const parsed = new URL(request.url, "http://127.0.0.1");
+  const pathname = parsed.pathname;
+  if (pathname === "/preload-beacon") {
+    preloadBeacons.push(parsed.searchParams.get("stage") || "unknown");
+    response.writeHead(204, { "Cache-Control": "no-store" });
+    response.end();
+    return;
+  }
+  if (pathname === "/preload-1" || pathname === "/preload-2") {
+    const stage = pathname === "/preload-1" ? "stage-1" : "stage-2";
+    response.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+    response.end(`<!doctype html><meta charset=utf-8><title>Injectra Gecko ${stage}</title><p id=preload-stage>${stage}</p>`);
+    return;
+  }
   if (pathname === "/frames") {
     response.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
     response.end('<!doctype html><meta charset=utf-8><title>Injectra Gecko frames</title><h1 id=original>Owned frames fixture</h1><iframe id=child src="' + origin + '/subframe"></iframe>');
@@ -207,6 +221,8 @@ try {
   });
   const frameTab = (await client.command("browsingContext.create", { type: "tab" })).context;
   await client.command("browsingContext.navigate", { context: frameTab, url: origin + "/frames", wait: "complete" });
+  const preloadTab = (await client.command("browsingContext.create", { type: "tab" })).context;
+  await client.command("browsingContext.navigate", { context: preloadTab, url: origin + "/preload-1", wait: "complete" });
   await check("BiDi session ends", async () => {
     await client.command("session.end", {});
   });
@@ -254,6 +270,159 @@ try {
     assert.equal(cliMachine(["eval", "--backend", "gecko-bidi", "--port", bidiPort, "--target", framesTarget.id, "--expression", 'document.title']), "Injectra Gecko frames");
     assert.equal(cliMachine(["remove", ...cliFlags, "--id", "injectra.gecko.cli"]).status, "removed");
     assert.deepEqual(cliMachine(["list", ...cliFlags]), { bundles: [] });
+
+    // Real Firefox BiDi `preload` across navigation (single-slot, zero external eval contention) + graceful stop + slot release:
+    const preloadTarget = topTargets.find(t => t.url === origin + "/preload-1");
+    assert.ok(preloadTarget, `expected /preload-1 tab in ${JSON.stringify(topTargets)}`);
+    const preloadManifest = join(run, "gecko-preload.json");
+    await writeFile(join(run, "gecko-preload.css"), '[data-injectra="injectra.gecko.preload"] { color: rgb(2, 132, 199); }');
+    await writeFile(join(run, "gecko-preload.html"), '<span id="gecko-preload-badge">gecko-preloaded</span>');
+    await writeFile(
+      join(run, "gecko-preload.js"),
+      `const stage = document.querySelector("#preload-stage")?.textContent || "unknown";\n` +
+      `document.documentElement.dataset.geckoPreloadStage = stage;\n` +
+      `fetch(${JSON.stringify(origin + "/preload-beacon?stage=")} + encodeURIComponent(stage)).catch(() => {});\n` +
+      `if (location.pathname === "/preload-1" && !window.__injectraGeckoNavSent) {\n` +
+      `  window.__injectraGeckoNavSent = true;\n` +
+      `  setTimeout(() => { location.href = ${JSON.stringify(origin + "/preload-2")}; }, 350);\n` +
+      `}\n`,
+    );
+    await writeFile(preloadManifest, JSON.stringify({
+      version: 1,
+      id: "injectra.gecko.preload",
+      html_mode: "dom",
+      css: "gecko-preload.css",
+      html: "gecko-preload.html",
+      js: "gecko-preload.js",
+    }));
+
+    const subPreloadRes = spawnSync(binary, ["--machine", "preload", "--backend", "gecko-bidi", "--port", bidiPort, "--target", childSub.id, "--bundle", preloadManifest], {
+      timeout: 20000,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    assert.equal(subPreloadRes.status, 3, subPreloadRes.stdout + subPreloadRes.stderr);
+    const subPreloadJson = JSON.parse(subPreloadRes.stdout.trim());
+    assert.equal(subPreloadJson.ok, false);
+    assert.equal(subPreloadJson.error.kind, "Unsupported");
+    assert.equal(subPreloadJson.error.certainty, "NotExecuted");
+
+    const readyFile = join(run, "gecko-preload.ready");
+    let preloadReceipt = null;
+    let preloadStopMechanism = process.platform === "win32" ? "windows-ctrl-break" : "unix-sigterm";
+    if (process.platform !== "win32") {
+      let pOut = "", pErr = "";
+      const pChild = spawn(binary, ["--machine", "preload", "--backend", "gecko-bidi", "--port", bidiPort, "--target", preloadTarget.id, "--bundle", preloadManifest, "--ready-file", readyFile], {
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      pChild.stdout.on("data", d => { pOut += d; });
+      pChild.stderr.on("data", d => { pErr += d; });
+      try {
+        for (let i = 0; i < 150; i++) {
+          if (pChild.exitCode !== null) throw new Error(`gecko preload exited early (${pChild.exitCode}): ${pOut} ${pErr}`);
+          const hasReady = await access(readyFile).then(() => true).catch(() => false);
+          if (hasReady && preloadBeacons.includes("stage-1") && preloadBeacons.includes("stage-2")) break;
+          await new Promise(r => setTimeout(r, 100));
+        }
+        assert.ok(preloadBeacons.includes("stage-1") && preloadBeacons.includes("stage-2"), `expected preload stage-1 & stage-2 beacons, got ${JSON.stringify(preloadBeacons)}`);
+        pChild.kill("SIGTERM");
+        for (let i = 0; i < 80 && pChild.exitCode === null; i++) await new Promise(r => setTimeout(r, 100));
+        assert.equal(pChild.exitCode, 0, `gecko preload SIGTERM exit ${pChild.exitCode}: ${pOut} ${pErr}`);
+        preloadReceipt = JSON.parse(pOut.trim());
+      } finally {
+        if (pChild.exitCode === null) pChild.kill("SIGKILL");
+      }
+    } else {
+      const triggerFile = join(run, "gecko-preload.stop");
+      const outFile = join(run, "gecko-preload.result.json");
+      const helperPy = join(run, "win-ctrl-break-runner.py");
+      await writeFile(helperPy, [
+        "import json, os, signal, subprocess, sys, time",
+        "signal.signal(signal.SIGBREAK, signal.SIG_IGN)",
+        "trigger, out_file = sys.argv[1], sys.argv[2]",
+        "cmd = sys.argv[3:]",
+        "p = subprocess.Popen(cmd, creationflags=subprocess.CREATE_NEW_PROCESS_GROUP, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)",
+        "deadline = time.monotonic() + 30.0",
+        "while time.monotonic() < deadline:",
+        "    if p.poll() is not None:",
+        "        break",
+        "    if os.path.exists(trigger):",
+        "        os.kill(p.pid, signal.CTRL_BREAK_EVENT)",
+        "        break",
+        "    time.sleep(0.05)",
+        "try:",
+        "    stdout, stderr = p.communicate(timeout=12)",
+        "except subprocess.TimeoutExpired:",
+        "    p.kill()",
+        "    stdout, stderr = p.communicate(timeout=5)",
+        "with open(out_file, 'w', encoding='utf-8') as f:",
+        "    json.dump({'rc': p.returncode, 'stdout': stdout, 'stderr': stderr}, f)",
+      ].join("\n"));
+      const pyExe = process.env.INJECTRA_PYTHON || "python";
+      const pyChild = spawn(pyExe, [
+        helperPy,
+        triggerFile,
+        outFile,
+        binary,
+        "--machine",
+        "preload",
+        "--backend",
+        "gecko-bidi",
+        "--port",
+        bidiPort,
+        "--target",
+        preloadTarget.id,
+        "--bundle",
+        preloadManifest,
+        "--ready-file",
+        readyFile,
+      ], { stdio: ["ignore", "pipe", "pipe"] });
+      let pyErr = "";
+      pyChild.stderr.on("data", d => { pyErr += d; });
+      try {
+        for (let i = 0; i < 150; i++) {
+          if (pyChild.exitCode !== null) throw new Error(`win ctrl-break wrapper exited early (${pyChild.exitCode}): ${pyErr}`);
+          const hasReady = await access(readyFile).then(() => true).catch(() => false);
+          if (hasReady && preloadBeacons.includes("stage-1") && preloadBeacons.includes("stage-2")) break;
+          await new Promise(r => setTimeout(r, 100));
+        }
+        assert.ok(preloadBeacons.includes("stage-1") && preloadBeacons.includes("stage-2"), `expected preload stage-1 & stage-2 beacons, got ${JSON.stringify(preloadBeacons)}`);
+        await writeFile(triggerFile, "stop");
+        for (let i = 0; i < 150 && pyChild.exitCode === null; i++) await new Promise(r => setTimeout(r, 100));
+        assert.equal(pyChild.exitCode, 0, `win ctrl-break wrapper failed: ${pyErr}`);
+        const res = JSON.parse(await readFile(outFile, "utf8"));
+        assert.equal(res.rc, 0, `gecko preload CTRL_BREAK exit ${res.rc}: stdout=${res.stdout} stderr=${res.stderr}`);
+        preloadReceipt = JSON.parse(res.stdout.trim());
+      } finally {
+        if (pyChild.exitCode === null) pyChild.kill("SIGKILL");
+      }
+    }
+    assert.equal(preloadReceipt.ok, true, JSON.stringify(preloadReceipt));
+    assert.equal(preloadReceipt.data.removed_preload, true, JSON.stringify(preloadReceipt));
+    assert.ok(preloadReceipt.data.navigations >= 1, `expected navigations >= 1: ${JSON.stringify(preloadReceipt)}`);
+
+    // Immediate (0ms wait) targets re-query proves Firefox BiDi single slot was released cleanly!
+    // Re-resolve by /preload-2 URL because URL navigation rotates the gecko-tab ID hash.
+    const postTargets = cliMachine(["targets", "--backend", "gecko-bidi", "--port", bidiPort]);
+    const navigatedTarget = postTargets.find(t => t.url === origin + "/preload-2");
+    assert.ok(navigatedTarget, `expected /preload-2 tab immediately after preload stop: ${JSON.stringify(postTargets)}`);
+    const postPreloadFlags = ["--backend", "gecko-bidi", "--port", bidiPort, "--target", navigatedTarget.id];
+    const postList = cliMachine(["list", ...postPreloadFlags]);
+    assert.ok(postList.bundles.some(b => b.id === "injectra.gecko.preload"), JSON.stringify(postList));
+    assert.equal(cliMachine(["eval", ...postPreloadFlags, "--expression", 'document.querySelector("#gecko-preload-badge")?.textContent']), "gecko-preloaded");
+    assert.equal(cliMachine(["remove", ...postPreloadFlags, "--id", "injectra.gecko.preload"]).status, "removed");
+    assert.deepEqual(cliMachine(["list", ...postPreloadFlags]), { bundles: [] });
+    // Navigate back to /preload-1 and verify removePreloadScript actually unregistered (beacon count stays 2).
+    const countBefore = preloadBeacons.length;
+    cliMachine(["eval", ...postPreloadFlags, "--expression", `location.href = ${JSON.stringify(origin + "/preload-1")}`]);
+    for (let i = 0; i < 40; i++) {
+      const cur = cliMachine(["targets", "--backend", "gecko-bidi", "--port", bidiPort]);
+      if (cur.some(t => t.url === origin + "/preload-1")) break;
+      await new Promise(r => setTimeout(r, 100));
+    }
+    await new Promise(r => setTimeout(r, 500));
+    assert.equal(preloadBeacons.length, countBefore, `unregistered preload re-fired after exit: ${JSON.stringify(preloadBeacons)}`);
+    result.preload = { stopMechanism: preloadStopMechanism, navigations: preloadReceipt.data.navigations, beacons: preloadBeacons, slotReleasedImmediately: true };
     result.productBackend = true;
   });
   result.passed = true;

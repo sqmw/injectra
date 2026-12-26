@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Injectra · WebView host fixture</title>
+</head>
+<body>
+  <h1 id="wv-host-title">WebView host</h1>
+  <webview id="guest-wv" style="width:400px;height:200px"></webview>
+  <script>
+    const guest = new URLSearchParams(location.search).get("guest");
+    if (guest) {
+      document.getElementById("guest-wv").setAttribute("src", guest);
+    }
+  </script>
+</body>
+</html>

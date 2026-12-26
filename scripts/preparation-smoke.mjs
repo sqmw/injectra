@@ -61,8 +61,41 @@ for(const layout of ['directory','asar','nested_asar','esm','esm_asar']) {
    const t2=runMachine(['targets','--backend','bootstrap','--artifact',artifact.artifact_file]);
    assert.equal(t1.status,0,JSON.stringify(t1));assert.equal(t2.status,0,JSON.stringify(t2));
    assert.deepEqual(t1.json.data.map(x=>x.id).sort(),t2.json.data.map(x=>x.id).sort(),'deterministic bootstrap public_id across separate CLI calls');
+   assert.equal(t1.json.data.some(x=>x.url.includes('/webview-guest')),false,'default bootstrap targets must exclude <webview> GuestView');
    const targetId=t1.json.data.find(x=>x.id.includes(':1:')).id;
    assert.match(targetId,/^[0-9a-f]{24}:1:/);
+   // Real Electron <webview> GuestView over bootstrap backend (parent_id + isolation + zero-handle recipe run):
+   let bFrames=[];
+   for(let attempt=0;attempt<60;attempt++){
+    const tf=runMachine(['targets','--backend','bootstrap','--artifact',artifact.artifact_file,'--include-frames']);
+    if(tf.status===0&&Array.isArray(tf.json?.data)){
+     bFrames=tf.json.data;
+     if(bFrames.some(x=>x.context?.kind==='guest-view'&&x.url.includes('/webview-guest'))&&bFrames.some(x=>x.title==='Bootstrap WebView Host'))break;
+    }
+    await sleep(100);
+   }
+   const bWvHost=bFrames.find(x=>x.title==='Bootstrap WebView Host');
+   const bWvGuest=bFrames.find(x=>x.context?.kind==='guest-view'&&x.url.includes('/webview-guest'));
+   assert.ok(bWvHost&&bWvGuest,'expected bootstrap webview host & guest-view: '+JSON.stringify(bFrames));
+   assert.equal(bWvGuest.context.guest_type,'webview');
+   assert.equal(bWvGuest.context.parent_id,bWvHost.id);
+   const bGuestOnly=runMachine(['targets','--backend','bootstrap','--artifact',artifact.artifact_file,'--context','guest-view']);
+   assert.equal(bGuestOnly.status,0,JSON.stringify(bGuestOnly));
+   assert.equal(bGuestOnly.json.data.length,1);assert.equal(bGuestOnly.json.data[0].id,bWvGuest.id);
+   assert.equal(runMachine(['apply','--backend','bootstrap','--artifact',artifact.artifact_file,'--target',bWvGuest.id,'--bundle',manifest]).status,0);
+   const bWvList=runMachine(['list','--backend','bootstrap','--artifact',artifact.artifact_file,'--target',bWvGuest.id]);
+   assert.equal(bWvList.status,0);assert.ok(bWvList.json.data.bundles.some(b=>b.id==='injectra.test.dev'));
+   const bWvEval=runMachine(['eval','--backend','bootstrap','--artifact',artifact.artifact_file,'--target',bWvGuest.id,'--expression','document.querySelector("#prep-wv-guest")?.textContent']);
+   assert.equal(bWvEval.status,0);assert.equal(bWvEval.json.data,'prep-webview-ready');
+   const bHostCount=runMachine(['eval','--backend','bootstrap','--artifact',artifact.artifact_file,'--target',bWvHost.id,'--expression','document.querySelectorAll("[data-injectra]").length']);
+   assert.equal(bHostCount.status,0);assert.equal(bHostCount.json.data,0,'webview host window must stay clean');
+   assert.equal(runMachine(['remove','--backend','bootstrap','--artifact',artifact.artifact_file,'--target',bWvGuest.id,'--id','injectra.test.dev']).status,0);
+   const wvB1=resolve(source,'wv-b1.json'),wvB2=resolve(source,'wv-b2.json'),wvB3=resolve(source,'wv-b3.json');
+   await writeFile(wvB1,JSON.stringify({schema_version:1,binding_id:'wv-apply',bundle_manifest:manifest,selector:{context:'guest-view',guest_type:'webview',parent_url_glob:'*webview-host.html*',cardinality:'exact-one'},bind_as:'wv',deliver:{mode:'apply'}}));
+   await writeFile(wvB2,JSON.stringify({schema_version:1,binding_id:'wv-eval',target_alias:'wv',deliver:{mode:'eval',expression:'document.querySelector("[data-proof]")?.textContent'}}));
+   await writeFile(wvB3,JSON.stringify({schema_version:1,binding_id:'wv-remove',target_alias:'wv',deliver:{mode:'remove',bundle_id:'injectra.test.dev'}}));
+   const wvRec=runMachine(['recipe','run','--artifact',artifact.artifact_file,'--binding',wvB1,'--binding',wvB2,'--binding',wvB3]);
+   assert.equal(wvRec.status,0,JSON.stringify(wvRec));assert.equal(wvRec.json.data.bindings[1].executions[0].result,'second');
    const ap=runMachine(['apply','--backend','bootstrap','--artifact',artifact.artifact_file,'--target',targetId,'--bundle',manifest]);
    assert.equal(ap.status,0,JSON.stringify(ap));
    const listed=runMachine(['list','--backend','bootstrap','--artifact',artifact.artifact_file,'--target',targetId]);

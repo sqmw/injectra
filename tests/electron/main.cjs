@@ -30,11 +30,28 @@ app.whenReady().then(async () => {
       res.end('<!doctype html><meta charset=utf-8><title>Injectra · Strict Style CSP</title><p id="csp-text">strict-style</p>');
       return;
     }
+    if (req.url === "/webview-guest") {
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+      res.end('<!doctype html><meta charset=utf-8><title>Injectra · WebView guest</title><p id="wv-guest-marker">webview-guest-ready</p>');
+      return;
+    }
+    if (req.url === "/preload-1") {
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+      res.end('<!doctype html><meta charset=utf-8><title>Injectra · Preload 1</title><p id="preload-stage">stage-1</p>');
+      return;
+    }
+    if (req.url === "/preload-2") {
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+      res.end('<!doctype html><meta charset=utf-8><title>Injectra · Preload 2</title><p id="preload-stage">stage-2</p>');
+      return;
+    }
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
     res.end('<!doctype html><meta charset=utf-8><title>Injectra · Cross-origin OOPIF</title><p id="oopif-marker">oopif-ready</p>');
   });
   await new Promise(resolve => crossOriginServer.listen(0, "127.0.0.1", resolve));
-  const oopifUrl = `http://127.0.0.1:${crossOriginServer.address().port}/oopif`;
+  const baseOrigin = `http://127.0.0.1:${crossOriginServer.address().port}`;
+  const oopifUrl = `${baseOrigin}/oopif`;
+  const webviewGuestUrl = `${baseOrigin}/webview-guest`;
 
   const window = new BrowserWindow({
     show: false,
@@ -57,6 +74,19 @@ app.whenReady().then(async () => {
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   await framesWindow.loadFile(path.join(__dirname, "frames.html"), { search: `oopif=${encodeURIComponent(oopifUrl)}` });
+  const webviewWindow = new BrowserWindow({
+    show: false,
+    width: 600,
+    height: 400,
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false,
+      webviewTag: true,
+      backgroundThrottling: false,
+    },
+  });
+  await webviewWindow.loadFile(path.join(__dirname, "webview-host.html"), { search: `guest=${encodeURIComponent(webviewGuestUrl)}` });
 });
 process.on("SIGTERM", () => {
   try { crossOriginServer?.close(); } catch {}
