@@ -68,12 +68,12 @@ The common `core` contains identity, capabilities, errors, and execution certain
 | Area | Current evidence and boundary |
 | --- | --- |
 | macOS | Apple Silicon only. CDP, Electron Gadget, and WKWebView have recorded fixture/application results under specific versions and access conditions. Intel Mac is outside the current scope. |
-| CLI `prepare` / `dev` | macOS & Windows Electron CommonJS/ESM (`directory`, `asar`, `nested-asar`, `esm`, `esm-asar`) fixtures and commercial hosts (macOS `draw.io`, `Logseq`, `Folo`, `Super Productivity`, `Obsidian`, `Anytype`, `抖音`; Windows `draw.io`, `Folo`, `Logseq`, `Super Productivity`, `Claude`, `Devin`, `VS Code`), plus Windows `QQ` via `session attach-v8 --bootstrap-output` → `--backend bootstrap` / `dev`. Zero-repackage runtime `dev` verified across CDP (Electron, CustomChromium, CEF, QtWebEngine, NW.js), Gecko BiDi (`Firefox`, `Zen`, `LibreWolf`), Windows WebView2 (5 commercial apps across Tauri, Go/Wails, .NET Blazor Hybrid), and ad-hoc macOS WKWebView (`Tiny RDM`). Unsupported layouts (such as `.jsc` bytecode) are rejected. |
+| CLI `prepare` / `dev` | macOS & Windows Electron CommonJS/ESM (`directory`, `asar`, `nested-asar`, `esm`, `esm-asar`) fixtures and commercial hosts (macOS `draw.io`, `Logseq`, `Folo`, `Super Productivity`, `Obsidian`, `Anytype`, `抖音`; Windows `draw.io`, `Folo`, `Logseq`, `Super Productivity`, `Claude`, `Devin`, `VS Code`, `CocosDashboard`), plus Windows `QQ` via `session attach-v8 --bootstrap-output` → `--backend bootstrap` / `dev`. Zero-repackage runtime `dev` verified across CDP (Electron, CustomChromium, CEF, QtWebEngine, NW.js), Gecko BiDi (`Firefox`, `Zen`, `LibreWolf`), Windows WebView2 (5 commercial apps across Tauri, Go/Wails, .NET Blazor Hybrid), ad-hoc macOS WKWebView (`Tiny RDM`), and macOS `electron-gadget` (`Electron 36.4.0`). Unsupported layouts (such as `.jsc` bytecode) are rejected. |
 | Trusted Types / CSP | Declarative DOM mounting (`html_mode: "dom"`, blocking `<script>`, `on*`, and `iframe[srcdoc]` with XHTML/XML namespace support), silent `style-src` CSP detection (`style.sheet === null` → `PolicyBlocked`), explicit opt-in `css_mode: "adopted-stylesheet"` and `mount_mode: "shadow"` verified on Chromium Electron 45.2.1 (`trusted-types 'none'` and `style-src 'none'`), Firefox 160.0 (`style-src 'none'`), pure WPF WebView2 (`shadow` + `adopted-stylesheet`), and commercial hosts (macOS `Devin.app`, Windows `Devin`, Windows `Quark`). |
 | Windows | **35 of 38 installed applications obtained page-injection evidence** in the recorded `T-043`/`T-044` campaign (combining native CLI/CDP, Gecko test clients, and experimental Bootstrap/V8 routes; preserved read-only without rewriting historical counts). Subsequent formal Windows CLI commercial proofs are recorded separately in `T-088`. |
 | Windows gaps | Youku: startup/Widevine dependency failure. Baidu Netdisk and WeCom: Web entry not obtained in the observed native welcome/login state. FlowUs and Manus were skipped separately by user request. |
 | [Recipe replay](docs/validation/m6-recipe.md) | CDP replay passed on owned Electron 45.2.1 copies on macOS and Windows (including zero-handle 7-step `bind_as` → `target_alias` lifecycles in M-009/M-010). In the original M-006 campaign (WebView2 Runtime 159.0.4402.55), the independent `webview2` route passed on the Win32 fixture while WinForms failed to connect; in M-009 ([T-143](docs/archive/T-143.md#t-143) / [T-144](docs/archive/T-144.md#m-009)) and M-010 ([T-147](docs/archive/T-147.md#t-147) / [T-149](docs/archive/T-149.md#m-010), WebView2 Runtime 159.0.4402.78), owned Win32, WinForms, and pure WPF WebView2 fixtures all passed zero-CDP multi-op replay with real `ICoreWebView2::get_DocumentTitle`, 33% fewer Frida attaches on recipes (`12→8` / `9→6`, single `eval` `2→1`), fail-fast `Unsupported` on `--context sub-frame` (`0` attaches), 0 ms post-exit wait, and zero leftovers (WinUI 3 remains unverified live because `Microsoft.WindowsAppSDK` is absent on the validation host). See [WebView2 timing and cleanup](docs/validation/m7-webview2-latency.md) and the separate [Electron pipe limitation](docs/dev.md#machine-output). |
-| Gecko | Formal Firefox WebDriver BiDi CLI backend (`--backend gecko-bidi`) verified on macOS Firefox 160.0 (including running-instance `web_ready_bidi` discovery, single-run BiDi connection pooling with 1 `session.new`/`session.end` across 5-binding zero-handle `recipe run`, lazy pre-filtered real `document.title` resolution, fail-fast `Unsupported` on `guest-view`, and strict `style-src 'none'` + `adopted-stylesheet` / `shadow`) and Windows x64 Firefox 160.0.1 (`--headless` in non-interactive SSH; including `targets --include-frames`, `html_mode: "dom"`, and automatic `session.end` cleanup); Thunderbird Marionette remains a separate test-client path. |
+| Gecko | Formal Firefox WebDriver BiDi CLI backend (`--backend gecko-bidi`) verified on macOS Firefox 160.0 and Windows x64 Firefox 160.0 (including running-instance `web_ready_bidi` discovery, `session wait --stage web-ready-bidi`, single-run BiDi connection pooling with 1 `session.new`/`session.end` across 5-binding zero-handle `recipe run`, lazy pre-filtered real `document.title` resolution, fail-fast `Unsupported` on `guest-view`, strict `style-src 'none'` + `adopted-stylesheet` / `shadow`, and cross-navigation `preload` with immediate single-slot release on Unix `SIGTERM` and Windows `CTRL_BREAK_EVENT`); Thunderbird Marionette remains a separate test-client path. |
 | Linux and native memory | No real-application compatibility claim for Linux; native memory operations remain contract tests using owned buffers. |
 
 These are **version × platform × route × page × validation-contract** results. A DLL, an open port, successful attachment, or a test double is not proof of page execution. Different historical batches are not merged into one experiment; this page does not assert a consolidated macOS success rate.
@@ -89,9 +89,14 @@ git clone https://github.com/sqmw/injectra.git
 cd injectra
 make build
 make run ARGS="--help"
+
+# Or install a standalone release binary (all first-party helpers embedded):
+cargo install --path crates/cli --locked
+# From a tagged release without cloning:
+cargo install --git https://github.com/sqmw/injectra --tag v0.2.0 --locked injectra-cli
 ```
 
-Build products default to `${XDG_CACHE_HOME:-$HOME/.cache}/injectra/cargo-target`. `INJECTRA_CACHE_DIR` changes the cache root; `CARGO_TARGET_DIR` can override the build directory. Keep runtime data outside the source tree.
+Default cache root is `${XDG_CACHE_HOME:-$HOME/.cache}/injectra` on Unix and `%LOCALAPPDATA%\injectra` on Windows (`INJECTRA_CACHE_DIR` overrides the cache root; `CARGO_TARGET_DIR` overrides Cargo outputs). Keep runtime data outside the source tree.
 
 ### Runtime: discover, select, apply
 
@@ -130,6 +135,8 @@ Use these checks with an authorized test application. Substitute its path, page 
 
 ```sh
 injectra session wait --app "$APP" --stage web-ready-cdp --wait-ms 15000
+# For Gecko BiDi hosts (Firefox / Zen / LibreWolf):
+injectra session wait --app "$APP" --stage web-ready-bidi --wait-ms 15000
 injectra targets --port 9222 --title-contains "Fixture" --wait-ms 5000
 injectra preload --help
 injectra recipe compile --help
@@ -149,7 +156,8 @@ See [CLI options](docs/dev.md#runtime-access), [recipe compatibility](docs/dev.m
 The following workflow targets supported **macOS and Windows Electron** layouts (`directory`, `asar`, `nested-asar`, `esm`, `esm-asar`):
 
 ```sh
-make setup-preparation
+# macOS / Unix (or Windows without make):
+make setup-preparation   # or: node scripts/setup-preparation-tools.mjs
 # Set these paths to your original app, a new derived-copy directory,
 # an external Bundle manifest, and the artifact_file returned by prepare.
 injectra prepare --app "$APP" --output "$DERIVED_DIR" --data-mode isolated

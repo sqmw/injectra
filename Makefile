@@ -55,7 +55,7 @@ architecture-check:
 
 .PHONY: setup-frida
 setup-frida:
-	sh scripts/setup-frida.sh
+	node scripts/setup-frida.mjs
 
 .PHONY: test-gadget setup-gadget-tests
 setup-gadget-tests:

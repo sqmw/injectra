@@ -52,22 +52,27 @@ const COMMON: &[(&str, &str)] = &[
     ("v8_attach.py", include_str!("../helper/v8_attach.py")),
 ];
 pub(crate) fn cache() -> Result<PathBuf> {
-    if let Some(value) = std::env::var_os("INJECTRA_CACHE_DIR") {
+    if let Some(value) = std::env::var_os("INJECTRA_CACHE_DIR").filter(|v| !v.is_empty()) {
         return Ok(value.into());
     }
-    if let Some(value) = std::env::var_os("XDG_CACHE_HOME") {
+    if let Some(value) = std::env::var_os("XDG_CACHE_HOME").filter(|v| !v.is_empty()) {
         return Ok(PathBuf::from(value).join("injectra"));
     }
     #[cfg(windows)]
     {
-        if let Some(value) = std::env::var_os("LOCALAPPDATA") {
+        if let Some(value) = std::env::var_os("LOCALAPPDATA").filter(|v| !v.is_empty()) {
             return Ok(PathBuf::from(value).join("injectra"));
         }
-        if let Some(value) = std::env::var_os("USERPROFILE") {
+        if let Some(value) = std::env::var_os("USERPROFILE").filter(|v| !v.is_empty()) {
             return Ok(PathBuf::from(value).join(".cache").join("injectra"));
         }
     }
-    let root = PathBuf::from(std::env::var_os("HOME").ok_or("HOME unavailable")?).join(".cache");
+    let root = PathBuf::from(
+        std::env::var_os("HOME")
+            .filter(|v| !v.is_empty())
+            .ok_or("HOME unavailable")?,
+    )
+    .join(".cache");
     Ok(root.join("injectra"))
 }
 pub(crate) fn materialize(extra: &[(&str, &str)]) -> Result<PathBuf> {

@@ -21,22 +21,23 @@ pub(crate) enum NodeTool {
 }
 
 fn cache() -> Result<PathBuf> {
-    if let Some(p) = std::env::var_os("INJECTRA_CACHE_DIR") {
+    if let Some(p) = std::env::var_os("INJECTRA_CACHE_DIR").filter(|v| !v.is_empty()) {
         return Ok(p.into());
     }
-    if let Some(p) = std::env::var_os("XDG_CACHE_HOME") {
+    if let Some(p) = std::env::var_os("XDG_CACHE_HOME").filter(|v| !v.is_empty()) {
         return Ok(PathBuf::from(p).join("injectra"));
     }
     #[cfg(windows)]
     {
-        if let Some(p) = std::env::var_os("LOCALAPPDATA") {
+        if let Some(p) = std::env::var_os("LOCALAPPDATA").filter(|v| !v.is_empty()) {
             return Ok(PathBuf::from(p).join("injectra"));
         }
-        if let Some(p) = std::env::var_os("USERPROFILE") {
+        if let Some(p) = std::env::var_os("USERPROFILE").filter(|v| !v.is_empty()) {
             return Ok(PathBuf::from(p).join(".cache").join("injectra"));
         }
     }
     let root = std::env::var_os("HOME")
+        .filter(|v| !v.is_empty())
         .map(|p| PathBuf::from(p).join(".cache"))
         .ok_or_else(|| invalid("No cache location"))?;
     Ok(root.join("injectra"))
@@ -111,7 +112,7 @@ fn resolve_tools_dir(required: NodeTool) -> Result<Option<PathBuf>> {
     if !marker.is_file() {
         return Err(Error::prepare(
             ErrorKind::Unsupported,
-            "Preparation tools are missing; run make setup-preparation (or set INJECTRA_PREPARATION_TOOLS)",
+            "Preparation tools are missing; set INJECTRA_PREPARATION_TOOLS or, in a source checkout, run make setup-preparation / node scripts/setup-preparation-tools.mjs",
         ));
     }
     Ok(Some(tools))

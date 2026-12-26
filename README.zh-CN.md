@@ -68,12 +68,12 @@ flowchart TD
 | 方向 | 当前证据与边界 |
 | --- | --- |
 | macOS | 仅 Apple Silicon。CDP、Electron Gadget、WKWebView 有指定版本与接入条件下的夹具或应用验证；Intel Mac 不在当前范围。 |
-| CLI `prepare` / `dev` | macOS 与 Windows x64 全部 5 类 Electron 布局（`directory`、`asar`、`nested-asar`、`esm`、`esm-asar`）夹具及商业宿主（macOS `draw.io`、`Logseq`、`Folo`、`Super Productivity`、`Obsidian`、`Anytype`、`抖音`；Windows `draw.io`、`Folo`、`Logseq`、`Super Productivity`、`Claude`、`Devin`、`VS Code`），以及 Windows `QQ` `session attach-v8 --bootstrap-output` → `--backend bootstrap` / `dev`。零改包运行态 `dev` 已覆盖 CDP（Electron、CustomChromium、CEF、QtWebEngine、NW.js）、Gecko BiDi（`Firefox`、`Zen`、`LibreWolf`）、Windows WebView2（Tauri / Go Wails / .NET Blazor 三框架 5 款商业软件）与非加固 macOS WKWebView（`Tiny RDM`）。未支持布局（如 `.jsc` 字节码）明确拒绝。 |
+| CLI `prepare` / `dev` | macOS 与 Windows x64 全部 5 类 Electron 布局（`directory`、`asar`、`nested-asar`、`esm`、`esm-asar`）夹具及商业宿主（macOS `draw.io`、`Logseq`、`Folo`、`Super Productivity`、`Obsidian`、`Anytype`、`抖音`；Windows `draw.io`、`Folo`、`Logseq`、`Super Productivity`、`Claude`、`Devin`、`VS Code`、`CocosDashboard`），以及 Windows `QQ` `session attach-v8 --bootstrap-output` → `--backend bootstrap` / `dev`。零改包运行态 `dev` 已覆盖 CDP（Electron、CustomChromium、CEF、QtWebEngine、NW.js）、Gecko BiDi（`Firefox`、`Zen`、`LibreWolf`）、Windows WebView2（Tauri / Go Wails / .NET Blazor 三框架 5 款商业软件）、非加固 macOS WKWebView（`Tiny RDM`）与 macOS `electron-gadget`（`Electron 36.4.0`）。未支持布局（如 `.jsc` 字节码）明确拒绝。 |
 | Trusted Types / CSP | 声明式安全 DOM 挂载（`html_mode: "dom"`，拦截 `<script>`、`on*` 与 `iframe[srcdoc]` 并兼容 XHTML/XML 命名空间）、静默 `style-src` 拦截检测（`style.sheet === null` → `PolicyBlocked`）、显式 opt-in `css_mode: "adopted-stylesheet"` 与 `mount_mode: "shadow"` 已在真实 Electron 45.2.1（`trusted-types 'none'` 与 `style-src 'none'`）、Firefox 160.0（`style-src 'none'`）、纯 WPF WebView2（`shadow` + `adopted-stylesheet`）及真实商业宿主（macOS `Devin.app`、Windows `Devin`、Windows `Quark`）完成实机验收。 |
 | Windows | 既有历史批次（`T-043`/`T-044`）的 **38 款安装应用中，35 款取得页面注入证据**（包含本机 CLI/CDP、Gecko 测试客户端与早期实验 Bootstrap/V8，历史计数原样保留）。后续以正式 CLI 完成的代表商业宿主回测单列于 `T-088`。 |
 | Windows 缺口 | 优酷：启动/Widevine 依赖失败；百度网盘、企业微信：观测到原生欢迎/登录窗口时仍未取得 Web 入口。FlowUs、Manus 按用户要求另行跳过。 |
 | [配方重放](docs/validation/m6-recipe.md) | macOS 和 Windows 的自有 Electron 45.2.1 副本通过 CDP 重放（M-009/M-010 已在双端验证 7 步零句柄 `bind_as` → `target_alias` 全生命周期重放）。M-006 原批次（WebView2 Runtime 159.0.4402.55）中，Win32 自有宿主经 `webview2` 通过而 WinForms 失败；M-009（[T-143](docs/archive/T-143.md#t-143) / [T-144](docs/archive/T-144.md#m-009)）与 M-010（[T-147](docs/archive/T-147.md#t-147) / [T-149](docs/archive/T-149.md#m-010)，WebView2 Runtime 159.0.4402.78）已在 Win32、WinForms 与自有纯 WPF 三类 WebView2 宿主上全通免 CDP 多操作配方重放，实测真实 `ICoreWebView2::get_DocumentTitle` 标题、配方 Frida 附着直降 33%（`12→8` / `9→6`，单次 `eval` `2→1`）、`--context sub-frame` 零附着快速返回 `Unsupported`、退出后管道等待 0 ms、无残留（WinUI 3 因验证机未安装 `Microsoft.WindowsAppSDK` 尚未实机验证）。详见 [WebView2 计时与清理](docs/validation/m7-webview2-latency.md)和单列的 [Electron 管道限制](docs/dev.md#machine-output)。 |
-| Gecko | 正式 Firefox WebDriver BiDi CLI 后端（`--backend gecko-bidi`）已在 macOS Firefox 160.0（含运行中实例 `web_ready_bidi` 发现、单次运行 BiDi 连接槽复用使 5 步零句柄 `recipe run` 仅 1 次 `session.new`/`session.end`、预过滤懒加载真实 `document.title`、`guest-view` 快速 `Unsupported` 及严格 `style-src 'none'` / `adopted-stylesheet` / `shadow`）与 Windows x64 Firefox 160.0.1（无桌面 SSH 会话下 `--headless`；均含 `targets --include-frames`、`html_mode: "dom"` 与退出自动 `session.end` 释放）完成实机验证；Thunderbird Marionette 仍为独立测试客户端路线。 |
+| Gecko | 正式 Firefox WebDriver BiDi CLI 后端（`--backend gecko-bidi`）已在 macOS Firefox 160.0 与 Windows x64 Firefox 160.0（含运行中实例 `web_ready_bidi` 发现、`session wait --stage web-ready-bidi`、单次运行 BiDi 连接槽复用使 5 步零句柄 `recipe run` 仅 1 次 `session.new`/`session.end`、预过滤懒加载真实 `document.title`、`guest-view` 快速 `Unsupported`、严格 `style-src 'none'` / `adopted-stylesheet` / `shadow`，以及 Unix `SIGTERM` 与 Windows `CTRL_BREAK_EVENT` 跨导航 `preload` 立即释槽）完成双端实机验证；Thunderbird Marionette 仍为独立测试客户端路线。 |
 | Linux 与原生内存 | 没有 Linux 真实应用兼容性声明；原生内存操作仅有自有缓冲区合同测试。 |
 
 验证单位是**版本 × 平台 × 路线 × 页面 × 验证合同**。存在 DLL、开放端口、附加成功或测试替身通过，都不等于页面执行成功。不同历史批次不合并成一次实验；本页不宣称一个统一的 macOS 成功率。
@@ -89,9 +89,14 @@ git clone https://github.com/sqmw/injectra.git
 cd injectra
 make build
 make run ARGS="--help"
+
+# 或安装独立 Release 可执行文件（第一方助手脚本均已内嵌）：
+cargo install --path crates/cli --locked
+# 也可直接按标签安装（无需先克隆源码）：
+cargo install --git https://github.com/sqmw/injectra --tag v0.2.0 --locked injectra-cli
 ```
 
-默认构建产物位于 `${XDG_CACHE_HOME:-$HOME/.cache}/injectra/cargo-target`；`INJECTRA_CACHE_DIR` 改变缓存根，`CARGO_TARGET_DIR` 可覆盖构建目录。运行数据放仓库外。
+默认缓存根在 Unix 为 `${XDG_CACHE_HOME:-$HOME/.cache}/injectra`，在 Windows 为 `%LOCALAPPDATA%\injectra`；`INJECTRA_CACHE_DIR` 覆盖缓存根，`CARGO_TARGET_DIR` 覆盖构建目录。运行数据放仓库外。
 
 ### runtime：发现、选择、应用
 
@@ -129,6 +134,8 @@ Electron、CEF 或定制 Chromium 应用需要提供可用的页面入口才能�
 
 ```sh
 injectra session wait --app "$APP" --stage web-ready-cdp --wait-ms 15000
+# Gecko BiDi 宿主（Firefox / Zen / LibreWolf）：
+injectra session wait --app "$APP" --stage web-ready-bidi --wait-ms 15000
 injectra targets --port 9222 --title-contains "Fixture" --wait-ms 5000
 injectra preload --help
 injectra recipe compile --help
@@ -148,7 +155,8 @@ injectra recipe run --help
 当前流程针对已支持的 **macOS 与 Windows Electron** 布局（`directory`、`asar`、`nested-asar`、`esm`、`esm-asar`）：
 
 ```sh
-make setup-preparation
+# macOS / Unix（Windows 无 make 时直接执行 node 命令）：
+make setup-preparation   # 或：node scripts/setup-preparation-tools.mjs
 # APP 为原应用；DERIVED_DIR 为新派生目录；BUNDLE_MANIFEST 为外部载荷。
 # ARTIFACT_JSON 使用 prepare 返回的 artifact_file。
 injectra prepare --app "$APP" --output "$DERIVED_DIR" --data-mode isolated

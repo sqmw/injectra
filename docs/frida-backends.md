@@ -4,7 +4,7 @@
 
 ## 依赖与入口
 
-先运行 make setup-frida，准备仓库外锁定 Python 3.13 / Frida 17.25.2。CDP无需该环境。INJECTRA_FRIDA_PYTHON可以选择已准备的同版本解释器；INJECTRA_CACHE_DIR控制缓存根。Rust可执行文件内嵌Python/agent源码，按内容标识展开到外部缓存，不依赖编译机器源路径。
+源码仓中运行 `node scripts/setup-frida.mjs`（macOS/Unix 亦可用 `make setup-frida`），经 `uv sync --frozen` 准备仓库外锁定 Python 3.13 / Frida 17.25.2（macOS 同步安装 WKWebView 所需的 `frida-objc-bridge`，Windows 自动跳过 npm 步骤）。独立安装二进制（未克隆源码仓）时，可自行准备 Python 3.13 + `frida==17.25.2` 虚拟环境并将 `INJECTRA_FRIDA_PYTHON` 指向其解释器。CDP 无需该环境；默认缓存根在 Unix 为 `${XDG_CACHE_HOME:-$HOME/.cache}/injectra`，在 Windows 为 `%LOCALAPPDATA%\injectra`，`INJECTRA_CACHE_DIR` 可整体覆盖。Rust 可执行文件内嵌 Python/agent 源码，按内容标识展开到外部缓存，不依赖编译机器源路径。
 
 现有已加载Gadget的受控实例：通过正式CLI执行 `injectra session register --state STATE_JSON --output SESSION_JSON --route electron-gadget`（旧包装 `scripts/frida-session.py` 已随 T-139 退役）。必须显式选择历史state；不自动追随latest或猜测进程。注册只核对身份，不启动/恢复/结束应用。`injectra session verify --session SESSION_JSON [--route ROUTE]`可复核已注册会话的设备/进程/代理身份并保持token不外泄。会话文件含凭据，0600保存，不提交、不输出正文。
 

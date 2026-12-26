@@ -87,8 +87,13 @@ fn cache_root() -> PathBuf {
         return PathBuf::from(dir).join("injectra");
     }
     #[cfg(windows)]
-    if let Some(dir) = std::env::var_os("LOCALAPPDATA").filter(|v| !v.is_empty()) {
-        return PathBuf::from(dir).join("injectra");
+    {
+        if let Some(dir) = std::env::var_os("LOCALAPPDATA").filter(|v| !v.is_empty()) {
+            return PathBuf::from(dir).join("injectra");
+        }
+        if let Some(dir) = std::env::var_os("USERPROFILE").filter(|v| !v.is_empty()) {
+            return PathBuf::from(dir).join(".cache").join("injectra");
+        }
     }
     if let Some(home) = std::env::var_os("HOME").filter(|v| !v.is_empty()) {
         return PathBuf::from(home).join(".cache").join("injectra");

@@ -5,8 +5,15 @@ function Get-InjectraWindowsPaths {
     if ($env:OS -ne 'Windows_NT') { throw 'Windows validation requires Windows' }
     $cache = $env:INJECTRA_CACHE_DIR
     if (!$cache) {
-        $base = if ($env:XDG_CACHE_HOME) { $env:XDG_CACHE_HOME } else { Join-Path $HOME '.cache' }
-        $cache = Join-Path $base 'injectra'
+        if ($env:XDG_CACHE_HOME) {
+            $cache = Join-Path $env:XDG_CACHE_HOME 'injectra'
+        } elseif ($env:LOCALAPPDATA) {
+            $cache = Join-Path $env:LOCALAPPDATA 'injectra'
+        } elseif ($env:USERPROFILE) {
+            $cache = Join-Path (Join-Path $env:USERPROFILE '.cache') 'injectra'
+        } else {
+            $cache = Join-Path (Join-Path $HOME '.cache') 'injectra'
+        }
     }
     $cache = [IO.Path]::GetFullPath($cache)
     $target = if ($env:CARGO_TARGET_DIR) { [IO.Path]::GetFullPath($env:CARGO_TARGET_DIR) } else { Join-Path $cache 'cargo-target' }

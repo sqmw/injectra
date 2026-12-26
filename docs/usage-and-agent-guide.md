@@ -23,8 +23,8 @@ injectra --machine session discover --app "<APP_PATH>"
 | **Electron（Windows 已运行且导出 V8 符号）** | **运行期 `windows-v8` → `bootstrap`** | `injectra session attach-v8 --app "<APP>" --bootstrap-output "<DIR>"`（或 `--pid <PID>`） | 同上 `--backend bootstrap --artifact "<ART>"` / `dev --artifact` | 免重启附加；多主实例时保守拒绝并列出候选 PID |
 | **CustomChromium / CEF / NW.js** | **运行时 `cdp`**（零改包） | `injectra session launch --app "<APP>" --route cdp --port 9222 --user-data-dir "<DIR>"` | `dev --port 9222` / `targets --port 9222 [--include-frames]` / `recipe run` | Chromium 136+ 必须传非默认 `--user-data-dir`；macOS CEF 如遇崩溃重开弹窗可附加 `-ApplePersistenceIgnoreState YES`；**JCEF 为纯附着模式**（`inspect-app` 省略 `launch_plan`，`launch-plan`/`session launch`/`isolated-sandbox` 均按 `jcef_jvm_debug_property` 返回 `Unsupported`），需外部以 JVM `-Dide.browser.jcef.debug.port=<PORT>` 启动后用 `cdp` 或 `recipe compile --data-mode user-profile`（`allow_attach_running=true`、无 `--arg`/`--env`）附着 |
 | **QtWebEngine** | **运行时 `cdp`（环境变量激活）** | `injectra session launch --app "<APP>" --route cdp --port 9222 --user-data-dir "<DIR>"` | `dev --port 9222` / `targets --port 9222` / `recipe run` | 自动设 `QTWEBENGINE_REMOTE_DEBUGGING` + `QTWEBENGINE_CHROMIUM_FLAGS=--remote-allow-origins=*` 且不传 `--user-data-dir` argv，并自动用隔离环境变量定向 profile |
-| **Windows WebView2**（Tauri / Wails / .NET Blazor / WPF / WinForms / Win32） | **免 CDP `--backend webview2`**（免重启！）或 `cdp` | **直接附加运行中实例**（零调试参数）；或设 `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` 走 `cdp` | `targets --backend webview2 --app "<APP>"`（或 `--pid <PID>`）/ `dev --backend webview2 --pid <PID>` / `recipe run` | 仅 Windows x64，需 `make setup-frida`（或 `INJECTRA_FRIDA_PYTHON`）；不支持子帧与 `preload`；`dev` 模式下空闲零附着 |
-| **macOS WKWebView**（未启用阻断性 Hardened Runtime，如 ad-hoc 签名 / 自研构建） | **`--backend webkit`** | `injectra session launch --app "<APP>" --route webkit --gadget "<DYLIB>" --output "<SESS_JSON>"` | `targets --backend webkit --session "<SESS>"` / `dev --backend webkit --session "<SESS>"` | 需 `make setup-frida` + `make setup-gadget`；`dev` 空闲零附着 |
+| **Windows WebView2**（Tauri / Wails / .NET Blazor / WPF / WinForms / Win32） | **免 CDP `--backend webview2`**（免重启！）或 `cdp` | **直接附加运行中实例**（零调试参数）；或设 `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` 走 `cdp` | `targets --backend webview2 --app "<APP>"`（或 `--pid <PID>`）/ `dev --backend webview2 --pid <PID>` / `recipe run` | 仅 Windows x64，需 `node scripts/setup-frida.mjs`（或设 `INJECTRA_FRIDA_PYTHON` 指向 Python 3.13 + `frida==17.25.2`）；不支持子帧与 `preload`；`dev` 模式下空闲零附着 |
+| **macOS WKWebView**（未启用阻断性 Hardened Runtime，如 ad-hoc 签名 / 自研构建） | **`--backend webkit`** | `injectra session launch --app "<APP>" --route webkit --gadget "<DYLIB>" --output "<SESS_JSON>"` | `targets --backend webkit --session "<SESS>"` / `dev --backend webkit --session "<SESS>"` | 需 `make setup-frida`（或 `node scripts/setup-frida.mjs`）+ `make setup-gadget`；`dev` 空闲零附着 |
 | **macOS WKWebView**（公证发行版，`hardened_runtime_blocks_dyld`） | **OS 安全墙，停止** | 不可通过外部 `DYLD_INSERT_LIBRARIES` 注入 | — | 诚实报告 OS 限制，不绕过 Hardened Runtime |
 | **Gecko**（Firefox / Zen / LibreWolf） | **`--backend gecko-bidi`** | `injectra session launch --app "<APP>" --route gecko-bidi --port 9222 --user-data-dir "<DIR>"` | `targets --backend gecko-bidi --port 9222` / `dev --backend gecko-bidi --port 9222` | 自动注入 `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1`；同实例仅 1 个活动 BiDi 会话槽，`dev`/`preload` 持有期间勿并发调短命令 |
 
@@ -52,7 +52,8 @@ injectra dev --backend webkit --session /path/to/session.json --bundle /path/to/
 **2) Electron `pre-runtime` 准备与实时开发（适用于无外部 CDP 口或剥离调试开关的 Electron 应用）**：
 
 ```sh
-make setup-preparation
+# 源码仓安装（macOS/Unix 用 make，Windows 无 make 时直接执行 node 脚本）：
+make setup-preparation   # 或：node scripts/setup-preparation-tools.mjs
 # 1. 仅准备一次，生成派生副本与 artifact.json（原应用保持只读不动）
 injectra --machine prepare --app "/Applications/Example.app" --output "/tmp/derived" --data-mode isolated
 
@@ -173,7 +174,7 @@ injectra --machine recipe run \
 | 两套 `--data-mode` 词表混用 | `prepare --data-mode` 只接受 **`isolated` \| `shared`**；`recipe compile --data-mode` 只接受 **`isolated-sandbox` \| `user-profile`** |
 | `session launch` 漏写 `--route` | `session launch` 默认 `--route` 为 **`electron-gadget`**，启动 CDP 或 Gecko 必须显式传 `--route cdp` 或 `--route gecko-bidi` |
 | 单次命令漏写 `--backend` | `dev --artifact` 可省略 `--backend`，但 `targets`/`apply`/`eval`/`list`/`remove` 使用 `--artifact`/`--pid`/`--session` 时必须显式传 `--backend bootstrap\|webview2\|webkit\|electron-gadget\|gecko-bidi` |
-| Gecko BiDi 用 `session wait` | `session wait --stage` 仅支持 `web-ready-cdp` 与 `web-engine-loaded`；等待 Gecko BiDi 请用 `--stage web-engine-loaded` 或直接 `targets --backend gecko-bidi --wait-ms 10000` |
+| Gecko BiDi 用 `session wait` | `session wait --stage` 支持 `web-ready-cdp`、`web-ready-bidi` 与 `web-engine-loaded`；等待 Gecko BiDi 端点就绪直接传 `--stage web-ready-bidi`（或在端口已知时用 `targets --backend gecko-bidi --wait-ms 10000`） |
 | `--reapply-on-reload` 作用范围 | 仅在 `bootstrap`、`cdp`、`gecko-bidi` 生效（同页同 URL 且 `Journal` 干净）；在按需 Frida 后端（`webview2`/`webkit`/`electron-gadget`）为空操作 |
 | `Bootstrap` 单占有锁 | `dev --artifact` 运行期间独占 `dev.lock`；需发单次 `--backend bootstrap` 命令前先优雅停止 `dev`（App 保持运行） |
 | 程序化优雅停止 `dev` / `preload`（跨平台信号） | Unix 发 `SIGINT` 或 `SIGTERM` 均触发优雅清理（释锁、卸载 `preload`、结束 BiDi 单槽位并退出 `0`；二次信号按 `130`/`143` 强退）。**Windows 前置条件**：Node `child.kill()` 会直接调用 `TerminateProcess` 硬杀且 `DETACHED_PROCESS` 无控制台；Windows 自动化调用方必须以 `CREATE_NEW_PROCESS_GROUP`（如 Python `subprocess.Popen(..., creationflags=subprocess.CREATE_NEW_PROCESS_GROUP)`）在共享附着控制台的交互会话中启动，并发送 `CTRL_BREAK_EVENT` 才能触发优雅收尾 |
@@ -184,10 +185,10 @@ injectra --machine recipe run \
 
 | 变量 | 用途 |
 | --- | --- |
-| `INJECTRA_CACHE_DIR` | 覆盖构建产物、测试/准备工具、Frida 与 `runtime-dev` 缓存根目录（始终置仓库外） |
+| `INJECTRA_CACHE_DIR` | 覆盖构建产物、测试/准备工具、Frida 与 `runtime-dev` 缓存根目录（默认 Unix `~/.cache/injectra`、Windows `%LOCALAPPDATA%\injectra`，始终置仓库外） |
 | `CARGO_TARGET_DIR` | 单独覆盖 Cargo 构建产物目录 |
-| `INJECTRA_PREPARATION_TOOLS` / `INJECTRA_NODE` | 指定外部 `make setup-preparation` 工具目录与 Node 可执行路径 |
-| `INJECTRA_FRIDA_PYTHON` | 指定含 `frida` 的 Python 解释器（Windows WebView2 / macOS Gadget & WebKit 后端） |
+| `INJECTRA_PREPARATION_TOOLS` / `INJECTRA_NODE` | 指定外部准备工具目录（源码仓用 `make setup-preparation` 或 `node scripts/setup-preparation-tools.mjs` 准备）与 Node 可执行路径 |
+| `INJECTRA_FRIDA_PYTHON` | 指定含 `frida==17.25.2` 的 Python 3.13 解释器（源码仓用 `make setup-frida` 或 `node scripts/setup-frida.mjs` 准备，供 Windows WebView2/V8 与 macOS Gadget/WebKit 后端使用） |
 | `QTWEBENGINE_REMOTE_DEBUGGING` / `QTWEBENGINE_CHROMIUM_FLAGS` | QtWebEngine 远程调试绑定（`127.0.0.1:<PORT>` 与 `--remote-allow-origins=*`） |
 | `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` / `WEBVIEW2_USER_DATA_FOLDER` | WebView2 可选 CDP 参数与独立用户数据目录 |
 | `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1` | 允许 Gecko BiDi 在系统页执行脚本（`launch-plan`/`session launch` 自动设置） |

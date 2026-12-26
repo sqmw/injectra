@@ -16,7 +16,7 @@
 1. 只读识别与运行态发现、参数规划：
    - `inspect-app --app <PATH> [--port <PORT>]`只读探测目标应用的宿主架构（Electron 含 Fuse v1 位解码 / QtWebEngine / NW.js / CEF 与 JCEF / CustomChromium / Gecko / WKWebView / WebView2）、macOS 子可执行 `.app` 上溯与嵌套框架、Windows PE Import/Delay-Import 表与深层目录、ASAR/目录入口形态（含 ESM 或字节码识别）、代码签名/符号阻塞项、结构化`reason_codes`与切层引导`suggested_routes`及可选启动规划，不启动或修改目标；未知或原生无Web应用明确返回`Unsupported`。
    - `session discover --app <PATH> | --pid <PID>`只读枚举目标应用正在运行的主进程、排除`--type=*`与引擎辅助进程、枚举目标进程实际监听的回环 TCP 端口并探测活动 CDP/WebDriver BiDi（RFC 6455 `/session` 与 `GET /status`）与 V8 引擎模块加载状态（分类为`not_running`、`native_pre_webview`、`web_engine_loaded`、`web_ready_cdp`、`web_ready_bidi`）。
-   - `session wait (--app <PATH> | --pid <PID>) --stage <web-engine-loaded|web-ready-cdp> [--wait-ms <MS>] [--poll-ms <MS>]`在限定时间内等待引擎加载或 CDP 就绪。`not_running` 和 `native_pre_webview` 仅为发现结果，不能作为等待目标。
+   - `session wait (--app <PATH> | --pid <PID>) --stage <web-engine-loaded|web-ready-cdp|web-ready-bidi> [--wait-ms <MS>] [--poll-ms <MS>]`在限定时间内等待引擎加载、CDP 就绪或 WebDriver BiDi 就绪（仅做无状态探测，不占用 Gecko 单实例 BiDi 会话槽）。`not_running` 和 `native_pre_webview` 仅为发现结果，不能作为等待目标。
    - `launch-plan --app <PATH> --port <PORT>`复用同一只读识别层输出回环CDP、`QtWebEngine` 环境变量（`QTWEBENGINE_REMOTE_DEBUGGING` 与 `QTWEBENGINE_CHROMIUM_FLAGS`，不传 `--user-data-dir` argv）、`WebView2`环境变量、Chromium 136+ 非默认 `--user-data-dir` 说明或`gecko-bidi`启动参数规划（含`MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1`，供受限系统页如`about:home`启用BiDi脚本能力）；无调试协议参数路由如WKWebView，以及不能通过 Chromium CLI 参数开启调试端口的 `JCEF` 宿主（`inspect-app` 省略 `launch_plan`，`launch-plan` / `session launch` / `isolated-sandbox` / `allow_attach_running=false` 统一按 `jcef_jvm_debug_property` 返回 `Unsupported` / `NotExecuted`，仅允许附着已外部以 `-Dide.browser.jcef.debug.port=<PORT>` 启动的实例）均明确 fail-closed 拒绝。
 2. 如已有目标进程，是否退出与如何保存工作由用户决定。使用规划参数自行启动目标，或使用`session launch --app <APP> --route cdp|gecko-bidi [--port <PORT>] [--user-data-dir <DIR>]`启动独立受控实例（自动清除`ELECTRON_RUN_AS_NODE`并在检测到同可执行文件冲突会话时保守拒绝；对`QtWebEngine`宿主通过隔离环境变量`XDG_CONFIG_HOME`/`XDG_DATA_HOME`/`XDG_CACHE_HOME`/`HOME`/`APPDATA`/`LOCALAPPDATA`定向配置目录而不传`--user-data-dir` argv）。部分应用不会开放或继承调试参数，不据此自动改包、重签名或绕过保护。
 3. 使用`electron-gadget`或`webkit`路由时，可通过`session launch --app <APP> --route <ROUTE> [--gadget <DYLIB>]`、`session register --state <STATE_JSON> --output <SESSION_JSON> --route <ROUTE>`与`session verify --session <SESSION_JSON> [--route <ROUTE>]`管理受控实例与v2会话（见[Frida说明](frida-backends.md)），不自动终止已运行的同可执行文件实例。在Windows x64/x86上可使用`session attach-v8 (--app <PATH> | --pid <PID>) [--exe <EXE>] [--module <PATH_OR_NAME>] (--bootstrap-output <DIR> | --source-file <JS>)`零胶水自动解析单主实例及V8模块路径并派发Bootstrap或受控脚本（多主实例冲突时拒绝并返回候选PID）。
@@ -94,7 +94,9 @@ Rust 的助手生命周期测试需可调用 Python（Windows 为 `python`，其
 
 ### 缓存与构建产物
 
-默认缓存根`${XDG_CACHE_HOME:-$HOME/.cache}/injectra`：`cargo-target/`构建产物，`test-tools/`锁定测试依赖，`runs/electron-*/`每次验证的profile、electron.log和result.json。`INJECTRA_CACHE_DIR`可整体覆盖；`CARGO_TARGET_DIR`可单独覆盖构建位置。覆盖路径仍应选仓库及同步目录之外。
+默认缓存根在 Unix 为 `${XDG_CACHE_HOME:-$HOME/.cache}/injectra`，在 Windows 为 `%LOCALAPPDATA%\injectra`（当未设置 `INJECTRA_CACHE_DIR` 与 `XDG_CACHE_HOME` 时）：`cargo-target/` 构建产物、`test-tools/` 锁定测试依赖、`frida/` 可选 Frida 虚拟环境、`preparation-tools/` 可选准备工具、`runs/electron-*/` 每次验证的 profile、日志与结果。`INJECTRA_CACHE_DIR` 可整体覆盖；`CARGO_TARGET_DIR` 可单独覆盖构建位置。覆盖路径仍应选仓库及同步目录之外。
+
+独立安装二进制可使用 `cargo install --path crates/cli --locked` 或 `cargo install --git https://github.com/sqmw/injectra --tag v0.2.0 --locked injectra-cli`；第一方 JS/Python 助手均已内嵌，但可选 Frida 与准备工具仍需按上述环境变量或 `node scripts/setup-frida.mjs` / `node scripts/setup-preparation-tools.mjs` 准备。
 
 这些数据不是源码真相；恢复时使用Cargo/npm锁文件重建，历史测试证据保留在原run，项目[验证摘要](validation.md)记录相对run身份。不要把cache、profile、日志和调试输出提交Git。没有正式发布或远端服务。
 
@@ -112,7 +114,7 @@ injectra dev --backend gecko-bidi --port 9222 --bundle "$MANIFEST" [--target "$T
 injectra dev --backend webview2 --pid "$PID" --bundle "$MANIFEST" [--target "$TARGET_ID"]
 ```
 
-需要为无外部调试口的 Electron 宿主准备派生副本时，先运行 `make setup-preparation` 安装锁定工具（`<= 3` 包）到仓库外缓存，然后使用构建的 `injectra`：
+需要为无外部调试口的 Electron 宿主准备派生副本时，先运行 `make setup-preparation`（Windows 无 `make` 时运行 `node scripts/setup-preparation-tools.mjs`）安装锁定工具（`<= 3` 包）到仓库外缓存，或以 `INJECTRA_PREPARATION_TOOLS` 指定已有工具目录，然后使用构建的 `injectra`：
 
 ```sh
 injectra prepare --app "$APP" --output "$DERIVED_DIR" --data-mode isolated

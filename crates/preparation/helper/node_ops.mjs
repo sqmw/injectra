@@ -11,7 +11,7 @@ const input = JSON.parse(fs.readFileSync(0, 'utf8'));
 
 function toolsRequire() {
   const toolsDir = process.env.INJECTRA_PREPARATION_TOOLS;
-  if (!toolsDir) throw Error('Unsupported: Preparation tools are missing; run make setup-preparation (or set INJECTRA_PREPARATION_TOOLS)');
+  if (!toolsDir) throw Error('Unsupported: Preparation tools are missing; set INJECTRA_PREPARATION_TOOLS or, in a source checkout, run make setup-preparation / node scripts/setup-preparation-tools.mjs');
   return createRequire(path.join(toolsDir, 'package.json'));
 }
 

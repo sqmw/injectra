@@ -59,7 +59,7 @@ pub(crate) fn invoke_with(
     if !python.is_file() {
         return Err(Error::prepare(
             ErrorKind::Unsupported,
-            "Optional Frida environment missing; run make setup-frida or set INJECTRA_FRIDA_PYTHON",
+            "Optional Frida environment missing; set INJECTRA_FRIDA_PYTHON (Python 3.13 with frida==17.25.2) or, in a source checkout, run make setup-frida / node scripts/setup-frida.mjs",
         ));
     }
     let mut run = Request::create(&cache.join("frida/requests"))?;

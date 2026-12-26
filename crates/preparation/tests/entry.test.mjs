@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,writeFile,readFile} from 'node:fs/promises';
-import {tmpdir,homedir} from 'node:os';
+import {tmpdir} from 'node:os';
 import {resolve} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {createRequire} from 'node:module';
 import {inspectMain,delegateSource,esmDelegateSource} from '../helper/entry.mjs';
 import {builtinAsar as asar} from '../../../tests/support/asar.mjs';
-const tools=createRequire(resolve(process.env.INJECTRA_PREPARATION_TOOLS??resolve(process.env.INJECTRA_CACHE_DIR??resolve(homedir(),'.cache/injectra'),'preparation-tools'),'package.json'));
+import {cache} from '../../../scripts/test-env.mjs';
+const tools=createRequire(resolve(process.env.INJECTRA_PREPARATION_TOOLS??resolve(cache,'preparation-tools'),'package.json'));
 const acorn=tools('acorn');
 const root=()=>mkdtemp(resolve(tmpdir(),'injectra-entry-'));
 test('delegated original main keeps identity, argv, sibling resolution and bootstrap order',async()=>{
