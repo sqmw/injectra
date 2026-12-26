@@ -1,16 +1,22 @@
 # 版本与交付映射
 
-<a id="m-012"></a>
-## M-012 · 双端全量商业应用 7 引擎 × 6 后端实测验证、Wave B 通用修复与使用手册收口（2026-12-26）
+<a id="t-161"></a>
+## T-161 · Post-M-012 核心微硬化、永久自有夹具 CI 闭环与受限双项商业收口（2026-12-26）
 
-- [M-012 收口归档](archive/T-159.md#m-012)对应 Wave B 代码基线 `f174d24`（5 笔原子 `O(1)` 通用修复 `30a59eb`、`a7bb1e4`、`4c0101a`、`a94a5f7`、`f174d24` 及收口文档提交），对比冻结基线 `cb1bd37`（Wave A），CLI 包版本仍为 `0.1.0`。提交暂留本地 `main`，未创建 tag、预编译安装包或推送远端。
+- [T-161 归档](archive/T-161.md#t-161)对应提交 `64572ab`、`e77f637`、`dec12c4`、`3e2217a`、`5589882` 及收口文档提交 `fcf96c6`（同期包含 [T-160](archive/T-160.md#t-160) `ecf93d8` 勘误与 [D-033](DECISIONS.md#d-033) 商业止损门），交付时 CLI 包版本为 `0.1.0`，已快进推送至 `origin/main`（未另建独立 tag）。
+- 完成跨平台优雅信号退出（`with_shutdown_flag`：Unix `SIGINT`/`SIGTERM`、Windows `CTRL_C`/`CTRL_BREAK`/`CTRL_CLOSE`）与 `ws-rpc` `EINTR` 修复、JCEF 四面 fail-closed 对齐（含 `PyCharm.app` 8 项零启动 CLI 核验）、CDP 与 `electron-gadget` `<webview>` `GuestView` 隔离修复、全 6 套双端永久自有夹具 CI 闭环（覆盖 `<webview>`、`preload`、`electron-gadget` 与双端 Firefox 160.0 立即释槽），以及受限双项商业收口（`W08 CocosDashboard` 通用 `bootstrap.cjs` `syncWebContents()` 修复与 `ONLYOFFICE 10.0.0` `frameEditor` 子帧零句柄配方）。
+
+<a id="m-012"></a>
+## M-012 · 双端全量商业应用 7 引擎 × 5/6 实测后端与 Wave B 通用修复及使用手册收口（2026-12-26）
+
+- [M-012 收口归档](archive/T-159.md#m-012)对应 Wave B 代码基线 `f174d24`（5 笔原子 `O(1)` 通用修复 `30a59eb`、`a7bb1e4`、`4c0101a`、`a94a5f7`、`f174d24`）与收口提交 `5547ff1`，当时 CLI 包版本为 `0.1.0`；原提交暂留本地 `main`，已随 [T-160](archive/T-160.md#t-160) 快进同步至 `origin/main`，未另建 M-012 独立 tag 或预编译安装包。
 - 包含三个已完成阶段：[T-157](archive/T-157.md#t-157) 在双端通过免安装便携包补齐缺失引擎并在冻结基线 `cb1bd37` 上完成全部 7 大主流 Web-UI 引擎 × 5/6 套实测 CLI 后端（不含 `electron-gadget`）的隔离商业实测（含 5/5 跨 3 框架 Windows WebView2 免 CDP + 空闲 0 附着 + D-030 `HOLD` 遥测、Windows `Claude` 4-Control 独占解锁与 6 项通用缺陷分型）；[T-158](archive/T-158.md#t-158) 落地 5 笔 `O(1)` 通用修复（Finder Alias 拒绝 + QtWebEngine 隔离环境、Windows 辅/安装包 exe 过滤 + Go/Wails UTF-8 WebView2 静态检测、无 `<?xml?>` `Info.plist` 容错、ASAR `append_rewrite` 结构校验与双端统一、`SessionStore` 确定性排序 + `did-navigate` 存活修复 + `dev` 重绑 URL 守卫），在双端通过全工作区合同（含 Windows `check-workspace.mjs` `injectra-contracts-L8hJ0C`、`5/5` 形式验收）与 14 组配对复验；[T-159](archive/T-159.md#t-159) 完成双端 `Post − Pre` 临时便携样本 100% 精准回收、交付面向人类与 AI Agent 的[使用指南与调用手册](usage-and-agent-guide.md)及瘦身矩阵归档[m12-commercial-matrix](validation/m12-commercial-matrix/README.md)。
 - **勘误与远端同步（2026-12-26，[T-160](archive/T-160.md#t-160)）**：`5547ff1` 已获授权快进推送至 `origin/main`；[M-012 报告勘误](validation/m12-commercial-matrix/README.md#errata)同步修正三处文字/摘要笔误（5/6 实测后端不含 `electron-gadget`、Wave B `git archive --format=tar.gz` 64 位 SHA-256 `bd195b7187efac3b61d30f904476a0cafdd0778587e48a6694d6f408d749695a`、Wave A 45 行）并按 [D-033](DECISIONS.md#d-033) 生效商业测试止损门。
 
 <a id="m-011"></a>
 ## M-011 · pre-runtime 通用化分层、Bootstrap 传输硬化与跨引擎零改包 DevTransport（2026-12-26）
 
-- [M-011 收口归档](archive/T-156.md#m-011)对应代码基线 `af68252`（分阶段提交 `9f730df`、`e610e21`、`b6fa8b9`、`7c9aa8a`、`af68252` 及收口文档提交），CLI 包版本仍为 `0.1.0`。提交暂留本地 `main`，未创建 tag、预编译安装包或推送远端。
+- [M-011 收口归档](archive/T-156.md#m-011)对应代码基线 `af68252`（分阶段提交 `9f730df`、`e610e21`、`b6fa8b9`、`7c9aa8a`、`af68252`）与收口提交 `cb1bd37`，当时 CLI 包版本为 `0.1.0`；原提交暂留本地 `main`，已随 M-012 / [T-160](archive/T-160.md#t-160) 快进同步至 `origin/main`，未另建 M-011 独立 tag 或预编译安装包。
 - 包含四个已完成阶段：[T-153](archive/T-153.md#t-153) 采集 Anchor 0 基线并修复 `dev` 哈希、`routes.rs` 解析前 `Origin` + 回环 `Host` `403` 中间件、4 项 `inspect-app` ↔ `prepare` 契约失配、NTFS `ReadOnly`（Bug #8）、Windows `esm_asar` 5/5 补齐与 `preparation/tools <= 3` 机检；[T-154](archive/T-154.md#t-154) 退役 642 行 `prepare.mjs`，落地纯 Rust 4 阶段管线、不可绕过安全 `workspace`、宿主无关打包层（去 Electron 化 `platform.py`）、惰性 `node_ops.mjs` 与数据驱动 `LaunchSpec`（`draw.io.app` `prepare_ms` 降 57.7%，Windows `Folo` 降 71.2%）；[T-155](archive/T-155.md#t-155) 落地独立线程 `BootstrapHost`、确定性 24 hex `public_id`、`401`/`503` 快速唤醒、`bootstrap.cjs` 重入与断连修复、`with_ctrl_c_flag` 修复、统一 `--backend bootstrap` + `pending.json` 读写围栏、`recipe run --artifact` 与默认关闭的 `dev --reapply-on-reload`；[T-156](archive/T-156.md#t-156) 落地零改包跨引擎 `DevTransport`（`cdp`/`gecko-bidi`/`webview2`/`electron-gadget`/`webkit`）、修复 Windows `nested_asar` 路径对称 `canonicalize`，并在 macOS Apple Silicon（Electron 21/21 + Firefox 160.0 `gecko-bidi` 运行态 `dev` + 商业 `draw.io.app`）与联想 Windows x64（归档 SHA-256 `40f099bf...`、5/5 形式验收、商业 `drawio`/`Folo`、运行态 CDP `dev`）完成零残留闭环，详见[双端验证报告](validation/m11-pre-runtime/README.md)。
 
 <a id="m-010"></a>

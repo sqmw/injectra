@@ -28,17 +28,9 @@
 
 ## 当前任务
 
-[T-122 · 联想 Windows 交互桌面与六款应用复验 @v1](TODO.md#t-122) · [VS Code 欢迎窗口与写入边界](validation/t122/vscode/README.md) · [Logseq 重启复验已通过](validation/t122/logseq/README.md) · [其余五款页面身份复核与停点](validation/t122/five/README.md)。
-
-[T-072 · README 中英文状态段落全历史清理 @v2](TODO.md#t-072)：受控历史已清理并推送；GitHub旧SHA保留对象仍可读，见执行证据。
-
-[T-070 · GitHub 研究仓库展示与协作完善 @v1](TODO.md#t-070)：已整合至main，仓库配置完成；云端Actions仍受账户级限制。
+[T-162 · v0.2.0 封盘收口、首次上手体验完善与消费拉动维护态冻结 @v1](TODO.md#t-162)（[D-034](DECISIONS.md#d-034) · [D-033](DECISIONS.md#d-033)）。
 
 框选批注实时修改原型在独立项目UI Annotation Lab / T-001@v1（外部项目定位符：`ui-annotation-lab/docs/TODO.md#t-001`）实施，来源为T-047规划；本仓库只提供既有库层能力，不承载新产品代码或重复任务状态。
-
-[T-044 · Windows 未通过入口泛化评估 @v2](TODO.md#t-044)：按Windows实际入口复验九项；[本轮证据](validation/windows-retries.md)。
-
-[T-034 · 阿里云盘 pre-runtime 入口核查 @v1](TODO.md#t-034)：原包不改动范围内的界面/CDP复核已记录，仍缺外部入口；测试副本资源补丁结果单列T-035，恢复条件见权威状态簿。
 
 ## 按需候选
 
@@ -90,6 +82,7 @@
 | <a id="t-125"></a>[T-125](TODO.md#t-125) | [Folo 双端原配置专项复验](archive/T-125.md#t-125) | v1 |
 | <a id="t-124"></a>[T-124](TODO.md#t-124) | [剩余十项双端原配置实机复验](archive/T-124.md#t-124) | v1 |
 | <a id="t-123"></a>[T-123](TODO.md#t-123) | [双端真实应用原配置连续复验](archive/T-123.md#t-123) | v1 |
+| <a id="t-122"></a>[T-122](TODO.md#t-122) | [联想 Windows 交互桌面与六款应用复验](archive/T-122.md#t-122) | v1 |
 | <a id="t-121"></a>[T-121](TODO.md#t-121) | [十三项未验证场景双端复验与验证方法改进](archive/T-121.md#t-121) | v1 |
 | <a id="t-120"></a>[T-120](TODO.md#t-120) | [主流桌面应用隔离复验与验证方法校验](archive/T-120.md#t-120) | v1 |
 | <a id="t-118"></a>[T-118](TODO.md#t-118) | [兼容性基线归档与后续版本回归规则](archive/T-118.md#t-118) | v1 |
@@ -131,9 +124,12 @@
 | <a id="t-081"></a>[T-081](TODO.md#t-081) | GitHub 预印本引用与读者入口更新 | v1 |
 | <a id="t-080"></a>[T-080](TODO.md#t-080) | GitHub论文残留入口清理与复核 | v1 |
 | <a id="t-076"></a>[T-076](TODO.md#t-076) | 论文迁移与代码仓库历史净化 | v2 |
+| <a id="t-072"></a>[T-072](TODO.md#t-072) | [README 中英文状态段落全历史清理](archive/T-072.md#t-072) | v2 |
 | <a id="t-071"></a>[T-071](TODO.md#t-071) | Git 分叉成果整合 | v1 |
+| <a id="t-070"></a>[T-070](TODO.md#t-070) | [GitHub 研究仓库展示与协作完善](archive/T-070.md#t-070) | v1 |
 | <a id="t-046"></a>[T-046](TODO.md#t-046) | 通用 CLI 与 Windows 验证里程碑发布 | v1 |
 | <a id="t-045"></a>[T-045](TODO.md#t-045) | Windows 豆包双插件应用 | v1 |
+| <a id="t-044"></a>[T-044](TODO.md#t-044) | [Windows 未通过入口泛化评估](archive/T-044.md#t-044) | v2 |
 | <a id="t-043"></a>[T-043](TODO.md#t-043) | Windows 全应用注入复验 | v1 |
 | <a id="t-042"></a>[T-042](TODO.md#t-042) | 嵌套归档与不透明入口接入 | v1 |
 | <a id="t-040"></a>[T-040](TODO.md#t-040) | 通用注入核心与 pre-runtime dev 模式 | v3 |
@@ -143,6 +139,7 @@
 | <a id="t-037"></a>[T-037](TODO.md#t-037) | pre-runtime 里程碑远端同步 | v1 |
 | <a id="t-036"></a>[T-036](TODO.md#t-036) | pre-runtime 里程碑标记 | v1 |
 | <a id="t-035"></a>[T-035](TODO.md#t-035) | 阿里云盘测试副本资源补丁验证 | v1 |
+| <a id="t-034"></a>[T-034](TODO.md#t-034) | [阿里云盘 pre-runtime 入口核查](archive/T-034.md#t-034) | v1 |
 | <a id="t-033"></a>[T-033](TODO.md#t-033) | 阿里云盘 Frida Gadget 与原生 Hook 验证 | v1 |
 | <a id="t-032"></a>[T-032](TODO.md#t-032) | macOS 十款应用顺序注入验证 | v1 |
 | <a id="t-031"></a>[T-031](TODO.md#t-031) | macOS 应用未验清单与硬件范围确认 | v1 |

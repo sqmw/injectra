@@ -247,6 +247,47 @@
 
 ## 当前执行
 
+<a id="t-162"></a>
+### T-162 · v0.2.0 封盘收口、首次上手体验完善与消费拉动维护态冻结
+
+```tracking-task
+{
+  "id": "T-162",
+  "name": "v0.2.0 封盘收口、首次上手体验完善与消费拉动维护态冻结",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "in_progress",
+  "priority": "P1",
+  "unplanned_reason": "Post-M-012 / T-161 经双干净上下文 Gemini Neon (XHigh) 评审确认核心已达架构平台期，用户批准按 T-162 渐进完成 CLI 对齐、跨平台首次上手体验、5 项历史任务结案、D-034 冻结门禁与 v0.2.0 基线发布后转入消费拉动维护态。",
+  "goal": "按 5 阶段完成无破坏性收口（session wait web-ready-bidi、std File::try_lock 替换 fs2、sha2/hmac/ureq 去重升级、跨平台 setup-frida 与 Windows 默认缓存根对齐、5 项历史任务合规结案与 D-034 冻结门禁、双端全量自有夹具验收、v0.2.0 源码 tag 与过期 PR 清理）。",
+  "scope": "全程遵守 19 crate DAG、injectra-core 零依赖、D-004/D-006/D-007、D-010 10/32、preparation/tools 3/3、零品牌字词与 D-033 零商业应用启动；不改写历史实测 CSV 与已提交终态 tracking-* JSON 块，保留历史恢复分支 codex/platform-studio-snapshot-20261116。",
+  "execution_ref": "TODO.md#t-162",
+  "acceptance": "Stage 1–5 全部完成：macOS 与联想 Windows x64 全量自有夹具 CI、make check、clippy -W unreachable_pub、make test-validation-archives 与 tracking_check.py 零告警全绿；Cargo.toml 升 0.2.0 并推送 v0.2.0 注解源码 tag；docs/tasks.md 活跃任务清零且 D-034 生效。",
+  "acceptance_evidence": []
+}
+```
+
+```tracking-execution
+{
+  "id": "T-162/E-001",
+  "name": "执行 T-162 五阶段渐进收口与 v0.2.0 冻结基线发布",
+  "task_id": "T-162",
+  "task_version": "v1",
+  "status": "running",
+  "authorization": "2026-12-26 用户批准 t162_v020_release_and_freeze_plan.md 并指示关键决策均经双干净上下文 Gemini Neon (XHigh) 评审择优推进。",
+  "scope": "Stage 1（60fe05a/6e16520）、Stage 2（fa51978）、Stage 3（5 项历史任务结案 + D-034 + 文档瘦身）、Stage 4（双端全量自有夹具 CI）与 Stage 5（v0.2.0 tag 与过期 Dependabot PR 清理）。",
+  "steps": [],
+  "evidence": [
+    "Stage 1a（60fe05a）：补齐 session wait --stage web-ready-bidi（含双活 CDP+BiDi 守卫）、以 std::fs::File::try_lock() 替换 fs2（移出 4 个 crate）并修复 Windows signal_shutdown dev-ready 事件匹配，make check 与 clippy -W unreachable_pub 全绿。",
+    "Stage 1b（6e16520）：联合升级 sha2 0.11.3 / hmac 0.13.0 / ureq 3.6.0，Cargo.lock 重复 crate 降至 0，make check 与 clippy -W unreachable_pub 全绿。",
+    "Stage 2（fa51978）：新增跨平台 scripts/setup-frida.mjs、对齐 Rust 与 Node/PowerShell 的 Windows 默认缓存根（LOCALAPPDATA）、更新跨平台错误提示与双语独立安装文档，make setup-frida / sh scripts/setup-frida.sh / entry.test.mjs / make check 全绿。"
+  ],
+  "stop_reason": ""
+}
+```
+
+[D-034](DECISIONS.md#d-034) · [D-033](DECISIONS.md#d-033)
+
 <a id="t-161"></a>
 ### T-161 · Post-M-012 核心微硬化、永久自有夹具 CI 闭环与受限双项商业收口
 
@@ -839,12 +880,12 @@
   "name": "联想 Windows 交互桌面与六款应用复验",
   "version": "v1",
   "mode": "lightweight",
-  "status": "blocked",
+  "status": "canceled",
   "priority": "P0",
   "unplanned_reason": "T-121 在联想机 SSH 非交互会话未取得六款应用的可核对窗口，用户要求优先解决。",
   "goal": "验证交互桌面观测能力，逐项确认 6 个既有主场景的真实身份与可测范围。",
   "scope": "在 e73242a 上使用联想 Windows 原配置、同账号交互桌面和既有构建。只对可独立确认的空白测试目标执行，保留未验证原因。仅改验证和文档。",
-  "execution_ref": "TODO.md#t-122",
+  "execution_ref": "archive/T-122.md#t-122",
   "acceptance": "核对会话、应用版本、可见窗口及其归属，按 6 项固定分母分别记录准入、行为和清理。可实测项核对独立页面回执，否则给出停止阶段及复核条件。确认临时任务注销、不影响既有实例和文件。",
   "acceptance_evidence": [
     "同一账号的联想 Windows 交互桌面可见。六款两轮均核对窗口归属，12 份应用记录含 202 个观察点；此前会话 0 共 48 个点没有主窗口句柄。",
@@ -853,37 +894,13 @@
     "9edbe96 预登记的 P03-WIN 补充验证通过。Logseq 2.0.2.0 在原配置下正常退出后自动恢复同一专用空图谱，先做一次原生复核，再在两个新进程中分别完成失效目标拒绝、正式 CLI 挂载、点击、更新及移除。原首轮未验证保留，另五项仍受阻。",
     "998832b 登记的剩余五项已在原配置复核。VS Code 确认唯一选中欢迎标签和同一区域的无文件夹提示，持续 12632 ms。仍未核实个人会话隔离和全部非目标边界。其他四款未取得指定空资源证据，五项均未提交载荷。",
     "351efbf 登记的 W04-WIN 专项完成 4 次原配置启动。两次核实欢迎标签与空目录，连续 12877 和 9056 ms。未确认只对该测试区域可执行，VS Code 写入 0 次。自有 Electron 宿主多页面写入两轮通过，分母外单列。"
-  ]
-}
-```
-
-[后续十项实测](validation/t124/README.md) · [VS Code 专项](validation/t122/vscode/README.md) · [预登记](validation/t122/vscode/plan.md) · [剩余五项实测](validation/t122/five/README.md) · [Logseq 重启复验](validation/t122/logseq/README.md) · [D-026](DECISIONS.md#d-026)
-
-```tracking-execution
-{
-  "id": "T-122/E-001",
-  "name": "交互会话核验与原配置复测",
-  "task_id": "T-122",
-  "task_version": "v1",
-  "status": "paused",
-  "authorization": "2026-12-19 用户要求优先解决联想 Windows 交互桌面验证问题，直接操作 6 款软件，沿用原配置，不创建新环境，记录结果并同步文档，暂不改核心。 关闭窗口后用户明确保留 Anytype、墨刀、ZCode 后台，避免打断同步。 用户继续授权在原有配置下核对六款业务页面身份与持续就绪，争取在满足条件后实测，不改核心。 用户指定优先复核 Logseq 空图谱与主页面绑定，验证重启后实际行为，原有配置不变。 用户指定继续复核余下五项的业务身份、确定性绑定与可执行性。只用原配置，不创建新环境，不改核心代码。 继续核对 W04-WIN 欢迎窗口的确定性绑定与个人会话隔离，只用原配置，不新建环境或修改核心。 用户要求直接开展注入验证，沿用原配置，无需另行确认账号用途。",
-  "scope": "遵循 D-026。同账号、非提权、临时交互验证，保护 Codex、账号、用户文件和其他应用。",
-  "steps": [],
-  "evidence": [
-    "同一账号的联想 Windows 交互桌面可见。六款两轮均核对窗口归属，12 份应用记录含 202 个观察点；此前会话 0 共 48 个点没有主窗口句柄。",
-    "初次交互桌面复核时尚无样本独立确认空白主场景及所需执行条件。正式写入 0 次，6 项未验证。按用户选择保留三款后台，临时任务复查为零。",
-    "两次校准与全部应用回执已核对，离线验证测试在 macOS 与联想 Windows 各通过 15 项，未修改核心。",
-    "ee5d0c5 登记本次范围。修正验证侧窗格标签漏检，增加分区、时序和辅助功能对照。按用户要求保留前轮三款后台，其他应用退出。16 份应用证据与 3 份校准摘要已匹配，双端各 23 项测试通过。",
-    "9edbe96 预登记的 P03-WIN 补充验证通过。Logseq 2.0.2.0 在原配置下正常退出后自动恢复同一专用空图谱，先做一次原生复核，再在两个新进程中分别完成失效目标拒绝、正式 CLI 挂载、点击、更新及移除。原首轮未验证保留，另五项仍受阻。",
-    "lgverify-43f4f4a5 和 lgrepeat-2ec7291f 的页面连续合格跨度分别为 4291、4314 ms。11 份回传摘要一致，测试图谱原地保留，Logseq 已退出，无临时作业残留。Mac 与 Windows 各 28 项验证测试通过。",
-    "998832b 登记的剩余五项已在原配置复核。VS Code 确认唯一选中欢迎标签和同一区域的无文件夹提示，持续 12632 ms。仍未核实个人会话隔离和全部非目标边界。其他四款未取得指定空资源证据，五项均未提交载荷。",
-    "17 份原记录、275 个观察点已关联，保留一次初始化读取错误。原状态下复查 VS Code 侧栏已恢复。三款前轮后台保留，临时作业零残留。双端各 34 项离线测试通过。",
-    "W04-WIN 共 64 个窗口观察点。菜单干扰单列，3504 ms 出现第二个可见区域时中断计时。最后一次只读启动确认侧栏恢复。VS Code 已退出，三款后台保留，临时作业零残留。",
-    "联想机自有 Electron 测试宿主沿用既有配置，分别写入主文档和同源子文档。两轮共 164 次 CLI 调用，48 组非目标读回无测试内容残留。另用正式 CLI 只读识别 VS Code 为 Electron 与 Chromium，修正摘要字段比较后核验一致。6 份运行原件与两份识别记录双端摘要一致，双端各 41 项离线测试通过。"
   ],
-  "stop_reason": "Logseq 已单独通过。VS Code 在 T-124 取得独立证据，默认模式执行失败，声明式模式通过，不回填本批。Anytype、墨刀、ZCode、Folo 仍缺空白空间、设计区、无项目窗口或空订阅证据。"
+  "stop_reason": "已交付成果全部保留：联想 Windows 交互桌面 Session 1 观测能力、Logseq 2.0.2.0（P03-WIN）双轮重启与正式 CLI 完整验证、VS Code 原生观察及自有 Electron 多页对照均已归档（VS Code 后续独立实测见 T-124）。本次关闭仅终止其余 4 款（Anytype、墨刀、ZCode、Folo）在 D-026 原配置空白资源条件下的长期阻塞等待，后续覆盖与商业实测边界已由 M-011/M-012 与 D-033 收口。",
+  "stop_authorization": "2026-12-26 用户批准 T-162 封盘收口计划 Stage 3，授权合规结案历史滞留未关闭任务并进入核心冻结维护态（D-034），保留全部原始证据。"
 }
 ```
+
+[执行归档](archive/T-122.md#t-122) · [后续十项实测](validation/t124/README.md) · [VS Code 专项](validation/t122/vscode/README.md) · [预登记](validation/t122/vscode/plan.md) · [剩余五项实测](validation/t122/five/README.md) · [Logseq 重启复验](validation/t122/logseq/README.md) · [D-026](DECISIONS.md#d-026)
 
 <a id="t-138"></a>
 ### T-138 · 35 款已通过产品接入能力审计与独立复验
@@ -2321,7 +2338,7 @@
   "name": "README 中英文状态段落全历史清理",
   "version": "v2",
   "mode": "lightweight",
-  "status": "blocked",
+  "status": "done",
   "goal": "清理指定双语状态段落及同类编辑性旁白，完成本地/远端相关历史重写，并记录仓库写作规则。",
   "scope": "指定段落及本轮识别的同类成熟度/投稿状态旁白，从当前文档和全部本地引用历史清理；具体功能、条件、实验数据与实际限制保留；其他工作树未提交内容不覆盖，保持private并按授权强制同步远端。",
   "acceptance": "当前双语段落消失；本地引用可达及对象库扫描无目标文本；远端分支/标签回读匹配且重新克隆扫描通过。GitHub服务器缓存/他人克隆等不可由本地直接清除的范围如实说明。",
@@ -2332,7 +2349,8 @@
     "两个远端分支与三个远端标签以逐项force-with-lease原子同步；未发布本地辅助引用。GitHub独立镜像克隆2296个对象零命中，仓库PRIVATE。",
     "make doc-check、tracking、GitHub YAML/CFF schema及git diff --check通过；文档变更无需重跑产品实机测试。",
     "剩余阻塞：GitHub API仍能通过旧提交SHA返回旧内容；本地Git无法物理删除服务器保留对象。不能将可达历史清理写成服务器缓存已清除。",
-    "E003终检发现重写/推送间后台fetch带回的旧远端reflog；按既有映射修复并gc，本地2632项、远端镜像2304项零命中。服务器旧SHA保留仍是唯一剩余阻塞。"
+    "E003终检发现重写/推送间后台fetch带回的旧远端reflog；按既有映射修复并gc，本地2632项、远端镜像2304项零命中。服务器旧SHA保留仍是唯一剩余阻塞。",
+    "2026-12-26（T-162 收口确认）：T-072@v2 验收条款中的本地清理、全引用/对象库零命中、远端镜像零命中及服务器缓存边界说明均已由 E-002/E-003（succeeded）满足；参照同日 T-076@v2 先例，经用户批准接受 GitHub 服务端旧 SHA 缓存外部边界（docs/github.md）并结案，不伪称物理清除服务器缓存。"
   ],
   "unplanned_reason": "2026-11-16用户明确要求中英文指定段落从所有Git历史彻底删除。",
   "previous_versions": [
@@ -2341,9 +2359,9 @@
 }
 ```
 
-[v1定义](archive/T-072-v1.md)
+[v1定义](archive/T-072-v1.md) · [执行归档](archive/T-072.md#t-072)
 
-上下文r5：main负责；本地/远端可达历史与当前说明文案已清理，剩余GitHub旧SHA对象保留问题见[执行证据](archive/T-072.md#t-072)。替换规则、映射和扫描记录位于仓库外history-cleanup-20261116，记录不复述已移除原文。
+上下文r5：main负责；本地/远端可达历史与当前说明文案已清理，剩余GitHub旧SHA对象保留边界见[执行证据](archive/T-072.md#t-072)。替换规则、映射和扫描记录位于仓库外history-cleanup-20261116，记录不复述已移除原文。
 
 
 
@@ -2356,44 +2374,23 @@
   "name": "GitHub 研究仓库展示与协作完善",
   "version": "v1",
   "mode": "lightweight",
-  "status": "blocked",
+  "status": "canceled",
   "goal": "完善private GitHub仓库的双语介绍、协作入口、自动检查及研究材料导航，并核对远端。",
   "scope": "英文主README与完整中文README、About/Topics、贡献/支持/安全/行为规范、Issue/PR模板、软件引用及CI；保留private、现有许可和tag，不改论文主张/正文/作者、不承诺发表信息、不设置强制审批或公开发布。",
   "acceptance": "两种语言的能力/命令/数字和局限一致，引用不虚构论文信息，协作文件/YAML/CFF/文档检查通过，CI实际运行结果可核对；GitHub默认分支和About更新、private保持。",
-  "execution_ref": "TODO.md#t-070",
+  "execution_ref": "archive/T-070.md#t-070",
   "acceptance_evidence": [
     "双语项目介绍、About/11项Topics、论文导航、CFF软件引用、贡献/安全/支持/行为规范、Issue/PR模板、Linguist分类、5个领域标签、Dependabot与两套CI已发布默认main，仓库PRIVATE回读确认；GitHub社区文件完整度100%。",
     "本地make check、GitHub YAML/CFF官方schema、actionlint 1.7.12、GitHub GFM双语渲染与独立目录make paper均通过；不改变论文科研主张或macOS汇总口径。",
     "云端CI未产生测试作业：GitHub UI明确显示账户Actions启动限制（计费/额度），故不能标为CI通过。待账户所有者处理后重跑，Task保留阻塞；其余仓库配置已交付。"
   ],
-  "unplanned_reason": "2026-11-16用户要求审阅最新提交、准备论文并全面完善private GitHub；另确认引用信息准备中。"
+  "unplanned_reason": "2026-11-16用户要求审阅最新提交、准备论文并全面完善private GitHub；另确认引用信息准备中。",
+  "stop_reason": "已交付成果全部保留并持续在 main 生效：双语 README、About/Topics、100% 社区协作文件、CITATION.cff、模板、标签与工作流已合入默认 main（eea322e，并由 T-080/T-081/T-092 延续演进）。本次关闭仅终止因 GitHub 账户级 Actions 计费/额度限制而长期无法完成的云端 CI 首跑验收，日常与发布验证已转为本机 make check 与双端 check-workspace.mjs（见 docs/github.md），不伪报云端 CI 通过。",
+  "stop_authorization": "2026-12-26 用户批准 T-162 封盘收口计划 Stage 3，授权合规结案历史滞留未关闭任务并进入核心冻结维护态（D-034），保留全部已交付历史证据。"
 }
 ```
 
-上下文r3：T-071已接收并整合两路已提交成果；T-070后续状态以main本文件为唯一权威，原codex/github-research-presentation保留已接收快照，不独立更新同一状态。T-069英文稿及作者信息保留；T-070云端Actions仍受既有账户级限制，未改计费设置。
-
-```tracking-execution
-{
-  "id": "T-070/E-001",
-  "name": "完善私有仓库的双语介绍、协作入口与自动检查",
-  "task_id": "T-070",
-  "task_version": "v1",
-  "status": "paused",
-  "authorization": "用户明确要求GitHub上所有相关入口完善，不仅README，保持private；署名与论文信息准备中。",
-  "scope": "英文主README与完整中文README、About/Topics、贡献/支持/安全/行为规范、Issue/PR模板、软件引用及CI；保留private、现有许可和tag，不改论文主张/正文/作者、不承诺发表信息、不设置强制审批或公开发布。",
-  "steps": [],
-  "evidence": [
-    "只读核对GitHub为PRIVATE且有admin权限；近期提交至0cfd758主要为论文写作、图表及文献构建。",
-    "主工作区存在T069 DeepL英文稿未提交改动；本任务在已附加worktree的codex/github-research-presentation分支独立写入，基线0cfd758，不提交/覆盖主工作区WIP。",
-    "主工作区T069未提交翻译/作者/构建改动保留；本分支基于0cfd758独立修改并非强制快进推送main，不提交对方WIP。",
-    "检查新增根Markdown与.github导航，修正2处跨私有相邻仓库链接为保留原定位信息的外部工件说明；没有放宽仓库内链接校验。",
-    "About/Topics/private通过API核对；GitHub GFM实际渲染两语标题/表格/Mermaid入口；CFF通过官方1.2 schema、工作流经actionlint校验。本地make check和独立cache make paper通过。",
-    "远端默认main eea322e已包含展示/协作/工作流；社区文件完整度100%，CFF和中文README均在默认分支；已有license/tag/权限不动。",
-    "初次job级runner上下文错误已修正。后续运行43750655874启动失败，浏览器仅只读查看到GitHub账户Actions计费/额度阻塞；未操作计费或支付，不伪报云端测试通过。"
-  ],
-  "stop_reason": "仓库配置及默认分支发布完成；云端CI因账户Actions启动限制无法开始测试，等待账户所有者处理后继续验证。"
-}
-```
+[执行归档](archive/T-070.md#t-070) · [GitHub 入口与边界](github.md)
 
 <a id="t-044"></a>
 ### T-044 · Windows 未通过入口泛化评估
@@ -2404,15 +2401,16 @@
   "name": "Windows 未通过入口泛化评估",
   "version": "v2",
   "mode": "lightweight",
-  "status": "in_progress",
+  "status": "done",
   "goal": "按Windows实际引擎与入口继续九款未通过项的通用注入验证，取得页面执行证据或可复现入口缺口。",
   "scope": "复用协议、宿主和资源格式策略；允许自有派生副本与已确认测试进程操作，不新增品牌执行分支、不改原安装和系统安全策略、不终止原有用户实例。",
   "acceptance": "九款均按实际进程/引擎/入口完成新验证；页面成功须覆盖注入、更新和清理；无法通过保留原始证据及缺口，通用工具完成相应回归。",
-  "execution_ref": "TODO.md#t-044",
+  "execution_ref": "archive/T-044.md#t-044",
   "acceptance_evidence": [
     "E001完成只读Windows宿主分类，旧v1定义与run保留。",
     "E002按Windows实际入口新增QQ、WorkBuddy、Figma、抖音、Cocos Creator五款页面通过，累计34/38；其余4款的启动/原生窗口/CEF入口缺口见validation/windows-retries.md，Task继续保留。",
-    "E003网易云音乐3.1.38：用户正常退出后，标准CEF开关在新主进程开放回环CDP；现有Windows Rust CLI完成JS/CSS/HTML、交互、更新、清理，累计35/38，剩3项。"
+    "E003网易云音乐3.1.38：用户正常退出后，标准CEF开关在新主进程开放回环CDP；现有Windows Rust CLI完成JS/CSS/HTML、交互、更新、清理，累计35/38，剩3项。",
+    "2026-12-26（T-162 收口确认）：v2 验收条件（九款均按实际入口完成复验并保留无法通过项原始证据与缺口）已由 E-002 与 E-003（均 succeeded）全部满足；剩余 3 项边界（优酷 x86/Widevine、百度网盘/企业微信原生欢迎登录页）原样保留并已由 M-005、D-019、D-032 与 D-033 明确收口，不再按 T-044 追测。"
   ],
   "unplanned_reason": "T043全清单测试完成，但9项尚无页面成功，需要保留后续跟进入口。",
   "previous_versions": [
@@ -2421,60 +2419,7 @@
 }
 ```
 
-
-
-
-[宿主核查](validation/windows-host-technology.md) · [v1执行与定义](archive/T-044-hosts.md#t-044) · [v2复验报告](validation/windows-retries.md)。
-
-恢复上下文 r3：本窗口为Parent，权威写入在本地main；初次起始a586804；E003续接f96dfbb后的本地main。T-044@v2本轮E-002为九项复验，不等于九项全部兼容。剩余4项从复验报告及仓库外原始run恢复；不重复旧成功、不转为品牌适配、不改原安装/安全策略，不自动登录。E003已获正常重启授权，用户手动退出后，标准CEF参数启动的新实例通过完整Windows CLI/CDP页面合同；累计35/38，剩余优酷/百度网盘/企业微信。当前原数据实例保持运行，证据见windows-retries的E003收口。Windows验证checkout按Git接收源码；其他旧平台工作树未接收或改写。
-
-## E-002 · Windows 通用入口复验
-
-```tracking-execution
-{
-  "id": "T-044/E-002",
-  "name": "九款 Windows 通用入口复验",
-  "task_id": "T-044",
-  "task_version": "v2",
-  "status": "succeeded",
-  "authorization": "2026-11-13用户明确要求继续九款，按Windows实际引擎/入口且不得每App独立适配；既有授权允许仅结束核验过的本轮测试进程。",
-  "scope": "复用协议、宿主和资源格式策略；允许自有派生副本与已确认测试进程操作，不新增品牌执行分支、不改原安装和系统安全策略、不终止原有用户实例。",
-  "steps": [],
-  "evidence": [
-    "完成九项Windows新尝试；共享x64 V8/Bootstrap取得QQ主页面、WorkBuddy页面和Figma登录页证据；同一ASAR引导抖音通过，Cocos正确空项目配置走现有CLI/CDP通过。",
-    "其余4项未计页面成功：优酷Widevine404（包内CDM配置仍失败）；企业微信原生登录/百度原生欢迎且本轮未加载CEF；网易云新进程在关闭前已退出、退出码时间未知。原始失败与Unknown不改写/不自动重放。",
-    "make check、独立Electron及7项Windows格式测试通过；Win x64/ia32 Node ABI夹具通过；后端/共享runtime未按品牌复制，代码检索未发现测试实现中的应用名分支。报告validation/windows-retries.md。",
-    "按既有授权核对PID、exe及创建世代结束4个已确认测试进程；挂起的自有CEF测试控制进程另按精确启动记录收尾，原有QQ/WorkBuddy/Figma实例保留。Git拆分提交6c3b09c至本条所在提交；运行数据与密钥位于仓库外。"
-  ],
-  "stop_reason": ""
-}
-```
-
-## E-003 · 网易云音乐复验
-
-```tracking-execution
-{
-  "id": "T-044/E-003",
-  "name": "网易云音乐启动与页面入口复验",
-  "task_id": "T-044",
-  "task_version": "v2",
-  "status": "succeeded",
-  "authorization": "2026-11-13用户明确要求网易云音乐再次执行；沿用T044不改系统安全策略/不强停已有会话/不按品牌写执行分支边界。 用户随后明确允许正常退出并重启网易云；仅此App的正常重启获批，仍不强制结束现有用户会话。",
-  "scope": "核对当前Windows网易云运行状态与实际启动入口，重试通用Web接入并验证页面执行；保留旧失败记录。",
-  "steps": [],
-  "evidence": [
-    "当前安装3.1.38.205386；初次核查有原始基线内自动更新安装器47408/47756，未终止它们。后续安装器已不在运行，观测到新的活动主实例及GPU/renderer。",
-    "正常Shell启动取得退出码0；活动主进程62312、renderer60828实际加载CEF91.2.2/Chromium91.0.4472.169，均存活；当前没有调试监听。只凭原先快速退出不能判为Web不支持。",
-    "只读CEF上下文观察请求超时，未取得结果，未执行页面JS/HTML/CSS载荷；后续核查App/renderer仍存活，无自有观察控制进程。",
-    "原始新证据windows-validation-20261112/t044-cloud-retry-inventory-2602d7ab.json、t044-cloud-running-engine-1433212d.json、cloudmusic-e003/cloud-shell-launch-86536960b4.json等；旧run不覆盖。",
-    "用户批准正常退出重启；远程普通关闭只缩到托盘，未强制终止。用户随后明确回复已退出，确认旧主实例结束后才启动新实例。",
-    "以原数据和正确cwd经ShellExecute启动，仅添加标准CEF remote-debugging-port/address；主进程45412在127.0.0.1:58887提供真实orpheus://orpheus/pub/app.html页面，无需Frida或应用专用后端。",
-    "Windows本机Rust CLI完整html-string合同通过：applied、按钮0→1、updated且节点不重复、removed后节点0；cleaned=true。新证据cloudmusic-e003/result-final.json和t044-cloud-verify-native-5198300e.json。",
-    "App保持运行，回环地址已核对；原exe SHA256与接入前一致。没有修改产品源码、安装包、沙箱或系统安全策略；只同步文档并检查链接/任务/diff，旧失败run保留。"
-  ],
-  "stop_reason": ""
-}
-```
+[执行归档](archive/T-044.md#t-044) · [宿主核查](validation/windows-host-technology.md) · [v1执行与定义](archive/T-044-hosts.md#t-044) · [v2复验报告](validation/windows-retries.md)
 
 <a id="t-034"></a>
 ### T-034 · 阿里云盘 pre-runtime 入口核查
@@ -2485,63 +2430,24 @@
   "name": "阿里云盘 pre-runtime 入口核查",
   "version": "v1",
   "mode": "lightweight",
-  "status": "blocked",
+  "status": "canceled",
   "goal": "承接用户经侧聊转交的要求，将pre-runtime纳入阿里云盘注入候选，核查原包实际提供的早期扩展接口及其可执行条件。",
   "scope": "只读核对安装包入口/扩展元数据与厂商文档；仅在明确提供受支持入口时执行验证。已有失败/保护条件保留，不修改签名、fuse、完整性校验或系统保护，不访问内部私有仓库或账号凭据。",
   "acceptance": "候选按实际入口/依赖/证据分类；找到受支持入口则验证正确上下文和可观察结果，否则明确缺少的接口或调试构建，不将自有fixture、云API或内部preload当原客户端注入成功。",
-  "execution_ref": "TODO.md#t-034",
+  "execution_ref": "archive/T-034.md#t-034",
   "acceptance_evidence": [
     "已核查当前6.9.3的package入口、三个内部preload封装、内置syncapp清单、官方三方应用/Beta/PDS资料及公开菜单；未取得外部早期代码加载合同，不计新实机注入成功。",
     "用户已回复暂时没有官方开发/调试构建或桌面扩展文档；当前缺少可执行的目标侧入口，实机验证未完成。",
     "继续核查发现旧启动观察缺口，新增只读观察器与7项边界/交接测试；3次阿里6.9.3新观察取得监听、原始HTTP及线程栈证据，但仍无可注入页面。当时窗口核查被Mac锁定阻止。",
     "用户手动解锁后补做实际菜单/偏好设置检查及第4次无载荷观察；CDP启动约0.706秒退出0，完整45秒未取得页面。普通首页已恢复；阻塞仍为缺少可执行的目标侧入口，退出根因未确认，不再以桌面锁定作为当前阻塞。"
   ],
-  "unplanned_reason": "用户在侧聊要求继续寻找阿里云盘方案，将pre-runtime也纳入候选，并明确由主窗口推进。"
+  "unplanned_reason": "用户在侧聊要求继续寻找阿里云盘方案，将pre-runtime也纳入候选，并明确由主窗口推进。",
+  "stop_reason": "已交付成果全部保留：阿里云盘 6.9.3 原包元数据/菜单/偏好核查、4 次无载荷启动观察及可选启动观察器与 7 项测试证据均完整保留（独立测试副本资源补丁另见 T-035）。本次关闭仅终止对原包官方外部 pre-runtime 入口或调试构建的无限期等待；.jsc 字节码静态注入按 D-015/D-017/D-031 维持 Unsupported，商业应用探测受 D-033 止损门约束。",
+  "stop_authorization": "2026-12-26 用户批准 T-162 封盘收口计划 Stage 3，授权合规结案历史滞留未关闭任务并进入核心冻结维护态（D-034），保留全部历史证据。"
 }
 ```
 
-<a id="t-034-execution"></a>
-```tracking-execution
-{
-  "id": "T-034/E-001",
-  "name": "早期入口与适用条件核对",
-  "task_id": "T-034",
-  "task_version": "v1",
-  "status": "paused",
-  "authorization": "侧聊转交用户原话：继续找寻阿里云的注入方案，当前runtime也可考虑pre-runtime，并让主窗口推进。此前正常退出测试授权保留；本轮先只读查找明确扩展入口。 用户再次明确要求继续深入找寻阿里云盘方案。",
-  "scope": "只读核对安装包入口/扩展元数据与厂商文档；仅在明确提供受支持入口时执行验证。已有失败/保护条件保留，不修改签名、fuse、完整性校验或系统保护，不访问内部私有仓库或账号凭据。",
-  "steps": [],
-  "evidence": [
-    "基线abbf9da，工作区干净；当前aDrive6.9.3，包main为dist/main/index.js，URL scheme smartdrive；旧runtime/Gadget/attach失败保持。",
-    "包内preload封装分别引用mainWindow/authWindow/transferWindow.compiled.jsc及bytenode；主入口引用index.compiled.jsc。仅文件/引用证据，未执行、解码或替换这些载荷。",
-    "plugin.json为内置syncapp0.2.16生命周期清单，不视为任意第三方页面代码接口，未执行其中命令。官方三方应用介绍的是Open接口客户端；Beta和PDS开发者版不冒充个人客户端调试构建。",
-    "用户明确回复暂时没有官方开发/调试构建或客户端扩展文档；没有进行新注入试验。",
-    "CUA核对帮助菜单及应用菜单；未见明确调试入口。偏好设置点击后未出现设置页，不将未读取内容伪报为已排除。最终仍为普通主页，未改设置或发送咨询。",
-    "本轮只读核查及文档更新；pre-runtime进入候选范围但不自动绕过已观察的加载/附加/完整性保护。未修改应用包、签名、fuse、系统保护或产品代码。",
-    "补充只读核对macOS外部接口元数据：未声明文档类型/脚本字典或AppleScript开关，未见sdef资源；smartdrive URL scheme存在但无早期代码注册合同。",
-    "自审保持静态证据/实机执行分开；doc-check、tracking-check、diff-check通过，execution_ref按Task锚点规范修正。任务仍受阻于实际外部入口，没有修改目标保护来制造成功。",
-    "续接82018ad，工作区干净。新核查重点为既有CDP监听后退出的启动工具/环境证据，以及已安装包完整性；只读子Agent adrive_harness_audit审查缓存工具与旧run，Parent唯一写入。当前进程环境未设置所检查的代理/Node/DYLD变量，不能回填旧run环境。",
-    "并行只读审查确认旧主PID退出0早于清理，但旧工具会马上清子树且丢弃原始HTTP/过滤理由，不能排除交接。新增观察器不提交载荷、不自动清子树，记录进程世代/当前父子关系/原始回执及时间。",
-    "review修复当前父PID/组快照、HTTP总截止与HTTPError保存、响应归属时序及僵尸计数；新工具7项边界和真实HTTP进程交接fixture测试通过。实际App兼容性不由fixture替代。",
-    "startup-observe-hhw0kuu3：隔离HOME，主PID41886及监听49303保持45秒，14次HTTP总截止。约150秒后的sample证明该PID当时主线程在SecKeychainAddGenericPassword/AuthorizationCopyRights同步等待，不推定全过程或密码写入成功。",
-    "startup-observe-s_gnv4xu：系统HOME＋临时Chromium profile（部分隔离）取得一次HTTP200/空列表，随后约1.09秒主PID43244退出0；归属复核未确认，无载荷。startup-observe-ci2dr51u无调试参数持续30秒，PID44943与renderer存在，后续sample见正常NSApplication事件循环。",
-    "当前190条封存资源（141hash2、10nested cdhash、39symlink）未发现差异；codesign明确列出4个额外同步运行文件，未读取内容、移动或删除；不将其直接当CDP退出根因。环境当前无代理env，系统代理存在但127.0.0.1绕过true，不回填旧run。",
-    "主入口编译资源仅作指定字面计数，openDevTools/toggleDevTools各1次；无控制流解码或调用，不当作可用接口。未知wss9227只作未识别服务线索，没有盲发操作。",
-    "CUA核对界面时报告Mac已锁定且自动解锁失败，已请用户手动解锁；此前钥匙串窗口状态问题仍未得到确认。未用其他渠道绕过锁屏或代替用户操作系统授权。",
-    "PID44943经独立profile/启动世代复核后仅SIGTERM结束主进程；最终同世代测试进程无残留，未自动清整树或结束原同步服务。原普通窗口恢复等待解锁，不能称已恢复。",
-    "make check通过18 Rust/5 Web/8 WK/3 Gecko HTML；make test-frida共38项通过。两位只读子Agent与Parent完成诊断/review，Source/文档同步；代码仍只是可选观察工具，没有新增正式注入后端或成功载荷。",
-    "用户回复钥匙串窗口没注意到（保留未知），并明确已手动解锁继续。续接d210ec9，工作区干净，当前aDrive6.9.3无主进程；先恢复普通窗口和核对实际公开菜单入口。",
-    "解锁后CUA恢复普通首页；修改/Window菜单未见开发者工具，首页标题右键未见上下文菜单。此次实际打开偏好设置，所见普通锁定/隐私/传输/更新/账号项无调试或外部扩展入口；未改选项，返回首页。仅覆盖所查界面。",
-    "按已有授权正常退出普通实例后，startup-observe-yudc69f4以system HOME/新Chromium profile/CDP运行45秒；PID74757约0.706秒被观察到退出0，约1.055秒跟踪集合为空。日志有DevTools listening但未捕获可探测监听，HTTP回执0，未提交载荷；不能写成超时、空列表或从未监听。",
-    "只读子Agent adrive_harness_audit复核新旧run主程序SHA/启动逻辑一致，观察器整体源码不同；旧桌面状态及共享系统状态未控制，不作严格锁屏对照。新run无sample，不能套用旧钥匙串等待栈。匹配request哈希的源码已保存source快照。",
-    "最终正常恢复普通实例PID75682，CUA确认首页/最近看过，进程无本次profile或调试参数；新run跟踪过的4个PID同世代无残留，未发送终止信号或清同步服务，restoration-check.json已保存。没有确认新的系统授权提示。",
-    "本次只同步实测记录与任务上下文，无产品/观察器代码变更。Parent自审与只读子Agent文档review完成，修正矩阵中初次静态阶段的时态歧义；doc-check、tracking-check及diff-check通过，不重复外推既有测试为注入成功。"
-  ],
-  "stop_reason": "已排除当前桌面锁定这一操作阻塞，但仍没有可执行的外部早期接口或稳定CDP页面；根因证据不足。获得新的明确目标侧入口/调试构建或能解释启动退出的诊断证据后恢复，不重复请求用户已表示没有的资料，也不改保护制造成功。"
-}
-```
-
-上下文r6：Parent/main，single-writer，续接d210ec9。用户已解锁，菜单/偏好设置及新run yudc69f4完成，普通首页已恢复；钥匙串提示状态与快速退出根因仍未知。当前缺口是可执行的目标侧入口，任务保持受阻，不计注入成功。证据见[启动条件复核](compatibility/adrive-startup.md)；仅有新的入口或诊断证据时继续，不调用未确认服务、修改保护或重放Unknown。
+[执行归档](archive/T-034.md#t-034) · [启动条件复核](compatibility/adrive-startup.md) · [入口核查](compatibility/adrive-preruntime.md)
 
 ## 最近完成的验证
 
