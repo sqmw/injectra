@@ -40,7 +40,7 @@
   function listPages() {
     return getElectron()
       .webContents.getAllWebContents()
-      .filter((w) => !w.isDestroyed() && ['window', 'browserView', 'webview'].includes(w.getType()))
+      .filter((w) => !w.isDestroyed() && w.mainFrame && ['window', 'browserView', 'webview'].includes(w.getType()))
       .map((w) => ({
         native_id: w.id,
         wc_type: w.getType(),

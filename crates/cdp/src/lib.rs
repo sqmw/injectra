@@ -53,6 +53,22 @@ impl FrameCollector<'_> {
                 } else {
                     oopif.title.clone()
                 };
+                let context = if oopif.kind == "webview" {
+                    PageContext::GuestView {
+                        parent_id: oopif
+                            .parent_id
+                            .clone()
+                            .or_else(|| Some(parent_target_key.to_owned())),
+                        guest_type: "webview".into(),
+                    }
+                } else {
+                    PageContext::SubFrame {
+                        parent_id: parent_target_key.to_owned(),
+                        frame_id: frame_id.to_owned(),
+                        depth,
+                        name,
+                    }
+                };
                 self.out.push(WebTarget {
                     reference: TargetRef::new(&self.backend.id, oopif.id.clone()),
                     title,
@@ -61,12 +77,7 @@ impl FrameCollector<'_> {
                     } else {
                         oopif.url.clone()
                     },
-                    context: PageContext::SubFrame {
-                        parent_id: parent_target_key.to_owned(),
-                        frame_id: frame_id.to_owned(),
-                        depth,
-                        name,
-                    },
+                    context,
                 });
                 if let Some(socket) = oopif.web_socket_debugger_url.as_deref()
                     && let Ok(mut sub_sess) = session::CdpSession::connect(
@@ -80,6 +91,11 @@ impl FrameCollector<'_> {
                     self.collect_children(&oopif, &oopif.id, sub_root, depth + 1);
                 }
             } else {
+                // Skip empty / `about:blank` placeholder frames (such as a `<webview>`'s outer shadow iframe).
+                if url.is_empty() || url == "about:blank" {
+                    self.collect_children(owner, parent_target_key, child, depth);
+                    continue;
+                }
                 let target_key = format!("{}#frame:{frame_id}", owner.id);
                 let title = name.clone().unwrap_or_else(|| url.clone());
                 self.out.push(WebTarget {
@@ -211,5 +227,110 @@ impl WebBackend for CdpBackend {
             sess.validate_frame_present(fid)?;
         }
         Ok(Box::new(sess))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn frame_collector_preserves_webview_as_guest_view_and_skips_about_blank_placeholders() {
+        let backend = CdpBackend::new(9222).expect("nonzero port");
+        let owner = discovery::Page {
+            id: "page-1".into(),
+            title: "Host".into(),
+            url: "file:///host.html".into(),
+            kind: "page".into(),
+            parent_id: None,
+            web_socket_debugger_url: None,
+        };
+        let webview = discovery::Page {
+            id: "wv-1".into(),
+            title: "Guest".into(),
+            url: "http://127.0.0.1:4100/webview-guest".into(),
+            kind: "webview".into(),
+            parent_id: None,
+            web_socket_debugger_url: None,
+        };
+        let oopif = discovery::Page {
+            id: "oop-1".into(),
+            title: "Cross Origin".into(),
+            url: "http://127.0.0.1:4100/subframe".into(),
+            kind: "iframe".into(),
+            parent_id: None,
+            web_socket_debugger_url: None,
+        };
+        let mut attachable = HashMap::new();
+        attachable.insert(webview.id.clone(), webview);
+        attachable.insert(oopif.id.clone(), oopif);
+
+        let tree = json!({
+            "frame": { "id": "page-1", "url": "file:///host.html" },
+            "childFrames": [
+                {
+                    "frame": { "id": "shadow-placeholder", "url": "about:blank" },
+                    "childFrames": [
+                        {
+                            "frame": { "id": "wv-1", "url": "http://127.0.0.1:4100/webview-guest" }
+                        }
+                    ]
+                },
+                {
+                    "frame": { "id": "empty-placeholder", "url": "" }
+                },
+                {
+                    "frame": { "id": "same-proc-sub", "name": "panel", "url": "file:///panel.html" }
+                },
+                {
+                    "frame": { "id": "oop-1", "name": "xorigin", "url": "http://127.0.0.1:4100/subframe" }
+                }
+            ]
+        });
+
+        let mut collector = FrameCollector {
+            backend: &backend,
+            attachable: &attachable,
+            visited_attachable: HashSet::new(),
+            out: Vec::new(),
+        };
+        collector.collect_children(&owner, &owner.id, &tree, 1);
+
+        assert_eq!(collector.out.len(), 3);
+        assert_eq!(collector.out[0].reference.key(), "wv-1");
+        assert_eq!(
+            collector.out[0].context,
+            PageContext::GuestView {
+                parent_id: Some("page-1".into()),
+                guest_type: "webview".into(),
+            }
+        );
+        assert!(collector.visited_attachable.contains("wv-1"));
+
+        assert_eq!(
+            collector.out[1].reference.key(),
+            "page-1#frame:same-proc-sub"
+        );
+        assert_eq!(
+            collector.out[1].context,
+            PageContext::SubFrame {
+                parent_id: "page-1".into(),
+                frame_id: "same-proc-sub".into(),
+                depth: 1,
+                name: Some("panel".into()),
+            }
+        );
+
+        assert_eq!(collector.out[2].reference.key(), "oop-1");
+        assert_eq!(
+            collector.out[2].context,
+            PageContext::SubFrame {
+                parent_id: "page-1".into(),
+                frame_id: "oop-1".into(),
+                depth: 1,
+                name: Some("xorigin".into()),
+            }
+        );
     }
 }

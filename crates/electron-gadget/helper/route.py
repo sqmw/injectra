@@ -169,7 +169,7 @@ class Route:
         if request["operation"] == "targets":
             if bool(payload.get("include_frames")):
                 return [{k: p[k] for k in ("id", "title", "url", "context")} for p in pages]
-            visible = [p for p in pages if not p.get("is_subframe")]
+            visible = [p for p in pages if p.get("context", {}).get("kind") == "main-frame"]
             return [{k: p[k] for k in ("id", "title", "url")} for p in visible]
         page = select_exact_target(pages, payload.get("target"), "Page identity changed; run targets again")
         source = payload["source"]
