@@ -145,11 +145,12 @@ fn acquire_dev_lock(dir: &Path) -> Result<fs::File> {
         .read(true)
         .write(true)
         .open(dir.join("dev.lock"))?;
-    fs2::FileExt::try_lock_exclusive(&lock).map_err(|_| {
-        Error::prepare(
+    lock.try_lock().map_err(|err| match err {
+        fs::TryLockError::WouldBlock => Error::prepare(
             ErrorKind::Connection,
             "Another dev command owns this target scope",
-        )
+        ),
+        fs::TryLockError::Error(io_err) => io_err.into(),
     })?;
     Ok(lock)
 }

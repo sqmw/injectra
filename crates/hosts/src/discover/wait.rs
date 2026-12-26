@@ -8,8 +8,10 @@ use std::{
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[allow(clippy::enum_variant_names)]
 pub enum WaitStage {
     WebReadyCdp,
+    WebReadyBidi,
     WebEngineLoaded,
 }
 
@@ -17,6 +19,7 @@ impl WaitStage {
     pub fn as_str(self) -> &'static str {
         match self {
             Self::WebReadyCdp => "web_ready_cdp",
+            Self::WebReadyBidi => "web_ready_bidi",
             Self::WebEngineLoaded => "web_engine_loaded",
         }
     }
@@ -24,12 +27,30 @@ impl WaitStage {
     pub(super) fn satisfied_by(self, stage: &str) -> bool {
         match self {
             Self::WebReadyCdp => stage == "web_ready_cdp",
+            Self::WebReadyBidi => stage == "web_ready_bidi",
             Self::WebEngineLoaded => {
                 matches!(
                     stage,
                     "web_engine_loaded" | "web_ready_cdp" | "web_ready_bidi"
                 )
             }
+        }
+    }
+
+    pub(super) fn satisfied_by_report(
+        self,
+        report: &ProcessDiscoveryReport,
+    ) -> Option<&'static str> {
+        if self.satisfied_by(report.host_stage) {
+            return Some(report.host_stage);
+        }
+        if report.main_candidates.is_empty() {
+            return None;
+        }
+        match self {
+            Self::WebReadyCdp if !report.active_cdp_ports.is_empty() => Some("web_ready_cdp"),
+            Self::WebReadyBidi if !report.active_bidi_ports.is_empty() => Some("web_ready_bidi"),
+            _ => None,
         }
     }
 }
@@ -66,9 +87,12 @@ pub fn wait_for_host_stage(
         if transitions.last().map(String::as_str) != Some(report.host_stage) {
             transitions.push(report.host_stage.to_owned());
         }
-        if target_stage.satisfied_by(report.host_stage) {
+        if let Some(reached_stage) = target_stage.satisfied_by_report(&report) {
+            if transitions.last().map(String::as_str) != Some(reached_stage) {
+                transitions.push(reached_stage.to_owned());
+            }
             return Ok(WaitDiscoveryReport {
-                reached_stage: report.host_stage,
+                reached_stage,
                 elapsed_ms: started.elapsed().as_millis() as u64,
                 transitions,
                 report,

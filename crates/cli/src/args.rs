@@ -35,8 +35,10 @@ pub enum LauncherArg {
     LaunchServices,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
+#[allow(clippy::enum_variant_names)]
 pub enum WaitStageArg {
     WebReadyCdp,
+    WebReadyBidi,
     WebEngineLoaded,
 }
 #[derive(Subcommand)]
@@ -48,7 +50,7 @@ pub enum SessionCommand {
         #[arg(long, required_unless_present = "app")]
         pid: Option<u32>,
     },
-    /// Poll a running host within a bounded window until web_ready_cdp or web_engine_loaded.
+    /// Poll a running host within a bounded window until web_ready_cdp, web_ready_bidi, or web_engine_loaded.
     Wait {
         #[arg(long, required_unless_present = "pid")]
         app: Option<PathBuf>,
@@ -547,6 +549,38 @@ mod tests {
                 "8000"
             ])
             .is_ok()
+        );
+        let bidi_wait = Args::try_parse_from([
+            "injectra",
+            "--machine",
+            "session",
+            "wait",
+            "--app",
+            "Firefox.app",
+            "--stage",
+            "web-ready-bidi",
+            "--wait-ms",
+            "8000",
+        ])
+        .expect("parse session wait --stage web-ready-bidi");
+        assert!(bidi_wait.machine);
+        match bidi_wait.command {
+            Command::Session {
+                action: SessionCommand::Wait { stage, .. },
+            } => assert_eq!(stage, WaitStageArg::WebReadyBidi),
+            _ => panic!("expected session wait command"),
+        }
+        assert!(
+            Args::try_parse_from([
+                "injectra",
+                "session",
+                "wait",
+                "--pid",
+                "1234",
+                "--stage",
+                "invalid-stage",
+            ])
+            .is_err()
         );
         assert!(
             Args::try_parse_from([

@@ -45,6 +45,7 @@ pub(crate) fn wait(
 ) -> Result<Value> {
     let target_stage = match stage {
         WaitStageArg::WebReadyCdp => injectra_hosts::WaitStage::WebReadyCdp,
+        WaitStageArg::WebReadyBidi => injectra_hosts::WaitStage::WebReadyBidi,
         WaitStageArg::WebEngineLoaded => injectra_hosts::WaitStage::WebEngineLoaded,
     };
     Ok(serde_json::to_value(injectra_hosts::wait_for_host_stage(

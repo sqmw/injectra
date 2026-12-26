@@ -7,7 +7,6 @@
 //! - Unix double-`SIGTERM` escape hatch (exits `143` instead of hanging when teardown blocks).
 //! - Windows `CREATE_NEW_PROCESS_GROUP` + `CTRL_BREAK_EVENT` graceful teardown.
 
-use fs2::FileExt;
 use serde_json::{Value, json};
 use std::{
     fs,
@@ -497,7 +496,7 @@ fn unix_sigterm_releases_gecko_bidi_slot_and_dev_lock() {
             .open(dir.join("dev.lock"))
             .expect("open dev.lock");
         lock_file
-            .try_lock_exclusive()
+            .try_lock()
             .expect("dev.lock must be unlocked after SIGTERM");
     }
 
@@ -684,7 +683,7 @@ fn windows_ctrl_break_releases_gecko_bidi_slot_when_console_attached() {
             break;
         }
         if let Ok(v) = serde_json::from_str::<Value>(&line) {
-            if v.get("event").and_then(Value::as_str) == Some("dev-started") {
+            if v.get("event").and_then(Value::as_str) == Some("dev-ready") {
                 state_dir = v
                     .get("state_dir")
                     .and_then(Value::as_str)
@@ -719,7 +718,7 @@ fn windows_ctrl_break_releases_gecko_bidi_slot_when_console_attached() {
             .open(dir.join("dev.lock"))
             .expect("open dev.lock");
         lock_file
-            .try_lock_exclusive()
+            .try_lock()
             .expect("dev.lock must be unlocked after CTRL_BREAK_EVENT");
     }
     let _ = fs::remove_dir_all(&root);

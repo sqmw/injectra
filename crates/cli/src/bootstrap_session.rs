@@ -46,11 +46,12 @@ impl ManagedBootstrapBackend {
             .read(true)
             .write(true)
             .open(artifact.root().join("dev.lock"))?;
-        fs2::FileExt::try_lock_exclusive(&lock).map_err(|_| {
-            Error::prepare(
+        lock.try_lock().map_err(|err| match err {
+            fs::TryLockError::WouldBlock => Error::prepare(
                 ErrorKind::Connection,
                 "Another Injectra command owns this artifact",
-            )
+            ),
+            fs::TryLockError::Error(io_err) => io_err.into(),
         })?;
         let journal = match access {
             BootstrapAccess::ReadOnly => None,

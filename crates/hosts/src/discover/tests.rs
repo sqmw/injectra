@@ -1,7 +1,7 @@
 #[cfg(target_os = "macos")]
 use super::process::detect_macos_web_engine_loaded;
 use super::{
-    WaitStage, discover_running,
+    DiscoveredProcess, ProcessDiscoveryReport, WaitStage, discover_running,
     loopback::prepare_loopback_command,
     probe::{extract_cdp_port, is_bidi_endpoint_ready},
     process::{RawProcess, is_auxiliary_process},
@@ -72,6 +72,66 @@ fn discover_running_requires_app_or_pid() {
     assert!(WaitStage::WebEngineLoaded.satisfied_by("web_ready_bidi"));
     assert!(WaitStage::WebEngineLoaded.satisfied_by("web_engine_loaded"));
     assert!(!WaitStage::WebReadyCdp.satisfied_by("web_engine_loaded"));
+    assert!(!WaitStage::WebReadyCdp.satisfied_by("web_ready_bidi"));
+    assert_eq!(WaitStage::WebReadyBidi.as_str(), "web_ready_bidi");
+    assert!(WaitStage::WebReadyBidi.satisfied_by("web_ready_bidi"));
+    assert!(!WaitStage::WebReadyBidi.satisfied_by("web_ready_cdp"));
+    assert!(!WaitStage::WebReadyBidi.satisfied_by("web_engine_loaded"));
+    let bidi_err = wait_for_host_stage(None, None, WaitStage::WebReadyBidi, 100, 50).unwrap_err();
+    assert_eq!(
+        (bidi_err.kind, bidi_err.certainty),
+        (
+            ErrorKind::InvalidInput,
+            injectra_core::Certainty::NotExecuted
+        )
+    );
+    let exited_err =
+        wait_for_host_stage(None, Some(u32::MAX), WaitStage::WebReadyBidi, 100, 50).unwrap_err();
+    assert_eq!(exited_err.kind, ErrorKind::TargetNotFound);
+    let exited_msg = exited_err.to_string();
+    assert!(exited_msg.contains("web_ready_bidi"), "{exited_msg}");
+    assert!(exited_msg.contains("transitions:"), "{exited_msg}");
+
+    let sample_proc = DiscoveredProcess {
+        pid: 42,
+        parent_pid: None,
+        executable: PathBuf::from("/Applications/Firefox.app/Contents/MacOS/firefox"),
+        role: "main",
+        remote_debugging_port: Some(9222),
+        cdp_ready: false,
+        bidi_ready: true,
+        v8_modules: Vec::new(),
+        web_engine_loaded: true,
+    };
+    let dual_report = ProcessDiscoveryReport {
+        target_path: None,
+        host_family: None,
+        engine: Some("gecko"),
+        host_stage: "web_ready_cdp",
+        active_cdp_ports: vec![9222],
+        active_bidi_ports: vec![9223],
+        main_candidates: vec![sample_proc],
+        auxiliary_count: 0,
+        disk_v8_modules: Vec::new(),
+        recommended_routes: Vec::new(),
+    };
+    assert_eq!(
+        WaitStage::WebReadyBidi.satisfied_by_report(&dual_report),
+        Some("web_ready_bidi")
+    );
+    assert_eq!(
+        WaitStage::WebReadyCdp.satisfied_by_report(&dual_report),
+        Some("web_ready_cdp")
+    );
+    let empty_report = ProcessDiscoveryReport {
+        main_candidates: Vec::new(),
+        host_stage: "not_running",
+        ..dual_report
+    };
+    assert_eq!(
+        WaitStage::WebReadyBidi.satisfied_by_report(&empty_report),
+        None
+    );
 }
 
 #[test]
