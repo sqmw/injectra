@@ -54,7 +54,7 @@ pub struct FingerprintCheckResult {
     pub scanned_full_host: bool,
 }
 
-fn hex_lower(bytes: &[u8]) -> String {
+pub(crate) fn hex_lower(bytes: &[u8]) -> String {
     let mut out = String::with_capacity(bytes.len() * 2);
     for byte in bytes {
         let _ = write!(&mut out, "{byte:02x}");

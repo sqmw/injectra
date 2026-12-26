@@ -84,14 +84,23 @@ fn collect(
         let manifest_sha256 = if file.ends_with("app/package.json") {
             let mut hasher = Sha256::new();
             let mut limited = fs::File::open(&file)?.take(16 * 1024 * 1024 + 1);
-            let read = std::io::copy(&mut limited, &mut hasher)?;
+            let mut buf = [0u8; 64 * 1024];
+            let mut read = 0u64;
+            loop {
+                let n = limited.read(&mut buf)?;
+                if n == 0 {
+                    break;
+                }
+                hasher.update(&buf[..n]);
+                read += n as u64;
+            }
             if read > 16 * 1024 * 1024 || read != meta.len() {
                 return Err(Error::prepare(
                     ErrorKind::Io,
                     "Unstable or oversized package manifest",
                 ));
             }
-            Some(format!("{:x}", hasher.finalize()))
+            Some(crate::fingerprint::hex_lower(&hasher.finalize()))
         } else {
             None
         };

@@ -61,18 +61,16 @@ impl Revision {
                 "Increment changed during capture",
             ));
         }
-        let hash = format!(
-            "{:x}",
-            Sha256::digest(
-                serde_json::to_vec(&json!([
-                    assets.js,
-                    assets.css,
-                    assets.html,
-                    content(&bundle)
-                ]))
-                .unwrap()
-            )
+        let digest = Sha256::digest(
+            serde_json::to_vec(&json!([
+                assets.js,
+                assets.css,
+                assets.html,
+                content(&bundle)
+            ]))
+            .unwrap(),
         );
+        let hash: String = digest.iter().map(|byte| format!("{byte:02x}")).collect();
         let files = json!({
             "manifest": manifest,
             "js": assets.js,

@@ -2,6 +2,7 @@ use injectra_core::{Error, ErrorKind, Result};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::{
+    fmt::Write as _,
     fs::{self, File},
     io::{self, Read, Write},
     path::Path,
@@ -9,8 +10,16 @@ use std::{
 
 pub const DEFAULT_BLOCK_SIZE: usize = 4 * 1024 * 1024;
 
+fn hex_lower(bytes: &[u8]) -> String {
+    let mut out = String::with_capacity(bytes.len() * 2);
+    for byte in bytes {
+        let _ = write!(&mut out, "{byte:02x}");
+    }
+    out
+}
+
 pub fn sha256_hex(bytes: &[u8]) -> String {
-    format!("{:x}", Sha256::digest(bytes))
+    hex_lower(&Sha256::digest(bytes))
 }
 
 pub fn file_integrity(bytes: &[u8], block_size: usize) -> Value {
@@ -62,16 +71,16 @@ pub(crate) fn stream_copy_with_integrity<R: Read, W: Write>(
             slice = &slice[take..];
             if block_filled == block_size {
                 let done = std::mem::take(&mut block_hasher);
-                blocks.push(Value::String(format!("{:x}", done.finalize())));
+                blocks.push(Value::String(hex_lower(&done.finalize())));
                 block_filled = 0;
             }
         }
         remaining -= n as u64;
     }
-    blocks.push(Value::String(format!("{:x}", block_hasher.finalize())));
+    blocks.push(Value::String(hex_lower(&block_hasher.finalize())));
     Ok(json!({
         "algorithm": "SHA256",
-        "hash": format!("{:x}", file_hasher.finalize()),
+        "hash": hex_lower(&file_hasher.finalize()),
         "blockSize": block_size,
         "blocks": blocks,
     }))
