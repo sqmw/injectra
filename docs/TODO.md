@@ -247,6 +247,32 @@
 
 ## 当前执行
 
+<a id="t-161"></a>
+### T-161 · Post-M-012 核心微硬化、永久自有夹具 CI 闭环与受限双项商业收口
+
+```tracking-task
+{
+  "id": "T-161",
+  "name": "Post-M-012 核心微硬化、永久自有夹具 CI 闭环与受限双项商业收口",
+  "version": "v1",
+  "mode": "lightweight",
+  "status": "done",
+  "priority": "P1",
+  "unplanned_reason": "M-012 收口复盘识别出 4 项真实通用工程缺口（跨平台优雅信号与 ws-rpc EINTR、JCEF 四面 fail-closed 对齐、Electron <webview> GuestView 两个潜在缺陷、永久自有夹具 CI 缺失 electron-gadget/webview/preload 闭环）及两项受限商业收口线索，用户批准按双 Neon XHigh 评审方案作为独立轻量任务收口而不开设 M-013。",
+  "goal": "落地全部 O(1) 通用工程修复、建立永久自有夹具 CI 闭环（覆盖 electron-gadget、real <webview> 与双端 CDP/Gecko BiDi preload），并在 D-033 止损门下以 <= 2 款商业样本完成 W08 与 ONLYOFFICE 正文 sub-frame 收口后零残留关闭。",
+  "scope": "覆盖 T-161A（信号/ws-rpc EINTR/JCEF fail-closed/CDP & electron-gadget webview 修复与单测）、T-161B（electron/preparation/gadget/gecko/webkit 永久自有夹具套件升级及双端 CI 验证）、T-161C（W08 根因诊断及通用 bootstrap.cjs syncWebContents 修复与配对复验、ONLYOFFICE 10.0.0 正文 sub-frame 零句柄 recipe run）及文档同步；不开设 M-013，保持 19 crate、core 零依赖、D-010 10/32、HostRecipe v1 零破坏、零品牌字词，不改写 M-012 results.csv 与已提交终态 JSON 块。",
+  "execution_ref": "archive/T-161.md#t-161",
+  "acceptance": "macOS 与联想 Windows x64 全工作区合同、clippy --lib -W unreachable_pub 零告警、全部自有夹具套件（含 Windows Firefox 160.0 preload + CTRL_BREAK_EVENT 立即释槽）全绿；W08 与 ONLYOFFICE 两项受限商业收口闭环留证且双端零残留；文档与 tracking_check.py 全绿。",
+  "acceptance_evidence": [
+    "T-161A（64572ab / e77f637 / dec12c4）：落地 with_shutdown_flag 跨平台优雅信号（Unix SIGINT/SIGTERM + Windows CTRL_C/CTRL_BREAK/CTRL_CLOSE + 二次信号 130/143）、ws-rpc EINTR 容错、signal_shutdown 进程隔离集成测试、JCEF 四面 fail-closed 对齐（含 PyCharm.app 8 项零启动 CLI 验证）及 CDP FrameCollector / electron-gadget <webview> 修复（53/53 Frida 单测）。",
+    "T-161B（3e2217a）：macOS 全 6 套自有夹具（test-electron 23 项、test-recipe、test-preparation 5/5 + bootstrap webview + recipe --artifact、test-gadget 含 webview + runtime dev + 增强 cli_backend_smoke、test-gecko Firefox 160.0 preload + unix-sigterm 立即释槽、test-webkit）及联想 Windows x64（3e2217a 归档 SHA-256 845ab016...，clippy -W unreachable_pub 0 告警，check-workspace win32 x64，windows-formal-smoke 5/5 + attach-v8，Session 1 Firefox 160.0 preload + windows-ctrl-break 立即释槽）全部通过。",
+    "T-161C（5589882）：Windows W08 CocosDashboard 线迹定位其启动壳调用 app.removeAllListeners() 清空 web-contents-created，落地通用 bootstrap.cjs syncWebContents() 修复与 evaluation.test.cjs 回归单测，经 Windows 重建（5589882 归档 SHA-256 b9bf84d8...）实测 prepare+dev target-selected/applied/CTRL_BREAK dev-stopped 退出 0；macOS ONLYOFFICE 10.0.0 零点击零 AppleScript 打开自有 .docx 并在 frameEditor sub-frame 通过单次零句柄 recipe run（fast-hit、apply/click/update/list/remove/absent、父页 0 残留、.docx SHA-256 不变）；双端清理对账零残留（Windows D:\\exe 50/50、T161_CACHE_LEFT=0、COCOS_AFTER=0、TEST_FF_LEFT=0、TASKS_AFTER=0；macOS ONLYOFFICE_AFTER_RUNNING=False）。"
+  ]
+}
+```
+
+[执行归档](archive/T-161.md#t-161) · [D-033](DECISIONS.md#d-033)
+
 <a id="t-160"></a>
 ### T-160 · M-012 证据勘误、归档一致机检与商业验证止损门控
 
