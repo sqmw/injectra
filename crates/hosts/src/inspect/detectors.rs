@@ -245,7 +245,11 @@ impl HostDetector for CefDetector {
             detected_components: detected,
             package: None,
             routes: vec![route],
-            launch_plan: port.map(|p| chromium_cdp_plan(executable, p)),
+            launch_plan: if has_jcef {
+                None
+            } else {
+                port.map(|p| chromium_cdp_plan(executable, p))
+            },
         })
     }
 }

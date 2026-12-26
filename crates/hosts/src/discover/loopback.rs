@@ -9,7 +9,7 @@ use super::{
 use crate::{
     AcquiredSession, HostFamily, LaunchPlan,
     acquire::{AcquiredSessionDescriptor, DataDirPolicy},
-    inspect::launch_plan_for_host,
+    inspect::{JCEF_LAUNCH_UNSUPPORTED_MSG, is_jcef_host, launch_plan_for_host},
     inspect_app,
     ownership::{launch_failure, owns_temporary},
 };
@@ -226,55 +226,54 @@ pub fn acquire_managed_loopback(req: &LoopbackAcquireRequest<'_>) -> Result<Acqu
     let canon_exe = injectra_platform_common::normalize_canonical_path(req.executable)
         .unwrap_or_else(|_| req.executable.to_path_buf());
 
-    let user_data_abs = match req.data_policy {
-        DataDirPolicy::UserProfile {
-            allow_attach_running,
-        } => {
+    if let DataDirPolicy::UserProfile {
+        allow_attach_running,
+    } = req.data_policy
+    {
+        if *allow_attach_running {
             let found = discover_running_endpoints_for_executable(req.app, &canon_exe)?;
             let (main_candidates, active_cdp_ports, active_bidi_ports) = (
                 found.main_candidates,
                 found.active_cdp_ports,
                 found.active_bidi_ports,
             );
-            if *allow_attach_running {
-                let active_ports = if req.route == "gecko-bidi" {
-                    &active_bidi_ports
-                } else {
-                    &active_cdp_ports
-                };
-                if active_ports.len() > 1 {
-                    return Err(Error::prepare(
-                        ErrorKind::AmbiguousTarget,
-                        format!(
-                            "Multiple active {} debugging ports matched {}: {:?}; specify an explicit port or stop extra instances",
-                            req.route,
-                            req.app.display(),
-                            active_ports
-                        ),
-                    ));
-                }
-                if let Some(&active_port) = active_ports.first() {
-                    let matched_pid = main_candidates
-                        .iter()
-                        .find(|c| {
-                            c.remote_debugging_port == Some(active_port)
-                                || (req.route == "gecko-bidi" && c.bidi_ready)
-                                || (req.route == "cdp" && c.cdp_ready)
-                        })
-                        .map(|c| c.pid);
-                    return Ok(AcquiredSession::retained(AcquiredSessionDescriptor {
-                        route: req.route.to_owned(),
-                        backend: req.route.to_owned(),
-                        pid: matched_pid,
-                        port: Some(active_port),
-                        session_file: None,
-                        executable: canon_exe,
-                        user_data_dir: None,
-                        log_file: None,
-                        spawned_new_process: false,
-                        ready: true,
-                    }));
-                }
+            let active_ports = if req.route == "gecko-bidi" {
+                &active_bidi_ports
+            } else {
+                &active_cdp_ports
+            };
+            if active_ports.len() > 1 {
+                return Err(Error::prepare(
+                    ErrorKind::AmbiguousTarget,
+                    format!(
+                        "Multiple active {} debugging ports matched {}: {:?}; specify an explicit port or stop extra instances",
+                        req.route,
+                        req.app.display(),
+                        active_ports
+                    ),
+                ));
+            }
+            if let Some(&active_port) = active_ports.first() {
+                let matched_pid = main_candidates
+                    .iter()
+                    .find(|c| {
+                        c.remote_debugging_port == Some(active_port)
+                            || (req.route == "gecko-bidi" && c.bidi_ready)
+                            || (req.route == "cdp" && c.cdp_ready)
+                    })
+                    .map(|c| c.pid);
+                return Ok(AcquiredSession::retained(AcquiredSessionDescriptor {
+                    route: req.route.to_owned(),
+                    backend: req.route.to_owned(),
+                    pid: matched_pid,
+                    port: Some(active_port),
+                    session_file: None,
+                    executable: canon_exe,
+                    user_data_dir: None,
+                    log_file: None,
+                    spawned_new_process: false,
+                    ready: true,
+                }));
             }
             if !main_candidates.is_empty() {
                 return Err(Error::prepare(
@@ -286,17 +285,51 @@ pub fn acquire_managed_loopback(req: &LoopbackAcquireRequest<'_>) -> Result<Acqu
                     ),
                 ));
             }
-            None
+        } else {
+            if req.route == "cdp" && req.host_family == HostFamily::Cef && is_jcef_host(req.app) {
+                return Err(Error::prepare(
+                    ErrorKind::Unsupported,
+                    JCEF_LAUNCH_UNSUPPORTED_MSG,
+                ));
+            }
+            let found = discover_running_endpoints_for_executable(req.app, &canon_exe)?;
+            if !found.main_candidates.is_empty() {
+                return Err(Error::prepare(
+                    ErrorKind::Connection,
+                    format!(
+                        "Target application already has {} running main process(es) without an attachable {} endpoint; refusing to terminate or overwrite the user's running instance",
+                        found.main_candidates.len(),
+                        req.route
+                    ),
+                ));
+            }
         }
+    }
+
+    // Fail closed on JCEF cold-spawn BEFORE allocating ephemeral ports or sandbox directories.
+    let is_jcef = req.route == "cdp" && req.host_family == HostFamily::Cef && is_jcef_host(req.app);
+    if is_jcef {
+        return Err(Error::prepare(
+            ErrorKind::Unsupported,
+            JCEF_LAUNCH_UNSUPPORTED_MSG,
+        ));
+    }
+    let port = resolve_requested_port(req.requested_port)?;
+    let plan = launch_plan_for_host(
+        canon_exe.clone(),
+        req.host_family,
+        req.engine,
+        is_jcef,
+        port,
+    )?;
+    let user_data_abs = match req.data_policy {
+        DataDirPolicy::UserProfile { .. } => None,
         DataDirPolicy::IsolatedSandbox { dir: Some(dir) } => {
             fs::create_dir_all(dir)?;
             Some(injectra_platform_common::normalize_canonical_path(dir)?)
         }
         DataDirPolicy::IsolatedSandbox { dir: None } => Some(unique_sandbox_profile_dir()?),
     };
-
-    let port = resolve_requested_port(req.requested_port)?;
-    let plan = launch_plan_for_host(canon_exe.clone(), req.host_family, req.engine, port)?;
     if req.host_family == HostFamily::QtWebEngine
         && let Some(dir) = user_data_abs.as_deref()
     {
@@ -355,21 +388,6 @@ pub fn launch_loopback_session(
     }
     let canonical_app = injectra_platform_common::normalize_canonical_path(app)?;
     let report = inspect_app(&canonical_app, None)?;
-    if user_data_dir.is_none()
-        && let Ok(found) =
-            discover_running_endpoints_for_executable(&canonical_app, &report.executable)
-        && !found.main_candidates.is_empty()
-    {
-        return Err(Error::prepare(
-            ErrorKind::Connection,
-            format!(
-                "Target application already has {} running main process(es) (active CDP ports: {:?}, active BiDi ports: {:?}); pass an isolated --user-data-dir to avoid interfering with the user's running instance",
-                found.main_candidates.len(),
-                found.active_cdp_ports,
-                found.active_bidi_ports
-            ),
-        ));
-    }
 
     if route == "gecko-bidi" && report.engine != "gecko" {
         return Err(Error::prepare(
@@ -394,12 +412,35 @@ pub fn launch_loopback_session(
             ),
         ));
     }
+    if route == "cdp" && report.is_jcef() {
+        return Err(Error::prepare(
+            ErrorKind::Unsupported,
+            JCEF_LAUNCH_UNSUPPORTED_MSG,
+        ));
+    }
+
+    if user_data_dir.is_none()
+        && let Ok(found) =
+            discover_running_endpoints_for_executable(&canonical_app, &report.executable)
+        && !found.main_candidates.is_empty()
+    {
+        return Err(Error::prepare(
+            ErrorKind::Connection,
+            format!(
+                "Target application already has {} running main process(es) (active CDP ports: {:?}, active BiDi ports: {:?}); pass an isolated --user-data-dir to avoid interfering with the user's running instance",
+                found.main_candidates.len(),
+                found.active_cdp_ports,
+                found.active_bidi_ports
+            ),
+        ));
+    }
 
     let port = resolve_requested_port(requested_port)?;
     let plan = launch_plan_for_host(
         report.executable.clone(),
         report.host_family,
         report.engine,
+        report.is_jcef(),
         port,
     )?;
     let user_data_abs = if let Some(dir) = user_data_dir {

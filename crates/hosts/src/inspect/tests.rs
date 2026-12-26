@@ -418,6 +418,10 @@ fn classifies_qtwebengine_jcef_and_electron_fuse_bits() {
             .reason_codes
             .contains(&"jcef_jvm_debug_property")
     );
+    assert!(
+        jcef_rep.launch_plan.is_none(),
+        "JCEF must not emit bogus Chromium CLI launch_plan"
+    );
     let _ = fs::remove_dir_all(&empty);
 
     // Windows deep PyQt6 layout -> QtWebEngine
@@ -498,6 +502,62 @@ fn classifies_windows_bin_launcher_with_sibling_jbr_jcef_and_rejects_jcef_free_j
             .reason_codes
             .contains(&"jcef_jvm_debug_property")
     );
+    assert!(rep.launch_plan.is_none());
+
+    let plan_err = crate::launch_plan(&launcher, 9557).unwrap_err();
+    assert_eq!(plan_err.kind, ErrorKind::Unsupported);
+    assert_eq!(plan_err.certainty, injectra_core::Certainty::NotExecuted);
+    assert!(plan_err.to_string().contains("jcef_jvm_debug_property"));
+    assert!(
+        plan_err
+            .to_string()
+            .contains("-Dide.browser.jcef.debug.port=")
+    );
+
+    // IsolatedSandbox and allow_attach_running=false must fail closed for JCEF; extra args/env rejected too.
+    let iso_err = HostRecipe::compile(
+        &launcher,
+        AcquisitionSpec::LoopbackCdp {
+            data_policy: DataDirPolicy::IsolatedSandbox { dir: None },
+            extra_args: Vec::new(),
+            extra_env: std::collections::BTreeMap::new(),
+            executable_override: None,
+            wait_ms: 5000,
+        },
+    )
+    .unwrap_err();
+    assert_eq!(iso_err.kind, ErrorKind::Unsupported);
+    assert!(iso_err.to_string().contains("jcef_jvm_debug_property"));
+
+    let no_attach_err = HostRecipe::compile(
+        &launcher,
+        AcquisitionSpec::LoopbackCdp {
+            data_policy: DataDirPolicy::UserProfile {
+                allow_attach_running: false,
+            },
+            extra_args: Vec::new(),
+            extra_env: std::collections::BTreeMap::new(),
+            executable_override: None,
+            wait_ms: 5000,
+        },
+    )
+    .unwrap_err();
+    assert_eq!(no_attach_err.kind, ErrorKind::Unsupported);
+
+    let extra_arg_err = HostRecipe::compile(
+        &launcher,
+        AcquisitionSpec::LoopbackCdp {
+            data_policy: DataDirPolicy::UserProfile {
+                allow_attach_running: true,
+            },
+            extra_args: vec!["--foo".into()],
+            extra_env: std::collections::BTreeMap::new(),
+            executable_override: None,
+            wait_ms: 5000,
+        },
+    )
+    .unwrap_err();
+    assert_eq!(extra_arg_err.kind, ErrorKind::InvalidInput);
 
     let recipe = HostRecipe::compile(
         &launcher,

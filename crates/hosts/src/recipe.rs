@@ -1,6 +1,6 @@
 //! Stateless HostRecipe v1 compilation, validation, persistence, and L1/L2 verification.
 use crate::{
-    acquire::AcquisitionSpec,
+    acquire::{AcquisitionSpec, DataDirPolicy},
     fingerprint::{
         ExeDigest, FingerprintCheckResult, FingerprintStatus, HostFingerprint,
         verify_host_fingerprint,
@@ -103,6 +103,32 @@ impl HostRecipe {
                         "Route '{route_name}' is unavailable for detected host {:?} ({})",
                         report.host_family, report.engine
                     ),
+                ));
+            }
+        }
+        if report.is_jcef()
+            && let AcquisitionSpec::LoopbackCdp {
+                ref data_policy,
+                ref extra_args,
+                ref extra_env,
+                ..
+            } = acquire
+        {
+            if !matches!(
+                data_policy,
+                DataDirPolicy::UserProfile {
+                    allow_attach_running: true
+                }
+            ) {
+                return Err(Error::prepare(
+                    ErrorKind::Unsupported,
+                    "JCEF hosts cannot be spawned with Chromium CDP flags or isolated --user-data-dir (reason_code: jcef_jvm_debug_property); re-compile with --data-mode user-profile (allow_attach_running=true), enable -Dide.browser.jcef.debug.port=<PORT> via JVM options or host registry, and launch the host externally before recipe run",
+                ));
+            }
+            if !extra_args.is_empty() || !extra_env.is_empty() {
+                return Err(Error::prepare(
+                    ErrorKind::InvalidInput,
+                    "JCEF loopback-cdp recipes are attach-only and do not spawn the host; omit --arg/--env and configure -Dide.browser.jcef.debug.port=<PORT> externally",
                 ));
             }
         }

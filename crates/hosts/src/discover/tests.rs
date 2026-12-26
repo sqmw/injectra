@@ -140,7 +140,7 @@ fn prepare_loopback_command_respects_user_profile_vs_isolated_sandbox() {
     let empty_env = std::collections::BTreeMap::new();
     let exe = PathBuf::from("/tmp/fake-app/App");
     let cdp_plan =
-        launch_plan_for_host(exe.clone(), HostFamily::Electron, "chromium", 9222).unwrap();
+        launch_plan_for_host(exe.clone(), HostFamily::Electron, "chromium", false, 9222).unwrap();
     let (_cmd_user, args_user) = prepare_loopback_command(
         &cdp_plan,
         HostFamily::Electron,
@@ -169,8 +169,14 @@ fn prepare_loopback_command_respects_user_profile_vs_isolated_sandbox() {
     );
 
     // QtWebEngine never appends --user-data-dir on argv, activates CDP via env, and isolates via sandbox env.
-    let qt_plan =
-        launch_plan_for_host(exe.clone(), HostFamily::QtWebEngine, "chromium", 9225).unwrap();
+    let qt_plan = launch_plan_for_host(
+        exe.clone(),
+        HostFamily::QtWebEngine,
+        "chromium",
+        false,
+        9225,
+    )
+    .unwrap();
     let (cmd_qt, args_qt) = prepare_loopback_command(
         &qt_plan,
         HostFamily::QtWebEngine,
@@ -252,7 +258,8 @@ fn prepare_loopback_command_respects_user_profile_vs_isolated_sandbox() {
         k == "USERPROFILE" && v == Some(std::ffi::OsStr::new(r"C:\custom-qt-home"))
     }));
 
-    let gecko_plan = launch_plan_for_host(exe.clone(), HostFamily::Gecko, "gecko", 9333).unwrap();
+    let gecko_plan =
+        launch_plan_for_host(exe.clone(), HostFamily::Gecko, "gecko", false, 9333).unwrap();
     let (_cmd_gu, args_gu) = prepare_loopback_command(
         &gecko_plan,
         HostFamily::Gecko,
@@ -274,7 +281,14 @@ fn prepare_loopback_command_respects_user_profile_vs_isolated_sandbox() {
     );
     assert_eq!(&args_gi[0], "-profile");
 
-    let wv2_plan = launch_plan_for_host(exe, HostFamily::SystemWebview, "webview2", 9444).unwrap();
+    let wv2_plan = launch_plan_for_host(
+        exe.clone(),
+        HostFamily::SystemWebview,
+        "webview2",
+        false,
+        9444,
+    )
+    .unwrap();
     let (cmd_wv2_user, args_wv2_user) = prepare_loopback_command(
         &wv2_plan,
         HostFamily::SystemWebview,
@@ -310,6 +324,90 @@ fn prepare_loopback_command_respects_user_profile_vs_isolated_sandbox() {
             .get_envs()
             .any(|(k, v)| k == "INJECTRA_EXTRA" && v == Some(std::ffi::OsStr::new("1")))
     );
+
+    // Regular CEF keeps Chromium CDP launch plan; JCEF fails closed with Unsupported.
+    let cef_plan =
+        launch_plan_for_host(exe.clone(), HostFamily::Cef, "chromium", false, 9226).unwrap();
+    assert!(
+        cef_plan
+            .arguments
+            .iter()
+            .any(|a| a == "--remote-debugging-port=9226")
+    );
+    let jcef_err = launch_plan_for_host(exe, HostFamily::Cef, "chromium", true, 9226).unwrap_err();
+    assert_eq!(jcef_err.kind, injectra_core::ErrorKind::Unsupported);
+    assert!(jcef_err.to_string().contains("jcef_jvm_debug_property"));
+}
+
+#[test]
+fn jcef_session_launch_and_cold_acquire_fail_closed_without_creating_sandbox_dir() {
+    use crate::{
+        acquire::DataDirPolicy,
+        discover::{LoopbackAcquireRequest, acquire_managed_loopback, launch_loopback_session},
+    };
+    use std::time::{SystemTime, UNIX_EPOCH};
+
+    let nonce = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let root = std::env::temp_dir().join(format!("injectra-jcef-guard-{nonce}"));
+    let bin_dir = root.join("bin");
+    let jbr_bin = root.join("jbr/bin");
+    std::fs::create_dir_all(&bin_dir).unwrap();
+    std::fs::create_dir_all(&jbr_bin).unwrap();
+    let launcher = bin_dir.join("idea64.exe");
+    std::fs::write(&launcher, b"MZ-idea").unwrap();
+    std::fs::write(jbr_bin.join("jcef.dll"), b"MZ-jcef").unwrap();
+    std::fs::write(jbr_bin.join("libcef.dll"), b"MZ-cef").unwrap();
+
+    let sandbox_dir = root.join("should-never-exist");
+    let err = launch_loopback_session(&launcher, "cdp", Some(9558), Some(&sandbox_dir), &[], 1000)
+        .unwrap_err();
+    assert_eq!(err.kind, injectra_core::ErrorKind::Unsupported);
+    assert_eq!(err.certainty, injectra_core::Certainty::NotExecuted);
+    assert!(
+        !sandbox_dir.exists(),
+        "launch_loopback_session must not create sandbox dir for rejected JCEF"
+    );
+
+    let empty_env = std::collections::BTreeMap::new();
+    for policy in [
+        DataDirPolicy::IsolatedSandbox {
+            dir: Some(sandbox_dir.clone()),
+        },
+        DataDirPolicy::UserProfile {
+            allow_attach_running: false,
+        },
+        DataDirPolicy::UserProfile {
+            allow_attach_running: true,
+        },
+    ] {
+        let req = LoopbackAcquireRequest {
+            app: &launcher,
+            executable: &launcher,
+            host_family: HostFamily::Cef,
+            engine: "chromium",
+            route: "cdp",
+            requested_port: Some(9559),
+            data_policy: &policy,
+            extra_args: &[],
+            extra_env: &empty_env,
+            wait_ms: 1000,
+        };
+        let acq_err = match acquire_managed_loopback(&req) {
+            Ok(_) => panic!("expected JCEF acquire_managed_loopback to fail closed"),
+            Err(err) => err,
+        };
+        assert_eq!(acq_err.kind, injectra_core::ErrorKind::Unsupported);
+        assert_eq!(acq_err.certainty, injectra_core::Certainty::NotExecuted);
+        assert!(
+            !sandbox_dir.exists(),
+            "acquire_managed_loopback must not create sandbox dir for rejected JCEF"
+        );
+    }
+
+    let _ = std::fs::remove_dir_all(&root);
 }
 
 #[cfg(target_os = "macos")]

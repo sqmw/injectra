@@ -13,7 +13,7 @@ use crate::{
 use detectors::HostDetectorRegistry;
 use evidence::HostEvidence;
 use injectra_core::{Error, ErrorKind, Result};
-pub(crate) use launch_plan::launch_plan_for_host;
+pub(crate) use launch_plan::{JCEF_LAUNCH_UNSUPPORTED_MSG, launch_plan_for_host};
 pub use routes::RouteAssessment;
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
@@ -49,6 +49,36 @@ pub struct InspectionReport {
     pub routes: Vec<RouteAssessment>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub launch_plan: Option<LaunchPlan>,
+}
+
+impl InspectionReport {
+    pub(crate) fn is_jcef(&self) -> bool {
+        self.host_family == HostFamily::Cef
+            && (self.detected_components.iter().any(|c| c == "jcef")
+                || self
+                    .routes
+                    .iter()
+                    .any(|r| r.reason_codes.contains(&"jcef_jvm_debug_property")))
+    }
+}
+
+/// Fast metadata-only JCEF check (no SHA-256 hashing or binary scan), used only on
+/// the managed loopback cold-spawn path when `host_family == HostFamily::Cef`.
+pub(crate) fn is_jcef_host(app: &Path) -> bool {
+    let Ok(canonical) = injectra_platform_common::normalize_canonical_path(app) else {
+        return false;
+    };
+    if cfg!(target_os = "macos")
+        && injectra_platform_macos::find_enclosing_app_bundle(&canonical).is_some()
+    {
+        return injectra_platform_macos::inspect_app(&canonical)
+            .is_ok_and(|info| HostEvidence::from_macos(&info).is_jcef());
+    }
+    if reject_macos_non_bundle_app_file(&canonical).is_err() {
+        return false;
+    }
+    injectra_platform_windows::inspect_layout(&canonical)
+        .is_ok_and(|layout| HostEvidence::from_directory(&canonical, &layout).is_jcef())
 }
 
 pub(crate) fn reject_macos_non_bundle_app_file(canonical: &Path) -> Result<()> {

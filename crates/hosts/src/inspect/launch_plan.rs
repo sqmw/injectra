@@ -3,16 +3,25 @@ use crate::LaunchPlan;
 use injectra_core::{Error, ErrorKind, Result};
 use std::{collections::BTreeMap, path::PathBuf};
 
+pub(crate) const JCEF_LAUNCH_UNSUPPORTED_MSG: &str = "JCEF host does not support Chromium CLI debugging flags (reason_code: jcef_jvm_debug_property); enable -Dide.browser.jcef.debug.port=<PORT> via JVM options or host registry, launch the host externally, and attach via CDP (or use a user-profile recipe with allow_attach_running=true)";
+
 pub(crate) fn launch_plan_for_host(
     executable: PathBuf,
     host_family: HostFamily,
     engine: &str,
+    is_jcef: bool,
     port: u16,
 ) -> Result<LaunchPlan> {
     if port == 0 {
         return Err(Error::prepare(
             ErrorKind::InvalidInput,
             "debugging port must be nonzero",
+        ));
+    }
+    if is_jcef {
+        return Err(Error::prepare(
+            ErrorKind::Unsupported,
+            JCEF_LAUNCH_UNSUPPORTED_MSG,
         ));
     }
     match host_family {

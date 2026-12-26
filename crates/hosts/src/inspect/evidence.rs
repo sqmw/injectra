@@ -214,6 +214,15 @@ impl<'a> HostEvidence<'a> {
         None
     }
 
+    pub(super) fn is_jcef(&self) -> bool {
+        match &self.source {
+            EvidenceSource::MacOs { .. } => self
+                .macos_cef_component()
+                .is_some_and(|(_, has_jcef)| has_jcef),
+            EvidenceSource::Directory { index, .. } => index.has_cef && index.has_jcef,
+        }
+    }
+
     pub(super) fn macos_electron_markers(&mut self) -> (Option<bool>, ElectronFuseState) {
         let EvidenceSource::MacOs {
             info,

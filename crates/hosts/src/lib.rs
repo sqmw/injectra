@@ -42,10 +42,13 @@ pub struct LaunchPlan {
 
 pub fn launch_plan(app: &Path, port: u16) -> Result<LaunchPlan> {
     let report = inspect_app(app, Some(port))?;
-    report.launch_plan.ok_or_else(|| {
-        Error::prepare(
-            ErrorKind::Unsupported,
-            "host architecture does not support a loopback CDP launch plan; inspect routes with inspect-app",
-        )
-    })
+    if let Some(plan) = report.launch_plan {
+        return Ok(plan);
+    }
+    let msg = if report.is_jcef() {
+        inspect::JCEF_LAUNCH_UNSUPPORTED_MSG
+    } else {
+        "host architecture does not support a loopback CDP launch plan; inspect routes with inspect-app"
+    };
+    Err(Error::prepare(ErrorKind::Unsupported, msg))
 }
